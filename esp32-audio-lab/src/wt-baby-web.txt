@@ -1,5 +1,5 @@
 // WolfTronix ESP32-S3 Audio Lab - source. Put these files in one sketch folder named wt-baby-web/ (split at the ===== lines).
-// Libraries: arduino-audio-tools (+ arduino-libhelix for the radio).
+// Libraries: arduino-audio-tools (+ arduino-libhelix for the radio) or the library named in the header.
 
 // ===================== wt-baby-web.ino =====================
 // WolfTronix Baby Monitor -> phone / PC over WiFi (ESP32-S3 + INMP441)

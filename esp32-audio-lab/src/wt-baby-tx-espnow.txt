@@ -1,5 +1,5 @@
 // WolfTronix ESP32-S3 Audio Lab - source. Put these files in one sketch folder named wt-baby-tx-espnow/ (split at the ===== lines).
-// Libraries: arduino-audio-tools (+ arduino-libhelix for the radio).
+// Libraries: arduino-audio-tools (+ arduino-libhelix for the radio) or the library named in the header.
 
 // ===================== wt-baby-tx-espnow.ino =====================
 // see wt_espnow_core.h - WT_MODE 1

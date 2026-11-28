@@ -1,0 +1,613 @@
+// WolfTronix ESP32-S3 Audio Lab - source. Put these files in one sketch folder named wt-spectrum/ (split at the ===== lines).
+// Libraries: arduino-audio-tools (+ arduino-libhelix for the radio) or the library named in the header.
+
+// ===================== wt-spectrum.ino =====================
+// WolfTronix spectrum analyzer / visualizer (ESP32-S3 + INMP441)
+// Prints "S:" lines with 24 log-spaced bands (0-99) that the Audio Lab page draws as live bars.
+// Optional WS2812/NeoPixel strip (up to 60 LEDs) on GPIO 5: spectrum colors. Serial: g/G gain, m mode (bars/VU/rainbow)
+#include "AudioTools.h"
+#include "wt_common.h"
+
+const int RATE = 16000, N = 512, BANDS = 24, LED_PIN = 5, LEDS = 60;
+I2SStream i2s;
+int32_t raw[N * 2];
+float re[N], im[N], win[N], bandVal[BANDS], peakVal[BANDS];
+int bandLo[BANDS + 1];
+int micShift = 11, mode = 0;
+rmt_data_t led_data[LEDS * 24];
+
+void fft(float* x, float* y, int n) {  // in-place radix-2
+  for (int i = 1, j = 0; i < n; i++) {
+    int bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) { float t = x[i]; x[i] = x[j]; x[j] = t; t = y[i]; y[i] = y[j]; y[j] = t; }
+  }
+  for (int len = 2; len <= n; len <<= 1) {
+    float ang = -TWO_PI / len, wr = cosf(ang), wi = sinf(ang);
+    for (int i = 0; i < n; i += len) {
+      float cr = 1, ci = 0;
+      for (int k = 0; k < len / 2; k++) {
+        int a = i + k, b = a + len / 2;
+        float tr = x[b] * cr - y[b] * ci, ti = x[b] * ci + y[b] * cr;
+        x[b] = x[a] - tr; y[b] = y[a] - ti; x[a] += tr; y[a] += ti;
+        float nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr;
+      }
+    }
+  }
+}
+
+void showLeds() {
+  for (int i = 0; i < LEDS; i++) {
+    uint8_t r = 0, g = 0, b = 0;
+    if (mode == 0) {  // spectrum: each LED = a band, brightness = level
+      int bnd = i * BANDS / LEDS;
+      float v = bandVal[bnd] / 99.0f;
+      r = 60 * v * (bnd > BANDS / 2); g = 60 * v * (bnd < BANDS * 3 / 4); b = 60 * v * (bnd < BANDS / 3);
+    } else {  // VU bar or rainbow VU
+      float lvl = 0;
+      for (int k = 0; k < BANDS; k++) lvl = max(lvl, bandVal[k]);
+      bool on = i < lvl * LEDS / 99;
+      if (on) {
+        if (mode == 1) { r = i > LEDS * 0.8f ? 60 : (i > LEDS * 0.5f ? 50 : 0); g = i < LEDS * 0.8f ? 50 : 0; }
+        else { float h = i * 6.0f / LEDS; int s = (int)h; float f = h - s; uint8_t q = 50 * (1 - f), u = 50 * f;
+               const uint8_t rgb[6][3] = {{50,u,0},{q,50,0},{0,50,u},{0,q,50},{u,0,50},{50,0,q}}; r = rgb[s][0]; g = rgb[s][1]; b = rgb[s][2]; }
+      }
+    }
+    uint32_t col = (g << 16) | (r << 8) | b;  // WS2812 = GRB
+    for (int bit = 0; bit < 24; bit++) {
+      bool one = col & (1 << (23 - bit));
+      led_data[i * 24 + bit] = {one ? 8u : 4u, 1, one ? 4u : 8u, 0};
+    }
+  }
+  rmtWrite(LED_PIN, led_data, LEDS * 24, RMT_WAIT_FOR_EVER);
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(500);
+  auto cfg = i2s.defaultConfig(RX_MODE);
+  cfg.sample_rate = RATE; cfg.channels = 2; cfg.bits_per_sample = 32;
+  cfg.pin_bck = WT_BCK; cfg.pin_ws = WT_WS; cfg.pin_data = WT_DIN;
+  i2s.begin(cfg);
+  for (int i = 0; i < N; i++) win[i] = 0.5f - 0.5f * cosf(TWO_PI * i / (N - 1));
+  for (int b = 0; b <= BANDS; b++) {  // 60 Hz .. 7.5 kHz log spaced
+    float f = 60 * powf(7500.0f / 60, (float)b / BANDS);
+    bandLo[b] = max(1, (int)(f * N / RATE));
+    if (b > 0 && bandLo[b] <= bandLo[b - 1]) bandLo[b] = bandLo[b - 1] + 1;
+  }
+  rmtInit(LED_PIN, RMT_TX_MODE, RMT_MEM_NUM_BLOCKS_1, 10000000);  // 100 ns ticks
+  Serial.println("\n== WolfTronix Spectrum Analyzer ==  open the Audio Lab serial monitor to see the bars. g/G gain, m LED mode");
+}
+
+void loop() {
+  size_t got = i2s.readBytes((uint8_t*)raw, sizeof(raw)) / 8;
+  if (got < N) return;
+  for (int i = 0; i < N; i++) { re[i] = wtMicSample(raw[i * 2], micShift) * win[i]; im[i] = 0; }
+  fft(re, im, N);
+  String out = "S:";
+  for (int b = 0; b < BANDS; b++) {
+    float m = 0;
+    for (int k = bandLo[b]; k < bandLo[b + 1] && k < N / 2; k++) m = max(m, sqrtf(re[k] * re[k] + im[k] * im[k]));
+    float db = 20 * log10f(m + 1);            // ~0..110
+    float v = constrain((db - 50) * 2.0f, 0.0f, 99.0f);
+    bandVal[b] = v > bandVal[b] ? v : bandVal[b] * 0.85f;   // fast attack, slow fall
+    out += (int)bandVal[b];
+    if (b < BANDS - 1) out += ',';
+  }
+  static uint32_t last = 0;
+  if (millis() - last > 50) { last = millis(); Serial.println(out); showLeds(); }
+  if (Serial.available()) {
+    char c = Serial.read();
+    if (c == 'g') micShift = max(6, micShift - 1);
+    if (c == 'G') micShift = min(16, micShift + 1);
+    if (c == 'm') { mode = (mode + 1) % 3; Serial.printf("LED mode %d\n", mode); }
+  }
+}
+
+
+// ===================== ai2s_common.h =====================
+// Shared setup for the ESP32-audioI2S examples (schreibfaul1). Needs PSRAM (N16R8: OK).
+#pragma once
+#include "Audio.h"
+#include "wt_common.h"
+Audio audio;
+int vol = 12;  // 0..21
+void my_audio_info(Audio::msg_t m) { Serial.printf("%s: %s\n", m.s, m.msg); }
+void ai2sBegin(const char* host) {
+  Serial.begin(115200);
+  delay(500);
+  pinMode(WT_BTN, INPUT_PULLUP);
+  Audio::audio_info_callback = my_audio_info;
+  wtConnectWifi(host);
+  audio.setPinout(WT_BCK, WT_WS, WT_DOUT);
+  audio.setVolume(vol);
+}
+bool ai2sVolumeKey(char c) {
+  if (c == '+' || c == '-') { vol = constrain(vol + (c == '+' ? 1 : -1), 0, 21); audio.setVolume(vol); Serial.printf("volume %d/21\n", vol); return true; }
+  return false;
+}
+
+
+// ===================== wt_common.h =====================
+// =====================================================================
+//  WolfTronix ESP32-S3 Audio Lab - shared helpers
+//  Wiring (same for every sketch on the flasher site):
+//    MAX98357A  BCLK -> GPIO 6   LRC -> GPIO 7   DIN -> GPIO 8
+//               VIN  -> 5V       GND -> GND      (SD/GAIN unconnected)
+//    INMP441    SCK  -> GPIO 6   WS  -> GPIO 7   SD  -> GPIO 9
+//               VDD  -> 3V3      GND -> GND      L/R -> GND
+//    BOOT button (GPIO 0) = user button, GPIO 4 = alarm trigger input
+// =====================================================================
+#pragma once
+#include <Arduino.h>
+#include <WiFi.h>
+#include <Preferences.h>
+
+#define WT_BCK 6
+#define WT_WS 7
+#define WT_DOUT 8
+#define WT_DIN 9
+#define WT_BTN 0
+#define WT_TRIGGER 4
+
+// ---- Patched in the .bin by the web flasher. Keep the array sizes! ----
+char WT_SSID[48] __attribute__((used)) = "@@WT_SSID@@";
+char WT_PASS[80] __attribute__((used)) = "@@WT_PASS@@";
+
+inline bool wtPatched(const char* s) { return s[0] != 0 && strncmp(s, "@@WT_", 5) != 0; }
+
+inline void wtLed(uint8_t r, uint8_t g, uint8_t b) {
+#ifdef RGB_BUILTIN
+  rgbLedWrite(RGB_BUILTIN, r, g, b);
+#endif
+}
+
+inline String wtReadLine() {
+  String s;
+  while (true) {
+    while (!Serial.available()) delay(10);
+    char c = Serial.read();
+    if (c == '\r') continue;
+    if (c == '\n') break;
+    s += c;
+  }
+  s.trim();
+  return s;
+}
+
+inline void wtAskWifi(String& ssid, String& pass) {
+  Serial.println("\n[WiFi] Enter WiFi SSID and press Enter:");
+  ssid = wtReadLine();
+  Serial.println("[WiFi] Enter WiFi password and press Enter:");
+  pass = wtReadLine();
+  Preferences p;
+  p.begin("wt", false);
+  p.putString("ssid", ssid);
+  p.putString("pass", pass);
+  p.end();
+}
+
+inline void wtGetWifi(String& ssid, String& pass) {
+  if (wtPatched(WT_SSID)) {  // value written by the flasher wins
+    ssid = WT_SSID;
+    pass = wtPatched(WT_PASS) ? String(WT_PASS) : String("");
+    return;
+  }
+  Preferences p;
+  p.begin("wt", true);
+  ssid = p.getString("ssid", "");
+  pass = p.getString("pass", "");
+  p.end();
+  if (ssid.length() == 0) wtAskWifi(ssid, pass);
+}
+
+/// Connects to WiFi. Type 'w' in the serial monitor while it retries to enter new credentials.
+inline void wtConnectWifi(const char* hostname = nullptr) {
+  String ssid, pass;
+  wtGetWifi(ssid, pass);
+  WiFi.mode(WIFI_STA);
+  if (hostname) WiFi.setHostname(hostname);
+  while (true) {
+    Serial.printf("[WiFi] Connecting to '%s' ", ssid.c_str());
+    WiFi.begin(ssid.c_str(), pass.c_str());
+    uint32_t t0 = millis();
+    while (WiFi.status() != WL_CONNECTED && millis() - t0 < 20000) {
+      delay(250);
+      Serial.print('.');
+      wtLed(0, 0, (millis() / 250) % 2 ? 20 : 0);
+      if (Serial.available() && Serial.read() == 'w') { t0 = 0; break; }
+    }
+    if (WiFi.status() == WL_CONNECTED) break;
+    Serial.println("\n[WiFi] Not connected. Type 'w' within 5 s to enter new credentials...");
+    uint32_t t1 = millis();
+    bool ask = (t0 == 0);
+    while (!ask && millis() - t1 < 5000) {
+      if (Serial.available() && Serial.read() == 'w') ask = true;
+      delay(10);
+    }
+    if (ask) wtAskWifi(ssid, pass);
+    WiFi.disconnect();
+  }
+  WiFi.setSleep(false);  // better streaming performance
+  wtLed(0, 10, 0);
+  Serial.printf("\n[WiFi] Connected, IP %s\n", WiFi.localIP().toString().c_str());
+}
+
+/// true once per button press (BOOT, active low, with debounce)
+inline bool wtButtonPressed() {
+  static bool last = true;
+  static uint32_t t = 0;
+  bool now = digitalRead(WT_BTN);
+  bool fired = false;
+  if (last && !now && millis() - t > 250) { fired = true; t = millis(); }
+  last = now;
+  return fired;
+}
+
+/// Reads the INMP441 (32 bit, left slot) and converts to int16 with gain (shift 8..16; lower = louder)
+inline int16_t wtMicSample(int32_t raw, int shift) {
+  int32_t v = raw >> shift;
+  if (v > 32767) v = 32767;
+  if (v < -32768) v = -32768;
+  return (int16_t)v;
+}
+
+
+// ===================== wt_espnow_core.h =====================
+// ESP-NOW audio core: walkie-talkie (WT_MODE 0), baby monitor sender (1), baby monitor receiver (2)
+// No router needed. All units must run the same channel (1). 8 kHz / 16 bit mono over the air.
+#pragma once
+#include "AudioTools.h"
+#include "AudioTools/Communication/ESPNowStream.h"
+#include "wt_common.h"
+
+const int I2S_RATE = 16000;            // I2S clock rate (INMP441 needs >= ~8 kHz, we use 16k)
+const int SAMPLES_PER_PACKET = 120;    // 8 kHz samples per ESP-NOW packet (240 bytes)
+const int FRAMES = SAMPLES_PER_PACKET * 2;
+
+I2SStream i2s;
+ESPNowStream now;
+int32_t frames[FRAMES * 2];            // stereo 32 bit frames
+int16_t pkt[SAMPLES_PER_PACKET];
+float volume = 0.7f;
+int micShift = 13;                     // mic gain: lower = louder (8..16)
+uint32_t lastRx = 0, lastBeep = 0, lastPrint = 0;
+float levelAcc = 0; int levelN = 0;
+bool talking = false;
+
+void startI2S(RxTxMode mode) {
+  auto cfg = i2s.defaultConfig(mode);
+  cfg.sample_rate = I2S_RATE;
+  cfg.channels = 2;
+  cfg.bits_per_sample = 32;
+  cfg.pin_bck = WT_BCK;
+  cfg.pin_ws = WT_WS;
+  cfg.pin_data = (mode == RX_MODE) ? WT_DIN : WT_DOUT;
+  cfg.pin_data_rx = WT_DIN;
+  cfg.buffer_count = 8;
+  cfg.buffer_size = 240;
+  i2s.begin(cfg);
+}
+
+void startNow() {
+  auto cfg = now.defaultConfig();
+  cfg.use_send_ack = false;               // broadcast
+  cfg.channel = 1;
+  cfg.buffer_count = 48;                  // ~0.7 s jitter buffer
+  cfg.start_read_threshold_percent = 20;
+  now.begin(cfg);
+  now.addBroadcastPeer();
+}
+
+// ---------- sending ----------
+void sendMicPacket() {
+  size_t want = sizeof(frames);
+  size_t got = i2s.readBytes((uint8_t*)frames, want);
+  int n = got / 8;  // stereo frames
+  int out = 0;
+  for (int i = 0; i + 1 < n && out < SAMPLES_PER_PACKET; i += 2) {
+    int32_t a = wtMicSample(frames[i * 2], micShift);       // left slot
+    int32_t b = wtMicSample(frames[(i + 1) * 2], micShift);
+    int16_t s = (a + b) / 2;                                // 16k -> 8k decimation
+    pkt[out++] = s;
+    levelAcc += abs(s); levelN++;
+  }
+  if (out > 0) now.write((uint8_t*)pkt, out * 2);
+}
+
+void sendBeep(int ms, int freq) {  // "roger beep" over the air
+  int total = 8000 * ms / 1000;
+  float ph = 0, inc = 2 * PI * freq / 8000.0f;
+  while (total > 0) {
+    int n = min(total, SAMPLES_PER_PACKET);
+    for (int i = 0; i < n; i++) { pkt[i] = 9000 * sinf(ph); ph += inc; }
+    now.write((uint8_t*)pkt, n * 2);
+    total -= n;
+    delay(14);
+  }
+}
+
+// ---------- receiving ----------
+int16_t prevSample = 0;
+bool playReceived() {
+  if (now.available() < (int)sizeof(pkt)) return false;
+  size_t got = now.readBytes((uint8_t*)pkt, sizeof(pkt));
+  int n = got / 2;
+  for (int i = 0; i < n; i++) {   // 8k -> 16k linear interpolation, mono -> stereo 32 bit
+    int32_t s = pkt[i] * volume;
+    int32_t mid = (prevSample + s) / 2;
+    prevSample = s;
+    frames[(i * 2) * 2] = frames[(i * 2) * 2 + 1] = mid << 16;
+    frames[(i * 2 + 1) * 2] = frames[(i * 2 + 1) * 2 + 1] = s << 16;
+    levelAcc += abs(pkt[i]); levelN++;
+  }
+  i2s.write((uint8_t*)frames, n * 2 * 8);
+  lastRx = millis();
+  return true;
+}
+
+void localBeep(int ms, int freq, float amp) {
+  int total = I2S_RATE * ms / 1000;
+  float ph = 0, inc = 2 * PI * freq / I2S_RATE;
+  while (total > 0) {
+    int n = min(total, FRAMES);
+    for (int i = 0; i < n; i++) {
+      int32_t s = (int32_t)(amp * 20000 * sinf(ph)) << 16;
+      frames[i * 2] = frames[i * 2 + 1] = s;
+      ph += inc;
+    }
+    i2s.write((uint8_t*)frames, n * 8);
+    total -= n;
+  }
+}
+
+void handleSerial() {
+  if (!Serial.available()) return;
+  char c = Serial.read();
+  if (c == '+') volume = min(1.0f, volume + 0.1f);
+  if (c == '-') volume = max(0.0f, volume - 0.1f);
+  if (c == 'g') micShift = max(8, micShift - 1);   // more mic gain
+  if (c == 'G') micShift = min(16, micShift + 1);  // less mic gain
+  if (strchr("+-gG", c)) Serial.printf("volume %.1f  mic shift %d\n", volume, micShift);
+}
+
+void printLevel(const char* what) {
+  if (millis() - lastPrint < 500) return;
+  lastPrint = millis();
+  int lvl = levelN ? levelAcc / levelN : 0;
+  levelAcc = 0; levelN = 0;
+  int bars = constrain(lvl / 150, 0, 40);
+  Serial.printf("%s level %5d |", what, lvl);
+  for (int i = 0; i < bars; i++) Serial.print('#');
+  Serial.println();
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(500);
+  pinMode(WT_BTN, INPUT_PULLUP);
+  AudioToolsLogger.begin(Serial, AudioToolsLogLevel::Warning);
+#if WT_MODE == 0
+  Serial.println("\n== WolfTronix ESP-NOW Walkie-Talkie ==\nHold BOOT to talk, release to listen. Serial: +/- volume, g/G mic gain");
+  startI2S(RXTX_MODE);
+#elif WT_MODE == 1
+  Serial.println("\n== WolfTronix Baby Monitor - SENDER (mic) ==\nStreams the INMP441 continuously. Serial: g/G mic gain");
+  startI2S(RX_MODE);
+#else
+  Serial.println("\n== WolfTronix Baby Monitor - RECEIVER (speaker) ==\nSerial: +/- volume. Beeps every 10 s when the sender is out of range.");
+  startI2S(TX_MODE);
+#endif
+  startNow();
+  Serial.printf("MAC %s  channel 1\n", WiFi.macAddress().c_str());
+  wtLed(0, 0, 20);
+}
+
+void loop() {
+  handleSerial();
+#if WT_MODE == 0
+  bool ptt = digitalRead(WT_BTN) == LOW;
+  if (ptt) {
+    if (!talking) { talking = true; Serial.println(">> TALK"); wtLed(30, 0, 0); }
+    sendMicPacket();
+    printLevel("mic");
+  } else {
+    if (talking) { talking = false; sendBeep(120, 1200); Serial.println("<< LISTEN"); wtLed(0, 0, 20); }
+    if (playReceived()) { wtLed(0, 25, 0); printLevel("rx "); }
+    else if (millis() - lastRx > 300) wtLed(0, 0, 20);
+  }
+#elif WT_MODE == 1
+  sendMicPacket();
+  printLevel("mic");
+  wtLed(0, (millis() / 500) % 2 ? 15 : 0, 0);
+#else
+  if (playReceived()) {
+    printLevel("baby");
+    wtLed(0, 20, 0);
+  } else if (millis() - lastRx > 5000) {
+    wtLed(30, 0, 0);
+    if (millis() - lastBeep > 10000) {
+      lastBeep = millis();
+      Serial.println("!! no signal from sender");
+      localBeep(80, 2000, 0.3f);
+      localBeep(80, 1500, 0.3f);
+    }
+  }
+#endif
+}
+
+
+// ===================== wt_sounds.h =====================
+// WolfTronix sound engine: sirens, German signals, bells and alarm clock sounds, synthesized live.
+// Usage: WtSound s; s.start(id, sampleRate); then call s.next() for every sample (-1..1).
+#pragma once
+#include <Arduino.h>
+#include <math.h>
+
+struct WtSoundInfo { const char* name; const char* group; float loopSec; };  // loopSec 0 = endless pattern
+
+enum WtSoundId {
+  S_US_WAIL, S_US_YELP, S_US_PHASER,
+  S_MARTIN_POLIZEI, S_MARTIN_FEUERWEHR, S_ZS_WARNUNG, S_ZS_ENTWARNUNG, S_ZS_FEUERALARM,
+  S_BAHNHOF, S_KUCKUCK, S_KIRCHE, S_PAUSENGONG, S_FAHRRAD,
+  S_INTRUDER, S_RAUCHMELDER, S_DINGDONG, S_KLAXON, S_WECKER_GLOCKE, S_WECKER_SANFT,
+  WT_NUM_SOUNDS
+};
+
+const WtSoundInfo WT_SOUNDS[WT_NUM_SOUNDS] = {
+  {"US wail", "US", 0}, {"US yelp", "US", 0}, {"US phaser", "US", 0},
+  {"Martinshorn Polizei (tatue-tata)", "DE", 0}, {"Martinshorn Feuerwehr (tief)", "DE", 0},
+  {"Sirene: Warnung (1 min Heulton)", "DE", 60}, {"Sirene: Entwarnung (1 min Dauerton)", "DE", 60},
+  {"Sirene: Feueralarm (3x 12 s)", "DE", 60},
+  {"Bahnhof-Gong", "DE", 0}, {"Kuckucksuhr", "DE", 0}, {"Kirchenglocken", "DE", 0},
+  {"Pausengong", "DE", 0}, {"Fahrradklingel", "DE", 0},
+  {"Intruder beep", "Home", 0}, {"Rauchmelder (T3)", "Home", 0}, {"Ding-dong", "Home", 0},
+  {"Klaxon", "Home", 0}, {"Wecker: Klingelglocke", "Wecker", 0}, {"Wecker: sanft", "Wecker", 0},
+};
+
+class WtSound {
+ public:
+  int id = 0;
+  float rate = 22050;
+  uint32_t n = 0;
+  bool done = false;
+
+  void start(int sound, float sampleRate) {
+    id = constrain(sound, 0, WT_NUM_SOUNDS - 1);
+    rate = sampleRate; n = 0; done = false;
+    for (float& p : ph) p = 0;
+    seed = 12345;
+  }
+
+  float next() {
+    float t = n++ / rate;
+    if (WT_SOUNDS[id].loopSec > 0 && t >= WT_SOUNDS[id].loopSec) { done = true; return 0; }
+    float s = 0;
+    switch (id) {
+      case S_US_WAIL: s = osc(0, 650 + 850 * (0.5f - 0.5f * cosf(TWO_PI * t / 4.0f)), 0.3f); break;
+      case S_US_YELP: s = osc(0, 650 + 850 * fmodf(t * 3.0f, 1.0f), 0.3f); break;
+      case S_US_PHASER: s = osc(0, 900 + 700 * fmodf(t * 12.0f, 1.0f), 0.6f); break;
+      case S_MARTIN_POLIZEI: s = horn(fmodf(t, 1.4f) < 0.7f ? 466 : 622); break;
+      case S_MARTIN_FEUERWEHR: s = horn(fmodf(t, 2.0f) < 1.0f ? 392 : 523); break;
+      case S_ZS_WARNUNG: {  // rising/falling motor siren, 8 s per cycle, spin-down at the end
+        float c = fmodf(t, 8.0f) / 8.0f;
+        float f = 230 + 210 * (0.5f - 0.5f * cosf(TWO_PI * c));
+        if (t > 56) f *= (60 - t) / 4.0f;
+        s = motorSiren(f); break;
+      }
+      case S_ZS_ENTWARNUNG: {
+        float f = 430 * min(1.0f, t / 4.0f);
+        if (t > 56) f *= (60 - t) / 4.0f;
+        s = motorSiren(f); break;
+      }
+      case S_ZS_FEUERALARM: {  // 12 s tone, 12 s pause, 3 times
+        float c = fmodf(t, 24.0f);
+        float f = 0;
+        if (c < 12) f = 430 * min(1.0f, c / 2.5f);
+        else if (c < 15) f = 430 * (1 - (c - 12) / 3.0f);
+        s = f > 20 ? motorSiren(f) : 0; break;
+      }
+      case S_BAHNHOF: {  // three rising chimes, then a pause
+        float c = fmodf(t, 5.0f);
+        const float notes[3] = {523.25f, 659.25f, 783.99f};
+        for (int i = 0; i < 3; i++) if (c >= i * 0.45f) s += bell(c - i * 0.45f, notes[i], 1.6f) * 0.5f;
+        break;
+      }
+      case S_KUCKUCK: {  // "ku-ckuck" (descending third) three times, then pause
+        float c = fmodf(t, 5.0f);
+        for (int k = 0; k < 3; k++) {
+          float b = c - k * 0.9f;
+          if (b >= 0 && b < 0.25f) s += wood(b, 740);
+          if (b >= 0.3f && b < 0.6f) s += wood(b - 0.3f, 587);
+        }
+        break;
+      }
+      case S_KIRCHE: {  // two church bells swinging in turn
+        float c = fmodf(t, 3.0f);
+        s = churchBell(fmodf(c, 3.0f), 196) * 0.6f + (c >= 1.5f ? churchBell(c - 1.5f, 261.6f) * 0.5f : churchBell(c + 1.5f, 261.6f) * 0.5f);
+        break;
+      }
+      case S_PAUSENGONG: {
+        float c = fmodf(t, 4.0f);
+        const float notes[3] = {659.25f, 523.25f, 392.0f};
+        for (int i = 0; i < 3; i++) if (c >= i * 0.6f) s += bell(c - i * 0.6f, notes[i], 1.2f) * 0.45f;
+        break;
+      }
+      case S_FAHRRAD: {  // "ring-ring": hammer at 22 Hz on a small bell
+        float c = fmodf(t, 2.5f);
+        bool on = (c < 0.35f) || (c > 0.5f && c < 0.85f);
+        float hit = fmodf(t, 1.0f / 22) * 22;
+        float env = on ? expf(-hit * 3) : 0;
+        level += (env - level) * 0.02f;
+        s = level * (sinf(TWO_PI * 2650 * t) * 0.6f + sinf(TWO_PI * 3570 * t) * 0.4f);
+        break;
+      }
+      case S_INTRUDER: s = fmodf(t, 0.5f) < 0.25f ? osc(0, 3000, 0.2f) : 0; break;
+      case S_RAUCHMELDER: {  // NFPA T3: 3 x 0.5 s beeps, 1.5 s pause
+        float c = fmodf(t, 4.0f);
+        bool on = c < 2.5f && fmodf(c, 1.0f) < 0.5f;
+        s = on ? osc(0, 3100, 0.9f) : 0; break;
+      }
+      case S_DINGDONG: {
+        float c = fmodf(t, 2.5f);
+        s = bell(c, 659.25f, 2.5f) * (c < 1.0f ? 1 : 0) + (c >= 0.8f ? bell(c - 0.8f, 523.25f, 2.0f) : 0);
+        break;
+      }
+      case S_KLAXON: s = fmodf(t, 0.8f) < 0.55f ? osc(0, 220 + 10 * sinf(TWO_PI * 30 * t), 1.0f) : 0; break;
+      case S_WECKER_GLOCKE: {  // mechanical alarm clock: 18 hammer hits per second, 2 s on / 1 s off
+        float c = fmodf(t, 3.0f);
+        float hit = fmodf(t, 1.0f / 18) * 18;
+        s = c < 2.0f ? expf(-hit * 4) * (sinf(TWO_PI * 2100 * hit / 18) * 0.5f + sinf(TWO_PI * 3300 * t) * 0.5f) : 0;
+        break;
+      }
+      case S_WECKER_SANFT: {  // gentle rising arpeggio
+        const float notes[8] = {392, 523.25f, 659.25f, 783.99f, 659.25f, 783.99f, 1046.5f, 783.99f};
+        float c = fmodf(t, 4.0f);
+        int i = min(7, (int)(c / 0.35f));
+        if (c < 2.8f) s = bell(c - i * 0.35f, notes[i], 2.5f) * 0.8f;
+        break;
+      }
+    }
+    return constrain(s, -1.0f, 1.0f);
+  }
+
+ private:
+  float ph[4];
+  float level = 0;
+  uint32_t seed = 12345;
+
+  float noise() { seed = seed * 1664525 + 1013904223; return ((seed >> 9) & 0xffff) / 32768.0f - 1.0f; }
+
+  float osc(int i, float f, float drive) {
+    ph[i] += TWO_PI * f / rate;
+    if (ph[i] > TWO_PI) ph[i] -= TWO_PI;
+    float x = sinf(ph[i]);
+    return drive > 0 ? tanhf(x * (1 + drive * 6)) : x;
+  }
+  float horn(float f) {  // brassy two-oscillator horn
+    return 0.6f * osc(0, f, 0.9f) + 0.4f * osc(1, f * 1.005f, 0.9f);
+  }
+  float motorSiren(float f) {  // rotor siren: odd harmonics + a bit of wind noise
+    ph[2] += TWO_PI * f / rate;
+    if (ph[2] > TWO_PI) ph[2] -= TWO_PI;
+    float x = sinf(ph[2]) + 0.33f * sinf(3 * ph[2]) + 0.2f * sinf(5 * ph[2]);
+    return 0.65f * x + 0.05f * noise();
+  }
+  float bell(float t, float f, float decay) {
+    if (t < 0) return 0;
+    float env = expf(-t * decay) * min(1.0f, t * 400);
+    return env * (sinf(TWO_PI * f * t) * 0.6f + sinf(TWO_PI * f * 2.0f * t) * 0.25f * expf(-t * 2) + sinf(TWO_PI * f * 3.01f * t) * 0.15f * expf(-t * 4));
+  }
+  float churchBell(float t, float f) {  // inharmonic bell partials
+    if (t < 0) return 0;
+    const float p[6] = {0.5f, 1.0f, 1.19f, 1.5f, 2.0f, 2.52f};
+    const float a[6] = {0.5f, 0.6f, 0.35f, 0.25f, 0.3f, 0.15f};
+    float s = 0;
+    for (int i = 0; i < 6; i++) s += a[i] * sinf(TWO_PI * f * p[i] * t) * expf(-t * (0.6f + p[i] * 0.5f));
+    return s * min(1.0f, t * 300) * 0.5f;
+  }
+  float wood(float t, float f) {  // cuckoo pipe: sine + breath
+    float env = min(1.0f, t * 60) * expf(-t * 6);
+    return env * (sinf(TWO_PI * f * t) * 0.8f + noise() * 0.06f);
+  }
+};

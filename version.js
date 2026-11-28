@@ -1,6 +1,18 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.48.0";
+const APP_VERSION = "2.49.0";
 const CHANGELOG = [
+  {
+    version: "2.49.0",
+    date: "2026-11-28",
+    at: "2026-11-28T22:15:00Z",
+    title: "Audio Lab: German sounds, alarm clock, visualizer",
+    changes: [
+      "🚨 Alarm box v2 with 19 sounds: Martinshorn Polizei and Feuerwehr, German sirens Warnung, Entwarnung and Feueralarm, Bahnhof-Gong, Kuckucksuhr, Kirchenglocken, Pausengong, Fahrradklingel, smoke alarm and more",
+      "⏰ New Wolf Wecker alarm clock: internet time, a 06:30 sets the alarm, volume ramps up, BOOT = snooze",
+      "🎛️ New spectrum analyzer: live bars right in the Audio Lab serial monitor, optional WS2812 strip",
+      "📚 Top picks from more libraries: ESP32-audioI2S (radio, talking TTS, equalizer, talking clock), ESP8266Audio, Mozzi synths and ESP_SR offline voice commands (\"Hi ESP\")"
+    ]
+  },
   {
     version: "2.48.0",
     date: "2026-11-28",

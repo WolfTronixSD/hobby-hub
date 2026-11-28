@@ -1,5 +1,5 @@
 // WolfTronix ESP32-S3 Audio Lab - source. Put these files in one sketch folder named wt-mic-meter/ (split at the ===== lines).
-// Libraries: arduino-audio-tools (+ arduino-libhelix for the radio).
+// Libraries: arduino-audio-tools (+ arduino-libhelix for the radio) or the library named in the header.
 
 // ===================== wt-mic-meter.ino =====================
 // WolfTronix INMP441 mic test: level meter + optional monitoring through the MAX98357A

@@ -1,5 +1,5 @@
 // WolfTronix ESP32-S3 Audio Lab - source. Put these files in one sketch folder named wt-speaker-test/ (split at the ===== lines).
-// Libraries: arduino-audio-tools (+ arduino-libhelix for the radio).
+// Libraries: arduino-audio-tools (+ arduino-libhelix for the radio) or the library named in the header.
 
 // ===================== wt-speaker-test.ino =====================
 // WolfTronix speaker test: frequency sweep 80 Hz - 10 kHz, then test tones. Checks MAX98357A wiring + 8 ohm speaker.

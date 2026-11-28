@@ -71,13 +71,33 @@
 },
 {
 "id": "wt-alarm-siren",
-"title": "Alarm & siren box",
-"desc": "6 sounds incl. US wail/yelp and German tatue-tata. Triggers on GPIO 4 to GND or an ESP-NOW \"ALARM\" packet (mailbox sensor).",
+"title": "Alarm & siren box v2 (19 sounds)",
+"desc": "US sirens, Martinshorn Polizei/Feuerwehr, German civil-defense Warnung/Entwarnung/Feueralarm, Bahnhof-Gong, Kuckucksuhr, smoke alarm... Triggers on GPIO 4 to GND or ESP-NOW \"ALARM:<nr>\".",
 "cat": "alarm",
 "needs": "out",
 "by": "WolfTronix",
 "link": "",
-"size": 920128
+"size": 924320
+},
+{
+"id": "wt-spectrum",
+"title": "Spectrum analyzer / visualizer",
+"desc": "INMP441 FFT with 24 bands drawn live on this page's serial monitor. Optional WS2812 strip on GPIO 5 (spectrum, VU, rainbow).",
+"cat": "viz",
+"needs": "mic",
+"by": "WolfTronix",
+"link": "",
+"size": 420144
+},
+{
+"id": "wt-wecker",
+"title": "Wolf Wecker alarm clock",
+"desc": "NTP clock (Pacific time). 'a 06:30' sets the alarm, 19 sounds incl. Kuckucksuhr and Kirchenglocken, 60 s volume ramp, BOOT = snooze.",
+"cat": "alarm",
+"needs": "out wifi",
+"by": "WolfTronix",
+"link": "",
+"size": 951472
 },
 {
 "id": "wt-morse-keyer",
@@ -458,5 +478,172 @@
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/18-DrumMachine",
 "size": 697408
+},
+{
+"id": "ai2s-webradio",
+"title": "Web radio (README example)",
+"desc": "The library's classic one-object radio. Paste any stream URL in the monitor to switch.",
+"cat": "ai2s",
+"needs": "out wifi",
+"by": "schreibfaul1",
+"link": "https://github.com/schreibfaul1/ESP32-audioI2S",
+"size": 1721680,
+"src": true
+},
+{
+"id": "ai2s-tts",
+"title": "Talk: text-to-speech (DE/EN)",
+"desc": "Type text in the monitor and the ESP32 speaks it via Google TTS. Prefix en: or de:.",
+"cat": "ai2s",
+"needs": "out wifi",
+"by": "schreibfaul1",
+"link": "https://github.com/schreibfaul1/ESP32-audioI2S",
+"size": 1723696,
+"src": true
+},
+{
+"id": "ai2s-radio-eq",
+"title": "Radio + 3-band equalizer",
+"desc": "setTone() bass/mid/treble from the monitor (b/B m/M t/T), 4 stations, BOOT = next.",
+"cat": "ai2s",
+"needs": "out wifi",
+"by": "schreibfaul1",
+"link": "https://github.com/schreibfaul1/ESP32-audioI2S",
+"size": 1722160,
+"src": true
+},
+{
+"id": "ai2s-talking-clock",
+"title": "Talking clock",
+"desc": "Says the time every full hour and on BOOT, in German or English.",
+"cat": "ai2s",
+"needs": "out wifi",
+"by": "schreibfaul1",
+"link": "https://github.com/schreibfaul1/ESP32-audioI2S",
+"size": 1737376,
+"src": true
+},
+{
+"id": "ai2s-codec-tour",
+"title": "Codec tour MP3/AAC/AAC+",
+"desc": "Same library, different codecs. BOOT = next stream; paste your own Opus/FLAC URL.",
+"cat": "ai2s",
+"needs": "out wifi",
+"by": "schreibfaul1",
+"link": "https://github.com/schreibfaul1/ESP32-audioI2S",
+"size": 1722288,
+"src": true
+},
+{
+"id": "e8a-webradio",
+"title": "WebRadio with web page",
+"desc": "Open the board's IP in a browser: enter stream URL, volume, see the title. MP3 and AAC.",
+"cat": "e8a",
+"needs": "out wifi",
+"by": "earlephilhower",
+"link": "https://github.com/earlephilhower/ESP8266Audio/tree/master/examples/WebRadio",
+"size": 1157936
+},
+{
+"id": "e8a-talking-clock",
+"title": "Talking clock (Talkie, retro voice)",
+"desc": "Speak & Spell-style voice says the time from NTP every minute.",
+"cat": "e8a",
+"needs": "out wifi",
+"by": "earlephilhower",
+"link": "https://github.com/earlephilhower/ESP8266Audio/tree/master/examples/TalkingClockI2S",
+"size": 929472
+},
+{
+"id": "e8a-midi",
+"title": "MIDI player (SoundFont)",
+"desc": "Plays a MIDI song through a built-in SoundFont synthesizer.",
+"cat": "e8a",
+"needs": "out",
+"by": "earlephilhower",
+"link": "https://github.com/earlephilhower/ESP8266Audio/tree/master/examples/PlayMIDIFromROM",
+"size": 2101904
+},
+{
+"id": "e8a-aac",
+"title": "AAC from flash",
+"desc": "Decodes an AAC clip stored in program memory.",
+"cat": "e8a",
+"needs": "out",
+"by": "earlephilhower",
+"link": "https://github.com/earlephilhower/ESP8266Audio/tree/master/examples/PlayAACFromPROGMEM",
+"size": 453520
+},
+{
+"id": "e8a-mixer",
+"title": "Audio mixer",
+"desc": "Two WAV sounds mixed together in real time with separate gains.",
+"cat": "e8a",
+"needs": "out",
+"by": "earlephilhower",
+"link": "https://github.com/earlephilhower/ESP8266Audio/tree/master/examples/MixerSample",
+"size": 1504016
+},
+{
+"id": "mz-sinewave",
+"title": "Sinewave",
+"desc": "Mozzi's hello world.",
+"cat": "mozzi",
+"needs": "out",
+"by": "sensorium (Mozzi)",
+"link": "https://github.com/sensorium/Mozzi/tree/master/examples/01.Basics/Sinewave",
+"size": 320352
+},
+{
+"id": "mz-vibrato",
+"title": "Vibrato",
+"desc": "A tone with LFO vibrato.",
+"cat": "mozzi",
+"needs": "out",
+"by": "sensorium (Mozzi)",
+"link": "https://github.com/sensorium/Mozzi/tree/master/examples/01.Basics/Vibrato",
+"size": 320400
+},
+{
+"id": "mz-fmsynth",
+"title": "FM synth",
+"desc": "Evolving FM synthesis sweeps.",
+"cat": "mozzi",
+"needs": "out",
+"by": "sensorium (Mozzi)",
+"link": "https://github.com/sensorium/Mozzi/tree/master/examples/06.Synthesis/FMsynth",
+"size": 321408
+},
+{
+"id": "mz-detuned-wash",
+"title": "Detuned beats wash",
+"desc": "Lush ambient wash of detuned oscillators.",
+"cat": "mozzi",
+"needs": "out",
+"by": "sensorium (Mozzi)",
+"link": "https://github.com/sensorium/Mozzi/tree/master/examples/06.Synthesis/Detuned_Beats_Wash",
+"size": 327280
+},
+{
+"id": "mz-pwm-phasing",
+"title": "PWM phasing",
+"desc": "Classic analog-style pulse-width phasing.",
+"cat": "mozzi",
+"needs": "out",
+"by": "sensorium (Mozzi)",
+"link": "https://github.com/sensorium/Mozzi/tree/master/examples/06.Synthesis/PWM_Phasing",
+"size": 318352
+},
+{
+"id": "sr-voice-commands",
+"title": "Voice commands: \"Hi ESP\" + lights",
+"desc": "Offline wake word and English commands (turn on the light, red/green/blue light, fan on). Flashes a 3.3 MB speech model; needs 16 MB flash (N16R8).",
+"cat": "sr",
+"needs": "mic",
+"by": "Espressif (ESP_SR)",
+"link": "https://github.com/espressif/arduino-esp32/tree/master/libraries/ESP_SR",
+"size": 1755344,
+"boot": "sr16",
+"src": true
 }
 ]

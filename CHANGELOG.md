@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.49.0 (2026-11-28): Audio Lab more firmwares
+
+- esp32-audio-lab: 64 firmwares. New WolfTronix `wt_sounds.h` sound engine (19 synthesized sounds incl. German signals) used by Alarm & Siren v2 and the new Wolf Wecker (NTP alarm clock). New Spectrum analyzer (FFT "S:" lines drawn as bars on a canvas in the monitor, WS2812 via RMT on GPIO 5). Added 5 ESP32-audioI2S, 5 ESP8266Audio, 5 Mozzi (I2S DAC mode) and an ESP_SR voice-command firmware with its own 16 MB partition table + srmodels.bin at 0xC10000 (`fw/boot-sr16/`).
+
 ## 2.48.0 (2026-11-28): ESP32-S3 Audio Lab
 
 - New `esp32-audio-lab/` (button "Audio Lab"): esptool-js Web Serial flasher with 46 prebuilt ESP32-S3 firmwares in `fw/` (Arduino-ESP32 3.3.13, 4 MB Huge APP, OPI PSRAM, USB CDC on boot; MAX98357A BCLK 6/LRC 7/DIN 8, INMP441 SD 9). WiFi/station placeholders are patched in the browser and the image checksum + SHA-256 recomputed. Custom sketch sources in `src/*.txt`. `sw.js` skips the folder.

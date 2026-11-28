@@ -1,5 +1,5 @@
 // WolfTronix ESP32-S3 Audio Lab - source. Put these files in one sketch folder named wt-morse-keyer/ (split at the ===== lines).
-// Libraries: arduino-audio-tools (+ arduino-libhelix for the radio).
+// Libraries: arduino-audio-tools (+ arduino-libhelix for the radio) or the library named in the header.
 
 // ===================== wt-morse-keyer.ino =====================
 // WolfTronix Morse keyer / CW practice (ESP32-S3 + MAX98357A)
