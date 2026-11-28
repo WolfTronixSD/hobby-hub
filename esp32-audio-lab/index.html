@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ESP32-S3 Audio Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a bench instrument manual - precise, practical, friendly to a maker
+   IDEA: a 19" rack unit / control-room panel: one flashing console, labelled jacks, patch chart
+   PICTURE: the live flasher console + a wiring diagram drawn like a patch chart (S3 -> MAX98357A -> speaker, INMP441)
+   COLOUR and TYPE: steel panel #d5dbe0, black, white, alarm red #e8251a; night #16191c. Inter Tight + Inter, mono only in the log
+   LAYOUT: console band first (controls left, wiring right), then catalog grid, then libraries + projects reference */
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#ffffff,#1f2327);--ink:light-dark(#0d0f11,#eef1f3);--mute:light-dark(#4b545c,#a3adb5);--line:light-dark(#b9c1c8,#343a40);--red:#e8251a;--deep:light-dark(#0d0f11,#0b0c0e);--ok:light-dark(#12804a,#4fd18b);--warn:light-dark(#9a5b00,#ffb547)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Inter Tight",Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+a{color:inherit;text-underline-offset:3px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:12px}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(32px,4.6vw,48px);font-weight:700}
+.sub{color:var(--mute);max-width:62ch;margin:.5em 0 0}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;font-weight:500;font-size:15px}
+nav.scroll a{flex:none;text-decoration:none;border-bottom:2px solid transparent;padding:6px 0}
+nav.scroll a:hover{border-color:var(--red)}
+.console{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+.unit{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;position:relative}
+.unit::before,.unit::after{content:"";position:absolute;top:12px;width:9px;height:9px;border-radius:50%;background:var(--line)}
+.unit::before{left:10px}.unit::after{right:10px}
+.status{display:flex;align-items:center;gap:10px;font-weight:600}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line);box-shadow:inset 0 0 0 2px rgba(0,0,0,.15)}
+.dot.on{background:var(--ok)}
+#chip{color:var(--mute);font-weight:500}
+.sel{font-size:13px;color:var(--mute);margin-top:16px}
+#selName{font-size:26px;margin:2px 0 4px}
+#selDesc{color:var(--mute);margin:0 0 12px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input[type=text],input[type=password],textarea,select,input[type=search]{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+textarea{font:13px/1.5 "JetBrains Mono",monospace;min-height:150px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.check{display:flex;gap:8px;align-items:center;font-weight:400;font-size:14px;margin-top:8px}
+.check input{width:18px;height:18px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.go{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.note{font-size:14px;background:var(--bg);border-left:3px solid var(--red);padding:8px 12px;margin:10px 0 0;border-radius:0 6px 6px 0}
+.meter{height:10px;background:var(--bg);border-radius:5px;overflow:hidden;margin-top:16px}
+#bar{height:100%;width:0;background:var(--red);transition:width .2s}
+#pct{font-size:13px;color:var(--mute)}
+#log,#mon{background:var(--deep);color:#d7dde2;font:12.5px/1.5 "JetBrains Mono",monospace;border-radius:6px;padding:10px 12px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+#log{height:170px;margin-top:10px}
+#log .ok{color:#4fd18b}#log .err{color:#ff6b61}#log .warn{color:#ffb547}
+#mon{height:240px;margin-top:10px}
+.monbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.monbar button{min-height:36px;padding:0 12px;font-size:14px}
+#monForm{display:flex;gap:8px;margin-top:8px}
+#monForm input{flex:1}
+details{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.fig{position:relative}
+.fig svg{width:100%;height:auto;display:block}
+.pins{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}
+.pins td,.pins th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+.pins th{font-size:13px;color:var(--mute);font-weight:600}
+.catbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 6px}
+.catbar input{flex:2 1 220px}.catbar select{flex:1 1 180px}
+#count{color:var(--mute);font-size:14px}
+h2{font-size:clamp(28px,3.4vw,38px)}
+.cathead{font-size:20px;margin:28px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.card.picked{outline:3px solid var(--red)}
+.card h4{font-size:17px}.card p{margin:0;color:var(--mute);font-size:14px;flex:1}
+.by{font-size:12px;color:var(--mute);font-weight:600}.by.wt{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:20px;padding:1px 8px}
+.chip.pair{border-color:var(--red)}
+.card .row{display:flex;align-items:center;gap:12px;margin-top:4px}
+.card .row button{min-height:38px;padding:0 14px}
+.size{margin-left:auto;font-size:12px;color:var(--mute);white-space:nowrap}
+.empty{color:var(--mute)}
+.ref{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+table.lib{width:100%;border-collapse:collapse;font-size:15px;background:var(--panel);border-radius:8px;overflow:hidden}
+table.lib th,table.lib td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+table.lib th{font-size:13px;color:var(--mute)}
+table.lib td:first-child{font-weight:600;white-space:nowrap}
+.proj{display:grid;gap:12px}
+.proj div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px}
+.proj h4{font-size:17px;margin-bottom:4px}.proj p{margin:0;font-size:15px;color:var(--mute)}
+footer{color:var(--mute);font-size:14px}
+#noserial{background:var(--red);color:#fff;padding:10px 14px;border-radius:6px;margin-top:12px}
+@media(max-width:900px){.console,.ref{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.two{grid-template-columns:1fr}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){#bar{transition:none}}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap top">
+  <div><h1>ESP32-S3 Audio Lab</h1>
+  <p class="sub">Plug in your ESP32-S3, pick a firmware, flash it from the browser. Includes 37 ready-built examples from pschatzmann's arduino-audio-tools plus 9 WolfTronix customs for ATC, baby monitor, walkie-talkie and alarm. All use the same MAX98357A + INMP441 wiring.</p></div>
+  <nav class="scroll"><a href="#flash">Flasher</a><a href="#firmware">Firmware</a><a href="#monitor">Monitor</a><a href="#libraries">Libraries</a><a href="#projects">Projects</a></nav>
+</div></header>
+
+<section class="band" id="flash" style="padding-top:8px"><div class="wrap console">
+  <div class="unit">
+    <div class="status"><span id="dot" class="dot"></span> Board <span id="chip">not connected</span></div>
+    <div id="noserial" hidden></div>
+    <div class="sel">Selected firmware</div>
+    <h2 id="selName">None yet: pick one below</h2>
+    <p id="selDesc"></p>
+    <p class="note" id="pairNote" hidden></p>
+    <p class="note" id="micNote" hidden>Needs the INMP441 mic: SCK to 6, WS to 7, SD to 9, L/R to GND, VDD to 3V3.</p>
+    <div id="wifiBox" hidden>
+      <div class="two">
+        <div><label for="ssid">WiFi name (2.4 GHz)</label><input type="text" id="ssid" autocomplete="off" spellcheck="false" placeholder="Your network"></div>
+        <div><label for="pass">WiFi password</label><input type="password" id="pass" autocomplete="off"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="remember"> Remember password in this browser</label>
+    </div>
+    <div id="urlBox" hidden>
+      <label for="urls">Stations: one per line, "Name|URL". .pls/.m3u links are resolved on the board</label>
+      <textarea id="urls" spellcheck="false"></textarea>
+      <div class="btns" style="margin-top:6px"><button id="btnUrlsReset" type="button">Reset list</button></div>
+    </div>
+    <div class="btns">
+      <button id="btnConnect" type="button">Connect board</button>
+      <button id="btnFlash" class="go" type="button" disabled>Flash firmware</button>
+    </div>
+    <div class="meter"><div id="bar"></div></div><div id="pct">0 %</div>
+    <div id="log" aria-live="polite"><div>Plug the ESP32-S3 in by USB, pick a firmware, then press Flash. It connects automatically.</div></div>
+    <details><summary>Flash your own .bin / erase flash</summary>
+      <label for="custFile">Firmware file</label><input type="file" id="custFile" accept=".bin">
+      <label for="custAddr">Address</label>
+      <select id="custAddr"><option value="10000">0x10000: Arduino app .bin (adds this site's bootloader + partitions)</option><option value="0">0x0: merged / full image (MicroPython, ESPHome, yoRadio...)</option></select>
+      <div class="btns"><button id="btnCustom" type="button">Flash file</button></div>
+      <label class="check"><input type="checkbox" id="eraseSure"> I want to erase the entire flash (removes MicroPython files too)</label>
+      <div class="btns"><button id="btnErase" type="button">Erase flash</button></div>
+    </details>
+  </div>
+
+  <div class="unit fig">
+    <h3 style="font-size:20px;margin:0 0 8px">Wiring: one setup for everything</h3>
+    <svg viewBox="0 0 520 330" role="img" aria-label="Wiring diagram: ESP32-S3 GPIO 6, 7 and 8 to MAX98357A, GPIO 6, 7 and 9 to INMP441 microphone, speaker on MAX98357A output">
+      <defs><linearGradient id="pcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3036"/><stop offset="1" stop-color="#121417"/></linearGradient>
+      <linearGradient id="amp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a1f1a"/><stop offset="1" stop-color="#4a0f0c"/></linearGradient></defs>
+      <rect x="20" y="40" width="150" height="250" rx="8" fill="url(#pcb)" stroke="#5c646c"/>
+      <rect x="55" y="60" width="80" height="62" rx="4" fill="#9aa3ab" stroke="#d5dbe0"/>
+      <text x="95" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#16191c" font-family="Inter Tight, Inter, Arial, sans-serif">ESP32-S3</text>
+      <rect x="78" y="272" width="34" height="22" rx="3" fill="#b9c1c8"/><text x="95" y="312" text-anchor="middle" font-size="11" fill="currentColor">USB</text>
+      <g font-family="Inter, Arial, sans-serif" font-size="12" fill="#eef1f3">
+        <circle cx="160" cy="150" r="5" fill="#e8251a"/><text x="150" y="154" text-anchor="end">GPIO 6 BCK</text>
+        <circle cx="160" cy="178" r="5" fill="#e8251a"/><text x="150" y="182" text-anchor="end">GPIO 7 WS</text>
+        <circle cx="160" cy="206" r="5" fill="#e8251a"/><text x="150" y="210" text-anchor="end">GPIO 8 OUT</text>
+        <circle cx="160" cy="234" r="5" fill="#e8251a"/><text x="150" y="238" text-anchor="end">GPIO 9 IN</text>
+        <circle cx="30" cy="140" r="4" fill="#d5dbe0"/><text x="38" y="144" font-size="10">BOOT=0</text>
+      </g>
+      <rect x="320" y="30" width="120" height="120" rx="6" fill="url(#amp)" stroke="#e8251a"/>
+      <text x="380" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Inter Tight, Inter, Arial, sans-serif">MAX98357A</text>
+      <g font-size="11" fill="#fff" font-family="Inter, Arial, sans-serif"><text x="330" y="84">BCLK</text><text x="330" y="104">LRC</text><text x="330" y="124">DIN</text><text x="400" y="84">VIN 5V</text><text x="400" y="104">GND</text></g>
+      <rect x="320" y="200" width="120" height="90" rx="6" fill="#1d4a7a" stroke="#8fd3ff"/>
+      <text x="380" y="224" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="Inter Tight, Inter, Arial, sans-serif">INMP441</text>
+      <g font-size="11" fill="#fff" font-family="Inter, Arial, sans-serif"><text x="330" y="246">SCK</text><text x="330" y="262">WS</text><text x="330" y="278">SD</text><text x="390" y="246">VDD 3V3</text><text x="390" y="262">L/R GND</text></g>
+      <g fill="none" stroke-width="2.5" stroke-linecap="round">
+        <path d="M165 150 H250 V80 H320" stroke="#e8251a"/>
+        <path d="M165 178 H265 V100 H320" stroke="#f0a000"/>
+        <path d="M165 206 H280 V120 H320" stroke="#4fd18b"/>
+        <path d="M250 150 V242 H320" stroke="#e8251a" stroke-dasharray="5 4"/>
+        <path d="M265 178 V258 H320" stroke="#f0a000" stroke-dasharray="5 4"/>
+        <path d="M165 234 H240 V274 H320" stroke="#8fd3ff"/>
+        <path d="M440 70 H470 V40" stroke="currentColor"/>
+      </g>
+      <g transform="translate(470,22)"><path d="M-10 -8 h10 l12 -12 v40 l-12 -12 h-10z" fill="currentColor"/><path d="M18 -6 q8 6 0 12 M24 -12 q14 12 0 24" stroke="currentColor" fill="none" stroke-width="2"/></g>
+      <text x="492" y="40" font-size="11" fill="currentColor">8 Ω</text>
+    </svg>
+    <table class="pins"><thead><tr><th>Signal</th><th>ESP32-S3</th><th>MAX98357A</th><th>INMP441</th></tr></thead><tbody>
+      <tr><td>Bit clock</td><td>GPIO 6</td><td>BCLK</td><td>SCK</td></tr>
+      <tr><td>Word select</td><td>GPIO 7</td><td>LRC</td><td>WS</td></tr>
+      <tr><td>Audio out</td><td>GPIO 8</td><td>DIN</td><td></td></tr>
+      <tr><td>Audio in</td><td>GPIO 9</td><td></td><td>SD (L/R to GND)</td></tr>
+      <tr><td>Power</td><td>5V / 3V3</td><td>VIN 5V, GND</td><td>VDD 3V3, GND</td></tr>
+    </tbody></table>
+    <p class="note">These are pschatzmann's ESP32-S3 defaults, so his examples run unchanged. Speaker on the MAX + and − terminals. GPIO 4 to GND triggers the alarm firmware. The RGB LED on GPIO 48 shows status. Builds: Arduino-ESP32 3.3.13, 4 MB "Huge APP", OPI PSRAM, USB CDC on boot.</p>
+  </div>
+</div></section>
+
+<section class="band" id="firmware"><div class="wrap">
+  <h2>Firmware rack</h2>
+  <div class="catbar"><input type="search" id="q" placeholder="Search: radio, espnow, mic, synth..." aria-label="Search firmware"><select id="cat" aria-label="Category"></select><span id="count"></span></div>
+  <div id="grid">Loading...</div>
+</div></section>
+
+<section class="band" id="monitor" style="background:var(--panel)"><div class="wrap">
+  <h2>Serial monitor</h2>
+  <p class="sub">115200 baud. Use the board's native <b>USB</b> port to see output (the builds print over USB CDC). Flashing works on either port.</p>
+  <div class="btns"><button id="btnMon" type="button">Serial monitor</button><button id="btnReset" type="button">Reset board</button><button id="btnClear" type="button">Clear</button></div>
+  <div class="monbar" aria-label="Quick keys"><button data-key="+">Vol +</button><button data-key="-">Vol −</button><button data-key="n">Next</button><button data-key="p">Prev</button><button data-key="l">List</button><button data-key="t">Test alarm</button><button data-key="s">Stop</button><button data-key="g">Mic gain +</button><button data-key="G">Mic gain −</button><button data-key="w">WiFi setup</button></div>
+  <div id="mon"></div>
+  <form id="monForm"><input type="text" id="monIn" placeholder="Send a line (e.g. text for the Morse keyer)" aria-label="Send to board"><button type="submit">Send</button></form>
+</div></section>
+
+<section class="band" id="libraries"><div class="wrap ref">
+  <div>
+    <h2>Audio libraries worth knowing</h2>
+    <table class="lib stack" style="margin-top:16px"><thead><tr><th>Library</th><th>What it's best at</th></tr></thead><tbody>
+      <tr><td><a href="https://github.com/pschatzmann/arduino-audio-tools" target="_blank" rel="noopener">arduino-audio-tools</a></td><td>pschatzmann's toolkit and the base of this site. Composable streams, I2S in/out, codecs (MP3, AAC, FLAC, Opus, SBC...), ESP-NOW, UDP, HTTP, RTSP, DLNA, Snapcast, VBAN, TTS, synths. Several hundred examples.</td></tr>
+      <tr><td><a href="https://github.com/pschatzmann/ESP32-A2DP" target="_blank" rel="noopener">ESP32-A2DP</a></td><td>Bluetooth speaker/source. Classic ESP32 only: the S3 has no Bluetooth Classic, so use a plain ESP32 for A2DP.</td></tr>
+      <tr><td><a href="https://github.com/schreibfaul1/ESP32-audioI2S" target="_blank" rel="noopener">ESP32-audioI2S</a></td><td>Wolle's one-object web-radio library: connecttohost() and play. MP3/AAC/FLAC/Opus/Vorbis, M3U8. Likes PSRAM, so a good fit for your N16R8.</td></tr>
+      <tr><td><a href="https://github.com/earlephilhower/ESP8266Audio" target="_blank" rel="noopener">ESP8266Audio</a></td><td>Mature classic: MP3/AAC/WAV/MOD/MIDI players and mixers on ESP8266/ESP32.</td></tr>
+      <tr><td><a href="https://github.com/espressif/esp-adf" target="_blank" rel="noopener">ESP-ADF</a></td><td>Espressif's ESP-IDF audio framework: pipelines, VoIP/SIP, DLNA, recorders. Most powerful, but heavier to learn.</td></tr>
+      <tr><td><a href="https://github.com/espressif/esp-sr" target="_blank" rel="noopener">ESP-SR</a></td><td>Wake word + offline voice commands on the S3 (needs PSRAM). Ships as the ESP_SR library in the Arduino core, with the "ESP SR 16M" partition.</td></tr>
+      <tr><td><a href="https://esphome.io/components/media_player/i2s_audio/" target="_blank" rel="noopener">ESPHome audio</a></td><td>i2s_audio speaker, media player and voice assistant for Home Assistant. YAML, no code.</td></tr>
+      <tr><td><a href="https://github.com/sle118/squeezelite-esp32" target="_blank" rel="noopener">squeezelite-esp32</a></td><td>Turns an ESP32/ESP32-S3 with PSRAM into an LMS / Music Assistant player, plus AirPlay and Spotify.</td></tr>
+      <tr><td>Synth engines</td><td><a href="https://github.com/pschatzmann/Maximilian" target="_blank" rel="noopener">Maximilian</a>, <a href="https://github.com/pschatzmann/arduino-stk" target="_blank" rel="noopener">STK</a>, Mozzi: all plug into audio-tools streams.</td></tr>
+    </tbody></table>
+  </div>
+  <div id="projects">
+    <h2>Complete projects to study</h2>
+    <div class="proj" style="margin-top:16px">
+      <div><h4><a href="https://github.com/e2002/yoradio" target="_blank" rel="noopener">yoRadio</a>: web radio</h4><p>Full web-radio firmware on ESP32-audioI2S or VS1053: displays, encoder, web UI, MQTT, Home Assistant.</p></div>
+      <div><h4><a href="https://github.com/Edzelf/ESP32-radio" target="_blank" rel="noopener">Edzelf ESP32-Radio</a>: VS1053 radio</h4><p>Classic VS1053 + TFT internet radio, matching your VS1053b ATC radio build.</p></div>
+      <div><h4><a href="https://github.com/atomic14/esp32-walkie-talkie" target="_blank" rel="noopener">atomic14 walkie-talkie</a></h4><p>UDP broadcast or ESP-NOW voice. The design many newer walkie projects build on.</p></div>
+      <div><h4><a href="https://learn.adafruit.com/esp-now-walkie-talkies" target="_blank" rel="noopener">Adafruit ESP-NOW walkie-talkies</a></h4><p>2026 ESP32-S3 build: record-and-send voice clips over ESP-NOW, 3D-printed case.</p></div>
+      <div><h4>PCMFlow722: HD voice over ESP-NOW</h4><p>G.722 codec for real-time half-duplex walkie audio. A quality upgrade over raw 8 kHz PCM.</p></div>
+      <div><h4>ATC with your own receiver</h4><p>LiveATC is for personal listening only. Third-party use of its streams is prohibited. For your own feed, run an RTL-SDR on a Pi with RTLSDR-Airband, push it to Icecast, and paste that URL into WolfRadio.</p></div>
+      <div><h4>Baby monitor upgrades</h4><p>Add a noise gate on the sender to save power. Move up to SBC/Opus compression (see the SBC ESP-NOW pair). Or serve RTSP so VLC or Home Assistant can listen.</p></div>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">Firmware built from pschatzmann/arduino-audio-tools (GPLv3) and WolfTronix custom sketches. Flashing by esptool-js over Web Serial: use desktop Chrome or Edge. Settings you type are written only into the firmware copy in your browser.</div></footer>
+<script src="app.js"></script>
+</body>
+</html>

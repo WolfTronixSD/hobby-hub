@@ -30,6 +30,8 @@ const APPS = [
     url: "stepper-lab/" },
   { id: "planepointer", name: "Plane Pointer", sub: "ADS-B tracker build", color: "#39c5cf", emoji: "✈️",
     url: "plane-pointer/" },
+  { id: "audiolab", name: "Audio Lab", sub: "ESP32-S3 flasher", color: "#e8251a", emoji: "🔊",
+    url: "esp32-audio-lab/" },
   { id: "claude", name: "Claude", sub: "AI quick start", color: "#d97757", emoji: "✳️",
     url: "https://claude.ai/new", appLink: "claude://" }
 ];

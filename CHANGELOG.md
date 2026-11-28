@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.48.0 (2026-11-28): ESP32-S3 Audio Lab
+
+- New `esp32-audio-lab/` (button "Audio Lab"): esptool-js Web Serial flasher with 46 prebuilt ESP32-S3 firmwares in `fw/` (Arduino-ESP32 3.3.13, 4 MB Huge APP, OPI PSRAM, USB CDC on boot; MAX98357A BCLK 6/LRC 7/DIN 8, INMP441 SD 9). WiFi/station placeholders are patched in the browser and the image checksum + SHA-256 recomputed. Custom sketch sources in `src/*.txt`. `sw.js` skips the folder.
+
 ## 2.47.5 (2026-11-24): Skat audit and design review
 
 - skat/index.html v1.22.5: compact portrait Spielliste/Coach (innerWidth<620), mixer removed on openOverlay, emote z-index below overlays, sentence-split fallback in the English translator plus new TR_DICT entries. Audited with ~240 automated games across 5 rule sets (no invariant violations or JS errors) and the multiplayer regression.

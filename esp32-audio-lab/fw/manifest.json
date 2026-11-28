@@ -1,0 +1,462 @@
+[
+{
+"id": "wt-speaker-test",
+"title": "Speaker test & sweep",
+"desc": "80 Hz-10 kHz sweep, test tones and noise. First thing to flash: proves MAX98357A wiring and speaker.",
+"cat": "test",
+"needs": "out",
+"by": "WolfTronix",
+"link": "",
+"size": 416128
+},
+{
+"id": "wt-mic-meter",
+"title": "INMP441 mic level meter",
+"desc": "Live level for the Serial Plotter plus optional monitoring through the speaker. Checks the mic wiring.",
+"cat": "test",
+"needs": "out mic",
+"by": "WolfTronix",
+"link": "",
+"size": 411776
+},
+{
+"id": "wt-atc-radio",
+"title": "ATC + Internet Radio (WolfRadio)",
+"desc": "Your own station list (paste LiveATC .pls links or MP3 stream URLs). BOOT = next station, metadata on serial, volume +/-.",
+"cat": "radio",
+"needs": "out wifi urls",
+"by": "WolfTronix",
+"link": "",
+"size": 1157904
+},
+{
+"id": "wt-baby-tx-espnow",
+"title": "Baby monitor SENDER (ESP-NOW)",
+"desc": "Mic unit for the nursery. Streams 8 kHz voice over ESP-NOW to the receiver, no router needed.",
+"cat": "baby",
+"needs": "mic pair:wt-baby-rx-espnow",
+"by": "WolfTronix",
+"link": "",
+"size": 951408
+},
+{
+"id": "wt-baby-rx-espnow",
+"title": "Baby monitor RECEIVER (ESP-NOW)",
+"desc": "Parent unit with speaker. Plays the sender, beeps every 10 s if the link is lost.",
+"cat": "baby",
+"needs": "out pair:wt-baby-tx-espnow",
+"by": "WolfTronix",
+"link": "",
+"size": 955520
+},
+{
+"id": "wt-baby-web",
+"title": "Baby monitor to phone/PC (WiFi)",
+"desc": "Mic as a live WAV stream at http://babymonitor.local/. Listen with VLC on iPhone/PC or in a browser.",
+"cat": "baby",
+"needs": "mic wifi",
+"by": "WolfTronix",
+"link": "",
+"size": 989872
+},
+{
+"id": "wt-walkie-espnow",
+"title": "Walkie-talkie (ESP-NOW, push-to-talk)",
+"desc": "Flash two units with mic + speaker. Hold BOOT to talk, release for roger beep and listen. No router needed.",
+"cat": "txrx",
+"needs": "out mic pair:wt-walkie-espnow",
+"by": "WolfTronix",
+"link": "",
+"size": 955840
+},
+{
+"id": "wt-alarm-siren",
+"title": "Alarm & siren box",
+"desc": "6 sounds incl. US wail/yelp and German tatue-tata. Triggers on GPIO 4 to GND or an ESP-NOW \"ALARM\" packet (mailbox sensor).",
+"cat": "alarm",
+"needs": "out",
+"by": "WolfTronix",
+"link": "",
+"size": 920128
+},
+{
+"id": "wt-morse-keyer",
+"title": "Morse keyer / CW trainer",
+"desc": "Type text in the monitor and it plays as CW. /w WPM, /f tone. BOOT = straight key with sidetone.",
+"cat": "fun",
+"needs": "out",
+"by": "WolfTronix",
+"link": "",
+"size": 418320
+},
+{
+"id": "ps-generator",
+"title": "Sine generator",
+"desc": "The classic hello-world: a steady sine tone out of I2S.",
+"cat": "test",
+"needs": "out",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-stream/streams-generator-i2s",
+"size": 354112
+},
+{
+"id": "ps-memory-mp3",
+"title": "MP3 from flash",
+"desc": "Decodes a short MP3 stored in program memory (Helix decoder).",
+"cat": "test",
+"needs": "out",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-stream/streams-memory_mp3_short-i2s",
+"size": 402960
+},
+{
+"id": "ps-memory-raw",
+"title": "Star Wars clip (raw PCM)",
+"desc": "Plays the Star Wars theme stored as raw PCM in flash.",
+"cat": "fun",
+"needs": "out",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-stream/streams-memory_raw-i2s",
+"size": 1667776
+},
+{
+"id": "ps-url-mp3",
+"title": "Web radio MP3 (Helix)",
+"desc": "Streams one MP3 internet radio station and decodes with Helix.",
+"cat": "radio",
+"needs": "out wifi",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/streams-url_mp3_helix-i2s",
+"size": 1095168
+},
+{
+"id": "ps-player-url-icy",
+"title": "Radio player + station list + ICY metadata",
+"desc": "AudioPlayer with 5 Swiss stations, song titles on serial, BOOT = next.",
+"cat": "radio",
+"needs": "out wifi",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/player-url_icy-i2s",
+"size": 1115120
+},
+{
+"id": "ps-player-url",
+"title": "Radio player (station list)",
+"desc": "AudioPlayer with a URL list. BOOT = next station.",
+"cat": "radio",
+"needs": "out wifi",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/player-url-i2s",
+"size": 1108768
+},
+{
+"id": "ps-url-aac",
+"title": "Web radio AAC",
+"desc": "Peaceful Piano AAC stream via the Helix AAC decoder.",
+"cat": "radio",
+"needs": "out wifi",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/streams-url_aac-i2s",
+"size": 1135552
+},
+{
+"id": "ps-url-vorbis",
+"title": "Web radio Ogg Vorbis",
+"desc": "Ogg/Vorbis stream decoding (tremor).",
+"cat": "radio",
+"needs": "out wifi",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/streams-url_vorbis_i2s",
+"size": 1139952
+},
+{
+"id": "ps-url-flac",
+"title": "FLAC stream",
+"desc": "Lossless FLAC over HTTP.",
+"cat": "radio",
+"needs": "out wifi",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/streams-url_flac-i2s",
+"size": 1088592
+},
+{
+"id": "ps-url-meta2",
+"title": "MP3 stream + metadata",
+"desc": "MP3 streaming showing ICY title metadata.",
+"cat": "radio",
+"needs": "out wifi",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/streams-url_mp3-metadata2",
+"size": 1106960
+},
+{
+"id": "ps-hls",
+"title": "HLS stream (m3u8)",
+"desc": "HTTP Live Streaming, as used by many modern broadcasters (MP3/AAC).",
+"cat": "radio",
+"needs": "out wifi",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/hls/hls-i2s",
+"size": 1194000
+},
+{
+"id": "ps-dlna",
+"title": "DLNA / UPnP speaker",
+"desc": "Shows up as a network speaker. Cast from BubbleUPnP, foobar2000, Home Assistant...",
+"cat": "net",
+"needs": "out wifi",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/dlna/dlna-audio-renderer",
+"size": 1543792
+},
+{
+"id": "ps-snapclient",
+"title": "Snapcast client (multi-room)",
+"desc": "Synchronized multi-room audio from a Snapcast server (Opus).",
+"cat": "net",
+"needs": "out wifi",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/snapcast/snapclient-i2s",
+"size": 1087056
+},
+{
+"id": "ps-rtsp-gen",
+"title": "RTSP audio server",
+"desc": "Serves a test tone over RTSP: open rtsp://<ip>:8554 in VLC. A basis for an RTSP baby cam.",
+"cat": "net",
+"needs": "wifi",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/rtsp/audio-server-generator",
+"size": 967840
+},
+{
+"id": "ps-web-wav",
+"title": "Web server: WAV tone",
+"desc": "ESP32 serves a live WAV stream to your browser.",
+"cat": "net",
+"needs": "wifi",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-server/streams-generator-webserver_wav",
+"size": 920928
+},
+{
+"id": "ps-web-mp3",
+"title": "Web server: MP3 encoder",
+"desc": "Encodes live audio to MP3 (LAME) and serves it over HTTP.",
+"cat": "net",
+"needs": "wifi",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-server/streams-generator-webserver_mp3",
+"size": 1040576
+},
+{
+"id": "ps-espnow-bc-send",
+"title": "ESP-NOW broadcast SENDER",
+"desc": "Broadcasts a test tone via ESP-NOW to any number of receivers.",
+"cat": "txrx",
+"needs": "pair:ps-espnow-bc-recv",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/broadcast/communication-broadcast-espnow-send",
+"size": 927840
+},
+{
+"id": "ps-espnow-bc-recv",
+"title": "ESP-NOW broadcast RECEIVER",
+"desc": "Plays the broadcast tone on I2S.",
+"cat": "txrx",
+"needs": "out pair:ps-espnow-bc-send",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/broadcast/communication-broadcast-espnow-receive",
+"size": 954752
+},
+{
+"id": "ps-espnow-pcm-send",
+"title": "ESP-NOW PCM SENDER (paired)",
+"desc": "Unicast PCM to a paired receiver (fixed demo MACs, flash both).",
+"cat": "txrx",
+"needs": "pair:ps-espnow-pcm-recv",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/pcm/communication-espnow-send",
+"size": 931696
+},
+{
+"id": "ps-espnow-pcm-recv",
+"title": "ESP-NOW PCM RECEIVER (paired)",
+"desc": "Receives and plays the paired PCM stream.",
+"cat": "txrx",
+"needs": "out pair:ps-espnow-pcm-send",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/pcm/communication-espnow-receive",
+"size": 960224
+},
+{
+"id": "ps-espnow-sbc-send",
+"title": "ESP-NOW SBC-compressed SENDER",
+"desc": "Compresses audio with SBC before sending: more range, less bandwidth.",
+"cat": "txrx",
+"needs": "pair:ps-espnow-sbc-recv",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/codec/communication-codec-espnow-send",
+"size": 955088
+},
+{
+"id": "ps-espnow-sbc-recv",
+"title": "ESP-NOW SBC RECEIVER",
+"desc": "Decodes SBC and plays.",
+"cat": "txrx",
+"needs": "out pair:ps-espnow-sbc-send",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/codec/communication-codec-espnow-receive",
+"size": 978512
+},
+{
+"id": "ps-udp-send",
+"title": "UDP audio SENDER (WiFi)",
+"desc": "Broadcasts audio over your WiFi on UDP port 7000.",
+"cat": "txrx",
+"needs": "wifi pair:ps-udp-recv",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/udp/communication-udp-send",
+"size": 898432
+},
+{
+"id": "ps-udp-recv",
+"title": "UDP audio RECEIVER (WiFi)",
+"desc": "Plays UDP audio from the sender.",
+"cat": "txrx",
+"needs": "out wifi pair:ps-udp-send",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/udp/communication-udp-receive",
+"size": 923552
+},
+{
+"id": "ps-vban",
+"title": "VBAN sender (Voicemeeter)",
+"desc": "Sends audio to Voicemeeter / VBAN apps on your PC (broadcast).",
+"cat": "txrx",
+"needs": "wifi",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/vban/streams-generator-vban",
+"size": 904848
+},
+{
+"id": "ps-tts-sam",
+"title": "SAM retro speech",
+"desc": "The 1982 Software Automatic Mouth voice. Fully offline.",
+"cat": "speech",
+"needs": "out",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-tts/streams-sam-i2s",
+"size": 358064
+},
+{
+"id": "ps-tts-simple",
+"title": "Simple TTS (numbers/time)",
+"desc": "Speaks numbers and times from prerecorded samples, good for a talking clock.",
+"cat": "speech",
+"needs": "out",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-tts/streams-simple_tts-i2s",
+"size": 712464
+},
+{
+"id": "ps-tts-flite",
+"title": "Flite speech synthesis",
+"desc": "CMU Flite TTS running on the ESP32 (large).",
+"cat": "speech",
+"needs": "out",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-tts/streams-flite-i2s",
+"size": 2401488
+},
+{
+"id": "ps-tts-espeak",
+"title": "eSpeak-NG speech",
+"desc": "eSpeak NG, many languages incl. German.",
+"cat": "speech",
+"needs": "out",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-tts/streams-espeak-i2s",
+"size": 1462352
+},
+{
+"id": "ps-tts",
+"title": "TTS library",
+"desc": "Lightweight English TTS engine.",
+"cat": "speech",
+"needs": "out",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-tts/streams-tts-i2s",
+"size": 352400
+},
+{
+"id": "ps-maxi-fm1",
+"title": "Maximilian: FM synthesis",
+"desc": "Classic FM bell/brass tones.",
+"cat": "synth",
+"needs": "out",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/05-FM1",
+"size": 563728
+},
+{
+"id": "ps-maxi-envelopes",
+"title": "Maximilian: Envelopes",
+"desc": "ADSR envelopes shaping a tone.",
+"cat": "synth",
+"needs": "out",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/09-Envelopes",
+"size": 570672
+},
+{
+"id": "ps-maxi-filters",
+"title": "Maximilian: Filters",
+"desc": "Resonant filter sweeps.",
+"cat": "synth",
+"needs": "out",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/10-Filters",
+"size": 570896
+},
+{
+"id": "ps-maxi-monosynth",
+"title": "Maximilian: Mono synth",
+"desc": "A small monophonic synth sequence.",
+"cat": "synth",
+"needs": "out",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/14-MonoSynth",
+"size": 572064
+},
+{
+"id": "ps-maxi-polysynth",
+"title": "Maximilian: Poly synth",
+"desc": "Polyphonic chords.",
+"cat": "synth",
+"needs": "out",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/15-PolySynth",
+"size": 569536
+},
+{
+"id": "ps-maxi-replicant",
+"title": "Maximilian: Replicant",
+"desc": "Blade Runner-ish pad sound.",
+"cat": "synth",
+"needs": "out",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/16-Replicant",
+"size": 571904
+},
+{
+"id": "ps-maxi-drummachine",
+"title": "Maximilian: Drum machine",
+"desc": "Kick + snare pattern from samples.",
+"cat": "synth",
+"needs": "out",
+"by": "pschatzmann",
+"link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/18-DrumMachine",
+"size": 697408
+}
+]

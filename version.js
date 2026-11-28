@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.47.5";
+const APP_VERSION = "2.48.0";
 const CHANGELOG = [
+  {
+    version: "2.48.0",
+    date: "2026-11-28",
+    at: "2026-11-28T21:45:00Z",
+    title: "ESP32-S3 Audio Lab button",
+    changes: [
+      "🔊 New Audio Lab button: flash 46 audio firmwares straight from Chrome or Edge onto an ESP32-S3 with a MAX98357A (+ optional INMP441 mic)",
+      "37 pschatzmann arduino-audio-tools examples plus WolfTronix ATC radio, baby monitor, walkie-talkie, alarm siren, Morse keyer and test tools",
+      "Type your WiFi once: it is written into each firmware in your browser before flashing. Built-in serial monitor with quick keys"
+    ]
+  },
   {
     version: "2.47.5",
     date: "2026-11-24",
