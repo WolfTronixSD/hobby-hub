@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.49.0";
+const APP_VERSION = "2.49.1";
 const CHANGELOG = [
+  {
+    version: "2.49.1",
+    date: "2026-11-28",
+    at: "2026-11-29T00:30:00Z",
+    title: "Audio Lab: serial output on both USB ports",
+    changes: [
+      "🔌 Audio Lab now detects whether the board is on its native USB port or its COM/UART port and flashes the matching firmware, so messages show in the serial monitor on either port",
+      "Hid the empty spectrum box unless the Spectrum analyzer is running; noted that the boot-time core_dump checksum line is harmless"
+    ]
+  },
   {
     version: "2.49.0",
     date: "2026-11-28",

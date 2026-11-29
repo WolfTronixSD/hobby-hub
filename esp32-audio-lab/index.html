@@ -97,6 +97,7 @@ footer{color:var(--mute);font-size:14px}
 #noserial{background:var(--red);color:#fff;padding:10px 14px;border-radius:6px;margin-top:12px}
 @media(max-width:900px){.console,.ref{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.two{grid-template-columns:1fr}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mute)}.stack td:empty{display:none}}
+[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){#bar{transition:none}}
 html{scroll-padding-top:20px;scroll-behavior:smooth}
 </style>
@@ -199,7 +200,7 @@ html{scroll-padding-top:20px;scroll-behavior:smooth}
 
 <section class="band" id="monitor" style="background:var(--panel)"><div class="wrap">
   <h2>Serial monitor</h2>
-  <p class="sub">115200 baud. Use the board's native <b>USB</b> port to see output (the builds print over USB CDC). Flashing works on either port.</p>
+  <p class="sub">115200 baud. Works on either USB port: the flasher detects whether you are on the native USB or the COM/UART port and flashes the matching version, so the messages show up here. The red <code>core_dump ... checksum</code> line at boot is harmless.</p>
   <div class="btns"><button id="btnMon" type="button">Serial monitor</button><button id="btnReset" type="button">Reset board</button><button id="btnClear" type="button">Clear</button></div>
   <div class="monbar" aria-label="Quick keys"><button data-key="+">Vol +</button><button data-key="-">Vol −</button><button data-key="n">Next</button><button data-key="p">Prev</button><button data-key="l">List</button><button data-key="t">Test alarm</button><button data-key="s">Stop</button><button data-key="g">Mic gain +</button><button data-key="G">Mic gain −</button><button data-key="w">WiFi setup</button><button data-key="m">Mode</button></div>
   <canvas id="spec" hidden style="width:100%;height:180px;display:block;margin-top:10px;background:var(--deep);border-radius:6px" aria-label="Live spectrum from the Spectrum analyzer firmware"></canvas>

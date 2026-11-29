@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.49.1 (2026-11-28): Audio Lab UART builds
+
+- esp32-audio-lab: every firmware now also built with USB CDC on boot disabled (`fw/uart/`). The flasher picks `fw/` when the Web Serial port is Espressif native USB (VID 0x303A), else `fw/uart/` (CH340/CP210x/CH343 COM port), so `Serial` output reaches the monitor. Spectrum canvas honours `hidden`.
+
 ## 2.49.0 (2026-11-28): Audio Lab more firmwares
 
 - esp32-audio-lab: 64 firmwares. New WolfTronix `wt_sounds.h` sound engine (19 synthesized sounds incl. German signals) used by Alarm & Siren v2 and the new Wolf Wecker (NTP alarm clock). New Spectrum analyzer (FFT "S:" lines drawn as bars on a canvas in the monitor, WS2812 via RMT on GPIO 5). Added 5 ESP32-audioI2S, 5 ESP8266Audio, 5 Mozzi (I2S DAC mode) and an ESP_SR voice-command firmware with its own 16 MB partition table + srmodels.bin at 0xC10000 (`fw/boot-sr16/`).
