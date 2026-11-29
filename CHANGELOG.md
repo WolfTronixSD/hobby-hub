@@ -2,6 +2,11 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.0 (2026-11-29): Superlearning Alpha
+
+- New superlearn/ app (v1.0.0, plain static files with its own service worker and manifest): relax view with breathing patterns, a beat that glides from 15 Hz to the target wave and voice guidance; sound carpet mixer (binaural/isochronic beats, noise and nature soundscapes using the Skat am Strand / Dit Dah Dojo noise recipes, generated 60 BPM baroque pad, ducking, sleep timer); listen view (own audio files kept in IndexedDB, ../news.json read aloud, random Wikipedia, live radio links); flashcards with SM-2 style scheduling, learn/quiz/type/concert/blitz modes; memory game; deck loaders for Open Trivia DB, REST Countries, Wikipedia, FrequencyWords + MyMemory, CSV/TSV/JSON links and files; XP, levels, streaks, badges, confetti, DE/EN, four themes.
+- apps.js: new Superlearning button; sw.js leaves /superlearn/ to the network.
+
 ## 2.50.1 (2026-11-28): Doppelkopf multiplayer
 
 - doko/index.html v1.1.0: host-authoritative multiplayer over the same public MQTT brokers as Skat (topic dokostrand/v1/<room>, host listens on all brokers, persistent client ids). Seats 1–3 can be guests (seat map in localStorage, rejoin after reload), rAsk for reservations and card play with re-send and AI fallback after 90 s away, rotated per-guest snapshots and events (deal, play, collect, bubbles, voices, results, score sheet), guest announcements validated by the host, lobby with list length and "Los geht's" (solo sheet kept aside and restored on "End multiplayer"), guest menu with theme/sound/quick chat/leave. Guest figures (man/woman) get per-seat colours; avatar SVG ids are made unique per seat. An unfinished game keeps its number after a reload.

@@ -1,6 +1,18 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.50.1";
+const APP_VERSION = "2.51.0";
 const CHANGELOG = [
+  {
+    version: "2.51.0",
+    date: "2026-11-29",
+    at: "2026-11-29T10:00:00Z",
+    title: "New: Superlearning Alpha",
+    changes: [
+      "🧠 New app Superlearning Alpha: relax into alpha with a breathing orb, binaural or isochronic beats and ocean, beach, rain, fire, forest or space sounds, then learn",
+      "🃏 Flashcards with spaced repetition (wrong cards come back three cards later), quiz with combos, typing, 60-second blitz and a Lozanov concert read over 60 BPM baroque music",
+      "🧩 Memory game for one or two players, decks from Open Trivia DB, REST Countries, Wikipedia and word lists with translation, or your own lists",
+      "🎧 Plays your own audio files and reads the hub news aloud over the beats, with a selectable voice and funny voice modes; German and English"
+    ]
+  },
   {
     version: "2.50.1",
     date: "2026-11-28",
