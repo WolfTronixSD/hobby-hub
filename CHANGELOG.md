@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.50.1 (2026-11-28): Doppelkopf multiplayer
+
+- doko/index.html v1.1.0: host-authoritative multiplayer over the same public MQTT brokers as Skat (topic dokostrand/v1/<room>, host listens on all brokers, persistent client ids). Seats 1–3 can be guests (seat map in localStorage, rejoin after reload), rAsk for reservations and card play with re-send and AI fallback after 90 s away, rotated per-guest snapshots and events (deal, play, collect, bubbles, voices, results, score sheet), guest announcements validated by the host, lobby with list length and "Los geht's" (solo sheet kept aside and restored on "End multiplayer"), guest menu with theme/sound/quick chat/leave. Guest figures (man/woman) get per-seat colours; avatar SVG ids are made unique per seat. An unfinished game keeps its number after a reload.
+
 ## 2.50.0 (2026-11-28): Doppelkopf am Strand
 
 - New doko/ app (index.html v1.0.0, single file built from Skat am Strand's art, sound and voice modules plus a new 4-player engine): DDV tournament rules (26 trumps, first of two equal cards wins, optional second-Dulle rule), reservations (wedding with clarification trick, silent wedding, queens/jacks/aces and suit solos), Re/Kontra and No 90/60/30/Schwarz with card-count deadlines and replies, DDV scoring including against-announcement points, "against the old ones" and extras (Doppelkopf, fox, Charlie; none in solos), heuristic AI on three levels, score sheet, tricks review, rules, share panel with QR code, DE/EN.

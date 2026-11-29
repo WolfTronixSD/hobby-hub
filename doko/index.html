@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Doppelkopf">
 <meta name="theme-color" content="#3aa6d8">
 <title>Doppelkopf am Strand</title>
-<meta name="version" content="1.0.0">
+<meta name="version" content="1.1.0">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -365,6 +365,9 @@ table.dlist tr.lost td{opacity:.85}
 .portrait #title{height:auto!important}
 
 .pb .mg{margin-left:.25em}.dl{display:inline-block;font:700 10px/1.5 system-ui;background:rgba(255,255,255,.85);color:#333;border-radius:6px;padding:0 4px;vertical-align:.25em;margin-left:.3em}
+
+.mpseats{margin:8px 0}.mpseat{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:5px 8px;border-radius:10px;background:rgba(0,0,0,.05);margin:4px 0}.mpseat span{min-width:84px}.mpseat b{flex:1}
+#mpBan{position:absolute;left:50%;top:calc(var(--sat) + 44%);transform:translateX(-50%);z-index:80;background:rgba(160,40,20,.88);color:#fff;padding:6px 14px;border-radius:14px;font:600 14px system-ui;text-align:center;max-width:86vw}
 </style>
 </head>
 <body>
@@ -407,8 +410,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.0.0';
+const DOKO_VERSION='1.1.0';
 const DOKO_CHANGES=[
+ ['1.1.0','2026-11-28','👥 Mehrspieler: Lade bis zu 3 Freunde per Link oder WhatsApp an deinen Tisch ein – freie Plätze spielen Andy, Kalle und Melli. Jeder sieht den Tisch aus seiner Sicht, Gäste können Re/Kontra und Absagen machen, Neuladen und kurze Funklöcher übersteht die Runde; der Gastgeber kann die KI für einen Platz übernehmen lassen'],
  ['1.0.0','2026-11-28','🎉 Doppelkopf am Strand: Regeln nach DDV mit Hochzeit, Soli (Damen, Buben, Fleischlos, Farbsoli), Re/Kontra und Absagen bis Schwarz, Fuchs, Doppelkopf und Karlchen · Andy, Melli und neu Kalle mit KI-Stimmen · Spielliste, Tipps, Teilen']];
 const T=(de,en)=>EN?en:de;
 const NSEAT=4,SEATS=[0,1,2,3];
@@ -428,7 +432,8 @@ if(!P.cfg.lang)P.cfg.lang=(navigator.language||'de').toLowerCase().startsWith('d
 const EN=P.cfg.lang==='en';
 P.cfg=Object.assign({listLen:0,theme:'beach',level:1,sfx:true,amb:true,voice:true,music:true,hdVoice:true,fast:false,dulle2:false,soloLead:true,dialect:'mix',four:false,coachLive:false},P.cfg||{});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
-const NM=i=>P.names[i]||['Du','Andy','Kalle','Melli'][i];
+const NM=i=>{if(typeof NET!=='undefined'){if(NET.role==='guest'&&NET.vnames)return NET.vnames[i]||'';if(NET.role==='host'&&NET.conns[i]&&NET.names[i])return (NET.conns[i].away?'💤 ':'')+NET.names[i]}return P.names[i]||['Du','Andy','Kalle','Melli'][i]};
+function bc(html,ms){toast(html,ms);if(typeof mpEv==='function')mpEv('toast',{html,ms})}
 
 /* ---------- game state ---------- */
 let S={hands:[[],[],[],[]],trick:[],phase:'idle',sel:new Set(),dealer:P.dealer,won:[[],[],[],[]],tricks:[0,0,0,0]};
@@ -498,7 +503,7 @@ function announce(seat,lvl){const party=partyOf(seat);if(!canAnnounce(seat,lvl))
  for(let l=S.ann[party]+1;l<=lvl;l++){}S.ann[party]=lvl;S.annBy[party]=S.annBy[party]||seat;reveal(seat,party);
  const lbl=annLabel(party,lvl);bubble(seat,lbl+'!',1800);if(seat)say(seat,lvl===0?lbl+'!':({1:T('Keine neunzig!','No ninety!'),2:T('Keine sechzig!','No sixty!'),3:T('Keine dreißig!','No thirty!'),4:'Schwarz!'})[lvl]);
  if(seat)emote(seat,'wow');sndPling&&sndPling();if(seat===0)toast(T('Du sagst ','You call ')+'<b>'+lbl+'</b>',1300);
- updateInfo();updatePlates();renderAnnBtn();return true}
+ updateInfo();updatePlates();renderAnnBtn();mpSync();return true}
 
 /* ---------- AI: Handbewertung ---------- */
 function handInfo(h,g){g=g||NORMAL;const tr=h.filter(c=>isTrump(c,g));const hi=tr.filter(c=>tpow(c,g)>=91).length;const dul=h.filter(isDulle).length;
@@ -613,18 +618,20 @@ function shakeCard(id){const el=handEls.get(id);if(!el)return;el.classList.remov
 /* ---------- flow ---------- */
 async function dealNew(){S.dealer=P.dealer;const d=shuffle(DECK.slice());S.hands=SEATS.map(i=>d.slice(i*12,i*12+12));S.trick=[];S.played=[];S.won=[[],[],[],[]];S.tricks=[0,0,0,0];S.trickNo=0;
  S.game=null;S.ann={re:-1,ko:-1};S.annBy={};S.specials=[];S.clarify=-1;S.phase='deal';S.result=null;S.sel=new Set();S.legalSet=null;S.hintId=null;S.lastTrick=null;S.trickLog=[];
- S.hands[0]=sortHand(S.hands[0],NORMAL);clearTable();updatePlates();updateInfo();await dealAnim()}
+ S.hands[0]=sortHand(S.hands[0],NORMAL);clearTable();updatePlates();updateInfo();mpEv('deal',{});mpSync();await dealAnim()}
+function sanRes(seat,r){if(!r||typeof r!=='object')return null;if(r.kind==='hochzeit')return S.hands[seat].filter(isAlte).length===2?{kind:'hochzeit'}:null;
+ if(r.kind==='solo'&&r.g&&['D','B','F',0,1,2,3].includes(r.g.solo))return{kind:'solo',g:{type:'solo',solo:r.g.solo}};return null}
 async function reservations(){S.phase='vorbehalt';const vh=(S.dealer+1)%4;const res=[];
  for(let k=0;k<4;k++){const seat=(vh+k)%4;setTurn(seat);let r=null;
-  if(seat===0&&!AUTO){r=await humanReservation()}else{await think(.7);r=aiReservation(seat)}
+  mpSync();if(seat===0&&!AUTO){r=await humanReservation()}else if(isRem(seat)){r=sanRes(seat,await rAsk(seat,'res',{},()=>aiReservation(seat)))}else{await think(.7);r=aiReservation(seat)}
   res.push({seat,r});if(seat){bubble(seat,r?T('Vorbehalt!','Reservation!'):T('Gesund','Healthy'),1300);say(seat,r?T('Vorbehalt!','Reservation!'):T('Gesund.','Healthy.'))}}
- setTurn(-1);
+ setTurn(-1);mpSync();
  const solo=res.find(x=>x.r&&x.r.kind==='solo');const hz=res.find(x=>x.r&&x.r.kind==='hochzeit');
  if(solo){const g=Object.assign({},solo.r.g);S.game=g;S.re=new Set([solo.seat]);S.reCount=1;S.soloist=solo.seat;
-  await sleep(500);if(solo.seat){bubble(solo.seat,gameName(g)+'!',2200);say(solo.seat,gameName(g)+'!')}toast(`<b>${NM(solo.seat)}</b> ${T('spielt','plays')} <b>${gameName(g)}</b>`,2200);await think(1.6);return}
+  await sleep(500);if(solo.seat){bubble(solo.seat,gameName(g)+'!',2200);say(solo.seat,gameName(g)+'!')}bc(`<b>${NM(solo.seat)}</b> ${T('spielt','plays')} <b>${gameName(g)}</b>`,2200);await think(1.6);return}
  const alt=SEATS.filter(x=>S.hands[x].some(isAlte));
  if(hz){S.game={type:'hochzeit'};S.re=new Set([hz.seat]);S.reCount=2;S.soloist=hz.seat;if(hz.seat){bubble(hz.seat,T('Hochzeit!','Wedding!'),2200);say(hz.seat,T('Hochzeit!','Wedding!'))}
-  toast(`💍 <b>${NM(hz.seat)}</b> ${T('hat eine Hochzeit – wer zuerst einen Stich macht, wird Partner','has a wedding – the first other player to win a trick becomes the partner')}`,3200);await think(2);return}
+  bc(`💍 <b>${NM(hz.seat)}</b> ${T('hat eine Hochzeit – wer zuerst einen Stich macht, wird Partner','has a wedding – the first other player to win a trick becomes the partner')}`,3200);await think(2);return}
  if(alt.length===1){S.game={type:'normal',silent:true};S.re=new Set(alt);S.reCount=2;S.soloist=alt[0];return}
  S.game={type:'normal'};S.re=new Set(alt);S.reCount=2}
 function humanReservation(){return new Promise(res=>{const h=S.hands[0];const both=h.filter(isAlte).length===2;
@@ -641,7 +648,7 @@ function humanReservation(){return new Promise(res=>{const h=S.hands[0];const bo
    <div class="row"><button class="pill sm tan" id="rvB">${T('Zurück','Back')}</button></div></div>`);
   ov.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const k=b.dataset.rv;closeOverlay();if(k==='hz')res({kind:'hochzeit'});else res({kind:'solo',g:{type:'solo',solo:/^\d$/.test(k)?+k:k}})});$('#rvB').onclick=step1};
  step1()})}
-async function playGame(){P.gameNo++;save();await dealNew();await reservations();
+async function playGame(){if(!P.unfinished)P.gameNo++;P.unfinished=true;save();await dealNew();await reservations();
  const g=S.game;S.hands=S.hands.map(h=>sortHand(h,g));renderHand();initKnown();
  S.phase='play';const vh=(S.dealer+1)%4;S.leader=(isSoloGame(g)&&g.type==='solo'&&P.cfg.soloLead)?S.soloist:vh;
  updatePlates();updateInfo();renderAnnBtn();
@@ -651,32 +658,33 @@ async function playGame(){P.gameNo++;save();await dealNew();await reservations()
 async function playTrick(){S.trick=[];const g=S.game;
  for(let k=0;k<4;k++){const seat=(S.leader+k)%4;S.turn=seat;setTurn(seat);renderAnnBtn();
   /* KI-Ansagen vor dem Ausspielen */
-  if(seat!==0||AUTO){let tries=0;while(tries++<5&&aiWantsAnnounce(seat)){announce(seat,nextAnn(seat));await think(.8)}}
+  mpSync();if((seat!==0||AUTO)&&!isRem(seat)){let tries=0;while(tries++<5&&aiWantsAnnounce(seat)){announce(seat,nextAnn(seat));await think(.8)}}
   let card;if(seat===0&&!AUTO){S.legalSet=new Set(legalMoves(S.hands[0],S.trick,g).map(c=>c.id));renderHand();if(P.cfg.coachLive)coachTip();card=await waitInput();S.legalSet=null;S.hintId=null}
+  else if(isRem(seat)){const lg=legalMoves(S.hands[seat],S.trick,g);const id=await rAsk(seat,'play',{legal:lg.map(c=>c.id)},()=>aiPlay(seat).id);card=lg.find(c=>c.id===id)||aiPlay(seat)}
   else{await think(S.trick.length?1:1.15);card=aiPlay(seat)}
   S.hands[seat]=S.hands[seat].filter(c=>c.id!==card.id);S.trick.push({seat,card});S.played.push(card);
   if(isAlte(card)&&g.type==='normal')revealByAlte(seat);
-  animatePlay(seat,card);renderAnnBtn();await sleep(P.cfg.fast?180:300)}
+  animatePlay(seat,card);mpEv('play',{seat,id:card.id});renderAnnBtn();await sleep(P.cfg.fast?180:300)}
  S.turn=-1;setTurn(-1);const last=S.trickNo===11;const wi=trickWinnerIdx(S.trick,g,last);const w=S.trick[wi].seat;const pts=cardPts(S.trick.map(x=>x.card));
  /* Hochzeit klären */
- if(g.type==='hochzeit'&&!g.alone&&S.clarify<0){if(w!==S.soloist){S.re.add(w);S.clarify=S.trickNo;SEATS.forEach(x=>reveal(x,partyOf(x)));toast(`💍 <b>${NM(w)}</b> ${T('heiratet','marries')} <b>${NM(S.soloist)}</b>!`,2200);if(w)say(w,T('Ich bin der Partner!','I\'m your partner!'))}
-  else if(S.trickNo===2){g.alone=true;S.reCount=1;SEATS.forEach(x=>reveal(x,partyOf(x)));toast(T('💍 Keiner hat geheiratet – ','💍 Nobody married – ')+NM(S.soloist)+T(' spielt allein (Solo)',' plays alone (solo)'),2400)}}
+ if(g.type==='hochzeit'&&!g.alone&&S.clarify<0){if(w!==S.soloist){S.re.add(w);S.clarify=S.trickNo;SEATS.forEach(x=>reveal(x,partyOf(x)));bc(`💍 <b>${NM(w)}</b> ${T('heiratet','marries')} <b>${NM(S.soloist)}</b>!`,2200);if(w)say(w,T('Ich bin der Partner!','I\'m your partner!'))}
+  else if(S.trickNo===2){g.alone=true;S.reCount=1;SEATS.forEach(x=>reveal(x,partyOf(x)));bc(T('💍 Keiner hat geheiratet – ','💍 Nobody married – ')+NM(S.soloist)+T(' spielt allein (Solo)',' plays alone (solo)'),2400)}}
  const sp=[];if(!isOpenSolo(g)&&!g.silent){const wp=partyOf(w);if(pts>=40)sp.push(['💥','Doppelkopf!','Doppelkopf!']);
   S.trick.forEach(x=>{if(isFuchs(x.card)&&partyOf(x.seat)!==wp&&!(g.type==='hochzeit'&&S.clarify<0))sp.push(['🦊',T('Fuchs gefangen!','Fox caught!'),T('Fuchs gefangen!','Fox caught!')])});
   if(last&&isKarl(S.trick[wi].card))sp.push(['🃏','Karlchen!',T('Karlchen!','Charlie!')])}
  S.won[w].push(...S.trick.map(x=>x.card));S.tricks[w]++;S.lastTrick={trick:S.trick.slice(),w};S.trickLog.push({trick:S.trick.slice(),w,leader:S.leader});
  await sleep(P.cfg.fast?420:780);
- if(!TURBO)sp.forEach(([ic,tx,sy],i)=>setTimeout(()=>{toast(ic+' '+tx,1500);if(w)say(w,sy)},i*700));
- if(w){if(pts>=20)quip(w,'winT',.45)}
- await collectTrick(w);S.trickNo++;S.leader=w;S.trick=[];updateInfo();renderPile();renderAnnBtn()}
+ if(!TURBO)sp.forEach(([ic,tx,sy],i)=>setTimeout(()=>{bc(ic+' '+tx,1500);if(w)say(w,sy)},i*700));
+ if(w&&!isHuman(w)){if(pts>=20)quip(w,'winT',.45)}
+ mpEv('collect',{w});await collectTrick(w);S.trickNo++;S.leader=w;S.trick=[];updateInfo();renderPile();renderAnnBtn();mpSync()}
 function revealByAlte(seat){reveal(seat,'re')}
-async function finish(){S.phase='done';renderAnnBtn();updateInfo();setTurn(-1);const r=settle();S.result=r;
+async function finish(){S.phase='done';P.unfinished=false;renderAnnBtn();updateInfo();setTurn(-1);const r=settle();S.result=r;
  SEATS.forEach(i=>P.scores[i]+=r.delta[i]);P.dealer=(P.dealer+1)%4;
  const g=S.game;P.history.push({no:P.gameNo,g:Object.assign({},g),soloist:S.soloist,re:r.re,eyes:r.E,win:r.win,total:r.total,delta:r.delta,totals:P.scores.slice(),lines:r.lines,xl:r.xl.map(x=>x.t),A:r.A,date:Date.now()});
  const st=P.stats;st.games++;if(r.delta[0]>0)st.won++;if(isSoloGame(g)&&S.soloist===0){st.solos++;if(r.delta[0]>0)st.soloWon++}st.best=Math.max(st.best||0,r.delta[0]);
- save();updatePlates(true);
+ save();updatePlates(true);mpEv('res',st=>mpRotResult(r,st));mpHistAll();mpSync();
  const meWin=r.delta[0]>0;SEATS.slice(1).forEach(x=>{const wn=r.delta[x]>0;emote(x,wn?'happy':'sad');});
- setTimeout(()=>{const ws=SEATS.filter(x=>x&&r.delta[x]>0);const ls=SEATS.filter(x=>x&&r.delta[x]<0);if(ws.length)quip(pick(ws),'won',.9);else if(ls.length)quip(pick(ls),'lost',.9)},500);
+ setTimeout(()=>{const ws=SEATS.filter(x=>x&&!isHuman(x)&&r.delta[x]>0);const ls=SEATS.filter(x=>x&&!isHuman(x)&&r.delta[x]<0);if(ws.length)quip(pick(ws),'won',.9);else if(ls.length)quip(pick(ls),'lost',.9)},500);
  if(meWin){sndWin&&sndWin();if(r.delta[0]>=3)confetti()}else if(r.delta[0]<0)sndLose&&sndLose();
  await showResult(r)}
 
@@ -873,8 +881,8 @@ ${t==='vegas'?'<path d="M86 95 Q94 88 103 95 M117 95 Q126 88 134 95" stroke="#7a
 const SKINS=[['Hell','#ffdcbc','#e3a077','#dc9a70','#e8ae86'],['Mittel','#f3c49a','#cf8d5c','#c4855a','#d9996c'],['Gebräunt','#d6a072','#9c6438','#93603a','#b07a4e'],['Dunkel','#9a6646','#5c3520','#5a3420','#7a4a2e']];
 const HAIRS=[['Weiß','#ffffff','#d7dbe0','#c4cad1'],['Grau','#c3c8ce','#8e949b','#7a8087'],['Blond','#ffe48f','#d69a35','#c48a2c'],['Braun','#9a6a3e','#5e3a1e','#4a2c14'],['Schwarz','#4a3c34','#1c1612','#111111'],['Rot','#f0904a','#b8602a','#8a4418'],['Pink','#ffb3d9','#e0559a','#c03a7a'],['Blau','#9fd8ff','#3a7ad1','#2a5aa0']];
 const SHIRTS=[['Lila','#9a52cc','#5c2a86'],['Blau','#4f8de8','#1f4e9e'],['Grün','#4cc46a','#1f7a3a'],['Rot','#ef5350','#a81c1c'],['Türkis','#3cc8c0','#16807a'],['Orange','#ffa040','#d0601a'],['Pink','#ff74b8','#d23a86'],['Schwarz','#4a4a55','#15151c']];
-const LOOK0={1:{base:1,skin:0,hair:0,shirt:0,beard:true,glasses:true,voice:'m'},2:{base:1,skin:1,hair:3,shirt:1,beard:false,glasses:false,voice:'m',vk:'k'},3:{base:2,skin:0,hair:2,shirt:6,freckles:true,glasses:true,voice:'f'}};
-const artOf=k=>(LOOK0[k]||{}).base||k;
+const LOOK0={1:{base:1,skin:0,hair:0,shirt:0,beard:true,glasses:true,voice:'m',dia:'bayrisch'},2:{base:1,skin:1,hair:3,shirt:1,beard:false,glasses:false,voice:'m',vk:'k',dia:'koelsch'},3:{base:2,skin:0,hair:2,shirt:6,freckles:true,glasses:true,voice:'f',dia:'badisch'}};
+const artOf=k=>(look(k)||{}).base||k;
 const look=k=>{const o=Object.assign({},LOOK0[k],(P.cfg.look||{})[k]||{});if(typeof NET!=='undefined'&&NET.lookOv&&NET.lookOv[k])Object.assign(o,NET.lookOv[k]);if(typeof NET!=='undefined'&&((NET.phOverride&&NET.phOverride[k])||(NET.role&&!(NET.phOverride&&k in NET.phOverride)&&NET.photo&&NET.photo[k]))){o.phMode='bunt';o.phZ=1;o.phX=0;o.phY=0}return o};
 function recolor(svg,pairs){for(const[a,b]of pairs)if(a!==b)svg=svg.split(a).join(b);return svg}
 function specsSvg(k,t){const e=k===1?[[93,96],[127,96]]:[[94,101],[126,101]],r=k===1?11.5:12.5;const st={beach:['#1b2330','rgba(30,40,60,.55)',2.6],west:['#b8862b','rgba(255,240,200,.18)',1.8],space:['#39e0ff','rgba(57,224,255,.25)',2.2],vegas:['#e8b923','rgba(160,60,200,.35)',2.6]}[t]||['#222','rgba(255,255,255,.15)',2.2];
@@ -960,7 +968,7 @@ const DRINKS={beach:[DRINK1,DRINK2],
  vegas:[`<svg viewBox="0 0 90 120"><ellipse cx="45" cy="114" rx="30" ry="5" fill="rgba(0,0,0,.3)"/><path d="M14 22 L76 22 L45 62Z" fill="rgba(230,250,255,.35)" stroke="#fff" stroke-width="2.5"/><path d="M22 32 L68 32 L45 60Z" fill="#e8f0d0" opacity=".7"/><path d="M45 62 V106 M28 108 H62" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><path d="M58 14 L36 46" stroke="#8b5a2b" stroke-width="2"/><circle cx="40" cy="40" r="6" fill="#6b8e23" stroke="#4a6418" stroke-width="1.5"/><circle cx="40" cy="40" r="2" fill="#d4121c"/></svg>`,
   `<svg viewBox="0 0 90 120"><ellipse cx="45" cy="114" rx="34" ry="5" fill="rgba(0,0,0,.3)"/>${[0,1,2,3,4,5].map(i=>`<g transform="translate(0 ${-i*9})"><ellipse cx="45" cy="104" rx="30" ry="9" fill="${['#d4121c','#1b1b1b','#1f4e9e','#d4121c','#1b1b1b','#2e8b3e'][i]}"/><path d="M15 104 v-5 a30 9 0 0 0 60 0 v5" fill="${['#a00d15','#000','#163a77','#a00d15','#000','#1f6b2c'][i]}"/><ellipse cx="45" cy="99" rx="30" ry="9" fill="${['#d4121c','#1b1b1b','#1f4e9e','#d4121c','#1b1b1b','#2e8b3e'][i]}" stroke="#fff" stroke-width="2.5" stroke-dasharray="6 7"/></g>`).join('')}<ellipse cx="45" cy="54" rx="14" ry="4" fill="none" stroke="#f2c94c" stroke-width="1.5"/></svg>`]};
 function applyTheme(first){const t=curTheme();THEMES.forEach(([k])=>document.body.classList.toggle('t-'+k,k===t));
- $('#scene').innerHTML=SCENES[t]();[1,2,3].forEach(k=>{let s=avatarSvg(k,t);if(k===2)s=s.replace(/id="([^"]+)"/g,'id="$1_k2"').replace(/url\(#([^)]+)\)/g,'url(#$1_k2)').replace(/href="#([^"]+)"/g,'href="#$1_k2"');$('#av'+k).innerHTML=s});$('#drink1').innerHTML=DRINKS[t][0];$('#drink2').innerHTML=DRINKS[t][1];
+ $('#scene').innerHTML=SCENES[t]();[1,2,3].forEach(k=>{let s=avatarSvg(k,t);s=s.replace(/id="([^"]+)"/g,'id="$1_k'+k+'"').replace(/url\(#([^)]+)\)/g,'url(#$1_k'+k+')').replace(/href="#([^"]+)"/g,'href="#$1_k'+k+'"');$('#av'+k).innerHTML=s});$('#drink1').innerHTML=DRINKS[t][0];$('#drink2').innerHTML=DRINKS[t][1];
  const mc=document.querySelector('meta[name=theme-color]');if(mc)mc.content={beach:'#3aa6d8',west:'#c8573c',space:'#0c0824',vegas:'#3d1660'}[t];
  if(typeof applyFont==='function')applyFont();
  if(!first){if(MUS){stopMusic();setTimeout(startMusic,600)}if(amb){stopAmbient();setTimeout(startAmbient,300)}setTimeout(()=>quip(1,'greet',1),500);setTimeout(()=>quip(3,'greet',1),2300)}}
@@ -1146,7 +1154,7 @@ const DIA={
   won:['Gwunna! Des gibt a Mass!','Jo mei, wia im Bilderbuach!','Basst scho, gwunna!'],lost:['Verlorn. Jetzt brauch i a Weißbier.','Des war a Schmarrn.','Mei, so is des Lebn.'],
   beat:['Mia zwoa san unschlagbar!','Schee wars!'],big:['Do bin i no dabei!','Freilich!'],greet:['Servus beinand! Jetzt werd Skat gspuit!','Griaß di! Pack mas!'],
   kontra:['Kontra, Spezl!','Kontra! Des glaubst doch selba ned!'],re:['Re! Do schaugst!','Re, freilich!']}};
-function diaOf(seat){const c=P.cfg.dialect;return c==='mix'?(seat===3?'badisch':seat===1?'bayrisch':seat===2?'koelsch':null):c}
+function diaOf(seat){const c=P.cfg.dialect;return c==='mix'?(look(seat).dia||null):c}
 const dia=seat=>EN?DIA.en:(DIA[diaOf(seat)]||null);
 
 function dnum(seat,n){const d=diaOf(seat);if(d!=='bayrisch'&&d!=='badisch')return null;const by=d==='bayrisch';
@@ -1247,6 +1255,192 @@ function startScape(k){const a=ac();if(!a)return;const sc=SCAPE[k],bus=ambBus(a)
  setTimeout(fire,1800);
  amb={stop(){clearInterval(ti);clearInterval(tk);try{fade.gain.setTargetAtTime(.0001,a.currentTime,.3)}catch(e){}setTimeout(()=>{nodes.forEach(n=>{try{n.stop()}catch(e){}});try{fade.disconnect()}catch(e){}},1200)}}}
 
+/* ==========================================================================
+   Mehrspieler (Gastgeber rechnet alles, Gäste zeigen nur an) – MQTT wie bei Skat
+   ========================================================================== */
+var NET={role:null,conns:{},names:{},lookOv:{},pending:{},seq:0};
+const JOIN=params.get('join');
+const isRem=seat=>NET.role==='host'&&seat>0&&!!NET.conns[seat];
+const isHuman=seat=>seat===0||isRem(seat);
+const MQ_BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const mqUrls=()=>window.MP_MQ_URLS||MQ_BROKERS;
+const mqT=x=>'dokostrand/v1/'+NET.room+'/'+x;
+const GUEST_FIG={1:{base:1,skin:1,hair:4,shirt:3,beard:false,glasses:false,voice:'m',vk:'k',dia:null},2:{base:2,skin:1,hair:3,shirt:4,freckles:false,glasses:false,voice:'f',dia:null}};
+function figLook(f,seat){const o=Object.assign({},GUEST_FIG[f===2?2:1]);o.hair=[4,5,1,3][seat]??4;o.shirt=[2,3,5,7][seat]??3;if(f===2)o.hair=[3,5,4,7][seat]??3;return o}
+function myFig(){try{return +(localStorage.getItem('dokoMpFig')||localStorage.getItem('skatMpFig')||1)===2?2:1}catch(e){return 1}}
+function mpLoadLib(){return window.mqtt?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';sc.onload=res;sc.onerror=()=>rej({type:'script'});document.head.appendChild(sc)})}
+function mqConnect(url,cid){return new Promise((res,rej)=>{let c;try{c=mqtt.connect(url,{clientId:cid||('ds_'+Math.random().toString(36).slice(2,12)),clean:!cid,connectTimeout:8000,reconnectPeriod:2500,keepalive:20,protocolVersion:4})}catch(e){return rej({type:'broker'})}
+ const t=setTimeout(()=>{try{c.end(true)}catch(e){}rej({type:'broker-timeout'})},9000);c.once('connect',()=>{clearTimeout(t);res(c)});c.on('error',()=>{})})}
+async function mqConnectAny(pref,cid){const urls=mqUrls();const order=[...new Set([pref,0,1,2].filter(i=>i!=null&&i<urls.length))];let last;for(const i of order){try{return{c:await mqConnect(urls[i],cid),i}}catch(e){last=e}}throw last||{type:'broker'}}
+function mqSend(topic,m,cli){cli=cli||NET.mq;if(!cli)return;NET.n=(NET.n||0)+1;try{cli.publish(topic,JSON.stringify(Object.assign({f:NET.me,n:NET.n,e:NET.epoch||0},m)),{qos:1})}catch(e){}}
+function mqFresh(m){if(!m||typeof m!=='object'||!m.f)return false;NET.ep=NET.ep||{};const src=m.g||'host';if((m.e||0)<(NET.ep[src]||0))return false;const newer=NET.ep[src]&&(m.e||0)>NET.ep[src];NET.ep[src]=Math.max(NET.ep[src]||0,m.e||0);
+ if(newer&&src==='host'&&NET.role==='guest')mpHostRestarted();NET.lastN=NET.lastN||{};if(m.n<=(NET.lastN[m.f]||0))return false;NET.lastN[m.f]=m.n;return true}
+function mpBanner(t){let b=document.getElementById('mpBan');if(!t){if(b)b.remove();return}if(!b){b=document.createElement('div');b.id='mpBan';document.getElementById('stage').appendChild(b)}b.textContent=t}
+function mpLink(){const u=new URL(SHARE_URL);u.search='?join='+encodeURIComponent(NET.room)+'&b='+(NET.bi||0);return u.toString()}
+function mpLocalLink(){const u=new URL(location.href);u.search='?join='+encodeURIComponent(NET.room)+'&b='+(NET.bi||0);u.hash='';return u.toString()}
+
+/* ---------------- Gastgeber ---------------- */
+function mpSaved(){try{const r=JSON.parse(localStorage.getItem('dokoMpRoom')||'null');return r&&Date.now()-r.t<6*3600e3?r:null}catch(e){return null}}
+function mpSave(on){try{if(on)localStorage.setItem('dokoMpRoom',JSON.stringify({id:NET.room,b:NET.bi,t:Date.now()}));else localStorage.removeItem('dokoMpRoom')}catch(e){}}
+function mpSeats(){try{return JSON.parse(localStorage.getItem('dokoMpSeats')||'{}')}catch(e){return{}}}
+function mpSeatsSave(m){try{localStorage.setItem('dokoMpSeats',JSON.stringify(m))}catch(e){}}
+async function mpHost(){if(NET.role==='host'&&NET.mq)return;await mpLoadLib();const sv=mpSaved();const room=(sv&&sv.id)||Math.random().toString(36).slice(2,10);
+ const urls=mqUrls();const rs=await Promise.allSettled(urls.map(u=>mqConnect(u,'dsh_'+room)));const cl=[];rs.forEach((r,i)=>{if(r.status==='fulfilled'){r.value._i=i;cl.push(r.value)}});
+ if(!cl.length)throw (rs[0]&&rs[0].reason)||{type:'broker'};
+ NET.mqs=cl;NET.mq=(sv&&cl.find(c=>c._i===sv.b))||cl[0];NET.bi=NET.mq._i;NET.room=room;NET.me='h'+Math.random().toString(36).slice(2,8);NET.epoch=Date.now();NET.seq=Math.floor(Date.now()/1000)*100;NET.role='host';NET.ok=true;mpSave(true);
+ if(!sv)mpSeatsSave({});NET.lookOv[0]=null;
+ const callBack=()=>{for(const e of Object.values(mpSeats()))if(e.gid&&!NET.conns[e.seat])for(const c of NET.mqs)mqSend(mqT('g/'+e.gid),{t:'who'},c)};setTimeout(callBack,300);
+ const onMsg=(m,cli)=>{const gid=m.g;if(!gid)return;let seat=[1,2,3].find(x=>NET.conns[x]&&NET.conns[x].gid===gid);
+  if(m.t==='hello'){if(!seat){const map=mpSeats();const pref=map[gid]&&map[gid].seat;
+    seat=(pref&&!NET.conns[pref])?pref:[2,1,3].find(x=>!NET.conns[x]&&!Object.values(map).some(e=>e.seat===x&&e.gid!==gid&&Date.now()-e.t<600e3))||[2,1,3].find(x=>!NET.conns[x]);
+    if(!seat){mqSend(mqT('g/'+gid),{t:'full'},cli);return}
+    const cc={gid,seat,seen:Date.now(),via:cli};cc.send=mm=>mqSend(mqT('g/'+gid),mm,cc.via);NET.conns[seat]=cc;map[gid]={seat,gid,name:m.name,t:Date.now()};mpSeatsSave(map)}}
+  else if(!seat){if(m.t!=='bye')mqSend(mqT('g/'+gid),{t:'who'},cli);return}
+  const cc=NET.conns[seat];cc.via=cli;cc.seen=Date.now();if(cc.away){cc.away=false;updatePlates();mpPanelRefresh();toast(`✅ ${NET.names[seat]||T('Gast','Guest')} ${T('ist wieder da','is back')}`,1500)}mpHostRecv(seat,m)};
+ for(const c of cl){const sub=()=>c.subscribe(mqT('h'),{qos:1});sub();
+  c.on('connect',()=>{NET.ok=true;sub();callBack();mpPanelRefresh()});c.on('offline',()=>{NET.ok=NET.mqs.some(x=>x.connected);mpPanelRefresh()});
+  c.on('message',(tp,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}if(mqFresh(m))onMsg(m,c)})}
+ clearInterval(NET.hb);NET.hb=setInterval(()=>{for(const st of [1,2,3]){const cc=NET.conns[st];if(!cc)continue;const aw=Date.now()-cc.seen>15000;
+  if(aw&&!cc.away){cc.away=true;updatePlates();mpPanelRefresh();toast(`💤 ${NET.names[st]||T('Gast','Guest')} ${T('ist kurz weg – wir warten','is away – waiting')}`,2200)}
+  cc.send({t:'ping'});for(const k in NET.pending){const pp=NET.pending[k];if(pp.seat!==st)continue;
+   if(Date.now()-pp.t0>90000&&cc.away){pp.done(pp.fb());continue}
+   if(Date.now()-pp.t>20000){pp.t=Date.now();cc.send({t:'ask',id:+k,kind:pp.kind,data:pp.data})}}}},4000)}
+function mpHostRecv(seat,d){if(!d||typeof d!=='object')return;const cc=NET.conns[seat];
+ if(d.t==='hello'){const nn=String(d.name||'Gast').replace(/[<>&"]/g,'').slice(0,14)||'Gast';const fresh=NET.names[seat]!==nn;NET.names[seat]=nn;
+  NET.lookOv[seat]=figLook(d.fig,seat);applyTheme(true);
+  if(fresh){toast(`👋 ${nn} ${T('spielt jetzt auf dem Platz von','now plays in the seat of')} ${['','Andy','Kalle','Melli'][seat]}`,2600);try{sndPling()}catch(e){}}
+  updatePlates();cc.send({t:'seat',seat,started:!!P.mp,host:P.names[0],hfig:myFig(),len:P.cfg.listLen||0});mpSync(seat);mpSendHist(seat);
+  for(const k in NET.pending){const pp=NET.pending[k];if(pp.seat===seat)cc.send({t:'ask',id:+k,kind:pp.kind,data:pp.data})}mpPanelRefresh();return}
+ if(d.t==='ans'){const pp=NET.pending[d.id];if(pp&&pp.seat===seat)pp.done(d.v);return}
+ if(d.t==='ann'){if(S.phase==='play'&&canAnnounce(seat,d.lvl))announce(seat,d.lvl);else mpSync(seat);return}
+ if(d.t==='bye'){mpDrop(seat,true);return}
+ if(d.t==='chat'){const tx=String(d.txt||'').slice(0,40);bubble(seat,tx,2200);return}}
+function mpDrop(seat,left){const cc=NET.conns[seat];if(!cc)return;delete NET.conns[seat];const n=NET.names[seat];delete NET.names[seat];NET.lookOv[seat]=null;applyTheme(true);
+ const map=mpSeats();for(const g in map)if(map[g].seat===seat)delete map[g];mpSeatsSave(map);
+ for(const k in NET.pending){const pp=NET.pending[k];if(pp.seat===seat)pp.done(pp.fb())}
+ toast(`${n||T('Gast','Guest')} ${left?T('hat den Tisch verlassen','left the table'):T('ist weg','is gone')} – ${['','Andy','Kalle','Melli'][seat]} ${T('spielt wieder','plays again')} 🤖`,2600);updatePlates();mpPanelRefresh()}
+function rAsk(seat,kind,data,fb){return new Promise(res=>{const id=++NET.seq;let fin=false;const done=v=>{if(fin)return;fin=true;delete NET.pending[id];res(v)};
+ NET.pending[id]={seat,kind,data,t:Date.now(),t0:Date.now(),fb,done};const cc=NET.conns[seat];if(!cc){done(fb());return}cc.send({t:'ask',id,kind,data});mpPanelRefresh()})}
+const V_=(g,r)=>(r==null||r<0)?-1:(r-g+4)%4;
+function mpView(g){const V=r=>V_(g,r),R=v=>(v+g)%4,ids=a=>(a||[]).map(c=>c.id);const gm=S.game;const silentHide=gm&&gm.silent&&S.soloist!==g&&S.phase!=='done';
+ const kv={};if(S.known&&S.known[g])SEATS.forEach(x=>{if(S.known[g][x])kv[V(x)]=S.known[g][x]});
+ return{hand:ids(S.hands[g]),counts:SEATS.map(v=>(S.hands[R(v)]||[]).length),trick:(S.trick||[]).map(x=>({seat:V(x.seat),id:x.card.id})),tricks:SEATS.map(v=>(S.tricks||[0,0,0,0])[R(v)]||0),
+  game:gm?(silentHide?{type:'normal'}:gm):null,soloist:silentHide?-1:V(S.soloist),dealer:V(S.dealer),leader:V(S.leader),turn:V(S.turn),trickNo:S.trickNo||0,phase:S.phase,
+  ann:S.ann||{re:-1,ko:-1},annBy:{re:V(S.annBy&&S.annBy.re),ko:V(S.annBy&&S.annBy.ko)},kv,re:S.phase==='done'&&S.re?[...S.re].map(V):null,annNext:S.phase==='play'?nextAnn(g):-1,
+  names:SEATS.map(v=>NM(R(v)).replace(/^💤 /,'')),away:SEATS.map(v=>!!(NET.conns[R(v)]&&NET.conns[R(v)].away)),scores:SEATS.map(v=>P.scores[R(v)]),gameNo:P.gameNo,listLen:P.cfg.listLen||0,
+  looks:SEATS.map(v=>{const r=R(v);if(r===0)return figLook(myFig(),0);if(NET.conns[r])return NET.lookOv[r];return Object.assign({},LOOK0[r])}),
+  played:(S.played||[]).map(c=>c.id),last:S.lastTrick?{w:V(S.lastTrick.w),trick:S.lastTrick.trick.map(x=>({seat:V(x.seat),id:x.card.id}))}:null}}
+function mpSync(only){if(NET.role!=='host')return;for(const st of [1,2,3]){if(only&&st!==only)continue;const cc=NET.conns[st];if(cc)try{cc.send({t:'st',v:mpView(st)})}catch(e){}}}
+function mpEv(kind,data){if(NET.role!=='host')return;for(const st of [1,2,3]){const cc=NET.conns[st];if(!cc)continue;const d=typeof data==='function'?data(st):data;try{cc.send({t:'ev',kind,d})}catch(e){}}}
+function mpRotResult(r,g){const V=x=>V_(g,x);const rot=a=>SEATS.map(v=>a[(v+g)%4]);return{win:r.win,E:r.E,lines:r.lines,xl:r.xl,total:r.total,solo:r.solo,delta:rot(r.delta),re:r.re.map(V),A:r.A,
+ game:S.game,soloist:V(S.soloist),scores:rot(P.scores),tlog:S.trickLog.map(t=>({w:V(t.w),trick:t.trick.map(x=>({seat:V(x.seat),id:x.card.id}))}))}}
+function mpSendHist(st){const cc=NET.conns[st];if(!cc)return;const rot=a=>SEATS.map(v=>a[(v+st)%4]);
+ cc.send({t:'hist',h:P.history.slice(-40).map(e=>({no:e.no,g:e.g,soloist:V_(st,e.soloist),eyes:e.eyes,total:e.total,A:e.A,delta:rot(e.delta),totals:rot(e.totals)}))})}
+function mpHistAll(){for(const st of [1,2,3])mpSendHist(st)}
+
+/* Gastgeber-Panel */
+function openMp(){if(NET.role==='guest')return openGuestMenu();
+ if(NET.role!=='host'){openOverlay(`<div class="panel"><h2>👥 ${T('Mehrspieler','Multiplayer')}</h2><p style="text-align:center">${T('Lade bis zu 3 Freunde an deinen Tisch ein. Freie Plätze spielen Andy, Kalle und Melli.','Invite up to 3 friends to your table. Andy, Kalle and Melli fill the free seats.')}</p>
+  <p class="mh" style="text-align:center">${T('Wie viele Spiele?','How many games?')}</p><div class="row">${[8,12,24,0].map(n=>`<button class="chip${(P.cfg.mpLen??12)===n?' sel':''}" data-ml="${n}">${n||'∞'}</button>`).join('')}</div>
+  <p class="mh" style="text-align:center">${T('Deine Figur','Your figure')}</p><div class="row"><button class="chip${myFig()===1?' sel':''}" data-fg="1">👨 ${T('Mann','Man')}</button><button class="chip${myFig()===2?' sel':''}" data-fg="2">👩 ${T('Frau','Woman')}</button></div>
+  <div class="row"><button class="pill sm" id="mpOpen">${T('Tisch eröffnen','Open a table')}</button><button class="pill sm tan" id="mpX">${T('Zurück','Back')}</button></div></div>`);
+  ov.querySelectorAll('[data-ml]').forEach(b=>b.onclick=()=>{P.cfg.mpLen=+b.dataset.ml;save();openMp()});
+  ov.querySelectorAll('[data-fg]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('dokoMpFig',b.dataset.fg)}catch(e){}openMp()});
+  $('#mpX').onclick=openMenu;$('#mpOpen').onclick=async()=>{$('#mpOpen').disabled=true;$('#mpOpen').textContent=T('Verbinde …','Connecting …');try{await mpHost();openMp()}catch(e){openOverlay(`<div class="panel"><h2>${T('Keine Verbindung','No connection')}</h2><p style="text-align:center">${T('Der Mehrspieler-Server ist nicht erreichbar – Internetverbindung prüfen.','The multiplayer server is unreachable – check your internet connection.')}</p><div class="row"><button class="pill sm" id="mpRe">OK</button></div></div>`);$('#mpRe').onclick=openMenu}};dismissable();return}
+ const link=mpLink(),txt=T('Komm an meinen Doppelkopf-Tisch 🃏🏖️','Join my Doppelkopf table 🃏🏖️'),enc=encodeURIComponent(txt+'\n'+link);
+ const seats=[1,2,3].map(s=>{const cc=NET.conns[s];return`<div class="mpseat"><span>${['','⬅️ Andy','⬆️ Kalle','➡️ Melli'][s]}</span><b>${cc?(cc.away?'💤 ':'📱 ')+(NET.names[s]||''):'🤖 '+T('KI','AI')}</b>${cc?`<button class="chip" data-kick="${s}">🤖 ${T('KI übernimmt','AI takes over')}</button>`:''}</div>`}).join('');
+ openOverlay(`<div class="panel"><h2>👥 ${T('Dein Tisch','Your table')} ${NET.ok?'🟢':'🟠'}</h2>
+  <p style="text-align:center">${T('Schick diesen Link an deine Freunde:','Send this link to your friends:')}</p><div style="text-align:center;font:600 13px system-ui;word-break:break-all;margin:4px 0" id="mpL">${link}</div>
+  <div class="row">${navigator.share?`<button class="pill sm" id="mpShare">📤 ${T('Teilen …','Share …')}</button>`:''}<a class="pill sm" href="https://wa.me/?text=${enc}" target="_blank" rel="noopener" style="text-decoration:none">💬 WhatsApp</a><button class="pill sm tan" id="mpCopy">📋 ${T('Kopieren','Copy')}</button></div>
+  <div class="mpseats">${seats}</div>
+  ${P.mp?`<p class="hd" style="text-align:center">${T('Die Runde läuft – neue Freunde können jederzeit dazukommen.','The round is on – friends can join any time.')}</p><div class="row"><button class="pill sm" id="mpBack">${T('Weiterspielen','Continue')}</button><button class="pill sm tan" id="mpEnd">${T('Mehrspieler beenden','End multiplayer')}</button></div>`
+   :`<p class="hd" style="text-align:center">${T('Wenn alle da sind: starten. Es beginnt eine neue Liste','When everyone is here: start. A new score sheet begins')} (${(P.cfg.mpLen??12)||'∞'} ${T('Spiele','games')}).</p><div class="row"><button class="pill sm" id="mpGo">▶️ ${T('Los geht\'s','Let\'s go')}</button><button class="pill sm tan" id="mpEnd">${T('Abbrechen','Cancel')}</button></div>`}</div>`);
+ const sb=$('#mpShare');if(sb)sb.onclick=()=>navigator.share({title:'Doppelkopf am Strand',text:txt,url:link}).catch(()=>{});
+ $('#mpCopy').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(link):Promise.reject()).then(()=>toast(T('Link kopiert','Link copied'),1200)).catch(()=>toast(link,3000))};
+ ov.querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{const s=+b.dataset.kick;const cc=NET.conns[s];if(cc)cc.send({t:'kicked'});mpDrop(s,false);openMp()});
+ const gb=$('#mpGo');if(gb)gb.onclick=mpStartNow;const bb=$('#mpBack');if(bb)bb.onclick=closeOverlay;$('#mpEnd').onclick=mpStop;dismissable()}
+function mpPanelRefresh(){if(NET.role==='host'&&document.querySelector('#overlay.show .mpseats'))openMp()}
+function mpStartNow(){try{if(!P.mp)localStorage.setItem('doko-solo-bak',JSON.stringify(P))}catch(e){}
+ P.mp=true;P.scores=[0,0,0,0];P.history=[];P.gameNo=0;P.cfg.listLen=P.cfg.mpLen??12;save();for(const st of [1,2,3]){const cc=NET.conns[st];if(cc)cc.send({t:'restart'})}setTimeout(()=>location.reload(),300)}
+function mpStop(){for(const st of [1,2,3]){const cc=NET.conns[st];if(cc)cc.send({t:'end'})}mpSave(false);mpSeatsSave({});
+ if(P.mp){try{const b=JSON.parse(localStorage.getItem('doko-solo-bak')||'null');if(b){b.mp=false;P=b}else{P.mp=false}localStorage.removeItem('doko-solo-bak')}catch(e){P.mp=false}save()}
+ setTimeout(()=>location.reload(),300)}
+
+/* ---------------- Gast ---------------- */
+function mpHostRestarted(){NET.view=null;if(NET.abortAsk){const r=NET.abortAsk;NET.abortAsk=null;r()}if(resolver){resolver=null}S.legalSet=null;closeOverlay();renderHand()}
+async function mpGuest(){document.body.classList.add('mpGuest');try{const gc=JSON.parse(localStorage.getItem('dokoGuestCfg')||'{}');Object.assign(P.cfg,gc)}catch(e){}save=function(){try{localStorage.setItem('dokoGuestCfg',JSON.stringify(P.cfg))}catch(e){}};applyTheme(true);
+ let auto=null;try{auto=sessionStorage.getItem('dokoMpAuto')&&localStorage.getItem('dokoMpName');sessionStorage.removeItem('dokoMpAuto')}catch(e){}
+ const prevName=(()=>{try{return localStorage.getItem('dokoMpName')||localStorage.getItem('skatMpName')||(P.seen?P.names[0]:'')||''}catch(e){return''}})();
+ const name=auto||await new Promise(res=>{openOverlay(`<div class="panel"><h2>🃏 Doppelkopf am Strand</h2><p style="text-align:center">${T('Du wurdest zu einer Runde Doppelkopf eingeladen!','You have been invited to a round of Doppelkopf!')}</p><p class="mh" style="text-align:center">${T('Dein Name','Your name')}</p>
+  <input id="mpName" maxlength="14" value="${prevName.replace(/"/g,'')}" placeholder="Name" style="width:100%;font:18px system-ui;padding:10px;border-radius:10px;border:1px solid #bba;box-sizing:border-box;-webkit-user-select:text;user-select:text">
+  <p class="mh" style="text-align:center;margin-top:10px">${T('Deine Figur am Tisch','Your figure at the table')}</p><div class="row"><button class="chip${myFig()===1?' sel':''}" data-fg="1">👨 ${T('Mann','Man')}</button><button class="chip${myFig()===2?' sel':''}" data-fg="2">👩 ${T('Frau','Woman')}</button></div>
+  <div class="row" style="margin-top:10px"><button class="pill sm" id="mpJoin">${T('Mitspielen','Join')}</button></div></div>`);
+  ov.querySelectorAll('[data-fg]').forEach(b=>b.onclick=()=>{try{localStorage.setItem('dokoMpFig',b.dataset.fg)}catch(e){}ov.querySelectorAll('[data-fg]').forEach(x=>x.classList.toggle('sel',x===b))});
+  const go=()=>{const n=($('#mpName').value.trim()||'Gast').replace(/[<>&"]/g,'').slice(0,14);try{localStorage.setItem('dokoMpName',n)}catch(e){}res(n)};$('#mpJoin').onclick=go;$('#mpName').onkeydown=e=>{if(e.key==='Enter')go()}});
+ P.names[0]=name;
+ const stat=why=>openOverlay(`<div class="panel"><h2>${T('Suche den Tisch …','Looking for the table …')}</h2><p style="text-align:center">${why||T('Einen Moment.','One moment.')}</p><p class="hd" style="text-align:center">${T('Der Gastgeber muss Doppelkopf am Strand gerade offen haben.','The host must have Doppelkopf am Strand open right now.')}</p></div>`);
+ stat();NET.room=JOIN;let gid=null;try{gid=localStorage.getItem('dokoMpGid:'+JOIN)}catch(e){}gid=gid||('g'+Math.random().toString(36).slice(2,10));try{localStorage.setItem('dokoMpGid:'+JOIN,gid)}catch(e){}
+ let last='';try{await mpLoadLib();const r=await mqConnectAny(+(params.get('b')||0),'dsg_'+JOIN+'_'+gid);NET.mq=r.c}catch(e){last=(e&&e.type)||'broker'}
+ if(!NET.mq){openOverlay(`<div class="panel"><h2>${T('Keine Verbindung','No connection')}</h2><p style="text-align:center">${T('Der Mehrspieler-Server ist nicht erreichbar – Internetverbindung prüfen.','The multiplayer server is unreachable – check your internet connection.')}</p><p class="hd" style="text-align:center">${last}</p><div class="row"><button class="pill sm" id="mpRe">${T('Nochmal','Retry')}</button></div></div>`);$('#mpRe').onclick=()=>location.reload();return}
+ NET.me=gid+'_'+Math.random().toString(36).slice(2,6);NET.epoch=Date.now();NET.role='guest';NET.gid=gid;NET.lastHost=0;
+ const send=m=>mqSend(mqT('h'),Object.assign({g:gid},m));NET.send=send;
+ const sub=()=>NET.mq.subscribe(mqT('g/'+gid),{qos:1});sub();NET.mq.on('connect',()=>{sub();send({t:'hello',name,fig:myFig()})});
+ const hello=()=>send({t:'hello',name,fig:myFig()});hello();
+ setInterval(()=>{if(NET.left||NET.ended)return;send({t:'hb'});const quiet=NET.lastHost&&Date.now()-NET.lastHost>12000;if(quiet){mpBanner(T('📡 Verbindung zum Gastgeber unterbrochen – warte …','📡 Lost the host – waiting …'));if(Date.now()-(NET.lastHello||0)>5000){NET.lastHello=Date.now();hello()}}else if(!NET.lastHost&&Date.now()-(NET.lastHello||0)>4000){NET.lastHello=Date.now();hello()}},4000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!NET.left){try{if(!NET.mq.connected)NET.mq.reconnect()}catch(e){}setTimeout(hello,500)}});
+ const q=[];let busy=false;const pump=async()=>{if(busy)return;busy=true;while(q.length){const m=q.shift();try{
+   if(m.t==='ev'){NET.ff=document.hidden||q.filter(x=>x.t==='ev').length>=3;await Promise.race([guestEv(m.kind,m.d),sleep(6000)]);NET.ff=false}
+   else if(m.t==='ask'){if((m.e||0)<(NET.ep&&NET.ep.host||0))continue;if(NET.answered&&NET.answered[m.id]!==undefined){send({t:'ans',id:m.id,v:NET.answered[m.id]});continue}
+    const v=await Promise.race([guestAsk(m),new Promise(r=>{NET.abortAsk=()=>r(undefined)})]);NET.abortAsk=null;if(v!==undefined){NET.answered=NET.answered||{};NET.answered[m.id]=v;send({t:'ans',id:m.id,v})}}}catch(e){console.error(e)}}
+  busy=false;if(NET.view)guestApply(NET.view)};
+ NET.mq.on('message',(tp,buf)=>{let m;try{m=JSON.parse(buf.toString())}catch(e){return}if(!mqFresh(m))return;NET.lastHost=Date.now();mpBanner(null);
+  if(m.t==='who'){hello();return}
+  if(m.t==='ping')return;
+  if(m.t==='full'){NET.ended=true;openOverlay(`<div class="panel"><h2>${T('Tisch ist voll','Table is full')}</h2><p style="text-align:center">${T('Alle drei Plätze sind schon besetzt.','All three seats are taken.')}</p></div>`);return}
+  if(m.t==='seat'){const first=NET.seat==null;NET.seat=m.seat;NET.hostName=m.host;NET.hfig=m.hfig;if(first){if(!m.started){openOverlay(`<div class="panel"><h2>${T('Am Tisch ✅','At the table ✅')}</h2><p style="text-align:center">${m.host||T('Der Gastgeber','The host')} ${T('startet gleich eine neue Liste. Bis dahin kannst du zuschauen.','will start a new score sheet soon. You can watch until then.')}</p><div class="row"><button class="pill sm" id="mpWok">OK</button></div></div>`);$('#mpWok').onclick=closeOverlay}else{closeOverlay();toast(T('Du bist am Tisch! 🏖️','You are at the table! 🏖️'),2000)}}return}
+  if(m.t==='st'){NET.view=m.v;if(!busy&&!q.length)guestApply(m.v);return}
+  if(m.t==='hist'){NET.hist=m.h;return}
+  if(m.t==='restart'){toast(T('Neue Liste startet …','A new sheet starts …'),2000);return}
+  if(m.t==='end'||m.t==='kicked'){NET.ended=true;openOverlay(`<div class="panel"><h2>${T('Runde beendet','Round ended')}</h2><p style="text-align:center">${m.t==='end'?T('Der Gastgeber hat den Mehrspieler-Tisch geschlossen.','The host closed the table.'):T('Der Gastgeber lässt jetzt die KI auf deinem Platz spielen.','The host lets the AI play your seat now.')}</p><div class="row"><a class="pill sm" href="${location.pathname}" style="text-decoration:none">${T('Allein weiterspielen','Play on your own')}</a></div></div>`);return}
+  if(m.t==='ev'||m.t==='ask'){if(m.t==='ask'&&q.some(x=>x.t==='ask'&&x.id===m.id))return;q.push(m);pump()}});
+ updatePlates()}
+function guestLooks(v){if(!v||!v.looks)return;let ch=false;SEATS.forEach(i=>{if(!i)return;const o=JSON.stringify(v.looks[i]);if(JSON.stringify(NET.lookOv[i])!==o){NET.lookOv[i]=v.looks[i];ch=true}});if(ch)applyTheme(true)}
+function guestApply(v){if(!v)return;guestLooks(v);NET.vnames=v.names;NET.vaway=v.away;
+ S.hands[0]=sortHand(v.hand.map(id=>DECK.find(c=>c.id===id)),v.game||NORMAL);S.counts=v.counts;S.game=v.game;S.soloist=v.soloist;S.dealer=v.dealer;S.leader=v.leader;S.turn=v.turn;S.trickNo=v.trickNo;S.phase=v.phase;S.tricks=v.tricks;
+ S.ann=v.ann;S.annBy={re:v.annBy.re>=0?v.annBy.re:undefined,ko:v.annBy.ko>=0?v.annBy.ko:undefined};S.known=[v.kv,{},{},{}];S.re=v.re?new Set(v.re):new Set(SEATS.filter(x=>v.kv[x]==='re'));
+ S.reCount=2;S.played=(v.played||[]).map(id=>DECK.find(c=>c.id===id));P.scores=v.scores;P.gameNo=v.gameNo;P.cfg.listLen=v.listLen;S.lastTrick=v.last?{w:v.last.w,trick:v.last.trick.map(x=>({seat:x.seat,card:DECK.find(c=>c.id===x.id)}))}:null;
+ const tr=(v.trick||[]).map(x=>({seat:x.seat,card:DECK.find(c=>c.id===x.id)}));S.trick=tr;
+ const shown=trickEls.map(t=>t.seat+':'+t.id).join(','),want=tr.map(t=>t.seat+':'+t.card.id).join(',');
+ if(shown!==want){trickEls.forEach(t=>t.el.remove());trickEls=[];tr.forEach(t=>{const el=makeCardEl(t.card);el.style.pointerEvents='none';el.style.transition='none';layer.appendChild(el);el.style.zIndex=300+trickEls.length;const s=L.slots[t.seat];setT(el,s[0],s[1],s[2],L.ts);trickEls.push({el,seat:t.seat,id:t.card.id});requestAnimationFrame(()=>el.style.transition='')})}
+ renderHand();updatePlates();updateInfo();renderPile();renderAnnBtn();setTurn(v.phase==='play'?v.turn:-1)}
+async function guestEv(kind,d){const V=r=>V_(NET.seat,r);const fast=NET.ff;
+ if(kind==='deal'){closeOverlay();clearTable();if(NET.view)NET.view.trick=[];if(!fast){sndShuffle&&sndShuffle()}return}
+ if(kind==='play'){const s=V(d.seat),card=DECK.find(c=>c.id===d.id);if(s===0)S.hands[0]=S.hands[0].filter(c=>c.id!==d.id);if(trickEls.some(t=>t.id===d.id))return;animatePlay(s,card);trickEls[trickEls.length-1].id=d.id;await sleep(fast?30:320);return}
+ if(kind==='collect'){const w=V(d.w);if(!fast)await sleep(650);await collectTrick(w);S.trick=[];if(NET.view)NET.view.trick=[];return}
+ if(kind==='bub'){const s=V(d.seat);if(s!==0||d.self)bubble(s,d.txt,d.ms||1600);return}
+ if(kind==='toast'){toast(d.html,d.ms||1800);return}
+ if(kind==='say'){const s=V(d.seat);if(s&&!fast)say(s,d.txt);return}
+ if(kind==='emote'){const s=V(d.seat);if(s)emote(s,d.kind);return}
+ if(kind==='res'){NET.lastRes=d;await guestResult(d);return}}
+function guestResult(d){S.phase='done';S.game=d.game;S.soloist=d.soloist;S.re=new Set(d.re);P.scores=d.scores;S.trickLog=d.tlog.map(t=>({w:t.w,trick:t.trick.map(x=>({seat:x.seat,card:DECK.find(c=>c.id===x.id)}))}));
+ const r=Object.assign({},d);S.result=r;updatePlates(true);updateInfo();renderAnnBtn();if(r.delta[0]>0){sndWin&&sndWin();if(r.delta[0]>=3)confetti()}else if(r.delta[0]<0)sndLose&&sndLose();
+ showResult(r);return sleep(300)}
+async function guestAsk(m){if(m.kind==='res'){return await humanReservation()}
+ if(m.kind==='play'){S.legalSet=new Set(m.data.legal);S.turn=0;S.phase='play';renderHand();setTurn(0);if(P.cfg.coachLive)coachTip();const c=await waitInput();S.legalSet=null;S.hintId=null;renderHand();return c.id}}
+function openGuestMenu(){const c=P.cfg;const ch=(k,l)=>`<button class="chip${c[k]?' sel':''}" data-k="${k}">${l}</button>`;
+ openOverlay(`<div class="panel"><h2>Doppelkopf am Strand <small style="font:500 14px system-ui;opacity:.7">v${DOKO_VERSION}</small></h2><p style="text-align:center">👥 ${T('Du spielst am Tisch von','You are playing at the table of')} <b>${NET.hostName||T('deinem Gastgeber','your host')}</b>.</p>
+ <div class="row"><button class="pill sm" id="gGo">${T('Weiterspielen','Continue')}</button><button class="pill sm tan" id="gList">${T('Spielliste','Score sheet')}</button><button class="pill sm tan" id="gRules">${T('Regeln','Rules')}</button></div>
+ <p class="mh">${T('Thema','Theme')}</p><div class="row">${THEMES.map(([k,l])=>`<button class="chip${curTheme()===k?' sel':''}" data-th="${k}">${l}</button>`).join('')}</div>
+ <p class="mh">${T('Ton','Sound')}</p><div class="row">${ch('sfx',T('Kartengeräusche','Card sounds'))}${ch('music',T('Musik','Music'))}${ch('amb',T('Hintergrund','Ambience'))}${ch('voice',T('Stimmen','Voices'))}${ch('hdVoice',T('KI-Stimmen ✨','AI voices ✨'))}</div>
+ <p class="mh">${T('Ansicht','View')}</p><div class="row">${ch('four',T('Vierfarbenblatt','Four-colour deck'))}${ch('coachLive',T('🧑‍🏫 Tipps beim Spielen','🧑‍🏫 Live tips'))}</div>
+ <p class="mh">${T('Kurz sagen','Quick chat')}</p><div class="row">${['👍','😂','😮','🍀','Gut gespielt!','Mist!','Na warte!'].map(t=>`<button class="chip" data-chat="${t}">${t}</button>`).join('')}</div>
+ <div class="row"><button class="pill sm tan" id="gLeave">🚪 ${T('Tisch verlassen','Leave the table')}</button></div></div>`);
+ $('#gGo').onclick=closeOverlay;$('#gList').onclick=()=>openSheet(openGuestMenu);$('#gRules').onclick=()=>openRules(openGuestMenu);
+ $('#gLeave').onclick=()=>{NET.left=true;try{NET.send({t:'bye'})}catch(e){}setTimeout(()=>location.href=location.pathname,300)};
+ ov.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>{NET.send({t:'chat',txt:b.dataset.chat});bubble(0,b.dataset.chat,1800);closeOverlay()});
+ ov.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{c.theme=b.dataset.th;save();applyTheme(true);openGuestMenu()});
+ ov.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;c[k]=!c[k];save();if(k==='hdVoice'||k==='voice')try{hdPreload()}catch(e){}
+  if(k==='four'){clearTable();renderHand();if(NET.view)guestApply(NET.view)}if(k==='amb'){if(c.amb){ac();startAmbient()}else stopAmbient()}if(k==='music'){if(c.music){ac();startMusic()}else stopMusic()}openGuestMenu()});dismissable()}
 /* ---------- Layout für 4 Plätze ---------- */
 let L={};const handEls=new Map();let trickEls=[];const layer=$('#cards');
 function safeSide(){const d=document.createElement('div');d.style.cssText='position:absolute;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';document.body.appendChild(d);const cs=getComputedStyle(d);const v=Math.max(parseFloat(cs.paddingLeft)||0,parseFloat(cs.paddingRight)||0);d.remove();return v}
@@ -1284,7 +1478,7 @@ async function collectTrick(w){sndSweep(w);if(w===0)setTimeout(sndPling,150);con
 function renderPile(){for(const seat of SEATS){let el=$('#tp'+seat);if(!el){el=document.createElement('div');el.id='tp'+seat;el.className='tpile';el.onclick=()=>showLast();$('#stage').appendChild(el)}
   const n=S.tricks?S.tricks[seat]:0;const show=L.cw&&(S.phase==='play'||S.phase==='done')&&n>0;if(!show){el.style.display='none';continue}
   el.style.display='block';el.textContent=n;const p=pilePos(seat);el.style.left=p[0]+'px';el.style.top=p[1]+'px'}}
-function pilePos(seat){const W=L.W,H=L.H;if(L.land)return [[W*.5+L.cw*1.7,H*.66],[W*.3,H*.62],[W*.5+L.cw*.95,H*.16],[W*.7,H*.62]][seat];return [[W*.1,L.handTop-30],[W*.08,H*.39],[W*.5+L.cw*.78,H*.3],[W*.92,H*.39]][seat]}
+function pilePos(seat){const W=L.W,H=L.H;if(L.land)return [[W*.5+L.cw*1.7,H*.66],[W*.3,H*.62],[W*.5+L.cw*.95,H*.16],[W*.7,H*.62]][seat];return [[W*.92,L.handTop-30],[W*.08,H*.39],[W*.5+L.cw*.78,H*.3],[W*.92,H*.39]][seat]}
 function clearTable(){trickEls.forEach(t=>t.el.remove());trickEls=[];for(const[,el]of handEls)el.remove();handEls.clear();renderPile()}
 async function dealAnim(){if(TURBO){renderHand();return}sndShuffle&&sndShuffle();const d=[L.W/2,L.H*.45];for(const s of [1,2,3]){const el=makeBack();layer.appendChild(el);setT(el,d[0],d[1],0,.5);el.getBoundingClientRect();const o=L.origin[s];setT(el,o[0],o[1],[0,-60,180,60][s],.3);el.style.opacity='0';setTimeout(()=>el.remove(),500)}
  renderHand(d);await sleep(P.cfg.fast?500:900)}
@@ -1313,7 +1507,7 @@ function leadTip(seat){document.querySelectorAll('.leadB').forEach(e=>e.remove()
 function updateInfo(){const gi=$('#gameInfo');if(S.phase!=='play'||!S.game){gi.style.display='none';return}gi.style.display='flex';
  const a=[];if(S.ann.re>=0)a.push(annLabel('re',S.ann.re));if(S.ann.ko>=0)a.push(annLabel('ko',S.ann.ko));
  gi.innerHTML=`${gameName(S.game.type==='normal'&&S.game.silent&&S.soloist!==0?NORMAL:S.game)}${a.length?' · '+a.join(' · '):''} · ${T('Stich','Trick')} ${Math.min(12,S.trickNo+1)}/12`}
-function renderAnnBtn(){const b=$('#annBtn');if(!b)return;const l=(S.phase==='play'&&!AUTO)?nextAnn(0):-1;if(l<0){b.style.display='none';return}
+function renderAnnBtn(){const b=$('#annBtn');if(!b)return;const l=(S.phase==='play'&&!AUTO)?(NET.role==='guest'?(NET.view?NET.view.annNext:-1):nextAnn(0)):-1;if(l<0){b.style.display='none';return}
  const p=partyOf(0);b.textContent=annLabel(p,l)+'!';b.style.display='block';b.classList.toggle('abs',l>=1);
  if(L.cw){b.style.top=(L.handTop-(L.land?60:170))+'px'}}
 const ov=$('#overlay');
@@ -1337,27 +1531,27 @@ function showResult(r){return new Promise(res=>{const g=S.game;const me=r.delta[
   <table class="pt"><tr>${who}</tr><tr>${SEATS.map(i=>`<td class="${r.delta[i]>0?'pos':r.delta[i]<0?'neg':''}">${r.delta[i]>0?'+':''}${r.delta[i]}</td>`).join('')}</tr><tr>${SEATS.map(i=>`<td><b>${P.scores[i]}</b></td>`).join('')}</tr></table>
   <div class="row"><button class="pill sm" id="rNext">${T('Nächstes Spiel','Next game')}</button><button class="pill sm tan" id="rTr">${T('Stiche ansehen','Show tricks')}</button><button class="pill sm tan" id="rList">${T('Spielliste','Score sheet')}</button></div></div>`);
  $('#rNext').onclick=()=>{closeOverlay();res()};$('#rTr').onclick=()=>showTricks(()=>showResult(r).then(res));$('#rList').onclick=()=>openSheet(()=>showResult(r).then(res));
- if(AUTO)setTimeout(()=>{closeOverlay();res()},TURBO?5:400)})}
+ if(AUTO)setTimeout(()=>{closeOverlay();res()},TURBO?5:400);else if(NET.role==='host'&&Object.keys(NET.conns).length)setTimeout(()=>{if($('#rNext')){closeOverlay();res()}},45000)})}
 function showTricks(back){const rows=S.trickLog.map((t,i)=>`<div class="trow"><span class="tn">${i+1}</span>${t.trick.map(x=>`<span class="tc${x.seat===t.w?' w':''}"><small>${NM(x.seat)}</small>${realCards([x.card],30)}</span>`).join('')}<span class="tp">${cardPts(t.trick.map(x=>x.card))}</span></div>`).join('');
  openOverlay(`<div class="panel"><h2>${T('Alle Stiche','All tricks')}</h2><div class="tlist">${rows||'–'}</div><div class="row"><button class="pill sm" id="tBack">${T('Zurück','Back')}</button></div></div>`);$('#tBack').onclick=()=>{closeOverlay();back&&back()}}
 function showLast(){const lt=S.lastTrick;if(!lt){toast(T('Noch kein Stich','No trick yet'),1000);return}
  openOverlay(`<div class="panel"><h2>${T('Letzter Stich','Last trick')}</h2><div class="trow big">${lt.trick.map(x=>`<span class="tc${x.seat===lt.w?' w':''}"><small>${NM(x.seat)}</small>${realCards([x.card],46)}</span>`).join('')}</div><p style="text-align:center">${NM(lt.w)} ${T('hat den Stich','took it')} · ${cardPts(lt.trick.map(x=>x.card))} ${T('Augen','points')}</p><div class="row"><button class="pill sm" id="lOk">OK</button></div></div>`);$('#lOk').onclick=closeOverlay;dismissable()}
 
 /* ---------- Spielliste ---------- */
-function openSheet(back){const h=P.history.slice(-60).reverse();
+function openSheet(back){const h=(NET.role==='guest'?(NET.hist||[]):P.history).slice(-60).reverse();
  const rows=h.map(e=>`<tr class="${e.delta[0]>0?'':'lost'}"><td>${e.no}</td><td>${gameName(e.g)}${isSoloGame(e.g)?' · '+NM(e.soloist):''}<br><small>${e.A&&e.A.re>=0?annLabel('re',e.A.re)+' ':''}${e.A&&e.A.ko>=0?annLabel('ko',e.A.ko)+' ':''}${(e.A&&(e.A.re>=0||e.A.ko>=0))?'· ':''}Re ${e.eyes.re} ${T('Augen','pts')}</small></td><td>${Math.abs(e.total)}</td>${SEATS.map(i=>`<td>${e.totals[i]}<br><small class="${e.delta[i]>0?'pos':e.delta[i]<0?'neg':''}">${e.delta[i]>0?'+':''}${e.delta[i]}</small></td>`).join('')}</tr>`).join('');
  const st=P.stats;openOverlay(`<div class="panel"><h2>${T('Spielliste','Score sheet')}</h2>
   <div class="sheetw"><table class="dlist"><tr><th>Nr.</th><th>${T('Spiel','Game')}</th><th>${T('Wert','Value')}</th>${SEATS.map(i=>`<th>${NM(i)}</th>`).join('')}</tr>${rows||`<tr><td colspan="7">${T('Noch keine Spiele','No games yet')}</td></tr>`}</table></div>
   <p style="text-align:center;font-size:13px;opacity:.8">${T('Spiele','Games')}: ${st.games} · ${T('gewonnen','won')}: ${st.won} · Soli: ${st.soloWon}/${st.solos} · ${T('Bestes Spiel','Best game')}: +${st.best||0}</p>
-  <div class="row"><button class="pill sm" id="shB">${T('Zurück','Back')}</button><button class="pill sm tan" id="shN">${T('Neue Liste','New sheet')}</button></div></div>`);
- $('#shB').onclick=()=>{closeOverlay();back&&back()};$('#shN').onclick=()=>{if(!confirmNew())return;P.scores=[0,0,0,0];P.history=[];P.gameNo=0;save();updatePlates();closeOverlay();toast(T('Neue Liste angelegt','New sheet started'),1400);back&&back()};dismissable(back?()=>{closeOverlay();back()}:null)}
+  <div class="row"><button class="pill sm" id="shB">${T('Zurück','Back')}</button>${NET.role==='guest'?'':`<button class="pill sm tan" id="shN">${T('Neue Liste','New sheet')}</button>`}</div></div>`);
+ $('#shB').onclick=()=>{closeOverlay();back&&back()};const shn=$('#shN');if(shn)shn.onclick=()=>{if(!confirmNew())return;P.scores=[0,0,0,0];P.history=[];P.gameNo=0;save();updatePlates();closeOverlay();toast(T('Neue Liste angelegt','New sheet started'),1400);back&&back()};dismissable(back?()=>{closeOverlay();back()}:null)}
 function confirmNew(){return window.__noConfirm||window.confirm(T('Neue Liste beginnen? Die Punkte werden auf 0 gesetzt.','Start a new sheet? Scores are reset to 0.'))}
 
 /* ---------- Menü ---------- */
 const SKAT_URL='https://wolftronixsd.github.io/hobby-hub/skat/';
 function openMenu(){const c=P.cfg;const ch=(k,l)=>`<button class="chip${c[k]?' sel':''}" data-k="${k}">${l}</button>`;
  openOverlay(`<div class="panel"><h2>Doppelkopf am Strand <small style="font:500 14px system-ui;opacity:.7">v${DOKO_VERSION}</small></h2>
- <div class="row"><button class="pill sm" id="mGo">${T('Weiterspielen','Continue')}</button><button class="pill sm tan" id="mShare">📤 ${T('Spiel teilen','Share the game')}</button><a class="pill sm tan" href="${SKAT_URL}" style="text-decoration:none">🃏 ${T('Zu Skat','To Skat')}</a></div>
+ <div class="row"><button class="pill sm" id="mGo">${T('Weiterspielen','Continue')}</button><button class="pill sm" id="mMp">👥 ${T('Mehrspieler','Multiplayer')}${NET.role==='host'?' 🟢':''}</button><button class="pill sm tan" id="mShare">📤 ${T('Spiel teilen','Share the game')}</button><a class="pill sm tan" href="${SKAT_URL}" style="text-decoration:none">🃏 ${T('Zu Skat','To Skat')}</a></div>
  <div class="row"><button class="pill sm tan" id="mLang">${EN?'🇩🇪 Auf Deutsch spielen':'🇬🇧 Play in English'}</button></div>
  <p class="mh">${T('Thema','Theme')}</p><div class="row">${THEMES.map(([k,l])=>`<button class="chip${curTheme()===k?' sel':''}" data-th="${k}">${l}</button>`).join('')}</div>
  <p class="mh">${T('Dialekt','Dialect')}</p><div class="row">${DIALECTS.map(([k,l])=>`<button class="chip${(c.dialect||'hoch')===k?' sel':''}" data-dia="${k}">${l}</button>`).join('')}</div>
@@ -1368,7 +1562,7 @@ function openMenu(){const c=P.cfg;const ch=(k,l)=>`<button class="chip${c[k]?' s
  <p class="mh">${T('Ansicht','View')}</p><div class="row">${ch('four',T('Vierfarbenblatt','Four-colour deck'))}${ch('fast',T('Schnelles Tempo','Fast pace'))}${ch('coachLive',T('🧑‍🏫 Tipps beim Spielen','🧑‍🏫 Live tips'))}</div>
  <div class="row"><button class="pill sm tan" id="mRules">${T('Regeln','Rules')}</button><button class="pill sm tan" id="mList">${T('Spielliste','Score sheet')}</button><button class="pill sm tan" id="mNew">${T('Was ist neu','What\'s new')}</button><button class="pill sm" id="mName">👤 ${T('Namen','Names')}</button></div>
  <p style="text-align:center;opacity:.7;font-size:13px;margin-top:12px">${T('Alle Einstellungen werden automatisch gespeichert.','All settings are saved automatically.')}<br>${T('Stimmen: Supertonic 3 © Supertone Inc. (OpenRAIL-M)','Voices: Supertonic 3 © Supertone Inc. (OpenRAIL-M)')}</p></div>`);
- $('#mGo').onclick=closeOverlay;$('#mShare').onclick=openShare;$('#mRules').onclick=()=>openRules(openMenu);$('#mList').onclick=()=>openSheet(openMenu);$('#mNew').onclick=openNews;$('#mName').onclick=openNames;
+ $('#mGo').onclick=closeOverlay;$('#mMp').onclick=openMp;$('#mShare').onclick=openShare;$('#mRules').onclick=()=>openRules(openMenu);$('#mList').onclick=()=>openSheet(openMenu);$('#mNew').onclick=openNews;$('#mName').onclick=openNames;
  $('#mLang').onclick=()=>{P.cfg.lang=EN?'de':'en';save();location.reload()};
  ov.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{c.theme=b.dataset.th;save();applyTheme();openMenu()});
  ov.querySelectorAll('[data-dia]').forEach(b=>b.onclick=()=>{c.dialect=b.dataset.dia;save();openMenu();setTimeout(()=>quip(1,'greet',1),300);setTimeout(()=>quip(3,'greet',1),2200)});
@@ -1419,15 +1613,18 @@ function askName(){return new Promise(res=>{const cur=P.names[0]&&P.names[0]!=='
  $('#nmOk').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter')ok()};setTimeout(()=>{try{inp.focus();inp.select()}catch(e){}},150)})}
 
 /* ---------- Boot ---------- */
-$('#btnBack').onclick=openMenu;$('#btnScore').onclick=()=>openSheet();$('#bLast').onclick=showLast;$('#bInfo').onclick=()=>openRules();
+$('#btnBack').onclick=()=>NET.role==='guest'?openGuestMenu():openMenu();$('#btnScore').onclick=()=>openSheet();$('#bLast').onclick=showLast;$('#bInfo').onclick=()=>openRules();
 $('#bFast').onclick=()=>{P.cfg.fast=!P.cfg.fast;save();$('#bFast').classList.toggle('on',P.cfg.fast);toast(P.cfg.fast?T('Schnelles Tempo an','Fast pace on'):T('Normales Tempo','Normal pace'),1000)};$('#bFast').classList.toggle('on',P.cfg.fast);
 $('#btnHint').onclick=()=>{if(S.phase!=='play'||S.turn!==0){toast(T('Tipps gibt es, wenn du dran bist','Tips are available on your turn'),1200);return}coachTip()};
 $('#btnMute').onclick=()=>setMute(!P.cfg.muted);
-$('#annBtn').onclick=()=>{const l=nextAnn(0);if(l>=0)announce(0,l)};
+$('#annBtn').onclick=()=>{if(NET.role==='guest'){const l=NET.view?NET.view.annNext:-1;if(l>=0){NET.send({t:'ann',lvl:l});NET.view.annNext=-1;renderAnnBtn()}return}const l=nextAnn(0);if(l>=0)announce(0,l)};
 function setMute(m){P.cfg.muted=m;save();$('#btnMute').classList.toggle('off',m);try{if(OUTB&&AC)OUTB.gain.setTargetAtTime(m?0:vol('all'),AC.currentTime,.05)}catch(e){}if(m){stopAmbient();stopMusic();try{speechSynthesis.cancel()}catch(e){}}else{startAmbient();startMusic()}}
 $('#btnMute').classList.toggle('off',!!P.cfg.muted);
 addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(layout,120)});
+{const _b=bubble;bubble=function(seat,txt,ms){_b(seat,txt,ms);mpEv('bub',{seat,txt:String(txt),ms,self:true})};const _s=say;say=function(seat,t){if(isRem(seat))return;_s(seat,t);mpEv('say',{seat,txt:String(t)})};const _e=emote;emote=function(seat,k,ms){_e(seat,k,ms);mpEv('emote',{seat,kind:k})}}
 (async function main(){applyTheme(true);layout();updatePlates();
+ if(JOIN&&!AUTO){await mpGuest();return}
+ if(P.mp){if(mpSaved()){try{await mpHost();await sleep(1800)}catch(e){toast(T('Mehrspieler-Server nicht erreichbar','Multiplayer server unreachable'),2500)}}else{try{const b=JSON.parse(localStorage.getItem('doko-solo-bak')||'null');if(b){P=b;P.mp=false;localStorage.removeItem('doko-solo-bak')}else P.mp=false}catch(e){P.mp=false}save();updatePlates()}}
  if(!P.seen&&!AUTO){await askName();await new Promise(r=>openRules(r))}
  setTimeout(()=>quip(1,'greet',.9),900);setTimeout(()=>quip(3,'greet',.6),2600);
  while(true){try{await playGame()}catch(e){console.error(e);window.__errors=(window.__errors||[]).concat(String(e&&e.stack||e));await sleep(800)}

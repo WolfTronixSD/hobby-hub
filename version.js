@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.50.0";
+const APP_VERSION = "2.50.1";
 const CHANGELOG = [
+  {
+    version: "2.50.1",
+    date: "2026-11-28",
+    at: "2026-11-29T09:30:00Z",
+    title: "Doppelkopf: multiplayer",
+    changes: [
+      "👑 Doppelkopf am Strand v1.1.0: multiplayer – invite up to 3 friends with a link or WhatsApp; Andy, Kalle and Melli fill free seats, everyone sees the table from their own seat, guests can call Re/Kontra and announcements, and the round survives reloads and short dropouts"
+    ]
+  },
   {
     version: "2.50.0",
     date: "2026-11-28",
