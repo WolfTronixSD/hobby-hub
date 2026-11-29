@@ -28,6 +28,8 @@ const APPS = [
     url: "skat/" },
   { id: "doko", name: "Doppelkopf am Strand", sub: "Doppelkopf for 4", color: "#0e7490", emoji: "👑",
     url: "doko/" },
+  { id: "superlearn", name: "Superlearning", sub: "Relax & learn", color: "#46e0c8", emoji: "🧠",
+    url: "superlearn/", img: "superlearn/icons/icon-192.png" },
   { id: "stepperlab", name: "Stepper Lab", sub: "13 NEMA17 sims", color: "#f5a524", emoji: "⚙️",
     url: "stepper-lab/" },
   { id: "planepointer", name: "Plane Pointer", sub: "ADS-B tracker build", color: "#39c5cf", emoji: "✈️",

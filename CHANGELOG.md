@@ -2,6 +2,11 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.0 (2026-11-29): Superlearning Alpha
+
+- New superlearn/ app (v1.0.0, plain static files with its own service worker and manifest): relax view with breathing patterns, a beat that glides from 15 Hz to the target wave and voice guidance; sound carpet mixer (binaural/isochronic beats, noise and nature soundscapes using the Skat am Strand / Dit Dah Dojo noise recipes, generated 60 BPM baroque pad, ducking, sleep timer); listen view (own audio files kept in IndexedDB, ../news.json read aloud, random Wikipedia, live radio links); flashcards with SM-2 style scheduling, learn/quiz/type/concert/blitz modes; memory game; deck loaders for Open Trivia DB, REST Countries, Wikipedia, FrequencyWords + MyMemory, CSV/TSV/JSON links and files; XP, levels, streaks, badges, confetti, DE/EN, four themes.
+- apps.js: new Superlearning button; sw.js leaves /superlearn/ to the network.
+
 ## 2.50.0 (2026-11-28): Doppelkopf am Strand
 
 - New doko/ app (index.html v1.0.0, single file built from Skat am Strand's art, sound and voice modules plus a new 4-player engine): DDV tournament rules (26 trumps, first of two equal cards wins, optional second-Dulle rule), reservations (wedding with clarification trick, silent wedding, queens/jacks/aces and suit solos), Re/Kontra and No 90/60/30/Schwarz with card-count deadlines and replies, DDV scoring including against-announcement points, "against the old ones" and extras (Doppelkopf, fox, Charlie; none in solos), heuristic AI on three levels, score sheet, tricks review, rules, share panel with QR code, DE/EN.

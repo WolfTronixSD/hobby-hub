@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Superlearning Alpha</title>
+<meta name="description" content="Relax with binaural beats and ocean sounds, then learn faster: flashcards that repeat what you got wrong, a memory game, decks from open sources and voices that read to you.">
+<meta name="theme-color" content="#071226">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Superlearn">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1.0.0">
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i><div class="stars"></div></div>
+
+<header class="top">
+  <button class="brand" id="homeBtn" aria-label="Home"><span class="logo">🧠</span><span class="bt"><b>Superlearning</b><small>Alpha</small></span></button>
+  <button class="pulse" id="mixPill" aria-label="Sound mixer"><span class="dot"></span><span id="mixTxt">🎛️</span></button>
+  <button class="icon" id="setBtn" aria-label="Settings">⚙️</button>
+</header>
+
+<main id="view" tabindex="-1"></main>
+
+<nav class="tabs" id="tabs">
+  <button data-v="home"><span>🏠</span><b data-t="Home|Start"></b></button>
+  <button data-v="relax"><span>🧘</span><b data-t="Relax|Relax"></b></button>
+  <button data-v="listen"><span>🎧</span><b data-t="Listen|Hören"></b></button>
+  <button data-v="cards"><span>🃏</span><b data-t="Cards|Karten"></b></button>
+  <button data-v="memory"><span>🧩</span><b data-t="Memory|Memory"></b></button>
+</nav>
+
+<div class="sheet-wrap" id="sheetWrap" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<label class="haptic" aria-hidden="true"><input type="checkbox" switch id="hapticSw"></label>
+<audio id="player" preload="metadata" playsinline></audio>
+<audio id="stream" preload="none" playsinline></audio>
+
+<script src="decks.js?v=1.0.0"></script>
+<script src="audio.js?v=1.0.0"></script>
+<script src="speech.js?v=1.0.0"></script>
+<script src="loaders.js?v=1.0.0"></script>
+<script src="app.js?v=1.0.0"></script>
+<script src="cards.js?v=1.0.0"></script>
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+</body>
+</html>

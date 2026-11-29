@@ -1,0 +1,14 @@
+// Superlearning Alpha service worker: works offline once opened (online decks and news still need a connection).
+const CACHE = "superlearn-1.0.0";
+const FILES = ["./", "index.html", "style.css?v=1.0.0", "decks.js?v=1.0.0", "audio.js?v=1.0.0", "speech.js?v=1.0.0", "loaders.js?v=1.0.0", "app.js?v=1.0.0", "cards.js?v=1.0.0", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png"];
+self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
+self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("superlearn-") && x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener("fetch", (e) => {
+  const req = e.request, url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== location.origin || !url.pathname.includes("/superlearn/")) return;
+  if (req.mode === "navigate") {
+    e.respondWith(fetch(req).then((res) => { if (res.ok) { const c = res.clone(); caches.open(CACHE).then((x) => x.put("./", c)); } return res; }).catch(() => caches.match("./")));
+    return;
+  }
+  e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => { if (res.ok) { const c = res.clone(); caches.open(CACHE).then((x) => x.put(req, c)); } return res; })));
+});
