@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.49.9 (2026-11-28): Skat Schneider hint
+
+- skat/index.html v1.22.8: "Skat aufnehmen oder Hand spielen?" mentions that Schneider/Schwarz announcements need a Hand game; the declare panel shows a locked hint chip when the Skat was picked up.
+
 ## 2.49.8 (2026-11-28): Skat share button
 
 - skat/index.html v1.22.7: menu button "📤 Spiel teilen" opens a share panel for the public game URL (navigator.share, wa.me, sms:, mailto:, clipboard) with a QR code from skat/qrcode.js (qrcode-generator 1.4.4, MIT; unpkg fallback).
