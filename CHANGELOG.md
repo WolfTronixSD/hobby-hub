@@ -2,6 +2,11 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.5 (2026-11-29): in-game cheat sheet
+
+- skat/index.html v1.24.0 and doko/index.html v1.3.0: "📄 Spickzettel" opens an in-game panel (tabs Regeln / Strategie / Merkzettel, back button, tappable card tracker, "Zähler leeren"), generated from the same source as the PDF so both stay in sync. Each game shows only its own sheet.
+- The combined PDF is replaced by skat/Skat-Spickzettel.pdf and doko/Doppelkopf-Spickzettel.pdf (US Letter, 3 pages each), behind the optional "🖨️ Zum Ausdrucken" button (absolute hub URL so it opens from the Claude app).
+
 ## 2.51.4 (2026-11-29): lead hint during questions, cheat sheet link
 
 - skat/index.html v1.23.4: #leadTip is hidden while a question is open (body.asking or #bidUI shown).
