@@ -7,7 +7,42 @@
 "needs": "out",
 "by": "WolfTronix",
 "link": "",
-"size": 416128
+"size": 416128,
+"use": "Plays a slow sweep from 80 Hz to 10 kHz, then you can pick test tones. If you hear the sweep, your MAX98357A wiring is right.",
+"keys": [
+[
+"Sweep",
+"s"
+],
+[
+"440 Hz",
+"1"
+],
+[
+"1 kHz",
+"2"
+],
+[
+"100 Hz",
+"3"
+],
+[
+"Noise",
+"w"
+],
+[
+"Stop",
+"x"
+],
+[
+"Vol +",
+"+"
+],
+[
+"Vol \u2212",
+"-"
+]
+]
 },
 {
 "id": "wt-mic-meter",
@@ -17,7 +52,22 @@
 "needs": "out mic",
 "by": "WolfTronix",
 "link": "",
-"size": 411776
+"size": 411776,
+"use": "Prints the mic level ~10x per second (talk or clap and watch the numbers). 'Monitor' sends the mic to the speaker; keep them apart to avoid howling.",
+"keys": [
+[
+"Monitor on/off",
+"m"
+],
+[
+"Mic gain +",
+"g"
+],
+[
+"Mic gain \u2212",
+"G"
+]
+]
 },
 {
 "id": "wt-atc-radio",
@@ -27,7 +77,30 @@
 "needs": "out wifi urls",
 "by": "WolfTronix",
 "link": "",
-"size": 1157904
+"size": 1157904,
+"use": "Connects to WiFi and plays your station list. BOOT button = next station. Song/feed titles appear in the monitor. Paste LiveATC .pls links for ATC.",
+"keys": [
+[
+"Next",
+"n"
+],
+[
+"Prev",
+"p"
+],
+[
+"List",
+"l"
+],
+[
+"Vol +",
+"+"
+],
+[
+"Vol \u2212",
+"-"
+]
+]
 },
 {
 "id": "wt-baby-tx-espnow",
@@ -37,7 +110,18 @@
 "needs": "mic pair:wt-baby-rx-espnow",
 "by": "WolfTronix",
 "link": "",
-"size": 951408
+"size": 951408,
+"use": "Put this unit (with the INMP441 mic) in the nursery. It sends audio over ESP-NOW to the receiver unit. No WiFi router needed; the LED blinks green while sending.",
+"keys": [
+[
+"Mic gain +",
+"g"
+],
+[
+"Mic gain \u2212",
+"G"
+]
+]
 },
 {
 "id": "wt-baby-rx-espnow",
@@ -47,7 +131,18 @@
 "needs": "out pair:wt-baby-tx-espnow",
 "by": "WolfTronix",
 "link": "",
-"size": 955520
+"size": 955520,
+"use": "Parent unit with speaker. Plays what the sender hears. If the sender is out of range it beeps every 10 s and the LED turns red.",
+"keys": [
+[
+"Vol +",
+"+"
+],
+[
+"Vol \u2212",
+"-"
+]
+]
 },
 {
 "id": "wt-baby-web",
@@ -57,7 +152,18 @@
 "needs": "mic wifi",
 "by": "WolfTronix",
 "link": "",
-"size": 989872
+"size": 989872,
+"use": "Joins your WiFi and streams the mic. Listen at http://babymonitor.local/ or the IP shown here, with VLC (iPhone: Network Stream) or a desktop browser.",
+"keys": [
+[
+"Mic gain +",
+"g"
+],
+[
+"Mic gain \u2212",
+"G"
+]
+]
 },
 {
 "id": "wt-walkie-espnow",
@@ -67,7 +173,26 @@
 "needs": "out mic pair:wt-walkie-espnow",
 "by": "WolfTronix",
 "link": "",
-"size": 955840
+"size": 955840,
+"use": "Flash two boards. Hold BOOT and talk; release and the other unit hears you, followed by a roger beep. LED red = talking, green = receiving.",
+"keys": [
+[
+"Vol +",
+"+"
+],
+[
+"Vol \u2212",
+"-"
+],
+[
+"Mic gain +",
+"g"
+],
+[
+"Mic gain \u2212",
+"G"
+]
+]
 },
 {
 "id": "wt-alarm-siren",
@@ -77,7 +202,34 @@
 "needs": "out",
 "by": "WolfTronix",
 "link": "",
-"size": 924320
+"size": 924320,
+"use": "Armed alarm box. GPIO 4 to GND (reed switch, PIR, button) or an ESP-NOW \"ALARM\" message triggers it for 30 s. BOOT = try the next sound. Type a number + Send to pick a sound.",
+"keys": [
+[
+"List sounds",
+"l"
+],
+[
+"Test",
+"t"
+],
+[
+"Stop",
+"s"
+],
+[
+"Arm/disarm",
+"x"
+],
+[
+"Vol +",
+"+"
+],
+[
+"Vol \u2212",
+"-"
+]
+]
 },
 {
 "id": "wt-spectrum",
@@ -87,7 +239,22 @@
 "needs": "mic",
 "by": "WolfTronix",
 "link": "",
-"size": 420144
+"size": 420144,
+"use": "Shows 24 frequency bands of the mic as live bars right here in the Monitor tab. Optional WS2812 strip on GPIO 5; 'Mode' switches spectrum / VU / rainbow.",
+"keys": [
+[
+"LED mode",
+"m"
+],
+[
+"Mic gain +",
+"g"
+],
+[
+"Mic gain \u2212",
+"G"
+]
+]
 },
 {
 "id": "wt-wecker",
@@ -97,7 +264,34 @@
 "needs": "out wifi",
 "by": "WolfTronix",
 "link": "",
-"size": 951472
+"size": 951472,
+"use": "Alarm clock with internet time. Send 'a 06:30' to set it, 'd 1-5' for weekdays only, 'w 10' to pick sound 10. While ringing: BOOT = snooze 9 min, hold BOOT 2 s = off.",
+"keys": [
+[
+"Status",
+"\n"
+],
+[
+"List sounds",
+"l\n"
+],
+[
+"Test",
+"t\n"
+],
+[
+"Stop",
+"s\n"
+],
+[
+"Vol +",
+"+\n"
+],
+[
+"Vol \u2212",
+"-\n"
+]
+]
 },
 {
 "id": "wt-morse-keyer",
@@ -107,7 +301,30 @@
 "needs": "out",
 "by": "WolfTronix",
 "link": "",
-"size": 418320
+"size": 418320,
+"use": "Type text in the box below and press Send: it plays as Morse code. BOOT button is a straight key. /w20 = 20 WPM, /f700 = 700 Hz tone.",
+"keys": [
+[
+"CQ",
+"CQ CQ DE WOLFTRONIX K\n"
+],
+[
+"15 WPM",
+"/w15\n"
+],
+[
+"20 WPM",
+"/w20\n"
+],
+[
+"25 WPM",
+"/w25\n"
+],
+[
+"Repeat",
+"/r\n"
+]
+]
 },
 {
 "id": "ps-generator",
@@ -117,7 +334,9 @@
 "needs": "out",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-stream/streams-generator-i2s",
-"size": 354112
+"size": 354112,
+"use": "Flash it and listen; messages appear in the Monitor tab.",
+"keys": []
 },
 {
 "id": "ps-memory-mp3",
@@ -127,7 +346,9 @@
 "needs": "out",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-stream/streams-memory_mp3_short-i2s",
-"size": 402960
+"size": 402960,
+"use": "Flash it and listen; messages appear in the Monitor tab.",
+"keys": []
 },
 {
 "id": "ps-memory-raw",
@@ -137,7 +358,9 @@
 "needs": "out",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-stream/streams-memory_raw-i2s",
-"size": 1667776
+"size": 1667776,
+"use": "Starts playing right after reset.",
+"keys": []
 },
 {
 "id": "ps-url-mp3",
@@ -147,7 +370,9 @@
 "needs": "out wifi",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/streams-url_mp3_helix-i2s",
-"size": 1095168
+"size": 1095168,
+"use": "Joins your WiFi and starts streaming; station and title info show in the Monitor tab.",
+"keys": []
 },
 {
 "id": "ps-player-url-icy",
@@ -157,7 +382,14 @@
 "needs": "out wifi",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/player-url_icy-i2s",
-"size": 1115120
+"size": 1115120,
+"use": "Joins your WiFi and starts streaming; station and title info show in the Monitor tab.",
+"keys": [
+[
+"Next",
+"n"
+]
+]
 },
 {
 "id": "ps-player-url",
@@ -167,7 +399,14 @@
 "needs": "out wifi",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/player-url-i2s",
-"size": 1108768
+"size": 1108768,
+"use": "Joins your WiFi and starts streaming; station and title info show in the Monitor tab.",
+"keys": [
+[
+"Next",
+"n"
+]
+]
 },
 {
 "id": "ps-url-aac",
@@ -177,7 +416,9 @@
 "needs": "out wifi",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/streams-url_aac-i2s",
-"size": 1135552
+"size": 1135552,
+"use": "Joins your WiFi and starts streaming; station and title info show in the Monitor tab.",
+"keys": []
 },
 {
 "id": "ps-url-vorbis",
@@ -187,7 +428,9 @@
 "needs": "out wifi",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/streams-url_vorbis_i2s",
-"size": 1139952
+"size": 1139952,
+"use": "Joins your WiFi and starts streaming; station and title info show in the Monitor tab.",
+"keys": []
 },
 {
 "id": "ps-url-flac",
@@ -197,7 +440,9 @@
 "needs": "out wifi",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/streams-url_flac-i2s",
-"size": 1088592
+"size": 1088592,
+"use": "Joins your WiFi and starts streaming; station and title info show in the Monitor tab.",
+"keys": []
 },
 {
 "id": "ps-url-meta2",
@@ -207,7 +452,9 @@
 "needs": "out wifi",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/streams-url_mp3-metadata2",
-"size": 1106960
+"size": 1106960,
+"use": "Joins your WiFi and starts streaming; station and title info show in the Monitor tab.",
+"keys": []
 },
 {
 "id": "ps-hls",
@@ -217,7 +464,9 @@
 "needs": "out wifi",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/hls/hls-i2s",
-"size": 1194000
+"size": 1194000,
+"use": "Joins your WiFi and starts streaming; station and title info show in the Monitor tab.",
+"keys": []
 },
 {
 "id": "ps-dlna",
@@ -227,7 +476,9 @@
 "needs": "out wifi",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/dlna/dlna-audio-renderer",
-"size": 1543792
+"size": 1543792,
+"use": "Joins your WiFi; the Monitor tab shows the IP address or name to use from your phone/PC.",
+"keys": []
 },
 {
 "id": "ps-snapclient",
@@ -237,7 +488,9 @@
 "needs": "out wifi",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/snapcast/snapclient-i2s",
-"size": 1087056
+"size": 1087056,
+"use": "Joins your WiFi; the Monitor tab shows the IP address or name to use from your phone/PC.",
+"keys": []
 },
 {
 "id": "ps-rtsp-gen",
@@ -247,7 +500,9 @@
 "needs": "wifi",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/rtsp/audio-server-generator",
-"size": 967840
+"size": 967840,
+"use": "Joins your WiFi; the Monitor tab shows the IP address or name to use from your phone/PC.",
+"keys": []
 },
 {
 "id": "ps-web-wav",
@@ -257,7 +512,9 @@
 "needs": "wifi",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-server/streams-generator-webserver_wav",
-"size": 920928
+"size": 920928,
+"use": "Joins your WiFi; the Monitor tab shows the IP address or name to use from your phone/PC.",
+"keys": []
 },
 {
 "id": "ps-web-mp3",
@@ -267,7 +524,9 @@
 "needs": "wifi",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-server/streams-generator-webserver_mp3",
-"size": 1040576
+"size": 1040576,
+"use": "Joins your WiFi; the Monitor tab shows the IP address or name to use from your phone/PC.",
+"keys": []
 },
 {
 "id": "ps-espnow-bc-send",
@@ -277,7 +536,9 @@
 "needs": "pair:ps-espnow-bc-recv",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/broadcast/communication-broadcast-espnow-send",
-"size": 927840
+"size": 927840,
+"use": "Works as a pair: flash the matching firmware onto a second board.",
+"keys": []
 },
 {
 "id": "ps-espnow-bc-recv",
@@ -287,7 +548,9 @@
 "needs": "out pair:ps-espnow-bc-send",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/broadcast/communication-broadcast-espnow-receive",
-"size": 954752
+"size": 954752,
+"use": "Works as a pair: flash the matching firmware onto a second board.",
+"keys": []
 },
 {
 "id": "ps-espnow-pcm-send",
@@ -297,7 +560,9 @@
 "needs": "pair:ps-espnow-pcm-recv",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/pcm/communication-espnow-send",
-"size": 931696
+"size": 931696,
+"use": "Works as a pair: flash the matching firmware onto a second board.",
+"keys": []
 },
 {
 "id": "ps-espnow-pcm-recv",
@@ -307,7 +572,9 @@
 "needs": "out pair:ps-espnow-pcm-send",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/pcm/communication-espnow-receive",
-"size": 960224
+"size": 960224,
+"use": "Works as a pair: flash the matching firmware onto a second board.",
+"keys": []
 },
 {
 "id": "ps-espnow-sbc-send",
@@ -317,7 +584,9 @@
 "needs": "pair:ps-espnow-sbc-recv",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/codec/communication-codec-espnow-send",
-"size": 955088
+"size": 955088,
+"use": "Works as a pair: flash the matching firmware onto a second board.",
+"keys": []
 },
 {
 "id": "ps-espnow-sbc-recv",
@@ -327,7 +596,9 @@
 "needs": "out pair:ps-espnow-sbc-send",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/codec/communication-codec-espnow-receive",
-"size": 978512
+"size": 978512,
+"use": "Works as a pair: flash the matching firmware onto a second board.",
+"keys": []
 },
 {
 "id": "ps-udp-send",
@@ -337,7 +608,9 @@
 "needs": "wifi pair:ps-udp-recv",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/udp/communication-udp-send",
-"size": 898432
+"size": 898432,
+"use": "Works as a pair: flash the matching firmware onto a second board.",
+"keys": []
 },
 {
 "id": "ps-udp-recv",
@@ -347,7 +620,9 @@
 "needs": "out wifi pair:ps-udp-send",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/udp/communication-udp-receive",
-"size": 923552
+"size": 923552,
+"use": "Works as a pair: flash the matching firmware onto a second board.",
+"keys": []
 },
 {
 "id": "ps-vban",
@@ -357,7 +632,9 @@
 "needs": "wifi",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/vban/streams-generator-vban",
-"size": 904848
+"size": 904848,
+"use": "Works as a pair: flash the matching firmware onto a second board.",
+"keys": []
 },
 {
 "id": "ps-tts-sam",
@@ -367,7 +644,9 @@
 "needs": "out",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-tts/streams-sam-i2s",
-"size": 358064
+"size": 358064,
+"use": "Speaks a demo sentence after reset (press Reset to hear it again).",
+"keys": []
 },
 {
 "id": "ps-tts-simple",
@@ -377,7 +656,9 @@
 "needs": "out",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-tts/streams-simple_tts-i2s",
-"size": 712464
+"size": 712464,
+"use": "Speaks a demo sentence after reset (press Reset to hear it again).",
+"keys": []
 },
 {
 "id": "ps-tts-flite",
@@ -387,7 +668,9 @@
 "needs": "out",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-tts/streams-flite-i2s",
-"size": 2401488
+"size": 2401488,
+"use": "Speaks a demo sentence after reset (press Reset to hear it again).",
+"keys": []
 },
 {
 "id": "ps-tts-espeak",
@@ -397,7 +680,9 @@
 "needs": "out",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-tts/streams-espeak-i2s",
-"size": 1462352
+"size": 1462352,
+"use": "Speaks a demo sentence after reset (press Reset to hear it again).",
+"keys": []
 },
 {
 "id": "ps-tts",
@@ -407,7 +692,9 @@
 "needs": "out",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-tts/streams-tts-i2s",
-"size": 352400
+"size": 352400,
+"use": "Speaks a demo sentence after reset (press Reset to hear it again).",
+"keys": []
 },
 {
 "id": "ps-maxi-fm1",
@@ -417,7 +704,9 @@
 "needs": "out",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/05-FM1",
-"size": 563728
+"size": 563728,
+"use": "Starts playing a synth demo right after reset.",
+"keys": []
 },
 {
 "id": "ps-maxi-envelopes",
@@ -427,7 +716,9 @@
 "needs": "out",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/09-Envelopes",
-"size": 570672
+"size": 570672,
+"use": "Starts playing a synth demo right after reset.",
+"keys": []
 },
 {
 "id": "ps-maxi-filters",
@@ -437,7 +728,9 @@
 "needs": "out",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/10-Filters",
-"size": 570896
+"size": 570896,
+"use": "Starts playing a synth demo right after reset.",
+"keys": []
 },
 {
 "id": "ps-maxi-monosynth",
@@ -447,7 +740,9 @@
 "needs": "out",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/14-MonoSynth",
-"size": 572064
+"size": 572064,
+"use": "Starts playing a synth demo right after reset.",
+"keys": []
 },
 {
 "id": "ps-maxi-polysynth",
@@ -457,7 +752,9 @@
 "needs": "out",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/15-PolySynth",
-"size": 569536
+"size": 569536,
+"use": "Starts playing a synth demo right after reset.",
+"keys": []
 },
 {
 "id": "ps-maxi-replicant",
@@ -467,7 +764,9 @@
 "needs": "out",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/16-Replicant",
-"size": 571904
+"size": 571904,
+"use": "Starts playing a synth demo right after reset.",
+"keys": []
 },
 {
 "id": "ps-maxi-drummachine",
@@ -477,7 +776,9 @@
 "needs": "out",
 "by": "pschatzmann",
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/18-DrumMachine",
-"size": 697408
+"size": 697408,
+"use": "Starts playing a synth demo right after reset.",
+"keys": []
 },
 {
 "id": "ai2s-webradio",
@@ -488,6 +789,17 @@
 "by": "schreibfaul1",
 "link": "https://github.com/schreibfaul1/ESP32-audioI2S",
 "size": 1721680,
+"use": "Plays SomaFM Groove Salad. Paste any stream URL below and press Send to switch.",
+"keys": [
+[
+"Vol +",
+"+"
+],
+[
+"Vol \u2212",
+"-"
+]
+],
 "src": true
 },
 {
@@ -499,6 +811,25 @@
 "by": "schreibfaul1",
 "link": "https://github.com/schreibfaul1/ESP32-audioI2S",
 "size": 1723696,
+"use": "Type text below and press Send and the board speaks it via Google TTS. Default German; start with 'en:' for English.",
+"keys": [
+[
+"Hallo!",
+"Hallo Wolfgang, alles klar?\n"
+],
+[
+"English",
+"en: Montgomery tower, Cessna one seven two, ready for departure\n"
+],
+[
+"Vol +",
+"+"
+],
+[
+"Vol \u2212",
+"-"
+]
+],
 "src": true
 },
 {
@@ -510,6 +841,45 @@
 "by": "schreibfaul1",
 "link": "https://github.com/schreibfaul1/ESP32-audioI2S",
 "size": 1722160,
+"use": "Internet radio with equalizer. BOOT or Next = next station.",
+"keys": [
+[
+"Next",
+"n"
+],
+[
+"Bass \u2212",
+"b"
+],
+[
+"Bass +",
+"B"
+],
+[
+"Mid \u2212",
+"m"
+],
+[
+"Mid +",
+"M"
+],
+[
+"Treble \u2212",
+"t"
+],
+[
+"Treble +",
+"T"
+],
+[
+"Vol +",
+"+"
+],
+[
+"Vol \u2212",
+"-"
+]
+],
 "src": true
 },
 {
@@ -521,6 +891,29 @@
 "by": "schreibfaul1",
 "link": "https://github.com/schreibfaul1/ESP32-audioI2S",
 "size": 1737376,
+"use": "Says the time at every full hour and when you press BOOT.",
+"keys": [
+[
+"Say time",
+"s"
+],
+[
+"Deutsch",
+"d"
+],
+[
+"English",
+"e"
+],
+[
+"Vol +",
+"+"
+],
+[
+"Vol \u2212",
+"-"
+]
+],
 "src": true
 },
 {
@@ -532,6 +925,21 @@
 "by": "schreibfaul1",
 "link": "https://github.com/schreibfaul1/ESP32-audioI2S",
 "size": 1722288,
+"use": "Plays the same station in different codecs. BOOT or Next = next stream.",
+"keys": [
+[
+"Next",
+"n"
+],
+[
+"Vol +",
+"+"
+],
+[
+"Vol \u2212",
+"-"
+]
+],
 "src": true
 },
 {
@@ -542,7 +950,9 @@
 "needs": "out wifi",
 "by": "earlephilhower",
 "link": "https://github.com/earlephilhower/ESP8266Audio/tree/master/examples/WebRadio",
-"size": 1157936
+"size": 1157936,
+"use": "Joins WiFi, then open the IP address shown here in a browser to enter a stream URL and set the volume.",
+"keys": []
 },
 {
 "id": "e8a-talking-clock",
@@ -552,7 +962,9 @@
 "needs": "out wifi",
 "by": "earlephilhower",
 "link": "https://github.com/earlephilhower/ESP8266Audio/tree/master/examples/TalkingClockI2S",
-"size": 929472
+"size": 929472,
+"use": "Starts playing right after reset.",
+"keys": []
 },
 {
 "id": "e8a-midi",
@@ -562,7 +974,9 @@
 "needs": "out",
 "by": "earlephilhower",
 "link": "https://github.com/earlephilhower/ESP8266Audio/tree/master/examples/PlayMIDIFromROM",
-"size": 2101904
+"size": 2101904,
+"use": "Starts playing right after reset.",
+"keys": []
 },
 {
 "id": "e8a-aac",
@@ -572,7 +986,9 @@
 "needs": "out",
 "by": "earlephilhower",
 "link": "https://github.com/earlephilhower/ESP8266Audio/tree/master/examples/PlayAACFromPROGMEM",
-"size": 453520
+"size": 453520,
+"use": "Starts playing right after reset.",
+"keys": []
 },
 {
 "id": "e8a-mixer",
@@ -582,7 +998,9 @@
 "needs": "out",
 "by": "earlephilhower",
 "link": "https://github.com/earlephilhower/ESP8266Audio/tree/master/examples/MixerSample",
-"size": 1504016
+"size": 1504016,
+"use": "Starts playing right after reset.",
+"keys": []
 },
 {
 "id": "mz-sinewave",
@@ -592,7 +1010,9 @@
 "needs": "out",
 "by": "sensorium (Mozzi)",
 "link": "https://github.com/sensorium/Mozzi/tree/master/examples/01.Basics/Sinewave",
-"size": 320352
+"size": 320352,
+"use": "Starts playing a synth demo right after reset.",
+"keys": []
 },
 {
 "id": "mz-vibrato",
@@ -602,7 +1022,9 @@
 "needs": "out",
 "by": "sensorium (Mozzi)",
 "link": "https://github.com/sensorium/Mozzi/tree/master/examples/01.Basics/Vibrato",
-"size": 320400
+"size": 320400,
+"use": "Starts playing a synth demo right after reset.",
+"keys": []
 },
 {
 "id": "mz-fmsynth",
@@ -612,7 +1034,9 @@
 "needs": "out",
 "by": "sensorium (Mozzi)",
 "link": "https://github.com/sensorium/Mozzi/tree/master/examples/06.Synthesis/FMsynth",
-"size": 321408
+"size": 321408,
+"use": "Starts playing a synth demo right after reset.",
+"keys": []
 },
 {
 "id": "mz-detuned-wash",
@@ -622,7 +1046,9 @@
 "needs": "out",
 "by": "sensorium (Mozzi)",
 "link": "https://github.com/sensorium/Mozzi/tree/master/examples/06.Synthesis/Detuned_Beats_Wash",
-"size": 327280
+"size": 327280,
+"use": "Starts playing a synth demo right after reset.",
+"keys": []
 },
 {
 "id": "mz-pwm-phasing",
@@ -632,7 +1058,9 @@
 "needs": "out",
 "by": "sensorium (Mozzi)",
 "link": "https://github.com/sensorium/Mozzi/tree/master/examples/06.Synthesis/PWM_Phasing",
-"size": 318352
+"size": 318352,
+"use": "Starts playing a synth demo right after reset.",
+"keys": []
 },
 {
 "id": "sr-voice-commands",
@@ -644,6 +1072,8 @@
 "link": "https://github.com/espressif/arduino-esp32/tree/master/libraries/ESP_SR",
 "size": 1755344,
 "boot": "sr16",
+"use": "Say \"Hi ESP\" and wait for 'Wake word!' in the monitor, then say e.g. \"turn on the light\", \"red light\", \"blue light\", \"turn off the light\". The RGB LED follows.",
+"keys": [],
 "src": true
 }
 ]

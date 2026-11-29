@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.49.2 (2026-11-28): Audio Lab 1.3 layout
+
+- esp32-audio-lab: app-style one-screen layout (sidebar list, faceplate card, tabbed dock: Monitor / Flash log / Wiring / Libraries / Version history / Own .bin). Manifest gains per-firmware `use` text and monitor quick `keys`. Monitor auto-opens after flash; About dialog on first visit.
+
 ## 2.49.1 (2026-11-28): Audio Lab UART builds
 
 - esp32-audio-lab: every firmware now also built with USB CDC on boot disabled (`fw/uart/`). The flasher picks `fw/` when the Web Serial port is Espressif native USB (VID 0x303A), else `fw/uart/` (CH340/CP210x/CH343 COM port), so `Serial` output reaches the monitor. Spectrum canvas honours `hidden`.

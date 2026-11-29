@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.49.1";
+const APP_VERSION = "2.49.2";
 const CHANGELOG = [
+  {
+    version: "2.49.2",
+    date: "2026-11-28",
+    at: "2026-11-29T01:30:00Z",
+    title: "Audio Lab 1.3: one-screen layout",
+    changes: [
+      "🖥️ Audio Lab redesigned: firmware list on the left, the selected firmware with Flash button on the right, monitor and wiring as tabs below. No long scrolling",
+      "Every firmware explains what it does and how to use it, with its own quick-key buttons (Next station, Test alarm, Bass +...)",
+      "Monitor opens by itself after flashing; Audio Lab now has its own version history (click the version badge)"
+    ]
+  },
   {
     version: "2.49.1",
     date: "2026-11-28",
