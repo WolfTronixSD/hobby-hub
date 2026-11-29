@@ -77,8 +77,8 @@
 "needs": "out wifi urls",
 "by": "WolfTronix",
 "link": "",
-"size": 1158624,
-"use": "Connects to WiFi and plays your station list. BOOT button = next station. Song/feed titles appear in the monitor. Paste LiveATC .pls links for ATC.",
+"size": 1163248,
+"use": "Beeps at startup (speaker check), joins WiFi, plays the station list: 15 San Diego ATC feeds, then SomaFM. ATC is silent between radio calls; 'Music' jumps to SomaFM to test sound. Every 5 s 'stream:' shows the data rate.",
 "keys": [
 [
 "Next",
@@ -87,6 +87,14 @@
 [
 "Prev",
 "p"
+],
+[
+"KMYF Tower",
+"2\n"
+],
+[
+"Music (16)",
+"16\n"
 ],
 [
 "List",

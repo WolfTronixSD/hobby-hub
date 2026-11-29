@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.49.3";
+const APP_VERSION = "2.49.4";
 const CHANGELOG = [
+  {
+    version: "2.49.4",
+    date: "2026-11-28",
+    at: "2026-11-29T02:00:00Z",
+    title: "Audio Lab 1.5: radio diagnostics",
+    changes: [
+      "🔊 ATC radio beeps at startup so you know the speaker works, and shows the stream data rate every 5 s",
+      "Pick any station number (type 16 + Enter); quick keys for KMYF Tower and Music, louder default volume"
+    ]
+  },
   {
     version: "2.49.3",
     date: "2026-11-28",

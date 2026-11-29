@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.49.4 (2026-11-28): Audio Lab 1.5
+
+- esp32-audio-lab wt-atc-radio: I2S starts before WiFi with an 880 Hz test beep, 5 s `stream:` stats (kB/s + I2S format), multi-digit station select, default volume 0.8.
+
 ## 2.49.3 (2026-11-28): Audio Lab 1.4
 
 - esp32-audio-lab: wt-atc-radio default station list (firmware + page) now holds the 15 WRadio San Diego LiveATC feeds + 3 SomaFM. Cache busting: `app.js?v=`, `manifest.json?v=` and `cache: "no-cache"` firmware fetches; clear hint when the page is opened from file://.
