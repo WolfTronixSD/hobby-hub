@@ -157,7 +157,7 @@ dialog ol{padding-left:20px}dialog li{margin:4px 0}
           <button id="btnFlash" class="go" type="button" disabled>Flash</button>
           <div class="meter"><div id="bar"></div></div>
           <span id="pct" style="font-size:13px;color:var(--mute);min-width:38px">0 %</span>
-          <span id="state">Plug the ESP32-S3 in by USB and press Flash. The monitor opens by itself afterwards.</span>
+          <span id="state">Plug the ESP32-S3 in by USB and press Flash. The monitor opens by itself afterwards. Won't connect? Hold BOOT, tap RESET, release BOOT.</span>
         </div>
       </div>
     </section>
@@ -272,6 +272,18 @@ dialog ol{padding-left:20px}dialog li{margin:4px 0}
   <p style="font-size:13px;color:var(--mute)">Either USB port works: the page detects native USB vs. COM/UART and flashes the matching build.</p>
   <form method="dialog"><button>Got it</button></form>
 </dialog>
-<script src="app.js?v=1.5"></script>
+<dialog id="help">
+  <h2>Board won't connect?</h2>
+  <p>Some firmwares (radios especially) keep the chip too busy to switch into flash mode by themselves. Put it in flash mode by hand: this always works and stops the music.</p>
+  <ol>
+    <li>Close the serial monitor if it is open.</li>
+    <li><b>Unplug USB</b>, <b>hold BOOT</b>, plug USB back in, wait 2 s, release BOOT. (Or: hold BOOT, tap RESET, release BOOT.) The music must stop.</li>
+    <li>Press <b>Try again</b> and pick the port in Chrome's list ("USB JTAG/serial debug unit" on the native port, "CH340/CH343" on the COM port), then Flash. If it fails, reload the page (Ctrl+F5) and repeat.</li>
+    <li>Still no luck? Use the board's other USB-C port: the COM port has its own auto-reset chip.</li>
+  </ol>
+  <p style="font-size:13px;color:var(--mute)">Still nothing? Try the other USB port or another cable (some cables are charge-only). To silence a board for good: do step 2, then Own .bin / erase, then Erase flash.</p>
+  <form method="dialog" style="display:flex;gap:8px"><button id="btnHelpRetry" type="button" class="go" style="min-height:40px;font-size:15px">Try again</button><button>Close</button></form>
+</dialog>
+<script src="app.js?v=1.6"></script>
 </body>
 </html>

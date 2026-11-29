@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.49.5 (2026-11-28): Audio Lab 1.6
+
+- esp32-audio-lab: connect failure opens a help dialog (manual download mode via BOOT on power-up, re-pick port, other USB port) with a retry that re-requests the port.
+
 ## 2.49.4 (2026-11-28): Audio Lab 1.5
 
 - esp32-audio-lab wt-atc-radio: I2S starts before WiFi with an 880 Hz test beep, 5 s `stream:` stats (kB/s + I2S format), multi-digit station select, default volume 0.8.

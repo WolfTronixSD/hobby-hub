@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.49.4";
+const APP_VERSION = "2.49.5";
 const CHANGELOG = [
+  {
+    version: "2.49.5",
+    date: "2026-11-28",
+    at: "2026-11-29T02:15:00Z",
+    title: "Audio Lab 1.6: flash-mode helper",
+    changes: [
+      "🛟 If the board won't connect (e.g. a radio keeps playing), the Audio Lab now shows how to force flash mode (hold BOOT while plugging in) with a Try again button"
+    ]
+  },
   {
     version: "2.49.4",
     date: "2026-11-28",
