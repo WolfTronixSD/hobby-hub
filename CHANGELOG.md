@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.49.10 (2026-11-28): Audio Lab 1.8
+
+- esp32-audio-lab: external-firmware entries (`external` URL in manifest; Flash button opens the project's own installer). First one: rbouteiller/airplay-esp32 AirPlay 2 receiver (fixed pins BCK 11 / DIN 12 / LRC 13).
+
 ## 2.49.9 (2026-11-28): Skat Schneider hint
 
 - skat/index.html v1.22.8: "Skat aufnehmen oder Hand spielen?" mentions that Schneider/Schwarz announcements need a Hand game; the declare panel shows a locked hint chip when the Skat was picked up.

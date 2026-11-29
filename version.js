@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.49.9";
+const APP_VERSION = "2.49.10";
 const CHANGELOG = [
+  {
+    version: "2.49.10",
+    date: "2026-11-28",
+    at: "2026-11-29T05:50:00Z",
+    title: "Audio Lab 1.8: AirPlay 2",
+    changes: [
+      "🍏 New AirPlay 2 speaker entry: turn the ESP32-S3 into a speaker for iPhone and Mac (open-source airplay-esp32), with rewiring steps and a button to its browser installer"
+    ]
+  },
   {
     version: "2.49.9",
     date: "2026-11-28",
