@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.49.13";
+const APP_VERSION = "2.50.0";
 const CHANGELOG = [
+  {
+    version: "2.50.0",
+    date: "2026-11-28",
+    at: "2026-11-29T08:00:00Z",
+    title: "New: Doppelkopf am Strand",
+    changes: [
+      "👑 New app Doppelkopf am Strand: four players at the beach table (you, Andy, Kalle and Melli) with official DDV rules – weddings, solos, Re/Kontra with announcements up to Schwarz, fox, Doppelkopf and Charlie – AI voices, score sheet, tips and a share button",
+      "🃏 Skat am Strand v1.23.1: menu button to jump to Doppelkopf"
+    ]
+  },
   {
     version: "2.49.13",
     date: "2026-11-28",

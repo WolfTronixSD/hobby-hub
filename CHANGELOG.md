@@ -2,6 +2,12 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.50.0 (2026-11-28): Doppelkopf am Strand
+
+- New doko/ app (index.html v1.0.0, single file built from Skat am Strand's art, sound and voice modules plus a new 4-player engine): DDV tournament rules (26 trumps, first of two equal cards wins, optional second-Dulle rule), reservations (wedding with clarification trick, silent wedding, queens/jacks/aces and suit solos), Re/Kontra and No 90/60/30/Schwarz with card-count deadlines and replies, DDV scoring including against-announcement points, "against the old ones" and extras (Doppelkopf, fox, Charlie; none in solos), heuristic AI on three levels, score sheet, tricks review, rules, share panel with QR code, DE/EN.
+- doko/voices: Supertonic 3 packs for the new character Kalle (voice-*-k) and Doppelkopf phrases for Andy and Melli (doko-*); Andy's and Melli's base packs load from ../skat/voices.
+- apps.js: new Doppelkopf button; sw.js leaves /doko/ to the network. skat/index.html v1.23.1: menu link to Doppelkopf.
+
 ## 2.49.13 (2026-11-28): Audio Lab 1.9
 
 - esp32-audio-lab: `airplay2` full 8 MB image (rbouteiller/airplay-esp32 v0.3.0, GPL-3.0, I2S pins changed to BCK 6 / WS 7 / DO 8, built by `.github/workflows/airplay-build.yml` on the `airplay-build` branch) flashed at 0x0; manifest `full` entries.

@@ -9,8 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Skat">
 <meta name="theme-color" content="#3aa6d8">
 <title>Skat am Strand</title>
-<meta name="version" content="1.23.0">
-<meta name="version" content="1.23.0">
+<meta name="version" content="1.23.1">
+<meta name="version" content="1.23.1">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -360,8 +360,9 @@ const CANDS0=[{type:'suit',trump:3},{type:'suit',trump:2},{type:'suit',trump:1},
 const cands=()=>P.cfg.saxon?CANDS0.concat([{type:'saxon'}]):CANDS0;
 
 /* ---------- version ---------- */
-const SKAT_VERSION='1.23.0';
+const SKAT_VERSION='1.23.1';
 const SKAT_CHANGES=[
+ ['1.23.1','2026-11-28','🃏 Neu: Doppelkopf am Strand – im Menü gibt es jetzt einen Knopf direkt zum Doppelkopf-Tisch mit Andy, Melli und Kalle'],
  ['1.23.0','2026-11-28','🃏 Man sieht jetzt immer, wer rauskommt: goldenes Schild „▶ kommt raus“ am Namen und ein kurzer Hinweis über den Karten – wenn du dran bist, bleibt „Du kommst raus“ stehen, bis du ausspielst'],
  ['1.22.9','2026-11-28','👋 Beim ersten Start fragt das Spiel nach deinem Namen – Freunde spielen nicht mehr als „wolfi“; Mitspieler sehen ihren eigenen Namen sofort am Tisch'],
  ['1.22.8','2026-11-28','ℹ️ Klarer Hinweis: Schneider oder Schwarz ansagen geht laut Skatordnung nur bei Handspiel – steht jetzt bei „Skat aufnehmen oder Hand spielen?“ und als gesperrter Knopf beim Spiel ansagen'],
@@ -1584,7 +1585,7 @@ function sheetBody(tab){const dt=new Date(P.date).toLocaleDateString('de-DE',{da
 /* ---------- menus ---------- */
 function openMenu(){const c=P.cfg;const ch=(k,l)=>`<button class="chip${c[k]?' sel':''}" data-k="${k}">${l}</button>`;
  openOverlay(`<div class="panel"><h2>Skat am Strand <small style="font:500 14px system-ui;opacity:.7">v${SKAT_VERSION}</small></h2>
- <div class="row"><button class="pill sm" id="mGo">Weiterspielen</button><button class="pill sm tan" id="mMp">👥 Mehrspieler</button><button class="pill sm tan" id="mShare">📤 Spiel teilen</button></div><div class="row"><button class="pill sm tan" id="mLang" data-notr>${EN?'🇩🇪 Auf Deutsch spielen':'🇬🇧 Play in English'}</button></div>
+ <div class="row"><button class="pill sm" id="mGo">Weiterspielen</button><button class="pill sm tan" id="mMp">👥 Mehrspieler</button><button class="pill sm tan" id="mShare">📤 Spiel teilen</button><a class="pill sm tan" href="https://wolftronixsd.github.io/hobby-hub/doko/" style="text-decoration:none">🃏 Doppelkopf</a></div><div class="row"><button class="pill sm tan" id="mLang" data-notr>${EN?'🇩🇪 Auf Deutsch spielen':'🇬🇧 Play in English'}</button></div>
  <p class="mh">Thema</p><div class="row">${THEMES.map(([k,l])=>`<button class="chip${curTheme()===k?' sel':''}" data-th="${k}">${l}</button>`).join('')}</div>
  <p class="mh">Dialekt</p><div class="row">${DIALECTS.map(([k,l])=>`<button class="chip${(c.dialect||'hoch')===k?' sel':''}" data-dia="${k}">${l}</button>`).join('')}</div>
  <p class="mh">Spielstärke</p><div class="row">${['Leicht','Gut','Schwer'].map((l,i)=>`<button class="chip${c.level===i?' sel':''}" data-l="${i}">${['🐣','😎','🧠'][i]} ${l}</button>`).join('')}</div>
