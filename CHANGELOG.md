@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.49.7 (2026-11-28): Skat AI voices
+
+- skat/index.html v1.22.6: pre-rendered Supertonic 3 (int8, sherpa-onnx; © Supertone Inc., OpenRAIL-M) voice packs in skat/voices/voice-{de,en}-{m,f}.json (MP3 40 kbps as base64, 564 German and 203 English lines each), played through Web Audio with per-seat panning and theme effects; system speech remains the fallback for anything not in a pack and when "KI-Stimmen" is off. Picked-up Skat cards: 1.1 s showcase, lift, gold glow and NEU badge until discard. Landscape question label sits above the buttons (36vw) instead of over the avatars.
+
 ## 2.49.6 (2026-11-28): Audio Lab 1.7
 
 - esp32-audio-lab ai2s-tts: +/- on an empty line change volume instead of being queued as text; `vol N` command; Vol max quick key.

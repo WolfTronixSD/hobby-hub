@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.49.6";
+const APP_VERSION = "2.49.7";
 const CHANGELOG = [
+  {
+    version: "2.49.7",
+    date: "2026-11-28",
+    at: "2026-11-29T05:30:00Z",
+    title: "Skat: AI voices",
+    changes: [
+      "🃏 Skat am Strand v1.22.6: Andy and Melli speak with natural neural voices (Supertonic 3) in German, English and dialect, the two Skat cards you pick up fly in and glow gold with a NEU badge, and questions in landscape no longer cover the faces"
+    ]
+  },
   {
     version: "2.49.6",
     date: "2026-11-28",
