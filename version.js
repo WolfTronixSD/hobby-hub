@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.49.7";
+const APP_VERSION = "2.49.8";
 const CHANGELOG = [
+  {
+    version: "2.49.8",
+    date: "2026-11-28",
+    at: "2026-11-29T05:40:00Z",
+    title: "Skat: share button",
+    changes: [
+      "🃏 Skat am Strand v1.22.7: new \"Share the game\" button in the menu – send the link via WhatsApp, SMS, email, the share sheet or copy it, with a QR code for friends sitting next to you"
+    ]
+  },
   {
     version: "2.49.7",
     date: "2026-11-28",
