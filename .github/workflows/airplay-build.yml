@@ -1,0 +1,47 @@
+# Builds rbouteiller/airplay-esp32 (AirPlay 2 receiver, GPL-3.0-or-later) for the
+# ESP32-S3 Audio Lab wiring: MAX98357A BCLK=GPIO6, LRC=GPIO7, DIN=GPIO8 (no MCLK / GND pin).
+# Runs only on this branch; the finished merged image is committed to airplay-out/.
+name: Build AirPlay 2 for Audio Lab pins
+on:
+  push:
+    branches: [airplay-build]
+    paths: [".github/workflows/airplay-build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get airplay-esp32 v0.3.0
+        run: git clone --recursive --depth 1 --branch v0.3.0 https://github.com/rbouteiller/airplay-esp32 src
+      - name: Set Audio Lab I2S pins
+        run: |
+          f=src/config/sdkconfig.defaults.esp32s3
+          sed -i 's/^CONFIG_I2S_SCK_IO=.*/CONFIG_I2S_SCK_IO=-1/; s/^CONFIG_I2S_BCK_IO=.*/CONFIG_I2S_BCK_IO=6/; s/^CONFIG_I2S_WS_IO=.*/CONFIG_I2S_WS_IO=7/; s/^CONFIG_I2S_DO_IO=.*/CONFIG_I2S_DO_IO=8/; s/^CONFIG_I2S_GND_IO=.*/CONFIG_I2S_GND_IO=-1/' "$f"
+          grep -n "I2S" "$f"
+      - name: Build (ESP-IDF v6.1)
+        uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: v6.1
+          target: esp32s3
+          path: src
+          command: >
+            idf.py -DSDKCONFIG_DEFAULTS="config/sdkconfig.defaults;config/sdkconfig.defaults.esp32s3" build &&
+            cd build &&
+            esptool.py --chip esp32s3 merge_bin --format raw -o merged-firmware.bin $(cat flash_args)
+      - name: Commit firmware
+        run: |
+          mkdir -p airplay-out
+          sudo cp src/build/merged-firmware.bin airplay-out/airplay2-audiolab-pins.bin
+          sudo cp src/build/flash_args airplay-out/flash_args.txt
+          sudo grep -h "CONFIG_I2S_.*_IO\|CONFIG_IDF_TARGET \|CONFIG_ESPTOOLPY_FLASHSIZE " src/build/config/sdkconfig.h > airplay-out/build-info.txt || true
+          (cd src && git log -1 --format='airplay-esp32 %H %cd') >> airplay-out/build-info.txt
+          sudo chown -R "$(id -u):$(id -g)" airplay-out
+          ls -la airplay-out
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add airplay-out
+          git commit -m "AirPlay 2 firmware built for Audio Lab pins (BCLK 6, LRC 7, DIN 8)"
+          git push
