@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.51.0";
+const APP_VERSION = "2.51.1";
 const CHANGELOG = [
+  {
+    version: "2.51.1",
+    date: "2026-11-29",
+    at: "2026-11-29T09:30:00Z",
+    title: "Doppelkopf: full audit",
+    changes: [
+      "👑 Doppelkopf am Strand v1.2.0: rules checked against the DDV rules (wedding deadlines, replies to announcements, scoring when nobody makes their announcement, standard lead in solos), a much stronger \"Hard\" AI that calculates ahead (also used for tips), fixes for the score sheet in portrait and English theme names, and multiplayer now starts counting at game 1"
+    ]
+  },
   {
     version: "2.51.0",
     date: "2026-11-29",

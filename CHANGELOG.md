@@ -2,6 +2,18 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.1 (2026-11-29): Doppelkopf audit
+
+- doko/index.html v1.2.0, checked against the DDV short rules:
+  - Wedding: announcement deadlines shift by the clarification trick (trick 1 → 11 cards, trick 2 → 10, trick 3 → 9); after three tricks without a partner the wedding becomes a solo and the third trick counts as the clarification trick.
+  - Replies (Re/Kontra) are allowed with one card fewer than the opponents' announcement needs.
+  - When neither party makes its announcement, only the under-90/60/30/schwarz points, the points against announcements and the extras count.
+  - In solos the player to the dealer's left leads; the soloist leading is now an optional house rule.
+- 15 scoring and deadline unit cases pass.
+- Hard AI: Monte-Carlo playouts (≈40 sampled deals consistent with known voids, about 140 ms budget per move). Against the heuristic AI it scores about +1,6 points per game; the tip bulb uses it too.
+- Multiplayer edge cases tested: joining mid-game, a 4th guest gets "table full", a guest leaves, the host hands a seat to the AI.
+- Fixes: the first multiplayer game was numbered 0, the score sheet was clipped in portrait, English theme names, and the "mixed" dialect label now names Kalle's Kölsch.
+
 ## 2.51.0 (2026-11-29): Superlearning Alpha
 
 - New superlearn/ app (v1.0.0, plain static files with its own service worker and manifest): relax view with breathing patterns, a beat that glides from 15 Hz to the target wave and voice guidance; sound carpet mixer (binaural/isochronic beats, noise and nature soundscapes using the Skat am Strand / Dit Dah Dojo noise recipes, generated 60 BPM baroque pad, ducking, sleep timer); listen view (own audio files kept in IndexedDB, ../news.json read aloud, random Wikipedia, live radio links); flashcards with SM-2 style scheduling, learn/quiz/type/concert/blitz modes; memory game; deck loaders for Open Trivia DB, REST Countries, Wikipedia, FrequencyWords + MyMemory, CSV/TSV/JSON links and files; XP, levels, streaks, badges, confetti, DE/EN, four themes.

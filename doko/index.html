@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Doppelkopf">
 <meta name="theme-color" content="#3aa6d8">
 <title>Doppelkopf am Strand</title>
-<meta name="version" content="1.1.0">
+<meta name="version" content="1.2.0">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -368,6 +368,8 @@ table.dlist tr.lost td{opacity:.85}
 
 .mpseats{margin:8px 0}.mpseat{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:5px 8px;border-radius:10px;background:rgba(0,0,0,.05);margin:4px 0}.mpseat span{min-width:84px}.mpseat b{flex:1}
 #mpBan{position:absolute;left:50%;top:calc(var(--sat) + 44%);transform:translateX(-50%);z-index:80;background:rgba(160,40,20,.88);color:#fff;padding:6px 14px;border-radius:14px;font:600 14px system-ui;text-align:center;max-width:86vw}
+
+table.dlist{table-layout:fixed;font-size:12px}table.dlist th{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.dlist th:nth-child(1),table.dlist td:nth-child(1){width:26px}table.dlist th:nth-child(3),table.dlist td:nth-child(3){width:34px}table.dlist td:nth-child(2){width:30%;word-break:break-word}
 </style>
 </head>
 <body>
@@ -410,8 +412,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.1.0';
+const DOKO_VERSION='1.2.0';
 const DOKO_CHANGES=[
+ ['1.2.0','2026-11-29','🔍 Audit: Regeln noch genauer nach DDV – Re/Kontra nach dem Hochzeits-Klärungsstich mit der richtigen Kartenzahl, Erwiderung eine Karte nach der gegnerischen Ansage, Wertung wenn keine Partei ihre Ansage schafft, beim Solo kommt wie üblich Vorhand raus (Solist-Aufspiel als Hausregel) · 🧠 Stufe „Schwer“ rechnet jetzt Spielverläufe voraus und ist deutlich stärker, die Tipp-Glühbirne auch · Spielliste hochkant ohne Abschneiden, englische Themen-Namen, Dialekt „Gemischt“ mit Kalle auf Kölsch · Mehrspieler-Start zählt ab Spiel 1'],
  ['1.1.0','2026-11-28','👥 Mehrspieler: Lade bis zu 3 Freunde per Link oder WhatsApp an deinen Tisch ein – freie Plätze spielen Andy, Kalle und Melli. Jeder sieht den Tisch aus seiner Sicht, Gäste können Re/Kontra und Absagen machen, Neuladen und kurze Funklöcher übersteht die Runde; der Gastgeber kann die KI für einen Platz übernehmen lassen'],
  ['1.0.0','2026-11-28','🎉 Doppelkopf am Strand: Regeln nach DDV mit Hochzeit, Soli (Damen, Buben, Fleischlos, Farbsoli), Re/Kontra und Absagen bis Schwarz, Fuchs, Doppelkopf und Karlchen · Andy, Melli und neu Kalle mit KI-Stimmen · Spielliste, Tipps, Teilen']];
 const T=(de,en)=>EN?en:de;
@@ -430,7 +433,8 @@ try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.scores)P=Objec
 if(!P.seen){try{const sk=JSON.parse(localStorage.getItem('skat-strand-v1')||'null');if(sk&&sk.names&&localStorage.getItem('skatNameOk'))P.names[0]=sk.names[0];if(sk&&sk.cfg&&sk.cfg.lang&&!P.cfg.lang)P.cfg.lang=sk.cfg.lang}catch(e){}}
 if(!P.cfg.lang)P.cfg.lang=(navigator.language||'de').toLowerCase().startsWith('de')?'de':'en';
 const EN=P.cfg.lang==='en';
-P.cfg=Object.assign({listLen:0,theme:'beach',level:1,sfx:true,amb:true,voice:true,music:true,hdVoice:true,fast:false,dulle2:false,soloLead:true,dialect:'mix',four:false,coachLive:false},P.cfg||{});
+if(!P.cfg._v12){P.cfg._v12=1;P.cfg.soloLead=false}
+P.cfg=Object.assign({listLen:0,theme:'beach',level:1,sfx:true,amb:true,voice:true,music:true,hdVoice:true,fast:false,dulle2:false,soloLead:false,dialect:'mix',four:false,coachLive:false},P.cfg||{});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
 const NM=i=>{if(typeof NET!=='undefined'){if(NET.role==='guest'&&NET.vnames)return NET.vnames[i]||'';if(NET.role==='host'&&NET.conns[i]&&NET.names[i])return (NET.conns[i].away?'💤 ':'')+NET.names[i]}return P.names[i]||['Du','Andy','Kalle','Melli'][i]};
 function bc(html,ms){toast(html,ms);if(typeof mpEv==='function')mpEv('toast',{html,ms})}
@@ -493,8 +497,8 @@ function isKnownOpp(v,x){const k=S.known[v];return k[x]&&k[x]!==k[v]}
 /* ---------- announcements ---------- */
 function annDeadline(seat,lvl,party){/* minimale Kartenzahl in der Hand */
  const other=party==='re'?'ko':'re';let need=11-lvl;
- if(lvl===0&&S.ann[other]>=0)need=10;/* Erwiderung */
- let off=0;if(S.game.type==='hochzeit'&&!S.game.alone){if(S.clarify<0)return 99;off=S.clarify+1}
+ if(lvl===0&&S.ann[other]>=0)need=Math.min(need,10-S.ann[other]);/* Erwiderung: eine Karte weniger als die Ansage der Gegner verlangt */
+ let off=0;if(S.game.type==='hochzeit'){if(S.game.alone)off=2;else if(S.clarify<0)return 99;else off=S.clarify}/* Klärungsstich verschiebt die Fristen */
  return need-off}
 function canAnnounce(seat,lvl){if(S.phase!=='play')return false;const party=partyOf(seat);const cur=S.ann[party];if(lvl!==cur+1)return false;if(lvl>4)return false;
  return S.hands[seat].length>=annDeadline(seat,lvl,party)&&S.hands[seat].length>0}
@@ -537,7 +541,8 @@ function aiWantsAnnounce(seat){const lvl=nextAnn(seat);if(lvl<0)return false;con
 /* ---------- AI: Kartenspiel ---------- */
 function curWin(){if(!S.trick.length)return null;const i=trickWinnerIdx(S.trick,S.game,S.trickNo===11);return S.trick[i]}
 function seenCount(pred){return S.played.filter(pred).length}
-function aiPlay(seat){const h=S.hands[seat],g=S.game,tr=S.trick,legal=legalMoves(h,tr,g);if(legal.length===1)return legal[0];
+function aiPlay(seat){if(P.cfg.level===2&&S.hands[seat].length>1){try{return mcChoose(seat,40)}catch(e){console.error(e)}}return aiPlayH(seat)}
+function aiPlayH(seat){const h=S.hands[seat],g=S.game,tr=S.trick,legal=legalMoves(h,tr,g);if(legal.length===1)return legal[0];
  const lv=P.cfg.level;if(lv===0&&Math.random()<.35)return pick(legal);
  const last=S.trickNo===11;const known=S.known[seat];const me=partyOf(seat);
  const mate=x=>isKnownPartner(seat,x)||(isOpenSolo(g)&&me==='ko'&&partyOf(x)==='ko'&&x!==seat);
@@ -579,7 +584,41 @@ function aiPlay(seat){const h=S.hands[seat],g=S.game,tr=S.trick,legal=legalMoves
   if(lv===2&&trickPts>=4){const c=cand.find(c=>isTrump(c,g)&&tpow(c,g)>=80&&tpow(c,g)<92);if(c)return c}}
  /* abwerfen: wenig Punkte, Fuchs schützen */
  return lowest(legal.filter(c=>!isFuchs(c)&&!isDulle(c)))||lowest(legal)}
-function hintCard(){return aiPlay(0)}
+
+/* ---------- KI „Schwer“: Monte-Carlo-Vorausberechnung ---------- */
+function mcVoids(){const v=SEATS.map(()=>({}));const chk=(tr)=>{if(!tr.length)return;const led=eff(tr[0].card,S.game);tr.slice(1).forEach(x=>{if(eff(x.card,S.game)!==led)v[x.seat][led]=1})};(S.trickLog||[]).forEach(t=>chk(t.trick));chk(S.trick||[]);return v}
+function mcPlayedBy(){const m={};(S.trickLog||[]).forEach(t=>t.trick.forEach(x=>m[x.card.id]=x.seat));(S.trick||[]).forEach(x=>m[x.card.id]=x.seat);return m}
+function mcDeal(seat,voids){const g=S.game;const mine=new Set(S.hands[seat].map(c=>c.id));const played=new Set((S.played||[]).map(c=>c.id));
+ const unseen=shuffle(DECK.filter(c=>!mine.has(c.id)&&!played.has(c.id)));const others=SEATS.filter(x=>x!==seat);
+ for(let tries=0;tries<25;tries++){const hands={};others.forEach(x=>hands[x]=[]);const pool=shuffle(unseen.slice());let ok=true;
+  /* zuerst Karten verteilen, die nur wenige nehmen dürfen */
+  pool.sort((a,b)=>others.filter(x=>!voids[x][eff(a,g)]).length-others.filter(x=>!voids[x][eff(b,g)]).length);
+  for(const c of pool){const cand=others.filter(x=>hands[x].length<S.hands[x].length&&!voids[x][eff(c,g)]);if(!cand.length){ok=false;break}hands[cand[Math.floor(Math.random()*cand.length)]].push(c)}
+  if(ok)return hands}
+ const hands={};let i=0;others.forEach(x=>{hands[x]=unseen.slice(i,i+S.hands[x].length);i+=S.hands[x].length});return hands}
+function mcParty(seat,hands,pb){const g=S.game;if(g.type!=='normal'||g.silent&&seat===S.soloist)return x=>S.re.has(x)?'re':'ko';
+ if(g.type==='hochzeit')return x=>S.re.has(x)?'re':'ko';
+ const re=new Set();SEATS.forEach(x=>{const h=x===seat?S.hands[seat]:hands[x];if(h.some(isAlte))re.add(x)});for(const id in pb)if(/^D_3/.test(id))re.add(pb[id]);
+ return x=>re.has(x)?'re':'ko'}
+function rpPlay(h,tr,g,pty,seat,last){const legal=legalMoves(h,tr,g);if(legal.length===1)return legal[0];const val=c=>PTS[c.r];const pw=c=>isTrump(c,g)?tpow(c,g):FEHL[c.r];
+ if(!tr.length){const fA=legal.filter(c=>!isTrump(c,g)&&c.r==='A');if(fA.length)return fA[0];const tr2=legal.filter(c=>isTrump(c,g));if(pty(seat)==='re'&&tr2.length>=4)return tr2.reduce((a,b)=>pw(a)>pw(b)?a:b);return legal.reduce((a,b)=>(val(a)-val(b)||pw(a)-pw(b))<=0?a:b)}
+ let w=0;for(let i=1;i<tr.length;i++)if(beats(tr[i].card,tr[w].card,g,last))w=i;const wc=tr[w].card;const pts=tr.reduce((a,x)=>a+val(x.card),0);
+ if(pty(tr[w].seat)===pty(seat)&&(tr.length===3||pw(wc)>=92)){const nt=legal.filter(c=>!(isTrump(c,g)&&tpow(c,g)>=90));return (nt.length?nt:legal).reduce((a,b)=>val(a)>=val(b)?a:b)}
+ const win=legal.filter(c=>beats(c,wc,g,last));if(win.length&&(pts>=10||tr.length===3)){return win.reduce((a,b)=>pw(a)<=pw(b)?a:b)}
+ return legal.reduce((a,b)=>(val(a)-val(b)||pw(a)-pw(b))<=0?a:b)}
+function mcRollout(seat,first,hands,pty){const g=S.game;const H={};SEATS.forEach(x=>H[x]=(x===seat?S.hands[seat]:hands[x]).slice());
+ let tr=(S.trick||[]).slice();let tn=S.trickNo;let leader=tr.length?tr[0].seat:S.leader;let score=0;const me=pty(seat);let firstDone=false;
+ while(tn<12){const last=tn===11;for(let k=tr.length;k<4;k++){const x=(leader+k)%4;let c;if(!firstDone&&x===seat){c=first;firstDone=true}else c=rpPlay(H[x],tr,g,pty,x,last);H[x]=H[x].filter(y=>y.id!==c.id);tr.push({seat:x,card:c})}
+  let w=0;for(let i=1;i<4;i++)if(beats(tr[i].card,tr[w].card,g,last))w=i;const ws=tr[w].seat;const pts=tr.reduce((a,y)=>a+PTS[y.card.r],0);const sgn=pty(ws)===me?1:-1;score+=sgn*pts;
+  if(!isSoloGame(g)){if(pts>=40)score+=sgn*14;tr.forEach(y=>{if(isFuchs(y.card)&&pty(y.seat)!==pty(ws))score+=sgn*14});if(last&&isKarl(tr[w].card))score+=sgn*14}
+  leader=ws;tr=[];tn++}
+ return score}
+function mcChoose(seat,n){const h=S.hands[seat];const legal=legalMoves(h,S.trick,S.game);if(legal.length===1)return legal[0];
+ const voids=mcVoids(),pb=mcPlayedBy();const tot=new Map(legal.map(c=>[c.id,0]));const t0=performance.now();let k=0;
+ for(;k<n;k++){const hands=mcDeal(seat,voids);const pty=mcParty(seat,hands,pb);for(const c of legal)tot.set(c.id,tot.get(c.id)+mcRollout(seat,c,hands,pty));if(performance.now()-t0>140)break}
+ let best=legal[0],bv=-1e9;for(const c of legal){const v=tot.get(c.id)+(c.id===aiPlayH(seat).id?k*1.5:0);if(v>bv){bv=v;best=c}}return best}
+
+function hintCard(){return (typeof NET!=='undefined'&&NET.role==='guest')?aiPlayH(0):aiPlay(0)}
 
 /* ---------- Abrechnung (DDV) ---------- */
 function settle(){const g=S.game;const re=SEATS.filter(x=>S.re.has(x)),ko=SEATS.filter(x=>!S.re.has(x));
@@ -592,6 +631,12 @@ function settle(){const g=S.game;const re=SEATS.filter(x=>S.re.has(x)),ko=SEATS.
  const ok=p=>{const t=need(p),o=p==='re'?'ko':'re';if(t==='all')return tricks(o)===0;if(t==='trick')return tricks(p)>0;return E[p]>=t};
  let win=null;const reOk=ok('re'),koOk=ok('ko');if(reOk&&!koOk)win='re';else if(koOk&&!reOk)win='ko';
  const lines=[];let val=0;const L=(t,n)=>{lines.push([t,n]);val+=n};
+ const party=p=>p==='re'?'Re':'Kontra';
+ if(!win){/* keiner erfüllt: nur Unter-90-Punkte, Punkte gegen Absagen, Sonderpunkte */
+  const side={re:0,ko:0};const PL=(p,t)=>{lines.push([party(p)+': '+t,p==='re'?1:-1]);side[p]++};
+  for(const p of ['re','ko']){const o=p==='re'?'ko':'re';const oe=E[o];if(oe<90)PL(p,T('Gegner unter 90','opponents under 90'));if(oe<60)PL(p,T('Gegner unter 60','opponents under 60'));if(oe<30)PL(p,T('Gegner unter 30','opponents under 30'));if(tricks(o)===0)PL(p,T('Gegner schwarz','opponents schwarz'));
+   const lo=A[o],we=E[p];if(lo>=1&&we>=120)PL(p,T('120 gegen keine 90','120 vs. no 90'));if(lo>=2&&we>=90)PL(p,T('90 gegen keine 60','90 vs. no 60'));if(lo>=3&&we>=60)PL(p,T('60 gegen keine 30','60 vs. no 30'));if(lo>=4&&tricks(p)>0)PL(p,T('Stich gegen Schwarz','trick vs. Schwarz'))}
+  val=side.re-side.ko}
  if(win){const lose=win==='re'?'ko':'re';L(T('Gewonnen','Won'),1);
   const le=E[lose];if(le<90)L(T('Unter 90 gespielt','Under 90'),1);if(le<60)L(T('Unter 60 gespielt','Under 60'),1);if(le<30)L(T('Unter 30 gespielt','Under 30'),1);if(tricks(lose)===0)L('Schwarz',1);
   if(A.re>=0)L(T('Re angesagt','Re called'),2);if(A.ko>=0)L(T('Kontra angesagt','Kontra called'),2);
@@ -604,7 +649,7 @@ function settle(){const g=S.game;const re=SEATS.filter(x=>S.re.has(x)),ko=SEATS.
   if(pts>=40){extra[wp]++;xl.push({party:wp,t:'Doppelkopf ('+NM(tl.w)+')'})}
   tl.trick.forEach(x=>{if(isFuchs(x.card)&&partyOf(x.seat)!==wp){extra[wp]++;xl.push({party:wp,t:T('Fuchs gefangen','Fox caught')+' ('+NM(tl.w)+T(' von ',' from ')+NM(x.seat)+')'})}});
   if(ti===11){const wc=tl.trick.find(x=>x.seat===tl.w).card;if(isKarl(wc)){extra[wp]++;xl.push({party:wp,t:'Karlchen ('+NM(tl.w)+')'})}}})}
- let total=0;if(win==='re')total=val;else if(win==='ko')total=-val;total+=extra.re-extra.ko;
+ let total=0;if(win==='re')total=val;else if(win==='ko')total=-val;else total=val;total+=extra.re-extra.ko;
  const delta=[0,0,0,0];if(isSoloGame(g)){const so=re[0];SEATS.forEach(x=>delta[x]=x===so?3*total:-total)}else{SEATS.forEach(x=>delta[x]=S.re.has(x)?total:-total)}
  return{win,E,lines,val,extra,xl,total,delta,re,ko,reOk,koOk,target:{re:need('re'),ko:need('ko')},A:Object.assign({},A),solo:isSoloGame(g)}}
 
@@ -1361,7 +1406,7 @@ function openMp(){if(NET.role==='guest')return openGuestMenu();
  const gb=$('#mpGo');if(gb)gb.onclick=mpStartNow;const bb=$('#mpBack');if(bb)bb.onclick=closeOverlay;$('#mpEnd').onclick=mpStop;dismissable()}
 function mpPanelRefresh(){if(NET.role==='host'&&document.querySelector('#overlay.show .mpseats'))openMp()}
 function mpStartNow(){try{if(!P.mp)localStorage.setItem('doko-solo-bak',JSON.stringify(P))}catch(e){}
- P.mp=true;P.scores=[0,0,0,0];P.history=[];P.gameNo=0;P.cfg.listLen=P.cfg.mpLen??12;save();for(const st of [1,2,3]){const cc=NET.conns[st];if(cc)cc.send({t:'restart'})}setTimeout(()=>location.reload(),300)}
+ P.mp=true;P.unfinished=false;P.scores=[0,0,0,0];P.history=[];P.gameNo=0;P.cfg.listLen=P.cfg.mpLen??12;save();for(const st of [1,2,3]){const cc=NET.conns[st];if(cc)cc.send({t:'restart'})}setTimeout(()=>location.reload(),300)}
 function mpStop(){for(const st of [1,2,3]){const cc=NET.conns[st];if(cc)cc.send({t:'end'})}mpSave(false);mpSeatsSave({});
  if(P.mp){try{const b=JSON.parse(localStorage.getItem('doko-solo-bak')||'null');if(b){b.mp=false;P=b}else{P.mp=false}localStorage.removeItem('doko-solo-bak')}catch(e){P.mp=false}save()}
  setTimeout(()=>location.reload(),300)}
@@ -1430,10 +1475,10 @@ async function guestAsk(m){if(m.kind==='res'){return await humanReservation()}
 function openGuestMenu(){const c=P.cfg;const ch=(k,l)=>`<button class="chip${c[k]?' sel':''}" data-k="${k}">${l}</button>`;
  openOverlay(`<div class="panel"><h2>Doppelkopf am Strand <small style="font:500 14px system-ui;opacity:.7">v${DOKO_VERSION}</small></h2><p style="text-align:center">👥 ${T('Du spielst am Tisch von','You are playing at the table of')} <b>${NET.hostName||T('deinem Gastgeber','your host')}</b>.</p>
  <div class="row"><button class="pill sm" id="gGo">${T('Weiterspielen','Continue')}</button><button class="pill sm tan" id="gList">${T('Spielliste','Score sheet')}</button><button class="pill sm tan" id="gRules">${T('Regeln','Rules')}</button></div>
- <p class="mh">${T('Thema','Theme')}</p><div class="row">${THEMES.map(([k,l])=>`<button class="chip${curTheme()===k?' sel':''}" data-th="${k}">${l}</button>`).join('')}</div>
+ <p class="mh">${T('Thema','Theme')}</p><div class="row">${THEMES.map(([k,l])=>`<button class="chip${curTheme()===k?' sel':''}" data-th="${k}">${thName(l)}</button>`).join('')}</div>
  <p class="mh">${T('Ton','Sound')}</p><div class="row">${ch('sfx',T('Kartengeräusche','Card sounds'))}${ch('music',T('Musik','Music'))}${ch('amb',T('Hintergrund','Ambience'))}${ch('voice',T('Stimmen','Voices'))}${ch('hdVoice',T('KI-Stimmen ✨','AI voices ✨'))}</div>
  <p class="mh">${T('Ansicht','View')}</p><div class="row">${ch('four',T('Vierfarbenblatt','Four-colour deck'))}${ch('coachLive',T('🧑‍🏫 Tipps beim Spielen','🧑‍🏫 Live tips'))}</div>
- <p class="mh">${T('Kurz sagen','Quick chat')}</p><div class="row">${['👍','😂','😮','🍀','Gut gespielt!','Mist!','Na warte!'].map(t=>`<button class="chip" data-chat="${t}">${t}</button>`).join('')}</div>
+ <p class="mh">${T('Kurz sagen','Quick chat')}</p><div class="row">${['👍','😂','😮','🍀',T('Gut gespielt!','Well played!'),T('Mist!','Oh no!'),T('Na warte!','Just you wait!')].map(t=>`<button class="chip" data-chat="${t}">${t}</button>`).join('')}</div>
  <div class="row"><button class="pill sm tan" id="gLeave">🚪 ${T('Tisch verlassen','Leave the table')}</button></div></div>`);
  $('#gGo').onclick=closeOverlay;$('#gList').onclick=()=>openSheet(openGuestMenu);$('#gRules').onclick=()=>openRules(openGuestMenu);
  $('#gLeave').onclick=()=>{NET.left=true;try{NET.send({t:'bye'})}catch(e){}setTimeout(()=>location.href=location.pathname,300)};
@@ -1544,19 +1589,20 @@ function openSheet(back){const h=(NET.role==='guest'?(NET.hist||[]):P.history).s
   <div class="sheetw"><table class="dlist"><tr><th>Nr.</th><th>${T('Spiel','Game')}</th><th>${T('Wert','Value')}</th>${SEATS.map(i=>`<th>${NM(i)}</th>`).join('')}</tr>${rows||`<tr><td colspan="7">${T('Noch keine Spiele','No games yet')}</td></tr>`}</table></div>
   <p style="text-align:center;font-size:13px;opacity:.8">${T('Spiele','Games')}: ${st.games} · ${T('gewonnen','won')}: ${st.won} · Soli: ${st.soloWon}/${st.solos} · ${T('Bestes Spiel','Best game')}: +${st.best||0}</p>
   <div class="row"><button class="pill sm" id="shB">${T('Zurück','Back')}</button>${NET.role==='guest'?'':`<button class="pill sm tan" id="shN">${T('Neue Liste','New sheet')}</button>`}</div></div>`);
- $('#shB').onclick=()=>{closeOverlay();back&&back()};const shn=$('#shN');if(shn)shn.onclick=()=>{if(!confirmNew())return;P.scores=[0,0,0,0];P.history=[];P.gameNo=0;save();updatePlates();closeOverlay();toast(T('Neue Liste angelegt','New sheet started'),1400);back&&back()};dismissable(back?()=>{closeOverlay();back()}:null)}
+ $('#shB').onclick=()=>{closeOverlay();back&&back()};const shn=$('#shN');if(shn)shn.onclick=()=>{if(!confirmNew())return;P.scores=[0,0,0,0];P.history=[];P.gameNo=S.phase==='play'||S.phase==='vorbehalt'?1:0;save();updatePlates();closeOverlay();toast(T('Neue Liste angelegt','New sheet started'),1400);back&&back()};dismissable(back?()=>{closeOverlay();back()}:null)}
 function confirmNew(){return window.__noConfirm||window.confirm(T('Neue Liste beginnen? Die Punkte werden auf 0 gesetzt.','Start a new sheet? Scores are reset to 0.'))}
 
 /* ---------- Menü ---------- */
+function thName(l){return EN?String(l).replace('Strand','Beach').replace('Wilder Westen','Wild West').replace('Weltraum','Space'):l}
 const SKAT_URL='https://wolftronixsd.github.io/hobby-hub/skat/';
 function openMenu(){const c=P.cfg;const ch=(k,l)=>`<button class="chip${c[k]?' sel':''}" data-k="${k}">${l}</button>`;
  openOverlay(`<div class="panel"><h2>Doppelkopf am Strand <small style="font:500 14px system-ui;opacity:.7">v${DOKO_VERSION}</small></h2>
  <div class="row"><button class="pill sm" id="mGo">${T('Weiterspielen','Continue')}</button><button class="pill sm" id="mMp">👥 ${T('Mehrspieler','Multiplayer')}${NET.role==='host'?' 🟢':''}</button><button class="pill sm tan" id="mShare">📤 ${T('Spiel teilen','Share the game')}</button><a class="pill sm tan" href="${SKAT_URL}" style="text-decoration:none">🃏 ${T('Zu Skat','To Skat')}</a></div>
  <div class="row"><button class="pill sm tan" id="mLang">${EN?'🇩🇪 Auf Deutsch spielen':'🇬🇧 Play in English'}</button></div>
- <p class="mh">${T('Thema','Theme')}</p><div class="row">${THEMES.map(([k,l])=>`<button class="chip${curTheme()===k?' sel':''}" data-th="${k}">${l}</button>`).join('')}</div>
- <p class="mh">${T('Dialekt','Dialect')}</p><div class="row">${DIALECTS.map(([k,l])=>`<button class="chip${(c.dialect||'hoch')===k?' sel':''}" data-dia="${k}">${l}</button>`).join('')}</div>
+ <p class="mh">${T('Thema','Theme')}</p><div class="row">${THEMES.map(([k,l])=>`<button class="chip${curTheme()===k?' sel':''}" data-th="${k}">${thName(l)}</button>`).join('')}</div>
+ ${EN?'':`<p class="mh">Dialekt</p><div class="row">${DIALECTS.map(([k,l])=>`<button class="chip${(c.dialect||'hoch')===k?' sel':''}" data-dia="${k}">${k==='mix'?'🎭 Gemischt (Bayrisch, Kölsch, Badisch)':l}</button>`).join('')}</div>`}
  <p class="mh">${T('Spielstärke','Difficulty')}</p><div class="row">${[T('Leicht','Easy'),T('Gut','Good'),T('Schwer','Hard')].map((l,i)=>`<button class="chip${c.level===i?' sel':''}" data-l="${i}">${['🐣','😎','🧠'][i]} ${l}</button>`).join('')}</div>
- <p class="mh">${T('Regeln','Rules')}</p><div class="row">${ch('dulle2',T('Zweite Dulle sticht die erste','Second Dulle beats the first'))}${ch('soloLead',T('Solist kommt raus','Soloist leads'))}</div>
+ <p class="mh">${T('Regeln','Rules')}</p><div class="row">${ch('dulle2',T('Zweite Dulle sticht die erste','Second Dulle beats the first'))}${ch('soloLead',T('Solist kommt raus (Hausregel)','Soloist leads (house rule)'))}</div>
  <div class="row"><span style="align-self:center">${T('Listenlänge','Sheet length')}:</span>${[0,12,24,36].map(n=>`<button class="chip${(c.listLen||0)===n?' sel':''}" data-ll="${n}">${n||'∞'}</button>`).join('')}</div>
  <p class="mh">${T('Ton','Sound')}</p><div class="row">${ch('sfx',T('Kartengeräusche','Card sounds'))}${ch('music',T('Musik','Music'))}${ch('amb',T('Hintergrund','Ambience'))}${ch('voice',T('Stimmen','Voices'))}${ch('hdVoice',T('KI-Stimmen ✨','AI voices ✨'))}</div>
  <p class="mh">${T('Ansicht','View')}</p><div class="row">${ch('four',T('Vierfarbenblatt','Four-colour deck'))}${ch('fast',T('Schnelles Tempo','Fast pace'))}${ch('coachLive',T('🧑‍🏫 Tipps beim Spielen','🧑‍🏫 Live tips'))}</div>
@@ -1580,13 +1626,13 @@ function openRules(back){const de=`<h3>Ziel</h3><p>Zwei Parteien spielen gegenei
  <h3>Trümpfe (Normalspiel, von hoch nach niedrig)</h3><p>♥10 (Dulle) · ♣D · ♠D · ♥D · ♦D · ♣B · ♠B · ♥B · ♦B · ♦A (Fuchs) · ♦10 · ♦K · ♦9. Alle anderen Karten sind Fehl: Ass, 10, König, 9 (in Herz ohne 10). Bei zwei gleichen Karten sticht die zuerst gespielte.</p>
  <h3>Bedienen</h3><p>Trumpf muss mit Trumpf bedient werden, Fehl mit derselben Farbe. Wer nicht kann, darf beliebig abwerfen oder stechen.</p>
  <h3>Vorbehalte</h3><p><b>Hochzeit</b>: Wer beide Kreuz-Damen hat, kann sie ansagen – wer zuerst (in den ersten drei Stichen) einen Stich macht, wird Partner. Sonst spielt er allein. Ohne Ansage ist es eine <b>stille Hochzeit</b> (zählt als Solo).<br><b>Soli</b>: Damensolo (nur Damen Trumpf), Bubensolo (nur Buben), Fleischloser (kein Trumpf), Farbsoli (Kreuz, Pik, Herz, Karo als Trumpf). Der Solist spielt allein gegen drei, Punkte zählen für ihn dreifach.</p>
- <h3>Ansagen</h3><p><b>Re/Kontra</b> bis vor deiner zweiten Karte (+2). Danach je eine Karte später: <b>Keine 90</b>, <b>Keine 60</b>, <b>Keine 30</b>, <b>Schwarz</b> – die Ansagenden müssen dann so viele Augen schaffen (151, 181, 211, alle Stiche). Den Knopf findest du über deinen Karten, solange eine Ansage erlaubt ist.</p>
+ <h3>Ansagen</h3><p><b>Re/Kontra</b> bis vor deiner zweiten Karte (+2); als Antwort auf eine Ansage der Gegner noch eine Karte länger. Danach je eine Karte später: <b>Keine 90</b>, <b>Keine 60</b>, <b>Keine 30</b>, <b>Schwarz</b> – die Ansagenden müssen dann so viele Augen schaffen (151, 181, 211, alle Stiche). Den Knopf findest du über deinen Karten, solange eine Ansage erlaubt ist.</p>
  <h3>Punkte</h3><p>Gewonnen 1 · Keine 90/60/30/Schwarz gespielt je 1 · Re/Kontra angesagt je 2 · Absagen je 1 · gegen die Alten gewonnen 1 · Sonderpunkte: Doppelkopf (Stich mit 40+ Augen), Fuchs gefangen (♦A der Gegner), Karlchen (♣B macht den letzten Stich) je 1. Sonderpunkte gibt es nicht im Solo.</p>`;
  const en=`<h3>Goal</h3><p>Two parties play against each other: <b>Re</b> (holders of a Queen of Clubs) and <b>Kontra</b>. At first you don't know who your partner is! Re needs <b>121 of 240 points</b>, Kontra needs 120.</p>
  <h3>Trumps (normal game, high to low)</h3><p>♥10 (Dulle) · ♣Q · ♠Q · ♥Q · ♦Q · ♣J · ♠J · ♥J · ♦J · ♦A (fox) · ♦10 · ♦K · ♦9. Other cards are side suits: Ace, 10, King, 9 (hearts without 10). Of two equal cards the first one played wins.</p>
  <h3>Following suit</h3><p>Trumps must be followed with trumps, side suits with the same suit. If you can't, play anything.</p>
  <h3>Reservations</h3><p><b>Wedding</b>: holding both Queens of Clubs you may announce it – the first other player to win one of the first three tricks becomes your partner, otherwise you play alone. Without announcing it's a <b>silent wedding</b> (counts as a solo).<br><b>Solos</b>: Queens, Jacks, Aces (no trumps) and suit solos. The soloist plays alone against three; points count triple.</p>
- <h3>Announcements</h3><p><b>Re/Kontra</b> until before your second card (+2). Then one card later each: <b>No 90</b>, <b>No 60</b>, <b>No 30</b>, <b>Schwarz</b> – the announcing party must reach 151, 181, 211 points or all tricks. The button appears above your cards while an announcement is allowed.</p>
+ <h3>Announcements</h3><p><b>Re/Kontra</b> until before your second card (+2); in reply to the opponents one card longer. Then one card later each: <b>No 90</b>, <b>No 60</b>, <b>No 30</b>, <b>Schwarz</b> – the announcing party must reach 151, 181, 211 points or all tricks. The button appears above your cards while an announcement is allowed.</p>
  <h3>Scoring</h3><p>Won 1 · opponents under 90/60/30/no trick 1 each · Re/Kontra called 2 each · each further announcement 1 · won against the old ones 1 · extras: Doppelkopf (trick worth 40+), fox caught (opponents' ♦A), Charlie (♣J wins the last trick) 1 each. No extras in solos.</p>`;
  openOverlay(`<div class="panel rules"><h2>${T('Doppelkopf-Regeln (DDV)','Doppelkopf rules (DDV)')}</h2>${EN?en:de}<div class="row"><button class="pill sm" id="ruOk">OK</button></div></div>`);$('#ruOk').onclick=()=>{closeOverlay();back&&back()};dismissable(back?()=>{closeOverlay();back()}:null)}
 function coachTip(){const c=hintCard();if(!c)return;S.hintId=c.id;renderHand()}
