@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.49.12";
+const APP_VERSION = "2.49.13";
 const CHANGELOG = [
+  {
+    version: "2.49.13",
+    date: "2026-11-28",
+    at: "2026-11-29T06:05:00Z",
+    title: "Audio Lab 1.9: AirPlay 2 without rewiring",
+    changes: [
+      "🍏 AirPlay 2 speaker is now built for the Audio Lab wiring (BCLK 6, LRC 7, DIN 8) and flashes straight from the Audio Lab: no wire moving, no extra installer"
+    ]
+  },
   {
     version: "2.49.12",
     date: "2026-11-28",

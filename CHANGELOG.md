@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.49.13 (2026-11-28): Audio Lab 1.9
+
+- esp32-audio-lab: `airplay2` full 8 MB image (rbouteiller/airplay-esp32 v0.3.0, GPL-3.0, I2S pins changed to BCK 6 / WS 7 / DO 8, built by `.github/workflows/airplay-build.yml` on the `airplay-build` branch) flashed at 0x0; manifest `full` entries.
+
 ## 2.49.12 (2026-11-28): Skat lead indicator
 
 - skat/index.html v1.23.0: setTurn now calls leadTip(): at the start of every trick a gold "▶ kommt raus" badge under the leader's name plate plus a #leadTip pill above the hand (AI: 1,5 s, first trick 2,4 s; human: until the card is played). Also shown to multiplayer guests.

@@ -1089,16 +1089,16 @@
 "src": true
 },
 {
-"id": "ext-airplay2",
+"id": "airplay2",
 "title": "AirPlay 2 speaker (iPhone / Mac)",
-"desc": "Turns the ESP32-S3 into a real AirPlay 2 speaker: pick it in Control Center like a HomePod, with multi-room sync. Open-source airplay-esp32 (GPL-3) by rbouteiller, flashed with its own browser installer.",
+"desc": "Turns the ESP32-S3 into a real AirPlay 2 speaker: pick it in Control Center like a HomePod, with multi-room sync and a web page for volume. Open-source airplay-esp32 v0.3.0 by rbouteiller (GPL-3.0), built for the Audio Lab pins 6/7/8, so no rewiring.",
 "cat": "net",
 "needs": "out",
 "by": "rbouteiller (airplay-esp32)",
-"link": "https://github.com/rbouteiller/airplay-esp32",
-"size": 0,
-"external": "https://rbouteiller.github.io/airplay-esp32/getting-started/flashing/",
-"use": "1) Move 3 wires on the MAX98357A: BCLK to GPIO 11, DIN to GPIO 12, LRC to GPIO 13 (5V + GND stay). 2) Press Open installer, choose ESP32-S3 + PCM5102A (works for the MAX too) and install. 3) Join WiFi 'ESP32-AirPlay-Setup' with your phone, name the speaker, enter your WiFi. 4) iPhone: Control Center, AirPlay, pick the speaker. Move the wires back to 6/7/8 for the Audio Lab firmwares.",
+"link": "https://github.com/rbouteiller/airplay-esp32/tree/v0.3.0",
+"size": 8388608,
+"full": true,
+"use": "1) Flash (8 MB image, about a minute; needs a 16 MB board like the N16R8). 2) On your phone join WiFi 'ESP32-AirPlay-Setup', name the speaker, enter your home WiFi. 3) iPhone: Control Center, AirPlay icon, pick the speaker. Settings later at the speaker's IP. Only change from the original: I2S pins BCLK 6, LRC 7, DIN 8 (recipe: airplay-build branch of hobby-hub).",
 "keys": []
 }
 ]
