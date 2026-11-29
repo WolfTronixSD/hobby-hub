@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.49.12 (2026-11-28): Skat lead indicator
+
+- skat/index.html v1.23.0: setTurn now calls leadTip(): at the start of every trick a gold "▶ kommt raus" badge under the leader's name plate plus a #leadTip pill above the hand (AI: 1,5 s, first trick 2,4 s; human: until the card is played). Also shown to multiplayer guests.
+
 ## 2.49.11 (2026-11-28): Skat name prompt
 
 - skat/index.html v1.22.9: one-time name prompt (localStorage skatNameOk) before the rules on first start; it also seeds the multiplayer join name, and guests show their own name locally right away. Existing players see it once with their current name prefilled.
