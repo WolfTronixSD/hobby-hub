@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.49.11 (2026-11-28): Skat name prompt
+
+- skat/index.html v1.22.9: one-time name prompt (localStorage skatNameOk) before the rules on first start; it also seeds the multiplayer join name, and guests show their own name locally right away. Existing players see it once with their current name prefilled.
+
 ## 2.49.10 (2026-11-28): Audio Lab 1.8
 
 - esp32-audio-lab: external-firmware entries (`external` URL in manifest; Flash button opens the project's own installer). First one: rbouteiller/airplay-esp32 AirPlay 2 receiver (fixed pins BCK 11 / DIN 12 / LRC 13).
