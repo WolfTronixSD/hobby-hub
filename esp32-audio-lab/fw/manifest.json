@@ -77,7 +77,7 @@
 "needs": "out wifi urls",
 "by": "WolfTronix",
 "link": "",
-"size": 1157904,
+"size": 1158624,
 "use": "Connects to WiFi and plays your station list. BOOT button = next station. Song/feed titles appear in the monitor. Paste LiveATC .pls links for ATC.",
 "keys": [
 [

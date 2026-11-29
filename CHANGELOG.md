@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.49.3 (2026-11-28): Audio Lab 1.4
+
+- esp32-audio-lab: wt-atc-radio default station list (firmware + page) now holds the 15 WRadio San Diego LiveATC feeds + 3 SomaFM. Cache busting: `app.js?v=`, `manifest.json?v=` and `cache: "no-cache"` firmware fetches; clear hint when the page is opened from file://.
+
 ## 2.49.2 (2026-11-28): Audio Lab 1.3 layout
 
 - esp32-audio-lab: app-style one-screen layout (sidebar list, faceplate card, tabbed dock: Monitor / Flash log / Wiring / Libraries / Version history / Own .bin). Manifest gains per-firmware `use` text and monitor quick `keys`. Monitor auto-opens after flash; About dialog on first visit.

@@ -18,6 +18,23 @@
 
 char WT_URLS[2048] __attribute__((used)) = "@@WT_URLS@@";
 const char* DEFAULT_URLS =
+  // --- ATC San Diego (from WRadio) ---
+  "KMYF ATIS|https://d.liveatc.net/ksan_kmyf_atis\n"
+  "KMYF Tower|https://d.liveatc.net/kmyf1_twr\n"
+  "KMYF Ground|https://d.liveatc.net/ksan_kmyf_gnd\n"
+  "KMYF All (Twr)|https://d.liveatc.net/ksan_kmyf_twr_both\n"
+  "KMYF SoCal Del Mar|https://d.liveatc.net/ksan_app_delmar\n"
+  "KSAN Tower|https://d.liveatc.net/ksan1_twr\n"
+  "KSAN Ground|https://d.liveatc.net/ksan1_gnd\n"
+  "KSAN Clearance Del|https://d.liveatc.net/ksan1_del\n"
+  "KSAN SoCal East|https://d.liveatc.net/ksan_app_east\n"
+  "KSAN SoCal West|https://d.liveatc.net/ksan_app_west\n"
+  "KSAN All|https://d.liveatc.net/ksan1_all\n"
+  "KSDM Ground/Tower|https://d.liveatc.net/ksdm_twr\n"
+  "KRNM Ground|https://d.liveatc.net/krnm2_gnd\n"
+  "KRNM Ground/Tower|https://d.liveatc.net/krnm2_gnd_twr\n"
+  "KRNM Tower|https://d.liveatc.net/krnm2_twr\n"
+  // --- Music ---
   "SomaFM Groove Salad|http://ice1.somafm.com/groovesalad-128-mp3\n"
   "SomaFM Secret Agent|http://ice1.somafm.com/secretagent-128-mp3\n"
   "SomaFM Drone Zone|http://ice1.somafm.com/dronezone-128-mp3\n";
@@ -131,6 +148,29 @@ void loop() {
       for (size_t i = 0; i < names.size(); i++) Serial.printf("[%d] %s\n", (int)i + 1, names[i].c_str());
     }
   }
+}
+
+
+// ===================== ai2s_common.h =====================
+// Shared setup for the ESP32-audioI2S examples (schreibfaul1). Needs PSRAM (N16R8: OK).
+#pragma once
+#include "Audio.h"
+#include "wt_common.h"
+Audio audio;
+int vol = 12;  // 0..21
+void my_audio_info(Audio::msg_t m) { Serial.printf("%s: %s\n", m.s, m.msg); }
+void ai2sBegin(const char* host) {
+  Serial.begin(115200);
+  delay(500);
+  pinMode(WT_BTN, INPUT_PULLUP);
+  Audio::audio_info_callback = my_audio_info;
+  wtConnectWifi(host);
+  audio.setPinout(WT_BCK, WT_WS, WT_DOUT);
+  audio.setVolume(vol);
+}
+bool ai2sVolumeKey(char c) {
+  if (c == '+' || c == '-') { vol = constrain(vol + (c == '+' ? 1 : -1), 0, 21); audio.setVolume(vol); Serial.printf("volume %d/21\n", vol); return true; }
+  return false;
 }
 
 
@@ -440,3 +480,179 @@ void loop() {
   }
 #endif
 }
+
+
+// ===================== wt_sounds.h =====================
+// WolfTronix sound engine: sirens, German signals, bells and alarm clock sounds, synthesized live.
+// Usage: WtSound s; s.start(id, sampleRate); then call s.next() for every sample (-1..1).
+#pragma once
+#include <Arduino.h>
+#include <math.h>
+
+struct WtSoundInfo { const char* name; const char* group; float loopSec; };  // loopSec 0 = endless pattern
+
+enum WtSoundId {
+  S_US_WAIL, S_US_YELP, S_US_PHASER,
+  S_MARTIN_POLIZEI, S_MARTIN_FEUERWEHR, S_ZS_WARNUNG, S_ZS_ENTWARNUNG, S_ZS_FEUERALARM,
+  S_BAHNHOF, S_KUCKUCK, S_KIRCHE, S_PAUSENGONG, S_FAHRRAD,
+  S_INTRUDER, S_RAUCHMELDER, S_DINGDONG, S_KLAXON, S_WECKER_GLOCKE, S_WECKER_SANFT,
+  WT_NUM_SOUNDS
+};
+
+const WtSoundInfo WT_SOUNDS[WT_NUM_SOUNDS] = {
+  {"US wail", "US", 0}, {"US yelp", "US", 0}, {"US phaser", "US", 0},
+  {"Martinshorn Polizei (tatue-tata)", "DE", 0}, {"Martinshorn Feuerwehr (tief)", "DE", 0},
+  {"Sirene: Warnung (1 min Heulton)", "DE", 60}, {"Sirene: Entwarnung (1 min Dauerton)", "DE", 60},
+  {"Sirene: Feueralarm (3x 12 s)", "DE", 60},
+  {"Bahnhof-Gong", "DE", 0}, {"Kuckucksuhr", "DE", 0}, {"Kirchenglocken", "DE", 0},
+  {"Pausengong", "DE", 0}, {"Fahrradklingel", "DE", 0},
+  {"Intruder beep", "Home", 0}, {"Rauchmelder (T3)", "Home", 0}, {"Ding-dong", "Home", 0},
+  {"Klaxon", "Home", 0}, {"Wecker: Klingelglocke", "Wecker", 0}, {"Wecker: sanft", "Wecker", 0},
+};
+
+class WtSound {
+ public:
+  int id = 0;
+  float rate = 22050;
+  uint32_t n = 0;
+  bool done = false;
+
+  void start(int sound, float sampleRate) {
+    id = constrain(sound, 0, WT_NUM_SOUNDS - 1);
+    rate = sampleRate; n = 0; done = false;
+    for (float& p : ph) p = 0;
+    seed = 12345;
+  }
+
+  float next() {
+    float t = n++ / rate;
+    if (WT_SOUNDS[id].loopSec > 0 && t >= WT_SOUNDS[id].loopSec) { done = true; return 0; }
+    float s = 0;
+    switch (id) {
+      case S_US_WAIL: s = osc(0, 650 + 850 * (0.5f - 0.5f * cosf(TWO_PI * t / 4.0f)), 0.3f); break;
+      case S_US_YELP: s = osc(0, 650 + 850 * fmodf(t * 3.0f, 1.0f), 0.3f); break;
+      case S_US_PHASER: s = osc(0, 900 + 700 * fmodf(t * 12.0f, 1.0f), 0.6f); break;
+      case S_MARTIN_POLIZEI: s = horn(fmodf(t, 1.4f) < 0.7f ? 466 : 622); break;
+      case S_MARTIN_FEUERWEHR: s = horn(fmodf(t, 2.0f) < 1.0f ? 392 : 523); break;
+      case S_ZS_WARNUNG: {  // rising/falling motor siren, 8 s per cycle, spin-down at the end
+        float c = fmodf(t, 8.0f) / 8.0f;
+        float f = 230 + 210 * (0.5f - 0.5f * cosf(TWO_PI * c));
+        if (t > 56) f *= (60 - t) / 4.0f;
+        s = motorSiren(f); break;
+      }
+      case S_ZS_ENTWARNUNG: {
+        float f = 430 * min(1.0f, t / 4.0f);
+        if (t > 56) f *= (60 - t) / 4.0f;
+        s = motorSiren(f); break;
+      }
+      case S_ZS_FEUERALARM: {  // 12 s tone, 12 s pause, 3 times
+        float c = fmodf(t, 24.0f);
+        float f = 0;
+        if (c < 12) f = 430 * min(1.0f, c / 2.5f);
+        else if (c < 15) f = 430 * (1 - (c - 12) / 3.0f);
+        s = f > 20 ? motorSiren(f) : 0; break;
+      }
+      case S_BAHNHOF: {  // three rising chimes, then a pause
+        float c = fmodf(t, 5.0f);
+        const float notes[3] = {523.25f, 659.25f, 783.99f};
+        for (int i = 0; i < 3; i++) if (c >= i * 0.45f) s += bell(c - i * 0.45f, notes[i], 1.6f) * 0.5f;
+        break;
+      }
+      case S_KUCKUCK: {  // "ku-ckuck" (descending third) three times, then pause
+        float c = fmodf(t, 5.0f);
+        for (int k = 0; k < 3; k++) {
+          float b = c - k * 0.9f;
+          if (b >= 0 && b < 0.25f) s += wood(b, 740);
+          if (b >= 0.3f && b < 0.6f) s += wood(b - 0.3f, 587);
+        }
+        break;
+      }
+      case S_KIRCHE: {  // two church bells swinging in turn
+        float c = fmodf(t, 3.0f);
+        s = churchBell(fmodf(c, 3.0f), 196) * 0.6f + (c >= 1.5f ? churchBell(c - 1.5f, 261.6f) * 0.5f : churchBell(c + 1.5f, 261.6f) * 0.5f);
+        break;
+      }
+      case S_PAUSENGONG: {
+        float c = fmodf(t, 4.0f);
+        const float notes[3] = {659.25f, 523.25f, 392.0f};
+        for (int i = 0; i < 3; i++) if (c >= i * 0.6f) s += bell(c - i * 0.6f, notes[i], 1.2f) * 0.45f;
+        break;
+      }
+      case S_FAHRRAD: {  // "ring-ring": hammer at 22 Hz on a small bell
+        float c = fmodf(t, 2.5f);
+        bool on = (c < 0.35f) || (c > 0.5f && c < 0.85f);
+        float hit = fmodf(t, 1.0f / 22) * 22;
+        float env = on ? expf(-hit * 3) : 0;
+        level += (env - level) * 0.02f;
+        s = level * (sinf(TWO_PI * 2650 * t) * 0.6f + sinf(TWO_PI * 3570 * t) * 0.4f);
+        break;
+      }
+      case S_INTRUDER: s = fmodf(t, 0.5f) < 0.25f ? osc(0, 3000, 0.2f) : 0; break;
+      case S_RAUCHMELDER: {  // NFPA T3: 3 x 0.5 s beeps, 1.5 s pause
+        float c = fmodf(t, 4.0f);
+        bool on = c < 2.5f && fmodf(c, 1.0f) < 0.5f;
+        s = on ? osc(0, 3100, 0.9f) : 0; break;
+      }
+      case S_DINGDONG: {
+        float c = fmodf(t, 2.5f);
+        s = bell(c, 659.25f, 2.5f) * (c < 1.0f ? 1 : 0) + (c >= 0.8f ? bell(c - 0.8f, 523.25f, 2.0f) : 0);
+        break;
+      }
+      case S_KLAXON: s = fmodf(t, 0.8f) < 0.55f ? osc(0, 220 + 10 * sinf(TWO_PI * 30 * t), 1.0f) : 0; break;
+      case S_WECKER_GLOCKE: {  // mechanical alarm clock: 18 hammer hits per second, 2 s on / 1 s off
+        float c = fmodf(t, 3.0f);
+        float hit = fmodf(t, 1.0f / 18) * 18;
+        s = c < 2.0f ? expf(-hit * 4) * (sinf(TWO_PI * 2100 * hit / 18) * 0.5f + sinf(TWO_PI * 3300 * t) * 0.5f) : 0;
+        break;
+      }
+      case S_WECKER_SANFT: {  // gentle rising arpeggio
+        const float notes[8] = {392, 523.25f, 659.25f, 783.99f, 659.25f, 783.99f, 1046.5f, 783.99f};
+        float c = fmodf(t, 4.0f);
+        int i = min(7, (int)(c / 0.35f));
+        if (c < 2.8f) s = bell(c - i * 0.35f, notes[i], 2.5f) * 0.8f;
+        break;
+      }
+    }
+    return constrain(s, -1.0f, 1.0f);
+  }
+
+ private:
+  float ph[4];
+  float level = 0;
+  uint32_t seed = 12345;
+
+  float noise() { seed = seed * 1664525 + 1013904223; return ((seed >> 9) & 0xffff) / 32768.0f - 1.0f; }
+
+  float osc(int i, float f, float drive) {
+    ph[i] += TWO_PI * f / rate;
+    if (ph[i] > TWO_PI) ph[i] -= TWO_PI;
+    float x = sinf(ph[i]);
+    return drive > 0 ? tanhf(x * (1 + drive * 6)) : x;
+  }
+  float horn(float f) {  // brassy two-oscillator horn
+    return 0.6f * osc(0, f, 0.9f) + 0.4f * osc(1, f * 1.005f, 0.9f);
+  }
+  float motorSiren(float f) {  // rotor siren: odd harmonics + a bit of wind noise
+    ph[2] += TWO_PI * f / rate;
+    if (ph[2] > TWO_PI) ph[2] -= TWO_PI;
+    float x = sinf(ph[2]) + 0.33f * sinf(3 * ph[2]) + 0.2f * sinf(5 * ph[2]);
+    return 0.65f * x + 0.05f * noise();
+  }
+  float bell(float t, float f, float decay) {
+    if (t < 0) return 0;
+    float env = expf(-t * decay) * min(1.0f, t * 400);
+    return env * (sinf(TWO_PI * f * t) * 0.6f + sinf(TWO_PI * f * 2.0f * t) * 0.25f * expf(-t * 2) + sinf(TWO_PI * f * 3.01f * t) * 0.15f * expf(-t * 4));
+  }
+  float churchBell(float t, float f) {  // inharmonic bell partials
+    if (t < 0) return 0;
+    const float p[6] = {0.5f, 1.0f, 1.19f, 1.5f, 2.0f, 2.52f};
+    const float a[6] = {0.5f, 0.6f, 0.35f, 0.25f, 0.3f, 0.15f};
+    float s = 0;
+    for (int i = 0; i < 6; i++) s += a[i] * sinf(TWO_PI * f * p[i] * t) * expf(-t * (0.6f + p[i] * 0.5f));
+    return s * min(1.0f, t * 300) * 0.5f;
+  }
+  float wood(float t, float f) {  // cuckoo pipe: sine + breath
+    float env = min(1.0f, t * 60) * expf(-t * 6);
+    return env * (sinf(TWO_PI * f * t) * 0.8f + noise() * 0.06f);
+  }
+};

@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.49.2";
+const APP_VERSION = "2.49.3";
 const CHANGELOG = [
+  {
+    version: "2.49.3",
+    date: "2026-11-28",
+    at: "2026-11-29T01:45:00Z",
+    title: "Audio Lab 1.4: San Diego ATC built in",
+    changes: [
+      "✈️ ATC + Internet Radio now comes with the 15 San Diego ATC feeds from WRadio (KMYF, KSAN, KSDM, KRNM) plus 3 SomaFM stations",
+      "Audio Lab always loads its newest files (no more stale browser cache)"
+    ]
+  },
   {
     version: "2.49.2",
     date: "2026-11-28",
