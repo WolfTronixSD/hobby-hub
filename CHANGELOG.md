@@ -2,6 +2,15 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.6 (2026-11-29): naughty mode, single-tab audio, Doppelkopf mixer
+
+- Skat v1.25.0 / Doppelkopf v1.4.0: "😈 Frech-Modus (18+)" toggle in the sound settings, off by default, with a one-time adult confirmation.
+  - Dialect-aware lines (Hochdeutsch, Bayrisch, Badisch, Schwäbisch, Kölsch, English) for greetings, tricks, wins and losses, partner wins, Kontra and Re.
+  - Lines are spoken about 1,7× as often, plus two-character tease exchanges after tricks.
+  - Supertonic 3 voice packs in voices/naughty-{de,en}-{m,f,k}.json.
+- Both games: a BroadcastChannel "strand-audio" lets only the most recently focused tab play sound (others suspend their AudioContext and speech).
+- Doppelkopf: the speaker button now opens Skat's volume mixer (all / music / ambience / cards / voices) instead of only muting.
+
 ## 2.51.5 (2026-11-29): in-game cheat sheet
 
 - skat/index.html v1.24.0 and doko/index.html v1.3.0: "📄 Spickzettel" opens an in-game panel (tabs Regeln / Strategie / Merkzettel, back button, tappable card tracker, "Zähler leeren"), generated from the same source as the PDF so both stay in sync. Each game shows only its own sheet.
