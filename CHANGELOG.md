@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.2 (2026-11-29): lead hint layering fix
+
+- skat/index.html v1.23.2, doko/index.html v1.2.1: #leadTip is now created inside #stage (below #overlay, z-index 500) instead of on body, and is hidden while an overlay is open; Doppelkopf's #annBtn too.
+
 ## 2.51.1 (2026-11-29): Doppelkopf audit
 
 - doko/index.html v1.2.0, checked against the DDV short rules:

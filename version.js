@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.51.1";
+const APP_VERSION = "2.51.2";
 const CHANGELOG = [
+  {
+    version: "2.51.2",
+    date: "2026-11-29",
+    at: "2026-11-29T16:20:00Z",
+    title: "Skat & Doppelkopf: hint behind panels",
+    changes: [
+      "🃏 Skat v1.23.2 and Doppelkopf v1.2.1: the \"you lead\" hint (and Doppelkopf's announce button) no longer sits on top of open panels like the rules or the menu"
+    ]
+  },
   {
     version: "2.51.1",
     date: "2026-11-29",

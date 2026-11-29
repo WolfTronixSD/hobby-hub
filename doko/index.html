@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Doppelkopf">
 <meta name="theme-color" content="#3aa6d8">
 <title>Doppelkopf am Strand</title>
-<meta name="version" content="1.2.0">
+<meta name="version" content="1.2.1">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -54,7 +54,7 @@ button{font-family:inherit;cursor:pointer}
 .landscape #btnHint{right:calc(var(--sar) + 1.5%);top:84%}
 .portrait #leftIcons .rbtn{left:10px}.portrait #bLast{top:44%}.portrait #bInfo{top:51%}.portrait #bFast{top:58%}
 .portrait #btnHint{right:10px;top:58%}
-.leadB{position:absolute;left:50%;transform:translateX(-50%);top:100%;margin-top:3px;white-space:nowrap;background:#ffc928;color:#3a2600;font:800 12px/1.5 system-ui;padding:0 8px;border-radius:9px;box-shadow:0 2px 6px rgba(0,0,0,.3);animation:leadIn .35s ease-out}@keyframes leadIn{from{opacity:0;transform:translate(-50%,-4px)}}#leadTip{position:fixed;left:50%;transform:translate(-50%,6px);z-index:55;pointer-events:none;background:rgba(20,30,25,.86);color:#fff;font:700 15px/1.3 system-ui;padding:6px 14px;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.3);opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap}#leadTip.show{opacity:1;transform:translate(-50%,0)}#leadTip.me{background:#ffc928;color:#3a2600}#askQ{width:min(72vw,520px);box-sizing:border-box;pointer-events:none}.landscape #askQ{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:clamp(220px,36vw,380px);font-size:14px;line-height:1.25;padding:.35em .75em}.landscape #bidUI.hasq{top:max(33%,128px)}#askQ{display:none;max-width:min(86vw,520px);text-align:center;color:#fff;background:rgba(20,30,25,.86);padding:.4em .9em;border-radius:14px;font:600 clamp(14px,2.6vh,18px)/1.3 system-ui;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.leadB{position:absolute;left:50%;transform:translateX(-50%);top:100%;margin-top:3px;white-space:nowrap;background:#ffc928;color:#3a2600;font:800 12px/1.5 system-ui;padding:0 8px;border-radius:9px;box-shadow:0 2px 6px rgba(0,0,0,.3);animation:leadIn .35s ease-out}@keyframes leadIn{from{opacity:0;transform:translate(-50%,-4px)}}body:has(#overlay.show) #leadTip{opacity:0!important}#leadTip{position:fixed;left:50%;transform:translate(-50%,6px);z-index:55;pointer-events:none;background:rgba(20,30,25,.86);color:#fff;font:700 15px/1.3 system-ui;padding:6px 14px;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.3);opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap}#leadTip.show{opacity:1;transform:translate(-50%,0)}#leadTip.me{background:#ffc928;color:#3a2600}#askQ{width:min(72vw,520px);box-sizing:border-box;pointer-events:none}.landscape #askQ{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:clamp(220px,36vw,380px);font-size:14px;line-height:1.25;padding:.35em .75em}.landscape #bidUI.hasq{top:max(33%,128px)}#askQ{display:none;max-width:min(86vw,520px);text-align:center;color:#fff;background:rgba(20,30,25,.86);padding:.4em .9em;border-radius:14px;font:600 clamp(14px,2.6vh,18px)/1.3 system-ui;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 #bidUI{position:absolute;left:50%;transform:translateX(-50%);display:none;flex-direction:column;gap:4.5vh;align-items:center;z-index:60}
 .landscape #bidUI{top:26%}.portrait #bidUI{top:38%;gap:18px}
 .pill{background:linear-gradient(#b0140f,#7a0a07);color:#fff;font:700 clamp(18px,4.8vh,34px) system-ui;border:none;border-radius:999px;padding:.5em .9em;min-width:clamp(150px,22vw,250px);box-shadow:0 4px 0 #4a0604,0 8px 18px rgba(0,0,0,.35)}
@@ -370,6 +370,8 @@ table.dlist tr.lost td{opacity:.85}
 #mpBan{position:absolute;left:50%;top:calc(var(--sat) + 44%);transform:translateX(-50%);z-index:80;background:rgba(160,40,20,.88);color:#fff;padding:6px 14px;border-radius:14px;font:600 14px system-ui;text-align:center;max-width:86vw}
 
 table.dlist{table-layout:fixed;font-size:12px}table.dlist th{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}table.dlist th:nth-child(1),table.dlist td:nth-child(1){width:26px}table.dlist th:nth-child(3),table.dlist td:nth-child(3){width:34px}table.dlist td:nth-child(2){width:30%;word-break:break-word}
+
+body:has(#overlay.show) #leadTip,body:has(#overlay.show) #annBtn{opacity:0!important;pointer-events:none}
 </style>
 </head>
 <body>
@@ -412,8 +414,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.2.0';
+const DOKO_VERSION='1.2.1';
 const DOKO_CHANGES=[
+ ['1.2.1','2026-11-29','🐛 „Du kommst raus“ und der Ansage-Knopf liegen nicht mehr über geöffneten Fenstern wie Regeln oder Menü'],
  ['1.2.0','2026-11-29','🔍 Audit: Regeln noch genauer nach DDV – Re/Kontra nach dem Hochzeits-Klärungsstich mit der richtigen Kartenzahl, Erwiderung eine Karte nach der gegnerischen Ansage, Wertung wenn keine Partei ihre Ansage schafft, beim Solo kommt wie üblich Vorhand raus (Solist-Aufspiel als Hausregel) · 🧠 Stufe „Schwer“ rechnet jetzt Spielverläufe voraus und ist deutlich stärker, die Tipp-Glühbirne auch · Spielliste hochkant ohne Abschneiden, englische Themen-Namen, Dialekt „Gemischt“ mit Kalle auf Kölsch · Mehrspieler-Start zählt ab Spiel 1'],
  ['1.1.0','2026-11-28','👥 Mehrspieler: Lade bis zu 3 Freunde per Link oder WhatsApp an deinen Tisch ein – freie Plätze spielen Andy, Kalle und Melli. Jeder sieht den Tisch aus seiner Sicht, Gäste können Re/Kontra und Absagen machen, Neuladen und kurze Funklöcher übersteht die Runde; der Gastgeber kann die KI für einen Platz übernehmen lassen'],
  ['1.0.0','2026-11-28','🎉 Doppelkopf am Strand: Regeln nach DDV mit Hochzeit, Soli (Damen, Buben, Fleischlos, Farbsoli), Re/Kontra und Absagen bis Schwarz, Fuchs, Doppelkopf und Karlchen · Andy, Melli und neu Kalle mit KI-Stimmen · Spielliste, Tipps, Teilen']];
@@ -1544,7 +1547,7 @@ function updatePlates(showScores){const lead=Math.max(...P.scores);
  const d0=showScores&&S.result?S.result.delta[0]:0;$('#tsub').innerHTML=`${NM(0)} ${partyBadge(0,0)}${d0?`<span class="d${d0<0?' neg':''}">${d0>0?'+':''}${d0}</span> `:''}<b>${P.scores[0]}</b>`}
 function placeMyPlate(){const pl=$('#pl0');if(!pl||!L.cw)return;return;if(L.land){pl.style.left=Math.max(110,L.W*.5-L.handSpan/2-10)+'px';pl.style.top=(L.handTop-58)+'px'}else{pl.style.left='50%';pl.style.top=(L.handTop-62)+'px'}}
 function setTurn(seat){SEATS.forEach(i=>{const p=$('#pl'+i);if(p)p.classList.toggle('turn',i===seat)});try{leadTip(seat)}catch(e){}}
-function leadTip(seat){document.querySelectorAll('.leadB').forEach(e=>e.remove());let t=document.getElementById('leadTip');if(!t){t=document.createElement('div');t.id='leadTip';document.body.appendChild(t)}
+function leadTip(seat){document.querySelectorAll('.leadB').forEach(e=>e.remove());let t=document.getElementById('leadTip');if(!t){t=document.createElement('div');t.id='leadTip';(document.getElementById('stage')||document.body).appendChild(t)}
  const on=S.phase==='play'&&!(S.trick&&S.trick.length)&&seat>=0&&seat<=3&&!TURBO;clearTimeout(t._h);if(!on){t.classList.remove('show');return}
  const pl=document.getElementById('pl'+seat);if(pl&&seat){const b=document.createElement('div');b.className='leadB';b.textContent=T('▶ kommt raus','▶ leads');pl.appendChild(b)}
  const first=(S.trickNo||0)===0;t.textContent=seat===0?T('🃏 Du kommst raus – spiel eine Karte aus','🃏 You lead – play a card'):T(`🃏 ${NM(seat)} kommt raus`,`🃏 ${NM(seat)} leads`);
