@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.51.3";
+const APP_VERSION = "2.51.4";
 const CHANGELOG = [
+  {
+    version: "2.51.4",
+    date: "2026-11-29",
+    at: "2026-11-29T22:00:00Z",
+    title: "Skat & Doppelkopf: fixes",
+    changes: [
+      "🃏 Skat v1.23.4: the \"you lead\" hint no longer covers the Kontra question",
+      "📄 Skat and Doppelkopf v1.2.3: the cheat sheet opens from the hub, so it also works inside the Claude app"
+    ]
+  },
   {
     version: "2.51.3",
     date: "2026-11-29",
