@@ -1087,5 +1087,18 @@
 "use": "Say \"Hi ESP\" and wait for 'Wake word!' in the monitor, then say e.g. \"turn on the light\", \"red light\", \"blue light\", \"turn off the light\". The RGB LED follows.",
 "keys": [],
 "src": true
+},
+{
+"id": "ext-airplay2",
+"title": "AirPlay 2 speaker (iPhone / Mac)",
+"desc": "Turns the ESP32-S3 into a real AirPlay 2 speaker: pick it in Control Center like a HomePod, with multi-room sync. Open-source airplay-esp32 (GPL-3) by rbouteiller, flashed with its own browser installer.",
+"cat": "net",
+"needs": "out",
+"by": "rbouteiller (airplay-esp32)",
+"link": "https://github.com/rbouteiller/airplay-esp32",
+"size": 0,
+"external": "https://rbouteiller.github.io/airplay-esp32/getting-started/flashing/",
+"use": "1) Move 3 wires on the MAX98357A: BCLK to GPIO 11, DIN to GPIO 12, LRC to GPIO 13 (5V + GND stay). 2) Press Open installer, choose ESP32-S3 + PCM5102A (works for the MAX too) and install. 3) Join WiFi 'ESP32-AirPlay-Setup' with your phone, name the speaker, enter your WiFi. 4) iPhone: Control Center, AirPlay, pick the speaker. Move the wires back to 6/7/8 for the Audio Lab firmwares.",
+"keys": []
 }
 ]
