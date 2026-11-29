@@ -818,8 +818,8 @@
 "needs": "out wifi",
 "by": "schreibfaul1",
 "link": "https://github.com/schreibfaul1/ESP32-audioI2S",
-"size": 1723696,
-"use": "Type text below and press Send and the board speaks it via Google TTS. Default German; start with 'en:' for English.",
+"size": 1724144,
+"use": "Type text below and press Send and the board speaks it via Google TTS. Default German; start with 'en:' for English. Volume: Vol buttons or type 'vol 18' (0-21).",
 "keys": [
 [
 "Hallo!",
@@ -828,6 +828,10 @@
 [
 "English",
 "en: Montgomery tower, Cessna one seven two, ready for departure\n"
+],
+[
+"Vol max",
+"vol 21\n"
 ],
 [
 "Vol +",

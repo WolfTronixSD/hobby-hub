@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.49.5";
+const APP_VERSION = "2.49.6";
 const CHANGELOG = [
+  {
+    version: "2.49.6",
+    date: "2026-11-28",
+    at: "2026-11-29T02:30:00Z",
+    title: "Audio Lab 1.7: TTS volume fix",
+    changes: [
+      "🔊 Text-to-speech firmware: Vol + / Vol − buttons work now, plus 'vol 18' and a Vol max button"
+    ]
+  },
   {
     version: "2.49.5",
     date: "2026-11-28",

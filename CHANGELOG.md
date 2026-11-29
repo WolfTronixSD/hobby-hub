@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.49.6 (2026-11-28): Audio Lab 1.7
+
+- esp32-audio-lab ai2s-tts: +/- on an empty line change volume instead of being queued as text; `vol N` command; Vol max quick key.
+
 ## 2.49.5 (2026-11-28): Audio Lab 1.6
 
 - esp32-audio-lab: connect failure opens a help dialog (manual download mode via BOOT on power-up, re-pick port, other USB port) with a retry that re-requests the port.

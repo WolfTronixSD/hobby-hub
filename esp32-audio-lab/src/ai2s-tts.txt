@@ -4,6 +4,7 @@
 // ===================== ai2s-tts.ino =====================
 // ESP32-audioI2S #2: Google text-to-speech. Type text + Enter in the serial monitor and the ESP32 says it.
 // Start a line with "de:" for German (default), "en:" for English, e.g.  en: Cleared for takeoff runway two eight right
+// Volume: + / - keys (Vol buttons) or "vol 18" + Enter (0-21)
 #include "ai2s_common.h"
 String line;
 void setup() {
@@ -15,8 +16,13 @@ void loop() {
   audio.loop();
   while (Serial.available()) {
     char c = Serial.read();
+    if (line.length() == 0 && ai2sVolumeKey(c)) continue;   // Vol + / Vol - buttons
     if (c == '\n' || c == '\r') {
       line.trim();
+      if (line.startsWith("vol ")) {                          // e.g. "vol 18" (0-21)
+        vol = constrain(line.substring(4).toInt(), 0, 21); audio.setVolume(vol);
+        Serial.printf("volume %d/21\n", vol); line = ""; continue;
+      }
       if (line.length()) {
         String lang = "de";
         if (line.startsWith("en:") || line.startsWith("de:")) { lang = line.substring(0, 2); line = line.substring(3); }
