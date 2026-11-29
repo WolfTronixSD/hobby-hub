@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.3 (2026-11-29): cheat sheet PDF
+
+- skat/ and doko/ now ship Skat-Doppelkopf-Spickzettel.pdf (US Letter, 6 pages: rules, strategy and memo with card tracker, points tally and blank score sheet for Skat and Doppelkopf), linked from a new "📄 Spickzettel" menu button (Skat v1.23.3, Doppelkopf v1.2.2, also in the Doppelkopf guest menu).
+
 ## 2.51.2 (2026-11-29): lead hint layering fix
 
 - skat/index.html v1.23.2, doko/index.html v1.2.1: #leadTip is now created inside #stage (below #overlay, z-index 500) instead of on body, and is hidden while an overlay is open; Doppelkopf's #annBtn too.

@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Doppelkopf">
 <meta name="theme-color" content="#3aa6d8">
 <title>Doppelkopf am Strand</title>
-<meta name="version" content="1.2.1">
+<meta name="version" content="1.2.2">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -414,8 +414,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.2.1';
+const DOKO_VERSION='1.2.2';
 const DOKO_CHANGES=[
+ ['1.2.2','2026-11-29','📄 Neu im Menü: Spickzettel als PDF zum Ausdrucken – Regeln, Strategie und Merkzettel mit Kartenzähler und Spielliste für Doppelkopf und Skat'],
  ['1.2.1','2026-11-29','🐛 „Du kommst raus“ und der Ansage-Knopf liegen nicht mehr über geöffneten Fenstern wie Regeln oder Menü'],
  ['1.2.0','2026-11-29','🔍 Audit: Regeln noch genauer nach DDV – Re/Kontra nach dem Hochzeits-Klärungsstich mit der richtigen Kartenzahl, Erwiderung eine Karte nach der gegnerischen Ansage, Wertung wenn keine Partei ihre Ansage schafft, beim Solo kommt wie üblich Vorhand raus (Solist-Aufspiel als Hausregel) · 🧠 Stufe „Schwer“ rechnet jetzt Spielverläufe voraus und ist deutlich stärker, die Tipp-Glühbirne auch · Spielliste hochkant ohne Abschneiden, englische Themen-Namen, Dialekt „Gemischt“ mit Kalle auf Kölsch · Mehrspieler-Start zählt ab Spiel 1'],
  ['1.1.0','2026-11-28','👥 Mehrspieler: Lade bis zu 3 Freunde per Link oder WhatsApp an deinen Tisch ein – freie Plätze spielen Andy, Kalle und Melli. Jeder sieht den Tisch aus seiner Sicht, Gäste können Re/Kontra und Absagen machen, Neuladen und kurze Funklöcher übersteht die Runde; der Gastgeber kann die KI für einen Platz übernehmen lassen'],
@@ -1477,7 +1478,7 @@ async function guestAsk(m){if(m.kind==='res'){return await humanReservation()}
  if(m.kind==='play'){S.legalSet=new Set(m.data.legal);S.turn=0;S.phase='play';renderHand();setTurn(0);if(P.cfg.coachLive)coachTip();const c=await waitInput();S.legalSet=null;S.hintId=null;renderHand();return c.id}}
 function openGuestMenu(){const c=P.cfg;const ch=(k,l)=>`<button class="chip${c[k]?' sel':''}" data-k="${k}">${l}</button>`;
  openOverlay(`<div class="panel"><h2>Doppelkopf am Strand <small style="font:500 14px system-ui;opacity:.7">v${DOKO_VERSION}</small></h2><p style="text-align:center">👥 ${T('Du spielst am Tisch von','You are playing at the table of')} <b>${NET.hostName||T('deinem Gastgeber','your host')}</b>.</p>
- <div class="row"><button class="pill sm" id="gGo">${T('Weiterspielen','Continue')}</button><button class="pill sm tan" id="gList">${T('Spielliste','Score sheet')}</button><button class="pill sm tan" id="gRules">${T('Regeln','Rules')}</button></div>
+ <div class="row"><button class="pill sm" id="gGo">${T('Weiterspielen','Continue')}</button><button class="pill sm tan" id="gList">${T('Spielliste','Score sheet')}</button><button class="pill sm tan" id="gRules">${T('Regeln','Rules')}</button><a class="pill sm tan" href="Skat-Doppelkopf-Spickzettel.pdf" target="_blank" rel="noopener" style="text-decoration:none">📄 ${T('Spickzettel','Cheat sheet')}</a></div>
  <p class="mh">${T('Thema','Theme')}</p><div class="row">${THEMES.map(([k,l])=>`<button class="chip${curTheme()===k?' sel':''}" data-th="${k}">${thName(l)}</button>`).join('')}</div>
  <p class="mh">${T('Ton','Sound')}</p><div class="row">${ch('sfx',T('Kartengeräusche','Card sounds'))}${ch('music',T('Musik','Music'))}${ch('amb',T('Hintergrund','Ambience'))}${ch('voice',T('Stimmen','Voices'))}${ch('hdVoice',T('KI-Stimmen ✨','AI voices ✨'))}</div>
  <p class="mh">${T('Ansicht','View')}</p><div class="row">${ch('four',T('Vierfarbenblatt','Four-colour deck'))}${ch('coachLive',T('🧑‍🏫 Tipps beim Spielen','🧑‍🏫 Live tips'))}</div>
@@ -1600,7 +1601,7 @@ function thName(l){return EN?String(l).replace('Strand','Beach').replace('Wilder
 const SKAT_URL='https://wolftronixsd.github.io/hobby-hub/skat/';
 function openMenu(){const c=P.cfg;const ch=(k,l)=>`<button class="chip${c[k]?' sel':''}" data-k="${k}">${l}</button>`;
  openOverlay(`<div class="panel"><h2>Doppelkopf am Strand <small style="font:500 14px system-ui;opacity:.7">v${DOKO_VERSION}</small></h2>
- <div class="row"><button class="pill sm" id="mGo">${T('Weiterspielen','Continue')}</button><button class="pill sm" id="mMp">👥 ${T('Mehrspieler','Multiplayer')}${NET.role==='host'?' 🟢':''}</button><button class="pill sm tan" id="mShare">📤 ${T('Spiel teilen','Share the game')}</button><a class="pill sm tan" href="${SKAT_URL}" style="text-decoration:none">🃏 ${T('Zu Skat','To Skat')}</a></div>
+ <div class="row"><button class="pill sm" id="mGo">${T('Weiterspielen','Continue')}</button><button class="pill sm" id="mMp">👥 ${T('Mehrspieler','Multiplayer')}${NET.role==='host'?' 🟢':''}</button><button class="pill sm tan" id="mShare">📤 ${T('Spiel teilen','Share the game')}</button><a class="pill sm tan" href="${SKAT_URL}" style="text-decoration:none">🃏 ${T('Zu Skat','To Skat')}</a><a class="pill sm tan" href="Skat-Doppelkopf-Spickzettel.pdf" target="_blank" rel="noopener" style="text-decoration:none">📄 ${T('Spickzettel','Cheat sheet (German)')}</a></div>
  <div class="row"><button class="pill sm tan" id="mLang">${EN?'🇩🇪 Auf Deutsch spielen':'🇬🇧 Play in English'}</button></div>
  <p class="mh">${T('Thema','Theme')}</p><div class="row">${THEMES.map(([k,l])=>`<button class="chip${curTheme()===k?' sel':''}" data-th="${k}">${thName(l)}</button>`).join('')}</div>
  ${EN?'':`<p class="mh">Dialekt</p><div class="row">${DIALECTS.map(([k,l])=>`<button class="chip${(c.dialect||'hoch')===k?' sel':''}" data-dia="${k}">${k==='mix'?'🎭 Gemischt (Bayrisch, Kölsch, Badisch)':l}</button>`).join('')}</div>`}
