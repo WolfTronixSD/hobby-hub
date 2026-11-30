@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Doppelkopf">
 <meta name="theme-color" content="#3aa6d8">
 <title>Doppelkopf am Strand</title>
-<meta name="version" content="1.4.0">
+<meta name="version" content="1.5.0">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -429,8 +429,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.4.0';
+const DOKO_VERSION='1.5.0';
 const DOKO_CHANGES=[
+ ['1.5.0','2026-11-29','🗣️ Stimmtyp für jede Figur: Normal, Tief, Hoch, Lustig, Krächzig, Monster, Roboter, Beschwipst, Funk oder Echo – Menü → Ton → 🗣️ Stimmtyp. KI-Stimmen deutlicher: schwer verständliche Sätze wurden neu gesprochen, und die blecherne Computerstimme springt nicht mehr ein, solange die KI-Stimmen an sind'],
  ['1.4.0','2026-11-29','😈 Frech-Modus (18+) im Menü unter Ton: freche, zweideutige Sprüche und viel mehr Gequatsche – Andy, Kalle und Melli foppen sich gegenseitig, in allen Dialekten und auf Englisch, mit KI-Stimmen'],
  ['1.3.0','2026-11-29','📄 Spickzettel jetzt direkt im Spiel: Regeln, Strategie und Merkzettel für Doppelkopf mit Zurück-Knopf – der Kartenzähler lässt sich antippen; das PDF zum Ausdrucken gibt es nur noch auf Wunsch'],
  ['1.2.3','2026-11-29','🐛 Spickzettel öffnet sich jetzt auch aus der Claude-App (im Browser)'],
@@ -1170,13 +1171,14 @@ function hdText(t){return String(t).replace(/[\u{1F000}-\u{1FFFF}☀-➿️]/gu,
 function hdSay(seat,text){if(P.cfg.hdVoice===false)return false;const k=hdKey(seat);const pk=HDV.pk[k];if(!pk){hdLoad(k);return false}
  const t=hdText(text);const b64=pk[t]||pk[String(text).trim()];if(!b64){HDV.miss[t]=1;return false}
  const a=ac();if(!a)return false;const id=k+'|'+t;
- const go=buf=>{if(!buf)return;const now=a.currentTime;let at=Math.max(now+.02,HDV.next);if(at-now>2.5)return;
-  const LK=look(seat);const th=curTheme();const fx=LK.vfx&&LK.vfx!=='normal'?LK.vfx:(th==='space'?'funk':'normal');
-  const src=a.createBufferSource();src.buffer=buf;const rate=Math.max(.8,Math.min(1.25,(LK.pitchF||1)*({maus:1.4,baer:.78}[fx]||1)*(th==='west'&&vGender(seat)===1?.96:1)));src.playbackRate.value=rate;
-  let n=src;if(fx==='funk'){const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=.9;const sh=a.createWaveShaper();const cv=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;cv[i]=Math.tanh(x*3)}sh.curve=cv;n.connect(f).connect(sh);n=sh}
-  const g=a.createGain();g.gain.value=(fx==='funk'?.55:1.05)*vol('voice');n.connect(g);const vb=VBUS||MASTER;let out=vb;if(a.createStereoPanner){const pp=a.createStereoPanner();pp.pan.value=(SEATPAN[seat]||0)*.7;pp.connect(vb);out=pp}g.connect(out);
+ const go=raw=>{if(!raw)return;const now=a.currentTime;let at=Math.max(now+.02,HDV.next);if(at-now>2.5)return;
+  const LK=look(seat);const th=curTheme();const vt=vtOf(seat);const V=VT[vt]||VT.normal;const fx=V.fx||(th==='space'&&vt==='normal'?'funk':'');
+  const pp_=Math.max(.5,Math.min(1.8,V.p*(LK.pitchF||1)*(th==='west'&&vGender(seat)===1?.96:1)));const buf=vtBuf(a,raw,pp_/V.t,id+'|'+vt+'|'+pp_.toFixed(2));const rate=pp_;
+  const src=a.createBufferSource();src.buffer=buf;src.playbackRate.value=rate;const dur=buf.duration/rate;
+  const n=vtChain(a,src,fx,at,dur);
+  const g=a.createGain();g.gain.value=(fx==='funk'?.55:(V.g||1.05))*vol('voice');n.connect(g);const vb=VBUS||MASTER;let out=vb;if(a.createStereoPanner){const pp=a.createStereoPanner();pp.pan.value=(SEATPAN[seat]||0)*.7;pp.connect(vb);out=pp}g.connect(out);
   if(fx==='echo'||th==='vegas'){const d=a.createDelay(1);d.delayTime.value=fx==='echo'?.3:.12;const fb=a.createGain();fb.gain.value=fx==='echo'?.4:.18;const lp=a.createBiquadFilter();lp.frequency.value=2400;g.connect(d);d.connect(lp).connect(fb).connect(d);fb.connect(out)}
-  const dur=buf.duration/rate;src.start(at);HDV.next=at+dur+.12;
+  src.start(at);HDV.next=at+dur+.12;
   const el=$('#av'+seat);if(el){setTimeout(()=>{el.classList.add('talk');setTimeout(()=>el.classList.remove('talk'),dur*1000)},(at-now)*1000)}};
  if(HDV.buf[id]){go(HDV.buf[id]);return true}
  try{const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
@@ -1341,6 +1343,54 @@ function openMixer(){let m=$('#mixer');if(m){m.remove();return}const r=$('#btnMu
  bc.onmessage=e=>{const d=e.data;if(d&&d.t==='claim'&&d.id!==me){window.__audioYield=true;try{if(AC)AC.suspend()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}};
  addEventListener('focus',claim);document.addEventListener('pointerdown',claim,{capture:true,passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.hasFocus())claim()});setTimeout(claim,300)})();
 {const _ac=ac;ac=function(){if(window.__audioYield)return null;return _ac.apply(this,arguments)};const _sy=say;say=function(){if(window.__audioYield)return;return _sy.apply(this,arguments)}}
+/* ---------- Stimmtyp für die KI-Stimmen ---------- */
+const VT={normal:{p:1,t:1,de:'🙂 Normal',en:'🙂 Normal'},
+ tief:{p:.8,t:.97,de:'🐻 Tief',en:'🐻 Deep'},
+ hoch:{p:1.24,t:1.03,de:'🐦 Hoch',en:'🐦 High'},
+ lustig:{p:1.55,t:1.14,g:.95,de:'🐭 Lustig',en:'🐭 Squeaky'},
+ kraechz:{p:1.04,t:1,fx:'kraechz',g:.9,de:'🦜 Krächzig',en:'🦜 Raspy'},
+ monster:{p:.7,t:.94,fx:'monster',g:1.15,de:'👹 Monster',en:'👹 Monster'},
+ roboter:{p:1,t:1,fx:'robot',g:.95,de:'🤖 Roboter',en:'🤖 Robot'},
+ besoffen:{p:.97,t:.86,fx:'drunk',de:'🍺 Beschwipst',en:'🍺 Tipsy'},
+ funk:{p:1,t:1,fx:'funk',g:.55,de:'📻 Funk',en:'📻 Radio'},
+ echo:{p:1,t:1,fx:'echo',de:'🏔️ Echo',en:'🏔️ Echo'}};
+const VT_OLD={maus:'lustig',baer:'tief',funk:'funk',echo:'echo'};
+function vtOf(seat){const L=look(seat)||{};return L.vt&&VT[L.vt]?L.vt:(VT_OLD[L.vfx]||'normal')}
+/* Tonhöhe ändern ohne das Tempo zu ändern (WSOLA-Dehnung, danach schneller/langsamer abspielen) */
+function wsola(x,f,sr){const W=Math.round(sr*.03)&~1,Hs=W>>1,tol=Math.round(sr*.009),Ha=Hs/f,L=Math.ceil(x.length*f),y=new Float32Array(L+W),win=new Float32Array(W);
+ for(let i=0;i<W;i++)win[i]=.5-.5*Math.cos(2*Math.PI*i/W);let prev=-1;
+ for(let o=0,k=0;o<L;o+=Hs,k++){const tg=Math.round(k*Ha);let best=tg;
+  if(prev>=0){const nat=prev+Hs;if(nat+Hs<x.length){let bc=-1e9;for(let d=-tol;d<=tol;d+=2){const p=tg+d;if(p<0||p+W>=x.length)continue;let c=0;for(let i=0;i<Hs;i+=3)c+=x[p+i]*x[nat+i];if(c>bc){bc=c;best=p}}}}
+  if(best<0)best=0;if(best+W>=x.length)break;for(let i=0;i<W;i++)y[o+i]+=x[best+i]*win[i];prev=best}
+ return y.subarray(0,L)}
+HDV.vt={};
+function vtBuf(a,raw,f,key){if(Math.abs(f-1)<.02)return raw;if(HDV.vt[key])return HDV.vt[key];
+ try{const out=a.createBuffer(raw.numberOfChannels,Math.ceil(raw.length*f),raw.sampleRate);for(let c=0;c<raw.numberOfChannels;c++)out.copyToChannel(wsola(raw.getChannelData(c),f,raw.sampleRate),c);
+  const ks=Object.keys(HDV.vt);if(ks.length>160)delete HDV.vt[ks[0]];return HDV.vt[key]=out}catch(e){return raw}}
+function vtChain(a,src,fx,at,dur){let n=src;
+ if(fx==='funk'){const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=.9;const sh=a.createWaveShaper();const cv=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;cv[i]=Math.tanh(x*3)}sh.curve=cv;n.connect(f).connect(sh);n=sh}
+ else if(fx==='kraechz'){const hp=a.createBiquadFilter();hp.type='peaking';hp.frequency.value=2200;hp.Q.value=1.2;hp.gain.value=9;const sh=a.createWaveShaper();const cv=new Float32Array(512);for(let i=0;i<512;i++){const x=i/256-1;cv[i]=Math.tanh(x*5)*.8+x*.2}sh.curve=cv;
+  const am=a.createGain();am.gain.value=.62;const lfo=a.createOscillator();lfo.type='sawtooth';lfo.frequency.value=34;const dep=a.createGain();dep.gain.value=.38;lfo.connect(dep).connect(am.gain);lfo.start(at);lfo.stop(at+dur+.2);
+  const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;n.connect(hp).connect(sh).connect(am).connect(lp);n=lp}
+ else if(fx==='monster'){const lp=a.createBiquadFilter();lp.type='lowshelf';lp.frequency.value=260;lp.gain.value=7;const sh=a.createWaveShaper();const cv=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;cv[i]=Math.tanh(x*2)}sh.curve=cv;n.connect(lp).connect(sh);n=sh}
+ else if(fx==='robot'){const rm=a.createGain();rm.gain.value=0;const o=a.createOscillator();o.frequency.value=58;o.connect(rm.gain);o.start(at);o.stop(at+dur+.2);const dry=a.createGain();dry.gain.value=.35;const mix=a.createGain();n.connect(rm).connect(mix);n.connect(dry).connect(mix);n=mix}
+ else if(fx==='drunk'){try{const o=a.createOscillator();o.frequency.value=2.3;const d=a.createGain();d.gain.value=70;o.connect(d).connect(src.detune);o.start(at);o.stop(at+dur+.2)}catch(e){}}
+ return n}
+/* Ohne KI-Stimme kein Computer-Gequake: warten, bis die Stimmen geladen sind, sonst still bleiben */
+{const _say=say;say=function(seat,text){if(P.cfg.hdVoice===false||!(window.AudioContext||window.webkitAudioContext))return _say.apply(this,arguments);
+ if(!P.cfg.voice||P.cfg.muted||TURBO||AUTO||!seat)return;if(hdSay(seat,text))return;
+ const k=hdKey(seat);if(!HDV.pk[k]){const t0=Date.now();hdLoad(k);const pr=HDV.ld[k];if(pr&&pr.then)pr.then(()=>{if(Date.now()-t0<3500&&HDV.pk[k])hdSay(seat,text)})}}}
+function vtSeats(){return[1,2,3].filter(s=>document.getElementById('av'+s)&&!(typeof isHuman==='function'&&isHuman(s))&&!(typeof isRem==='function'&&isRem(s)))}
+function vtSample(seat){const k=hdKey(seat),pk=HDV.pk[k];if(!pk){hdLoad(k);const pr=HDV.ld[k];if(pr&&pr.then)pr.then(()=>vtSample(seat));return}
+ const ks=Object.keys(pk).filter(t=>t.length>14&&t.length<46);if(ks.length)hdSay(seat,ks[Math.floor(Math.random()*ks.length)])}
+function openVT(back){const c=P.cfg;c.look=c.look||{};const L=EN?'en':'de';
+ const sec=s=>`<div class="psec"><p class="pl" style="text-align:center;font-weight:700">${NM(s)} <button class="chip" data-vtp="${s}">▶</button></p><div class="row" style="margin-top:2px">${Object.entries(VT).map(([v,o])=>`<button class="chip${vtOf(s)===v?' sel':''}" data-vt="${v}" data-s="${s}" data-notr>${o[L]}</button>`).join('')}</div></div>`;
+ const seats=vtSeats();
+ openOverlay(`<div class="panel"><h2>🗣️ ${EN?'Voice type':'Stimmtyp'}</h2><p style="text-align:center;font-size:14px;opacity:.85" data-notr>${EN?'Pick how each character sounds. Tap ▶ to hear a sample.':'Such dir aus, wie jede Figur klingt. ▶ spielt eine Hörprobe.'}${c.hdVoice===false?(EN?' (Turn on AI voices ✨ for this.)':' (Dafür KI-Stimmen ✨ einschalten.)'):''}</p>
+  <div class="pgrid">${seats.map(s=>`<div>${sec(s)}</div>`).join('')}</div><div class="row"><button class="pill sm tan" id="vtBack" data-notr>${EN?'Back':'Zurück'}</button><button class="pill sm" id="vtOk" data-notr>${EN?'Done':'Fertig'}</button></div></div>`);
+ ov.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{const s=+b.dataset.s;c.look[s]=Object.assign({},c.look[s]||{},{vt:b.dataset.vt});save();ac();vtSample(s);openVT(back)});
+ ov.querySelectorAll('[data-vtp]').forEach(b=>b.onclick=()=>{ac();vtSample(+b.dataset.vtp)});
+ $('#vtBack').onclick=()=>back?back():closeOverlay();$('#vtOk').onclick=closeOverlay;dismissable()}
 /* ==========================================================================
    Mehrspieler (Gastgeber rechnet alles, Gäste zeigen nur an) – MQTT wie bei Skat
    ========================================================================== */
@@ -1672,11 +1722,11 @@ function openMenu(){const c=P.cfg;const ch=(k,l)=>`<button class="chip${c[k]?' s
  <p class="mh">${T('Spielstärke','Difficulty')}</p><div class="row">${[T('Leicht','Easy'),T('Gut','Good'),T('Schwer','Hard')].map((l,i)=>`<button class="chip${c.level===i?' sel':''}" data-l="${i}">${['🐣','😎','🧠'][i]} ${l}</button>`).join('')}</div>
  <p class="mh">${T('Regeln','Rules')}</p><div class="row">${ch('dulle2',T('Zweite Dulle sticht die erste','Second Dulle beats the first'))}${ch('soloLead',T('Solist kommt raus (Hausregel)','Soloist leads (house rule)'))}</div>
  <div class="row"><span style="align-self:center">${T('Listenlänge','Sheet length')}:</span>${[0,12,24,36].map(n=>`<button class="chip${(c.listLen||0)===n?' sel':''}" data-ll="${n}">${n||'∞'}</button>`).join('')}</div>
- <p class="mh">${T('Ton','Sound')}</p><div class="row">${ch('sfx',T('Kartengeräusche','Card sounds'))}${ch('music',T('Musik','Music'))}${ch('amb',T('Hintergrund','Ambience'))}${ch('voice',T('Stimmen','Voices'))}${ch('hdVoice',T('KI-Stimmen ✨','AI voices ✨'))}${ch('naughty',T('😈 Frech-Modus (18+)','😈 Naughty mode (18+)'))}</div>
+ <p class="mh">${T('Ton','Sound')}</p><div class="row">${ch('sfx',T('Kartengeräusche','Card sounds'))}${ch('music',T('Musik','Music'))}${ch('amb',T('Hintergrund','Ambience'))}${ch('voice',T('Stimmen','Voices'))}${ch('hdVoice',T('KI-Stimmen ✨','AI voices ✨'))}${ch('naughty',T('😈 Frech-Modus (18+)','😈 Naughty mode (18+)'))}<button class="chip" id="mVT">🗣️ ${T('Stimmtyp','Voice type')}</button></div>
  <p class="mh">${T('Ansicht','View')}</p><div class="row">${ch('four',T('Vierfarbenblatt','Four-colour deck'))}${ch('fast',T('Schnelles Tempo','Fast pace'))}${ch('coachLive',T('🧑‍🏫 Tipps beim Spielen','🧑‍🏫 Live tips'))}</div>
  <div class="row"><button class="pill sm tan" id="mRules">${T('Regeln','Rules')}</button><button class="pill sm tan" id="mList">${T('Spielliste','Score sheet')}</button><button class="pill sm tan" id="mNew">${T('Was ist neu','What\'s new')}</button><button class="pill sm" id="mName">👤 ${T('Namen','Names')}</button></div>
  <p style="text-align:center;opacity:.7;font-size:13px;margin-top:12px">${T('Alle Einstellungen werden automatisch gespeichert.','All settings are saved automatically.')}<br>${T('Stimmen: Supertonic 3 © Supertone Inc. (OpenRAIL-M)','Voices: Supertonic 3 © Supertone Inc. (OpenRAIL-M)')}</p></div>`);
- $('#mGo').onclick=closeOverlay;$('#mCheat').onclick=()=>openCheat('rules',openMenu);$('#mMp').onclick=openMp;$('#mShare').onclick=openShare;$('#mRules').onclick=()=>openRules(openMenu);$('#mList').onclick=()=>openSheet(openMenu);$('#mNew').onclick=openNews;$('#mName').onclick=openNames;
+ $('#mGo').onclick=closeOverlay;$('#mVT').onclick=()=>openVT(openMenu);$('#mCheat').onclick=()=>openCheat('rules',openMenu);$('#mMp').onclick=openMp;$('#mShare').onclick=openShare;$('#mRules').onclick=()=>openRules(openMenu);$('#mList').onclick=()=>openSheet(openMenu);$('#mNew').onclick=openNews;$('#mName').onclick=openNames;
  $('#mLang').onclick=()=>{P.cfg.lang=EN?'de':'en';save();location.reload()};
  ov.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{c.theme=b.dataset.th;save();applyTheme();openMenu()});
  ov.querySelectorAll('[data-dia]').forEach(b=>b.onclick=()=>{c.dialect=b.dataset.dia;save();openMenu();setTimeout(()=>quip(1,'greet',1),300);setTimeout(()=>quip(3,'greet',1),2200)});

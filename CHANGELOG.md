@@ -2,6 +2,11 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.7 (2026-11-29): voice types
+
+- Skat v1.26.0 / Doppelkopf v1.5.0: "🗣️ Stimmtyp" button in the sound settings opens a per-character voice type panel with a ▶ sample. The types are pitch shifts that keep the tempo (WSOLA), plus effects: raspy, monster, robot (ring modulation), tipsy (detune wobble), radio and echo.
+- With AI voices on, say() no longer falls back to speechSynthesis. A line waits up to 3,5 s for its voice pack to load, or else stays silent.
+
 ## 2.51.6 (2026-11-29): naughty mode, single-tab audio, Doppelkopf mixer
 
 - Skat v1.25.0 / Doppelkopf v1.4.0: "😈 Frech-Modus (18+)" toggle in the sound settings, off by default, with a one-time adult confirmation.

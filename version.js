@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.51.6";
+const APP_VERSION = "2.51.7";
 const CHANGELOG = [
+  {
+    version: "2.51.7",
+    date: "2026-11-29",
+    at: "2026-11-30T02:25:00Z",
+    title: "Skat & Doppelkopf: voice types",
+    changes: [
+      "🗣️ Skat v1.26.0 and Doppelkopf v1.5.0: choose a voice type for each character (normal, deep, high, squeaky, raspy, monster, robot, tipsy, radio, echo)",
+      "🔇 With AI voices on, the robotic browser voice no longer fills in while the voices load"
+    ]
+  },
   {
     version: "2.51.6",
     date: "2026-11-29",
