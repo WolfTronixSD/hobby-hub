@@ -973,7 +973,7 @@ function say(seat,text){if(!P.cfg.voice||P.cfg.muted||TURBO||AUTO||seat===0)retu
 const HDV={pk:{},ld:{},buf:{},next:0,miss:{}};
 if(P.cfg.hdVoice==null)P.cfg.hdVoice=true;
 function hdKey(seat){return(EN?'en':'de')+'-'+(vGender(seat)===2?'f':'m')}
-function hdLoad(k){if(HDV.pk[k]||HDV.ld[k])return;const gj=u=>fetch(u,{cache:'force-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);HDV.ld[k]=Promise.all([gj('voices/voice-'+k+'.json'),P.cfg.naughty?gj('voices/naughty-'+k+'.json'):null]).then(([j,n])=>{if(j&&j.t)HDV.pk[k]=Object.assign({},j.t,(n&&n.t)||{})}).catch(()=>{}).finally(()=>{if(!HDV.pk[k])setTimeout(()=>{HDV.ld[k]=null},60000)})}
+function hdLoad(k){if(HDV.pk[k]||HDV.ld[k])return;const gj=u=>fetch(u+'?r=2',{cache:'force-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);HDV.ld[k]=Promise.all([gj('voices/voice-'+k+'.json'),P.cfg.naughty?gj('voices/naughty-'+k+'.json'):null]).then(([j,n])=>{if(j&&j.t)HDV.pk[k]=Object.assign({},j.t,(n&&n.t)||{})}).catch(()=>{}).finally(()=>{if(!HDV.pk[k])setTimeout(()=>{HDV.ld[k]=null},60000)})}
 function hdPreload(){if(P.cfg.hdVoice===false||!P.cfg.voice)return;[1,2].forEach(s=>hdLoad(hdKey(s)))}
 function hdText(t){return String(t).replace(/[\u{1F000}-\u{1FFFF}☀-➿️]/gu,'').trim()}
 function hdSay(seat,text){if(P.cfg.hdVoice===false)return false;const k=hdKey(seat);const pk=HDV.pk[k];if(!pk){hdLoad(k);return false}

@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.51.8";
+const APP_VERSION = "2.51.9";
 const CHANGELOG = [
+  {
+    version: "2.51.9",
+    date: "2026-11-29",
+    at: "2026-11-30T04:25:00Z",
+    title: "Skat & Doppelkopf: all German voices clearer",
+    changes: [
+      "🗣️ All German AI voice lines (incl. naughty mode) checked with speech recognition and the hard-to-understand ones re-spoken",
+      "🔄 Updated voices load right away instead of coming from the old browser cache"
+    ]
+  },
   {
     version: "2.51.8",
     date: "2026-11-29",

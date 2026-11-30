@@ -2,6 +2,11 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.9 (2026-11-29): all German voices clearer
+
+- Voice packs batch 2: the German naughty packs (female, Kalle) and the Doppelkopf German male pack were re-checked and weak clips re-synthesised. That covers about 520 of 2.400 German clips; average Whisper WER fell from about 0,58 to 0,46, and most of what is left is dialect spelling.
+- Voice pack URLs now carry ?r=2, so browsers drop their force-cached old packs.
+
 ## 2.51.8 (2026-11-29): last trick for guests, clearer voices
 
 - Skat v1.26.1 / Doppelkopf v1.5.1: multiplayer guests now see the ↻ last-trick button. Skat syncs the last trick in mpView/mpApply.
