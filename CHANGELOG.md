@@ -2,6 +2,12 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.10 (2026-11-29): more naughty lines, no repeats
+
+- Naughty mode content grew from about 250 to 580 lines: per dialect 6 greetings, 12 trick wins, 10 trick losses, 8 game wins and losses, 6 partner lines, 6 Kontra, 4 Re and 20 tease pairs. Voice packs were extended to match (de: 480 clips, en: 96 clips per voice).
+- A shuffle bag per dialect and category is kept in localStorage (strandNBag), so every line comes once before any repeats, never twice in a row.
+- Voice URLs bumped to ?r=3.
+
 ## 2.51.9 (2026-11-29): all German voices clearer
 
 - Voice packs batch 2: the German naughty packs (female, Kalle) and the Doppelkopf German male pack were re-checked and weak clips re-synthesised. That covers about 520 of 2.400 German clips; average Whisper WER fell from about 0,58 to 0,46, and most of what is left is dialect spelling.
