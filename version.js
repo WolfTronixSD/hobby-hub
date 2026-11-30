@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.51.7";
+const APP_VERSION = "2.51.8";
 const CHANGELOG = [
+  {
+    version: "2.51.8",
+    date: "2026-11-29",
+    at: "2026-11-30T03:55:00Z",
+    title: "Skat & Doppelkopf: last trick for guests, clearer voices",
+    changes: [
+      "↻ Skat v1.26.1 and Doppelkopf v1.5.1: the 'last trick' button now also works for guests in multiplayer",
+      "🗣️ Hard-to-understand AI voice lines re-spoken more clearly (first batch)"
+    ]
+  },
   {
     version: "2.51.7",
     date: "2026-11-29",

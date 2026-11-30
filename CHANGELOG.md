@@ -2,6 +2,11 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.8 (2026-11-29): last trick for guests, clearer voices
+
+- Skat v1.26.1 / Doppelkopf v1.5.1: multiplayer guests now see the ↻ last-trick button. Skat syncs the last trick in mpView/mpApply.
+- Voice packs: each clip was checked with Whisper speech recognition. Weak clips were re-synthesised (3 candidates, slightly slower) and the best one kept. First batch: German male/female/Kalle base packs and the German male naughty pack.
+
 ## 2.51.7 (2026-11-29): voice types
 
 - Skat v1.26.0 / Doppelkopf v1.5.0: "🗣️ Stimmtyp" button in the sound settings opens a per-character voice type panel with a ▶ sample. The types are pitch shifts that keep the tempo (WSOLA), plus effects: raspy, monster, robot (ring modulation), tipsy (detune wobble), radio and echo.

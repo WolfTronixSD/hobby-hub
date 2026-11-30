@@ -181,7 +181,7 @@ table.list tr.lost td.pc{color:#a01010}
 #bTalk{display:none;right:calc(var(--sar) + 1.5%);top:calc(var(--sat) + 1.6vh + 3*clamp(40px,8.2vh,62px) + 30px);font-size:22px;touch-action:none;-webkit-user-select:none}.portrait #bTalk{right:170px;top:calc(var(--sat) + 6px)}.mpOn #bTalk{display:grid}#bTalk.rec{background:#e5392b;animation:lkP .6s ease-in-out infinite alternate}
 #bChat{display:none;right:calc(var(--sar) + 1.5%);top:calc(var(--sat) + 1.6vh + 2*clamp(40px,8.2vh,62px) + 20px);font-size:22px}.portrait #bChat{right:116px;top:calc(var(--sat) + 6px)}.mpOn #bChat{display:grid}
 .chatP{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chatP button{font-size:20px}
-.mpGuest #again,.mpGuest #newList,.mpGuest #copy,.mpGuest #bLast,.mpGuest #bInfo,.mpGuest #bFast,.mpGuest #btnHint,.mpGuest #lateK,.mpGuest #qStrip{display:none!important}
+.mpGuest #again,.mpGuest #newList,.mpGuest #copy,.mpGuest #bInfo,.mpGuest #bFast,.mpGuest #btnHint,.mpGuest #lateK,.mpGuest #qStrip{display:none!important}
 .hsT{width:100%;border-collapse:collapse;margin-top:8px;font:14px system-ui}.hsT th{font:600 12px system-ui;opacity:.75;text-align:right;padding:2px 4px}.hsT th:nth-child(2){text-align:left}.hsT td{padding:3px 4px;border-bottom:1px dashed rgba(128,100,60,.35);text-align:right}.hsT td:nth-child(2){text-align:left}.hsT tr.me td{font-weight:700}
 .achs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}.ach{border-radius:14px;padding:8px;background:rgba(128,128,128,.12);opacity:.45;filter:grayscale(1);display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px}
 .ach.on{opacity:1;filter:none;background:rgba(255,213,74,.25);box-shadow:0 0 0 2px #ffd54a inset}.ach .ai{font-size:28px}.ach b{font:700 14px system-ui}.ach small{font:12px system-ui;opacity:.8}
@@ -360,8 +360,9 @@ const CANDS0=[{type:'suit',trump:3},{type:'suit',trump:2},{type:'suit',trump:1},
 const cands=()=>P.cfg.saxon?CANDS0.concat([{type:'saxon'}]):CANDS0;
 
 /* ---------- version ---------- */
-const SKAT_VERSION='1.26.0';
+const SKAT_VERSION='1.26.1';
 const SKAT_CHANGES=[
+ ['1.26.1','2026-11-29','↻ „Letzter Stich“ jetzt auch für Mitspieler im Mehrspieler-Modus. KI-Stimmen: schwer verständliche Sätze neu und deutlicher gesprochen'],
  ['1.26.0','2026-11-29','🗣️ Stimmtyp für Andy und Melli: Normal, Tief, Hoch, Lustig, Krächzig, Monster, Roboter, Beschwipst, Funk oder Echo – Einstellungen → Ton → 🗣️ Stimmtyp. KI-Stimmen deutlicher: schwer verständliche Sätze wurden neu gesprochen, und die blecherne Computerstimme springt nicht mehr ein, solange die KI-Stimmen an sind'],
  ['1.25.0','2026-11-29','😈 Frech-Modus (18+) in den Einstellungen unter Ton: freche, zweideutige Sprüche und viel mehr Gequatsche – Andy und Melli foppen sich gegenseitig, in allen Dialekten und auf Englisch, mit KI-Stimmen'],
  ['1.24.0','2026-11-29','📄 Spickzettel jetzt direkt im Spiel: Regeln, Strategie und Merkzettel für Skat mit Zurück-Knopf – der Kartenzähler lässt sich antippen; das PDF zum Ausdrucken gibt es nur noch auf Wunsch'],
@@ -2177,7 +2178,7 @@ function mpView(g){const R=v=>(v+g)%3,V=r=>(r==null||r<0)?-1:(r-g+3)%3,ids=a=>(a
   trick:(S.trick||[]).map(x=>({seat:V(x.seat),id:x.card.id})),dealer:V(S.dealer),declarer:V(S.declarer),game:S.game||null,bid:S.bid||0,phase:S.phase,
   status:[0,1,2].map(v=>(S.status||[])[R(v)]||''),tricks:[0,1,2].map(v=>(S.tricks||[0,0,0])[R(v)]||0),won:[0,1,2].map(v=>ids((S.won||[[],[],[]])[R(v)])),
   trickNo:S.trickNo||0,kontraBy:V(S.kontraBy),re:!!S.re,bock:!!S.bock,schiebCount:S.schiebCount||0,leader:V(S.leader),
-  names:[0,1,2].map(v=>NM(R(v))),scores:[0,1,2].map(v=>P.scores[R(v)]),skatOn:skatEls.length>0,turn:V(NET.turn),gameNo:P.gameNo||0,listLen:NET.listLen||0}}
+  names:[0,1,2].map(v=>NM(R(v))),scores:[0,1,2].map(v=>P.scores[R(v)]),skatOn:skatEls.length>0,turn:V(NET.turn),gameNo:P.gameNo||0,listLen:NET.listLen||0,last:S.lastTrick?{w:V(S.lastTrick.winner),cards:S.lastTrick.cards.map(x=>({seat:V(x.seat),id:x.card.id}))}:null}}
 function mpRotH(h,g,pts){const V=r=>(r==null||r<0)?r:(r-g+3)%3,A=a=>Array.isArray(a)?[0,1,2].map(v=>a[(v+g)%3]):a;const o=Object.assign({},h);
  if('d' in o)o.d=V(o.d);if(o.ds)o.ds=o.ds.map(V);if(o.scores)o.scores=A(o.scores);if(o.totals)o.totals=A(o.totals);if(o.wl)o.wl=[A(o.wl[0]),A(o.wl[1])];if(o.status)o.status=A(o.status);
  if(o.dealt)o.dealt={hands:A(o.dealt.hands),skat:o.dealt.skat,dealer:V(o.dealt.dealer)};o.myStatus=(h.status||[])[g];if(h.pts)o.myPts=h.pts[g];delete o.coach;delete o.pts;return o}
@@ -2277,6 +2278,7 @@ function mpApply(v){NET.view=v;if(NET.busy||NET.dealing)return;
  const H=x=>Array.isArray(x)?x.map(MPC).filter(Boolean):Array.from({length:x},(_,i)=>({id:'hid'+i,s:0,r:'7',hid:1}));
  Object.assign(S,{hands:v.hands.map(H),game:v.game,bid:v.bid,phase:v.phase,status:v.status,dealer:v.dealer,declarer:v.declarer,tricks:v.tricks,won:v.won.map(a=>a.map(MPC)),
   trickNo:v.trickNo,kontraBy:v.kontraBy,re:v.re,bock:v.bock,schiebCount:v.schiebCount,leader:v.leader});
+ S.lastTrick=v.last?{winner:v.last.w,cards:v.last.cards.map(x=>({seat:x.seat,card:MPC(x.id)})).filter(x=>x.card)}:null;
  NET.vnames=v.names;P.scores=v.scores;P.gameNo=v.gameNo;NET.listLen=v.listLen||0;S.hands[0]=S.game?sortHand(S.hands[0],S.game):sortHand(S.hands[0]);
  if(!NET.collecting&&!NET.evBusy)mpTrickSync(v.trick);
  if(v.skatOn!==skatEls.length>0)showSkat(v.skatOn);
