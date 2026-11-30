@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Doppelkopf">
 <meta name="theme-color" content="#3aa6d8">
 <title>Doppelkopf am Strand</title>
-<meta name="version" content="1.5.2">
+<meta name="version" content="1.5.3">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -429,8 +429,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.5.2';
+const DOKO_VERSION='1.5.3';
 const DOKO_CHANGES=[
+ ['1.5.3','2026-11-30','🗣️ Englische KI-Stimmen deutlicher: schwer verständliche Sätze neu gesprochen'],
  ['1.5.2','2026-11-29','😈 Frech-Modus: über 300 neue Sprüche, dreimal so viele Neckereien, und kein Spruch wiederholt sich mehr, bevor alle anderen dran waren'],
  ['1.5.1','2026-11-29','↻ „Letzter Stich“ jetzt auch für Mitspieler im Mehrspieler-Modus. KI-Stimmen: schwer verständliche Sätze neu und deutlicher gesprochen'],
  ['1.5.0','2026-11-29','🗣️ Stimmtyp für jede Figur: Normal, Tief, Hoch, Lustig, Krächzig, Monster, Roboter, Beschwipst, Funk oder Echo – Menü → Ton → 🗣️ Stimmtyp. KI-Stimmen deutlicher: schwer verständliche Sätze wurden neu gesprochen, und die blecherne Computerstimme springt nicht mehr ein, solange die KI-Stimmen an sind'],
@@ -1167,7 +1168,7 @@ function say(seat,text){if(!P.cfg.voice||P.cfg.muted||TURBO||AUTO||seat===0)retu
 const HDV={pk:{},ld:{},buf:{},next:0,miss:{}};
 if(P.cfg.hdVoice==null)P.cfg.hdVoice=true;
 function hdKey(seat){return(EN?'en':'de')+'-'+(look(seat).vk||(vGender(seat)===2?'f':'m'))}
-function hdLoad(k){if(HDV.pk[k]||HDV.ld[k])return;const gj=u=>fetch(u+'?r=3',{cache:'force-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);HDV.ld[k]=Promise.all([gj('voices/voice-'+k+'.json').then(a=>a||gj('../skat/voices/voice-'+k+'.json')),/-k$/.test(k)?null:gj('voices/doko-'+k+'.json'),P.cfg.naughty?gj('voices/naughty-'+k+'.json'):null]).then(([a,d,n])=>{if(a&&a.t)HDV.pk[k]=Object.assign({},a.t,(d&&d.t)||{},(n&&n.t)||{})}).catch(()=>{}).finally(()=>{if(!HDV.pk[k])setTimeout(()=>{HDV.ld[k]=null},60000)})}
+function hdLoad(k){if(HDV.pk[k]||HDV.ld[k])return;const gj=u=>fetch(u+'?r=4',{cache:'force-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);HDV.ld[k]=Promise.all([gj('voices/voice-'+k+'.json').then(a=>a||gj('../skat/voices/voice-'+k+'.json')),/-k$/.test(k)?null:gj('voices/doko-'+k+'.json'),P.cfg.naughty?gj('voices/naughty-'+k+'.json'):null]).then(([a,d,n])=>{if(a&&a.t)HDV.pk[k]=Object.assign({},a.t,(d&&d.t)||{},(n&&n.t)||{})}).catch(()=>{}).finally(()=>{if(!HDV.pk[k])setTimeout(()=>{HDV.ld[k]=null},60000)})}
 function hdPreload(){if(P.cfg.hdVoice===false||!P.cfg.voice)return;[1,2,3].forEach(s=>hdLoad(hdKey(s)))}
 function hdText(t){return String(t).replace(/[\u{1F000}-\u{1FFFF}☀-➿️]/gu,'').trim()}
 function hdSay(seat,text){if(P.cfg.hdVoice===false)return false;const k=hdKey(seat);const pk=HDV.pk[k];if(!pk){hdLoad(k);return false}

@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.11 (2026-11-30): clearer English voices
+
+- The English voice packs (male, female, Kalle, naughty and Doppelkopf) went through the same Whisper check; 106 weak clips were re-synthesised and average WER fell from about 0,28 to 0,21. Voice URLs bumped to ?r=4.
+
 ## 2.51.10 (2026-11-29): more naughty lines, no repeats
 
 - Naughty mode content grew from about 250 to 580 lines: per dialect 6 greetings, 12 trick wins, 10 trick losses, 8 game wins and losses, 6 partner lines, 6 Kontra, 4 Re and 20 tease pairs. Voice packs were extended to match (de: 480 clips, en: 96 clips per voice).
