@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Doppelkopf">
 <meta name="theme-color" content="#3aa6d8">
 <title>Doppelkopf am Strand</title>
-<meta name="version" content="1.6.1">
+<meta name="version" content="1.7.0">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -388,6 +388,10 @@ body:has(#overlay.show) #leadTip,body:has(#overlay.show) #annBtn{opacity:0!impor
 .chtx table.cs tr:nth-child(even) td{background:rgba(0,0,0,.035)}
 .chtx .ck{display:inline-block;cursor:pointer;font-size:20px;line-height:1;min-width:22px;text-align:center;user-select:none;-webkit-user-select:none}
 .chtx .ck.on{color:#16a34a}
+
+#bUndo.off{opacity:.4}
+.landscape #bUndo{top:42%}.portrait #bUndo{top:37%}
+#annBtn{min-width:0;width:auto}
 </style>
 </head>
 <body>
@@ -407,6 +411,7 @@ body:has(#overlay.show) #leadTip,body:has(#overlay.show) #annBtn{opacity:0!impor
  <button class="rbtn" id="btnMute" aria-label="Ton" data-x><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#fff"/><path class="w1" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x1" d="M16 9.5l5 5M21 9.5l-5 5" style="display:none"/></svg></button>
  <button class="rbtn" id="btnScore" aria-label="Spielliste"><svg viewBox="0 0 24 24"><path d="M6 4h12v16H6z M9 8h6M9 12h6M9 16h4"/></svg></button>
  <div id="leftIcons">
+  <button class="rbtn" id="bUndo" aria-label="Zug zurück"><svg viewBox="0 0 24 24"><path d="M9 6.5L4.5 11 9 15.5"/><path d="M5 11h9.5a5 5 0 0 1 0 10H12"/></svg></button>
   <button class="rbtn" id="bLast" aria-label="Letzter Stich"><svg viewBox="0 0 24 24"><path d="M5 14a7.5 7.5 0 0 1 13.5-4.5"/><path d="M19 4.5v5h-5"/><circle cx="12" cy="15" r="1.6" fill="#fff"/></svg></button>
   <button class="rbtn" id="bInfo" aria-label="Regeln"><svg viewBox="0 0 24 24"><path d="M12 10.5v7.5M9.5 18h5M10 10.5h2"/><circle cx="12" cy="6.3" r="1.3" fill="#fff"/></svg></button>
   <button class="rbtn" id="bFast" aria-label="Schnell"><svg viewBox="0 0 24 24"><path d="M3.5 6v12l7.5-6zM11 6v12l7.5-6zM20 6v12" fill="#fff"/></svg></button>
@@ -430,8 +435,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.6.1';
+const DOKO_VERSION='1.7.0';
 const DOKO_CHANGES=[
+ ['1.7.0','2026-12-01','↶ Zug zurück: der neue Knopf links nimmt deine letzte Karte (und eine versehentliche Ansage) zurück, beliebig oft, nur im Spiel gegen den Computer. Stimmtyp-Fenster: Knopf „Alle normal“'],
  ['1.6.1','2026-12-01','🛡️ Ansage-Knopf (Re, Kontra, keine 90 …) kleiner und weiter weg von den Karten. Er fragt jetzt nach: erst beim zweiten Tippen wird angesagt, versehentliche Tipps direkt nach einer Karte zählen gar nicht'],
  ['1.6.0','2026-11-30','😈 Frech-Modus Runde 2: noch mal 300 neue, deutlich frechere Sprüche in allen Dialekten und auf Englisch, und die Figuren necken sich öfter'],
  ['1.5.3','2026-11-30','🗣️ Englische KI-Stimmen deutlicher: schwer verständliche Sätze neu gesprochen'],
@@ -684,6 +690,13 @@ function settle(){const g=S.game;const re=SEATS.filter(x=>S.re.has(x)),ko=SEATS.
 
 /* ---------- input plumbing ---------- */
 let resolver=null;function waitInput(){return new Promise(r=>resolver=r)}
+/* ---------- Zug zurück (nur Einzelspiel): Spielstand vor jedem eigenen Zug merken ---------- */
+const UNDO_TOK={undo:1};let UNDO_REQ=null;const UNDO_STACK=[];
+function undoMode(){if(S.phase!=='play'||AUTO||NET.role||!UNDO_STACK.length)return null;const top=UNDO_STACK[UNDO_STACK.length-1];
+ if(resolver){if(JSON.stringify(top.ann)!==JSON.stringify(S.ann))return'top';return UNDO_STACK.length>=2?'prev':null}return'top'}
+function requestUndo(){const m=undoMode();if(!m||UNDO_REQ)return;UNDO_REQ=m;if(resolver)give(UNDO_TOK);renderUndo()}
+function chkU(){if(UNDO_REQ)throw UNDO_TOK}
+function doUndo(){const m=UNDO_REQ;UNDO_REQ=null;if(m==='prev')UNDO_STACK.pop();const snap=UNDO_STACK.pop();if(!snap)return;S=snap;S.legalSet=null;S.hintId=null;undoRedraw();toast(T('↶ Zug zurückgenommen','↶ Move taken back'),1100)}
 function give(v){if(resolver){const r=resolver;resolver=null;r(v)}}
 function onHandTap(id){if(S.phase!=='play'||S.turn!==0||!resolver)return;const c=S.hands[0].find(x=>x.id===id);if(!c)return;
  if(S.legalSet&&!S.legalSet.has(id)){shakeCard(id);toast(T('Du musst bedienen','You must follow suit'),1100);return}give(c)}
@@ -727,18 +740,19 @@ async function playGame(){if(!P.unfinished)P.gameNo++;P.unfinished=true;save();a
  S.phase='play';const vh=(S.dealer+1)%4;S.leader=(isSoloGame(g)&&g.type==='solo'&&P.cfg.soloLead)?S.soloist:vh;
  updatePlates();updateInfo();renderAnnBtn();
  if(S.game.type==='solo'&&S.soloist===0)toast(T('Du spielst ','You play ')+'<b>'+gameName(g)+'</b>',1800);
- while(S.trickNo<12){await playTrick()}
- await finish()}
-async function playTrick(){S.trick=[];const g=S.game;
- for(let k=0;k<4;k++){const seat=(S.leader+k)%4;S.turn=seat;setTurn(seat);renderAnnBtn();
+ UNDO_STACK.length=0;UNDO_REQ=null;let resume=false;
+ while(S.trickNo<12){try{await playTrick(resume);resume=false}catch(e){if(e!==UNDO_TOK)throw e;doUndo();resume=true}}
+ UNDO_STACK.length=0;renderUndo();await finish()}
+async function playTrick(resume){if(!resume)S.trick=[];const g=S.game;
+ for(let k=S.trick.length;k<4;k++){const seat=(S.leader+k)%4;S.turn=seat;setTurn(seat);renderAnnBtn();
   /* KI-Ansagen vor dem Ausspielen */
-  mpSync();if((seat!==0||AUTO)&&!isRem(seat)){let tries=0;while(tries++<5&&aiWantsAnnounce(seat)){announce(seat,nextAnn(seat));await think(.8)}}
-  let card;if(seat===0&&!AUTO){S.legalSet=new Set(legalMoves(S.hands[0],S.trick,g).map(c=>c.id));renderHand();if(P.cfg.coachLive)coachTip();card=await waitInput();S.legalSet=null;S.hintId=null}
+  mpSync();if((seat!==0||AUTO)&&!isRem(seat)){let tries=0;while(tries++<5&&aiWantsAnnounce(seat)){announce(seat,nextAnn(seat));await think(.8);chkU()}}
+  let card;if(seat===0&&!AUTO){S.legalSet=new Set(legalMoves(S.hands[0],S.trick,g).map(c=>c.id));renderHand();if(P.cfg.coachLive)coachTip();chkU();if(!NET.role){UNDO_STACK.push(structuredClone(S));if(UNDO_STACK.length>14)UNDO_STACK.shift()}renderUndo();card=await waitInput();if(card===UNDO_TOK)throw UNDO_TOK;S.legalSet=null;S.hintId=null}
   else if(isRem(seat)){const lg=legalMoves(S.hands[seat],S.trick,g);const id=await rAsk(seat,'play',{legal:lg.map(c=>c.id)},()=>aiPlay(seat).id);card=lg.find(c=>c.id===id)||aiPlay(seat)}
-  else{await think(S.trick.length?1:1.15);card=aiPlay(seat)}
+  else{await think(S.trick.length?1:1.15);chkU();card=aiPlay(seat)}
   S.hands[seat]=S.hands[seat].filter(c=>c.id!==card.id);S.trick.push({seat,card});S.played.push(card);
   if(isAlte(card)&&g.type==='normal')revealByAlte(seat);
-  animatePlay(seat,card);mpEv('play',{seat,id:card.id});renderAnnBtn();await sleep(P.cfg.fast?180:300)}
+  animatePlay(seat,card);mpEv('play',{seat,id:card.id});renderAnnBtn();renderUndo();await sleep(P.cfg.fast?180:300);chkU()}
  S.turn=-1;setTurn(-1);const last=S.trickNo===11;const wi=trickWinnerIdx(S.trick,g,last);const w=S.trick[wi].seat;const pts=cardPts(S.trick.map(x=>x.card));
  /* Hochzeit klären */
  if(g.type==='hochzeit'&&!g.alone&&S.clarify<0){if(w!==S.soloist){S.re.add(w);S.clarify=S.trickNo;SEATS.forEach(x=>reveal(x,partyOf(x)));bc(`💍 <b>${NM(w)}</b> ${T('heiratet','marries')} <b>${NM(S.soloist)}</b>!`,2200);if(w)say(w,T('Ich bin der Partner!','I\'m your partner!'))}
@@ -747,7 +761,7 @@ async function playTrick(){S.trick=[];const g=S.game;
   S.trick.forEach(x=>{if(isFuchs(x.card)&&partyOf(x.seat)!==wp&&!(g.type==='hochzeit'&&S.clarify<0))sp.push(['🦊',T('Fuchs gefangen!','Fox caught!'),T('Fuchs gefangen!','Fox caught!')])});
   if(last&&isKarl(S.trick[wi].card))sp.push(['🃏','Karlchen!',T('Karlchen!','Charlie!')])}
  S.won[w].push(...S.trick.map(x=>x.card));S.tricks[w]++;S.lastTrick={trick:S.trick.slice(),w};S.trickLog.push({trick:S.trick.slice(),w,leader:S.leader});
- await sleep(P.cfg.fast?420:780);
+ await sleep(P.cfg.fast?420:780);chkU();
  if(!TURBO)sp.forEach(([ic,tx,sy],i)=>setTimeout(()=>{bc(ic+' '+tx,1500);if(w)say(w,sy)},i*700));
  if(w&&!isHuman(w)){if(pts>=20)quip(w,'winT',.45)}
  mpEv('collect',{w});await collectTrick(w);S.trickNo++;S.leader=w;S.trick=[];updateInfo();renderPile();renderAnnBtn();mpSync()}
@@ -1393,10 +1407,10 @@ function openVT(back){const c=P.cfg;c.look=c.look||{};const L=EN?'en':'de';
  const sec=s=>`<div class="psec"><p class="pl" style="text-align:center;font-weight:700">${NM(s)} <button class="chip" data-vtp="${s}">▶</button></p><div class="row" style="margin-top:2px">${Object.entries(VT).map(([v,o])=>`<button class="chip${vtOf(s)===v?' sel':''}" data-vt="${v}" data-s="${s}" data-notr>${o[L]}</button>`).join('')}</div></div>`;
  const seats=vtSeats();
  openOverlay(`<div class="panel"><h2>🗣️ ${EN?'Voice type':'Stimmtyp'}</h2><p style="text-align:center;font-size:14px;opacity:.85" data-notr>${EN?'Pick how each character sounds. Tap ▶ to hear a sample.':'Such dir aus, wie jede Figur klingt. ▶ spielt eine Hörprobe.'}${c.hdVoice===false?(EN?' (Turn on AI voices ✨ for this.)':' (Dafür KI-Stimmen ✨ einschalten.)'):''}</p>
-  <div class="pgrid">${seats.map(s=>`<div>${sec(s)}</div>`).join('')}</div><div class="row"><button class="pill sm tan" id="vtBack" data-notr>${EN?'Back':'Zurück'}</button><button class="pill sm" id="vtOk" data-notr>${EN?'Done':'Fertig'}</button></div></div>`);
+  <div class="pgrid">${seats.map(s=>`<div>${sec(s)}</div>`).join('')}</div><div class="row"><button class="pill sm tan" id="vtAll" data-notr>${EN?'All normal':'Alle normal'}</button><button class="pill sm tan" id="vtBack" data-notr>${EN?'Back':'Zurück'}</button><button class="pill sm" id="vtOk" data-notr>${EN?'Done':'Fertig'}</button></div></div>`);
  ov.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{const s=+b.dataset.s;c.look[s]=Object.assign({},c.look[s]||{},{vt:b.dataset.vt});save();ac();vtSample(s);openVT(back)});
  ov.querySelectorAll('[data-vtp]').forEach(b=>b.onclick=()=>{ac();vtSample(+b.dataset.vtp)});
- $('#vtBack').onclick=()=>back?back():closeOverlay();$('#vtOk').onclick=closeOverlay;dismissable()}
+ $('#vtAll').onclick=()=>{seats.forEach(s=>{if(c.look[s]){c.look[s]=Object.assign({},c.look[s],{vt:'normal'});delete c.look[s].vfx}});save();openVT(back)};$('#vtBack').onclick=()=>back?back():closeOverlay();$('#vtOk').onclick=closeOverlay;dismissable()}
 /* ==========================================================================
    Mehrspieler (Gastgeber rechnet alles, Gäste zeigen nur an) – MQTT wie bei Skat
    ========================================================================== */
@@ -1790,7 +1804,7 @@ function askName(){return new Promise(res=>{const cur=P.names[0]&&P.names[0]!=='
  $('#nmOk').onclick=ok;inp.onkeydown=e=>{if(e.key==='Enter')ok()};setTimeout(()=>{try{inp.focus();inp.select()}catch(e){}},150)})}
 
 /* ---------- Boot ---------- */
-$('#btnBack').onclick=()=>NET.role==='guest'?openGuestMenu():openMenu();$('#btnScore').onclick=()=>openSheet();$('#bLast').onclick=showLast;$('#bInfo').onclick=()=>openRules();
+$('#btnBack').onclick=()=>NET.role==='guest'?openGuestMenu():openMenu();$('#btnScore').onclick=()=>openSheet();$('#bLast').onclick=showLast;$('#bUndo').onclick=()=>{if(undoMode())requestUndo();else toast(NET.role?T('Im Mehrspieler-Modus geht kein Zug zurück','No take-backs in multiplayer'):T('Noch nichts zum Zurücknehmen','Nothing to take back yet'),1300)};$('#bInfo').onclick=()=>openRules();
 $('#bFast').onclick=()=>{P.cfg.fast=!P.cfg.fast;save();$('#bFast').classList.toggle('on',P.cfg.fast);toast(P.cfg.fast?T('Schnelles Tempo an','Fast pace on'):T('Normales Tempo','Normal pace'),1000)};$('#bFast').classList.toggle('on',P.cfg.fast);
 $('#btnHint').onclick=()=>{if(S.phase!=='play'||S.turn!==0){toast(T('Tipps gibt es, wenn du dran bist','Tips are available on your turn'),1200);return}coachTip()};
 $('#btnMute').onclick=e=>{e.stopPropagation();openMixer()};
@@ -1811,6 +1825,9 @@ async function listEnd(){const best=Math.max(...P.scores);const w=SEATS.filter(i
  await new Promise(res=>{openOverlay(`<div class="panel"><h2>🏆 ${T('Liste beendet','Sheet finished')}</h2><p style="text-align:center;font-size:18px"><b>${w}</b> ${T('gewinnt','wins')} (${best})</p>
   <table class="pt"><tr>${SEATS.map(i=>`<td>${NM(i)}</td>`).join('')}</tr><tr>${SEATS.map(i=>`<td><b>${P.scores[i]}</b></td>`).join('')}</tr></table>
   <div class="row"><button class="pill sm" id="leN">${T('Neue Liste','New sheet')}</button></div></div>`);$('#leN').onclick=()=>{P.scores=[0,0,0,0];P.history=[];P.gameNo=0;save();closeOverlay();updatePlates();res()};if(AUTO)setTimeout(()=>$('#leN').click(),TURBO?5:300)})}
+
+function renderUndo(){const b=document.getElementById('bUndo');if(!b)return;const show=S.phase==='play'&&!NET.role&&!AUTO;b.style.display=show?'':'none';b.classList.toggle('off',!undoMode()||!!UNDO_REQ)}
+function undoRedraw(){hideBubbles();clearTable();const tr=S.trick.slice();trickEls=[];for(const x of tr)animatePlay(x.seat,x.card);renderHand();renderPile();updatePlates();updateInfo();renderAnnBtn();setTurn(S.turn);renderUndo()}
 
 </script>
 </body>

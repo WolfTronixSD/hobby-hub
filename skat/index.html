@@ -360,8 +360,9 @@ const CANDS0=[{type:'suit',trump:3},{type:'suit',trump:2},{type:'suit',trump:1},
 const cands=()=>P.cfg.saxon?CANDS0.concat([{type:'saxon'}]):CANDS0;
 
 /* ---------- version ---------- */
-const SKAT_VERSION='1.27.0';
+const SKAT_VERSION='1.27.1';
 const SKAT_CHANGES=[
+ ['1.27.1','2026-12-01','🗣️ Stimmtyp-Fenster: Knopf „Alle normal“ stellt alle Figuren zurück auf ihre normale Stimme'],
  ['1.27.0','2026-11-30','😈 Frech-Modus Runde 2: noch mal 300 neue, deutlich frechere Sprüche in allen Dialekten und auf Englisch, und die Figuren necken sich öfter'],
  ['1.26.3','2026-11-30','🗣️ Englische KI-Stimmen deutlicher: schwer verständliche Sätze neu gesprochen'],
  ['1.26.2','2026-11-29','😈 Frech-Modus: über 300 neue Sprüche, dreimal so viele Neckereien, und kein Spruch wiederholt sich mehr, bevor alle anderen dran waren'],
@@ -1662,10 +1663,10 @@ function openVT(back){const c=P.cfg;c.look=c.look||{};const L=EN?'en':'de';
  const sec=s=>`<div class="psec"><p class="pl" style="text-align:center;font-weight:700">${NM(s)} <button class="chip" data-vtp="${s}">▶</button></p><div class="row" style="margin-top:2px">${Object.entries(VT).map(([v,o])=>`<button class="chip${vtOf(s)===v?' sel':''}" data-vt="${v}" data-s="${s}" data-notr>${o[L]}</button>`).join('')}</div></div>`;
  const seats=vtSeats();
  openOverlay(`<div class="panel"><h2>🗣️ ${EN?'Voice type':'Stimmtyp'}</h2><p style="text-align:center;font-size:14px;opacity:.85" data-notr>${EN?'Pick how each character sounds. Tap ▶ to hear a sample.':'Such dir aus, wie jede Figur klingt. ▶ spielt eine Hörprobe.'}${c.hdVoice===false?(EN?' (Turn on AI voices ✨ for this.)':' (Dafür KI-Stimmen ✨ einschalten.)'):''}</p>
-  <div class="pgrid">${seats.map(s=>`<div>${sec(s)}</div>`).join('')}</div><div class="row"><button class="pill sm tan" id="vtBack" data-notr>${EN?'Back':'Zurück'}</button><button class="pill sm" id="vtOk" data-notr>${EN?'Done':'Fertig'}</button></div></div>`);
+  <div class="pgrid">${seats.map(s=>`<div>${sec(s)}</div>`).join('')}</div><div class="row"><button class="pill sm tan" id="vtAll" data-notr>${EN?'All normal':'Alle normal'}</button><button class="pill sm tan" id="vtBack" data-notr>${EN?'Back':'Zurück'}</button><button class="pill sm" id="vtOk" data-notr>${EN?'Done':'Fertig'}</button></div></div>`);
  ov.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{const s=+b.dataset.s;c.look[s]=Object.assign({},c.look[s]||{},{vt:b.dataset.vt});save();ac();vtSample(s);openVT(back)});
  ov.querySelectorAll('[data-vtp]').forEach(b=>b.onclick=()=>{ac();vtSample(+b.dataset.vtp)});
- $('#vtBack').onclick=()=>back?back():closeOverlay();$('#vtOk').onclick=closeOverlay;dismissable()}
+ $('#vtAll').onclick=()=>{seats.forEach(s=>{if(c.look[s]){c.look[s]=Object.assign({},c.look[s],{vt:'normal'});delete c.look[s].vfx}});save();openVT(back)};$('#vtBack').onclick=()=>back?back():closeOverlay();$('#vtOk').onclick=closeOverlay;dismissable()}
 /* ---------- Nur ein Fenster spielt Ton ---------- */
 (function(){let bc=null;const me=Math.random().toString(36).slice(2);try{bc=new BroadcastChannel('strand-audio')}catch(e){}if(!bc)return;
  const claim=()=>{if(document.hidden)return;try{bc.postMessage({t:'claim',id:me})}catch(e){}window.__audioYield=false;try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}};

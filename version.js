@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.51.13";
+const APP_VERSION = "2.51.14";
 const CHANGELOG = [
+  {
+    version: "2.51.14",
+    date: "2026-12-01",
+    at: "2026-12-01T23:10:00Z",
+    title: "Doppelkopf: take back a move",
+    changes: [
+      "↶ Doppelkopf v1.7.0: new take-back button (single player) undoes your last card or an accidental announcement, as often as you like",
+      "🗣️ Skat v1.27.1 / Doppelkopf: an 'All normal' button in the voice type panel"
+    ]
+  },
   {
     version: "2.51.13",
     date: "2026-12-01",

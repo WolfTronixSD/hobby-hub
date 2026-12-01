@@ -2,6 +2,14 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.14 (2026-12-01): Doppelkopf take-back
+
+- Doppelkopf v1.7.0: before each of your own moves the game state is saved, up to 14 deep.
+  - The ↶ button (left column, single player only) restores it.
+  - While waiting for you, it undoes your previous card. During the computer's turn, it undoes the card you just played. If you just announced, it undoes the announcement.
+  - Implementation: playTrick can resume a partly played trick; the play loop checks for an undo request after every wait.
+- The voice type panel gets an "All normal" reset (both games).
+
 ## 2.51.13 (2026-12-01): Doppelkopf, no accidental announcements
 
 - Doppelkopf v1.6.1: the announcement button is 14 px and no longer pulses; it moved about 50 px further above the hand.
