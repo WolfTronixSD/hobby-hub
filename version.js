@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.51.15";
+const APP_VERSION = "2.51.16";
 const CHANGELOG = [
+  {
+    version: "2.51.16",
+    date: "2026-12-01",
+    at: "2026-12-01T23:55:00Z",
+    title: "Skat: Mickey Mouse voice fixed",
+    changes: [
+      "🐭 Skat v1.27.3: the old pitch slider in the character editor now changes the AI voices only slightly; 'All normal' also resets pitch and speed"
+    ]
+  },
   {
     version: "2.51.15",
     date: "2026-12-01",

@@ -360,8 +360,9 @@ const CANDS0=[{type:'suit',trump:3},{type:'suit',trump:2},{type:'suit',trump:1},
 const cands=()=>P.cfg.saxon?CANDS0.concat([{type:'saxon'}]):CANDS0;
 
 /* ---------- version ---------- */
-const SKAT_VERSION='1.27.2';
+const SKAT_VERSION='1.27.3';
 const SKAT_CHANGES=[
+ ['1.27.3','2026-12-01','🐭 Micky-Maus-Stimme behoben: der alte Tonhöhen-Regler aus dem Figuren-Editor verstellt die KI-Stimmen nur noch leicht. „Alle normal“ setzt auch Tonhöhe und Tempo zurück'],
  ['1.27.2','2026-12-01','🔧 Micky-Maus-Stimmen: manche Geräte spielen Ton mit falscher Geschwindigkeit ab (z. B. iPhone nach Mikrofon-Nutzung). Das Spiel misst das jetzt und gleicht die Stimmen aus'],
  ['1.27.1','2026-12-01','🗣️ Stimmtyp-Fenster: Knopf „Alle normal“ stellt alle Figuren zurück auf ihre normale Stimme'],
  ['1.27.0','2026-11-30','😈 Frech-Modus Runde 2: noch mal 300 neue, deutlich frechere Sprüche in allen Dialekten und auf Englisch, und die Figuren necken sich öfter'],
@@ -986,7 +987,7 @@ function hdSay(seat,text){if(P.cfg.hdVoice===false)return false;const k=hdKey(se
  const a=ac();if(!a)return false;const id=k+'|'+t;
  const go=raw=>{if(!raw)return;const now=a.currentTime;let at=Math.max(now+.02,HDV.next);if(at-now>2.5)return;
   const LK=look(seat);const th=curTheme();const vt=vtOf(seat);const V=VT[vt]||VT.normal;const fx=V.fx||(th==='space'&&vt==='normal'?'funk':'');
-  const pp_=Math.max(.5,Math.min(1.8,V.p*(LK.pitchF||1)*(th==='west'&&vGender(seat)===1?.96:1)));const buf=vtBuf(a,raw,pp_/V.t,id+'|'+vt+'|'+pp_.toFixed(2));const rate=pp_*(HDV.rateFix||1);
+  const pp_=Math.max(.5,Math.min(1.8,V.p*Math.max(.86,Math.min(1.16,1+((LK.pitchF||1)-1)*.3))*(th==='west'&&vGender(seat)===1?.96:1)));const buf=vtBuf(a,raw,pp_/V.t,id+'|'+vt+'|'+pp_.toFixed(2));const rate=pp_*(HDV.rateFix||1);
   const src=a.createBufferSource();src.buffer=buf;src.playbackRate.value=rate;const dur=buf.duration/rate;
   const n=vtChain(a,src,fx,at,dur);
   const g=a.createGain();g.gain.value=(fx==='funk'?.55:(V.g||1.05))*vol('voice');n.connect(g);const vb=VBUS||MASTER;let out=vb;if(a.createStereoPanner){const pp=a.createStereoPanner();pp.pan.value=(SEATPAN[seat]||0)*.7;pp.connect(vb);out=pp}g.connect(out);
@@ -1674,7 +1675,7 @@ function openVT(back){const c=P.cfg;c.look=c.look||{};const L=EN?'en':'de';
   <div class="pgrid">${seats.map(s=>`<div>${sec(s)}</div>`).join('')}</div><div class="row"><button class="pill sm tan" id="vtAll" data-notr>${EN?'All normal':'Alle normal'}</button><button class="pill sm tan" id="vtBack" data-notr>${EN?'Back':'Zurück'}</button><button class="pill sm" id="vtOk" data-notr>${EN?'Done':'Fertig'}</button></div></div>`);
  ov.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{const s=+b.dataset.s;c.look[s]=Object.assign({},c.look[s]||{},{vt:b.dataset.vt});save();ac();vtSample(s);openVT(back)});
  ov.querySelectorAll('[data-vtp]').forEach(b=>b.onclick=()=>{ac();vtSample(+b.dataset.vtp)});
- $('#vtAll').onclick=()=>{seats.forEach(s=>{if(c.look[s]){c.look[s]=Object.assign({},c.look[s],{vt:'normal'});delete c.look[s].vfx}});save();openVT(back)};$('#vtBack').onclick=()=>back?back():closeOverlay();$('#vtOk').onclick=closeOverlay;dismissable()}
+ $('#vtAll').onclick=()=>{seats.forEach(s=>{if(c.look[s]){c.look[s]=Object.assign({},c.look[s],{vt:'normal',pitchF:1,rateF:1});delete c.look[s].vfx}});save();openVT(back)};$('#vtBack').onclick=()=>back?back():closeOverlay();$('#vtOk').onclick=closeOverlay;dismissable()}
 /* ---------- Nur ein Fenster spielt Ton ---------- */
 (function(){let bc=null;const me=Math.random().toString(36).slice(2);try{bc=new BroadcastChannel('strand-audio')}catch(e){}if(!bc)return;
  const claim=()=>{if(document.hidden)return;try{bc.postMessage({t:'claim',id:me})}catch(e){}window.__audioYield=false;try{if(AC&&AC.state==='suspended')AC.resume()}catch(e){}};

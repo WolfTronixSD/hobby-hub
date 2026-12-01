@@ -2,6 +2,11 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.16 (2026-12-01): Skat Mickey Mouse fix
+
+- Cause: a pitchF of up to 2× from Skat's character editor, meant for the browser voice, was applied in full to the AI voices once v1.26 made real pitch shifting possible. It is now mapped to 0,86–1,16×.
+- "All normal" resets vt, pitchF and rateF (Skat v1.27.3, Doppelkopf v1.7.2).
+
 ## 2.51.15 (2026-12-01): squeaky-voice fix
 
 - Both games compare the AudioContext clock with performance.now() every 20 s, on focus and on first tap. If the ratio is off by more than 10 %, the voice playbackRate is scaled by 1/ratio and a toast says so. A known cause is an iOS audio session left at a voice-call sample rate.
