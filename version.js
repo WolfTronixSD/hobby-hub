@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.51.11";
+const APP_VERSION = "2.51.12";
 const CHANGELOG = [
+  {
+    version: "2.51.12",
+    date: "2026-11-30",
+    at: "2026-12-01T01:10:00Z",
+    title: "Skat & Doppelkopf: naughty mode round 2",
+    changes: [
+      "😈 Skat v1.27.0 and Doppelkopf v1.6.0: about 300 more and cheekier naughty-mode lines in every dialect and in English, and the characters tease each other more often"
+    ]
+  },
   {
     version: "2.51.11",
     date: "2026-11-30",

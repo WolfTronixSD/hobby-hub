@@ -2,6 +2,11 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.12 (2026-11-30): naughty mode round 2
+
+- Naughty content grew to about 120 lines per dialect: 32 tease pairs and roughly 50 % more lines in every other category. Voice packs: de 732, en 149 clips per voice.
+- Tease exchanges: chance 34 % → 55 % per trick, minimum gap 8 s → 6,5 s. The share of naughty lines in quips rose from 85 % to 90 %. Voice URLs bumped to ?r=5.
+
 ## 2.51.11 (2026-11-30): clearer English voices
 
 - The English voice packs (male, female, Kalle, naughty and Doppelkopf) went through the same Whisper check; 106 weak clips were re-synthesised and average WER fell from about 0,28 to 0,21. Voice URLs bumped to ?r=4.
