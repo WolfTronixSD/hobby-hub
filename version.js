@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.51.14";
+const APP_VERSION = "2.51.15";
 const CHANGELOG = [
+  {
+    version: "2.51.15",
+    date: "2026-12-01",
+    at: "2026-12-01T23:30:00Z",
+    title: "Skat & Doppelkopf: fix for squeaky voices",
+    changes: [
+      "🔧 Skat v1.27.2 and Doppelkopf v1.7.1: when a device plays audio at the wrong speed (Mickey Mouse voices), the game now measures it and corrects the voices"
+    ]
+  },
   {
     version: "2.51.14",
     date: "2026-12-01",

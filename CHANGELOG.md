@@ -2,6 +2,11 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.15 (2026-12-01): squeaky-voice fix
+
+- Both games compare the AudioContext clock with performance.now() every 20 s, on focus and on first tap. If the ratio is off by more than 10 %, the voice playbackRate is scaled by 1/ratio and a toast says so. A known cause is an iOS audio session left at a voice-call sample rate.
+- The voice type panel shows a diagnostic line: sample rate and clock ratio.
+
 ## 2.51.14 (2026-12-01): Doppelkopf take-back
 
 - Doppelkopf v1.7.0: before each of your own moves the game state is saved, up to 14 deep.
