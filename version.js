@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.51.12";
+const APP_VERSION = "2.51.13";
 const CHANGELOG = [
+  {
+    version: "2.51.13",
+    date: "2026-12-01",
+    at: "2026-12-01T22:40:00Z",
+    title: "Doppelkopf: no accidental announcements",
+    changes: [
+      "🛡️ Doppelkopf v1.6.1: the Re/Kontra/No 90 button is smaller and further from the cards, and asks for a second tap before announcing"
+    ]
+  },
   {
     version: "2.51.12",
     date: "2026-11-30",

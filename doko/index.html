@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Doppelkopf">
 <meta name="theme-color" content="#3aa6d8">
 <title>Doppelkopf am Strand</title>
-<meta name="version" content="1.6.0">
+<meta name="version" content="1.6.1">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -332,9 +332,10 @@ body.asking #gameInfo{visibility:hidden}
 .landscape #gameInfo{left:calc(var(--sal) + 1.5% + clamp(40px,8.2vh,62px) + 8px)!important;top:calc(var(--sat) + 1.6vh + clamp(40px,8.2vh,62px) + 4px)!important;transform:none!important;background:rgba(16,34,30,.45)!important;padding:2px 10px!important;font-size:12px!important;z-index:25}
 .portrait #gameInfo{bottom:auto!important}
 .tpile{position:absolute;z-index:34;display:none;width:28px;height:36px;transform:translate(-50%,-50%);border-radius:5px;background:linear-gradient(135deg,#2c6fb3,#174a7e);border:2px solid #fff;color:#fff;font:800 14px/32px system-ui;text-align:center;box-shadow:2px 2px 0 #174a7e,4px 4px 0 rgba(0,0,0,.25);cursor:pointer}
-#annBtn{position:absolute;z-index:62;display:none;right:calc(var(--sar) + 3%);padding:.32em 1.1em;font:800 19px system-ui;background:linear-gradient(#ffd54a,#e0a514);color:#3a2600;border:2px solid #fff;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:annP 1.6s ease-in-out infinite}
+#annBtn{position:absolute;z-index:62;white-space:nowrap;display:none;right:calc(var(--sar) + 3%);padding:.22em .8em;font:800 14px system-ui;opacity:.92;background:linear-gradient(#ffd54a,#e0a514);color:#3a2600;border:2px solid #fff;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:none}
+#annBtn.arm{font-size:18px;padding:.32em 1em;opacity:1;background:linear-gradient(#7be07b,#2e9b3a);color:#fff;animation:annP 1s ease-in-out infinite}
 #annBtn.abs{background:linear-gradient(#ff7a5a,#d8321c);color:#fff}
-.portrait #annBtn{right:auto;left:50%;transform:translateX(-50%)}@keyframes annP2{50%{transform:translateX(-50%) scale(1.06)}}.portrait #annBtn{animation-name:annP2}
+.portrait #annBtn{right:auto;left:50%;transform:translateX(-50%)}@keyframes annP2{50%{transform:translateX(-50%) scale(1.06)}}.portrait #annBtn.arm{animation:annP2 1s ease-in-out infinite}
 @keyframes annP{50%{transform:scale(1.06)}}
 .card.tr::after{content:'';position:absolute;left:.035em;top:.33em;width:.075em;height:.075em;border-radius:50%;background:#e0a514;box-shadow:0 0 0 .012em #fff}
 .card.shk{animation:cshk .32s}
@@ -429,8 +430,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.6.0';
+const DOKO_VERSION='1.6.1';
 const DOKO_CHANGES=[
+ ['1.6.1','2026-12-01','🛡️ Ansage-Knopf (Re, Kontra, keine 90 …) kleiner und weiter weg von den Karten. Er fragt jetzt nach: erst beim zweiten Tippen wird angesagt, versehentliche Tipps direkt nach einer Karte zählen gar nicht'],
  ['1.6.0','2026-11-30','😈 Frech-Modus Runde 2: noch mal 300 neue, deutlich frechere Sprüche in allen Dialekten und auf Englisch, und die Figuren necken sich öfter'],
  ['1.5.3','2026-11-30','🗣️ Englische KI-Stimmen deutlicher: schwer verständliche Sätze neu gesprochen'],
  ['1.5.2','2026-11-29','😈 Frech-Modus: über 300 neue Sprüche, dreimal so viele Neckereien, und kein Spruch wiederholt sich mehr, bevor alle anderen dran waren'],
@@ -1679,8 +1681,10 @@ function updateInfo(){const gi=$('#gameInfo');if(S.phase!=='play'||!S.game){gi.s
  const a=[];if(S.ann.re>=0)a.push(annLabel('re',S.ann.re));if(S.ann.ko>=0)a.push(annLabel('ko',S.ann.ko));
  gi.innerHTML=`${gameName(S.game.type==='normal'&&S.game.silent&&S.soloist!==0?NORMAL:S.game)}${a.length?' · '+a.join(' · '):''} · ${T('Stich','Trick')} ${Math.min(12,S.trickNo+1)}/12`}
 function renderAnnBtn(){const b=$('#annBtn');if(!b)return;const l=(S.phase==='play'&&!AUTO)?(NET.role==='guest'?(NET.view?NET.view.annNext:-1):nextAnn(0)):-1;if(l<0){b.style.display='none';return}
- const p=partyOf(0);b.textContent=annLabel(p,l)+'!';b.style.display='block';b.classList.toggle('abs',l>=1);
- if(L.cw){b.style.top=(L.handTop-(L.land?60:170))+'px'}}
+ const p=partyOf(0);const armed=ANN_ARM&&ANN_ARM.l===l;if(!armed)ANN_ARM=null;b.textContent=armed?annLabel(p,l)+'? '+T('Nochmal tippen ✓','Tap again ✓'):annLabel(p,l)+'…';b.style.display='block';b.classList.toggle('abs',l>=1);b.classList.toggle('arm',!!armed);
+ if(L.cw){b.style.top=(L.handTop-(L.land?112:205))+'px'}}
+/* Ansage mit zwei Tipps: der erste fragt nach, erst der zweite sagt an. Tipps direkt nach einer Karte zählen nicht. */
+let ANN_ARM=null,LAST_CARD_TAP=0;document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.card'))LAST_CARD_TAP=Date.now()},{capture:true,passive:true});
 const ov=$('#overlay');
 function dismissable(onClose){ov.onclick=e=>{if(e.target===ov){ov.onclick=null;if(onClose)onClose();else closeOverlay()}}}
 function openOverlay(html){{const mx=document.getElementById('mixer');if(mx)mx.remove()}ov.onclick=null;ov.innerHTML=html;ov.classList.add('show');return ov}
@@ -1790,7 +1794,9 @@ $('#btnBack').onclick=()=>NET.role==='guest'?openGuestMenu():openMenu();$('#btnS
 $('#bFast').onclick=()=>{P.cfg.fast=!P.cfg.fast;save();$('#bFast').classList.toggle('on',P.cfg.fast);toast(P.cfg.fast?T('Schnelles Tempo an','Fast pace on'):T('Normales Tempo','Normal pace'),1000)};$('#bFast').classList.toggle('on',P.cfg.fast);
 $('#btnHint').onclick=()=>{if(S.phase!=='play'||S.turn!==0){toast(T('Tipps gibt es, wenn du dran bist','Tips are available on your turn'),1200);return}coachTip()};
 $('#btnMute').onclick=e=>{e.stopPropagation();openMixer()};
-$('#annBtn').onclick=()=>{if(NET.role==='guest'){const l=NET.view?NET.view.annNext:-1;if(l>=0){NET.send({t:'ann',lvl:l});NET.view.annNext=-1;renderAnnBtn()}return}const l=nextAnn(0);if(l>=0)announce(0,l)};
+$('#annBtn').onclick=()=>{if(Date.now()-LAST_CARD_TAP<700)return;const l=NET.role==='guest'?(NET.view?NET.view.annNext:-1):nextAnn(0);if(l<0)return;
+ if(!ANN_ARM||ANN_ARM.l!==l||Date.now()-ANN_ARM.t<350){if(!ANN_ARM||ANN_ARM.l!==l){ANN_ARM={l,t:Date.now()};clearTimeout(ANN_ARM.to);const a=ANN_ARM;a.to=setTimeout(()=>{if(ANN_ARM===a){ANN_ARM=null;renderAnnBtn()}},3500);renderAnnBtn()}return}
+ ANN_ARM=null;if(NET.role==='guest'){NET.send({t:'ann',lvl:l});NET.view.annNext=-1;renderAnnBtn();return}announce(0,l);renderAnnBtn()};
 $('#btnMute').classList.toggle('off',!!P.cfg.muted);
 addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(layout,120)});
 {const _b=bubble;bubble=function(seat,txt,ms){_b(seat,txt,ms);mpEv('bub',{seat,txt:String(txt),ms,self:true})};const _s=say;say=function(seat,t){if(isRem(seat))return;_s(seat,t);mpEv('say',{seat,txt:String(t)})};const _e=emote;emote=function(seat,k,ms){_e(seat,k,ms);mpEv('emote',{seat,kind:k})}}

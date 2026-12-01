@@ -2,6 +2,12 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.13 (2026-12-01): Doppelkopf, no accidental announcements
+
+- Doppelkopf v1.6.1: the announcement button is 14 px and no longer pulses; it moved about 50 px further above the hand.
+- The first tap arms it (green "Kontra? Tap again ✓", 3,5 s); the second tap announces.
+- Taps within 0,7 s of touching a card are ignored.
+
 ## 2.51.12 (2026-11-30): naughty mode round 2
 
 - Naughty content grew to about 120 lines per dialect: 32 tease pairs and roughly 50 % more lines in every other category. Voice packs: de 732, en 149 clips per voice.
