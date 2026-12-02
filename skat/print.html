@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PDF drucken – Skat & Doppelkopf am Strand</title>
+<style>
+html,body{margin:0;height:100%;font-family:system-ui,-apple-system,sans-serif;background:#f3ead7;color:#3b2f1e}
+header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:10px calc(10px + env(safe-area-inset-right)) 10px calc(10px + env(safe-area-inset-left));background:#fbf5e8;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+header b{flex:1 1 100%;text-align:center;font-size:15px;word-break:break-all}
+button,a.btn{font:700 17px system-ui;border:0;border-radius:999px;padding:11px 20px;cursor:pointer;text-decoration:none;color:#fff;background:linear-gradient(#d13b3b,#9b1c1c);box-shadow:0 3px 0 #6d1212}
+.tan{color:#4a3a22;background:linear-gradient(#f3e3c3,#d9c299);box-shadow:0 3px 0 #a8915f}
+#wrap{height:calc(100% - 120px)}
+iframe,object{width:100%;height:100%;border:0;background:#fff}
+p.hint{text-align:center;font-size:13px;opacity:.75;margin:6px 12px}
+</style></head><body>
+<header><b id="nm">PDF</b>
+<button id="pr">🖨️ Drucken</button><a class="btn tan" id="dl" download>⬇️ Herunterladen</a><button class="tan" id="sh" hidden>📤 Teilen / In Dateien sichern</button><button class="tan" id="bk">← Zurück</button></header>
+<p class="hint" id="hint"></p>
+<div id="wrap"><iframe id="pdf" title="PDF"></iframe></div>
+<script>
+const q=new URLSearchParams(location.search);let f=q.get('f')||'';
+try{const u=new URL(f,location.href);if(!/(^|\.)github\.io$/.test(u.hostname)&&u.origin!==location.origin)f='';else f=u.href}catch(e){f=''}
+const name=f.split('/').pop()||'PDF';document.getElementById('nm').textContent=decodeURIComponent(name);
+const EN=!/^de/i.test(navigator.language||'');
+if(EN){pr.textContent='🖨️ Print';dl.textContent='⬇️ Download';sh.textContent='📤 Share / Save to Files';bk.textContent='← Back';document.title='Print PDF';}
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+hint.textContent=ios?(EN?'On iPhone/iPad: tap “Share / Save to Files”, then choose Print or Save to Files.':'Auf iPhone/iPad: „Teilen / In Dateien sichern“ tippen, dann „Drucken“ oder „In Dateien sichern“ wählen.'):'';
+if(f){pdf.src=f;dl.href=f;dl.setAttribute('download',name)}
+let file=null;fetch(f).then(r=>r.blob()).then(b=>{file=new File([b],name,{type:'application/pdf'});dl.href=URL.createObjectURL(file);if(navigator.canShare&&navigator.canShare({files:[file]}))sh.hidden=false}).catch(()=>{});
+sh.onclick=()=>{if(file)navigator.share({files:[file],title:name}).catch(()=>{})};
+pr.onclick=()=>{if(ios&&file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(()=>{});return}
+ try{pdf.contentWindow.focus();pdf.contentWindow.print()}catch(e){window.open(f,'_blank')}};
+bk.onclick=()=>{if(history.length>1)history.back();else window.close()};
+if(q.get('p')==='1'&&!ios)pdf.addEventListener('load',()=>setTimeout(()=>{try{pdf.contentWindow.focus();pdf.contentWindow.print()}catch(e){}},600));
+</script></body></html>

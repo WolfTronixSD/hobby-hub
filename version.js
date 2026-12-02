@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.52.5";
+const APP_VERSION = "2.52.6";
 const CHANGELOG = [
+  {
+    version: "2.52.6",
+    date: "2026-12-02",
+    at: "2026-12-02T17:40:00Z",
+    title: "Skat & Doppelkopf: print buttons, A4 or Letter, Doppelkopf score sheets",
+    changes: [
+      "🖨️ Doppelkopf v1.10.0: three printable score sheets (Classic, Beach, Tournament) like Skat's",
+      "🖨️ Print and PDF buttons for score sheets and cheat sheets; on iPhone they open the share menu with Print / Save to Files",
+      "📄 Paper size picked automatically from the device time zone (US Letter in the Americas, otherwise A4), switchable"
+    ]
+  },
   {
     version: "2.52.5",
     date: "2026-12-02",

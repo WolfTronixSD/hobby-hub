@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Doppelkopf">
 <meta name="theme-color" content="#3aa6d8">
 <title>Doppelkopf am Strand</title>
-<meta name="version" content="1.9.2">
+<meta name="version" content="1.10.0">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -435,8 +435,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.9.2';
+const DOKO_VERSION='1.10.0';
 const DOKO_CHANGES=[
+ ['1.10.0','2026-12-02','🖨️ Spielliste zum Ausdrucken (Menü): drei Designs – Klassisch, Strand und Turnier – mit Punkte-Regeln oben. Drucken- und PDF-Knöpfe auch beim Spickzettel. Papierformat automatisch: US Letter in Amerika, sonst A4'],
  ['1.9.2','2026-12-02','📄 Spickzettel zeigt wieder Inhalt statt „undefined“'],
  ['1.9.1','2026-12-02','✉️ Feedback jetzt auch per E-Mail an Wolfgang'],
  ['1.9.0','2026-12-02','💬 Feedback (Menü): Fehler, Wünsche oder Lob direkt per Nachricht an Wolfgang schicken – Spiel, Version und Gerät werden automatisch angehängt'],
@@ -1456,6 +1457,34 @@ function openFeedback(back){const L=EN;let kind=(window.__fbKind)||(L?'💡 Idea
  $('#fbShare').onclick=async()=>{const t=get();if(!t)return;if(navigator.share){try{await navigator.share({text:t});done();return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(t);toast(L?'Copied – paste it into a message to Wolfgang':'Kopiert – füge es in eine Nachricht an Wolfgang ein',2200)}catch(e){}};
  $('#fbCopy').onclick=async()=>{const t=get();if(!t)return;try{await navigator.clipboard.writeText(t);toast(L?'Copied ✓':'Kopiert ✓',1300)}catch(e){msg.select()}};
  $('#fbBack').onclick=()=>back?back():closeOverlay();dismissable()}
+/* ---------- Drucken & PDFs: Papierformat automatisch, Drucken/Speichern-Knöpfe ---------- */
+const HUB_URL='https://wolftronixsd.github.io/hobby-hub/';
+/* Letter in den USA, Kanada, Mexiko und Teilen Mittel-/Südamerikas sowie auf den Philippinen, sonst A4.
+   Wir nehmen die Zeitzone des Geräts (zuverlässiger als die Sprache: ein deutsches iPhone in Kalifornien druckt Letter). */
+function paperAuto(){let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+ if(tz){if(/^America\//.test(tz))return/(Sao_Paulo|Argentina|Buenos_Aires|Montevideo|Asuncion|La_Paz|Lima|Guayaquil|Cuiaba|Manaus|Recife|Fortaleza|Belem|Bahia|Maceio|Araguaina|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Noronha|Santarem|Cayenne|Paramaribo|Guyana|Godthab|Nuuk|Scoresbysund|Danmarkshavn|Thule|Miquelon|Punta_Arenas)/.test(tz)?'a4':'letter';
+  if(/^(Pacific\/Honolulu|Asia\/Manila|Pacific\/Guam|Pacific\/Saipan|America\/Puerto_Rico)$/.test(tz))return'letter';return'a4'}
+ const r=(navigator.language||'').split('-')[1]||'';return/^(US|CA|MX|PH|CL|CO|VE|CR|GT|PA|DO|SV|HN|NI|PR)$/i.test(r)?'letter':'a4'}
+function paperSize(){return P.cfg.paper==='a4'||P.cfg.paper==='letter'?P.cfg.paper:paperAuto()}
+function pdfUrl(u){return paperSize()==='a4'?u.replace(/\.pdf$/,'-A4.pdf'):u}
+function pdfViewer(u,print){return HUB_URL+'skat/print.html?f='+encodeURIComponent(u)+(print?'&p=1':'')}
+async function pdfAction(url,mode){const L=EN;const name=url.split('/').pop();let file=null;
+ try{toast(L?'Loading PDF …':'Lade PDF …',900);const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw 0;const b=await r.blob();file=new File([b],name,{type:'application/pdf'})}catch(e){}
+ if(file&&mode==='print'&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==='AbortError')return}}
+ if(file&&mode==='save'){try{const ou=URL.createObjectURL(file);const a=document.createElement('a');a.href=ou;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(ou),20000);toast(L?'PDF saved ✓ (Downloads)':'PDF gespeichert ✓ (Downloads)',1800);return}catch(e){}
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==='AbortError')return}}}
+ const w=window.open(pdfViewer(url,mode==='print'),'_blank','noopener');if(!w)location.href=pdfViewer(url,mode==='print')}
+function openPrintSheets(back){const L=EN;const D=typeof DOKO_VERSION!=='undefined';const base=HUB_URL+(D?'doko/':'skat/'),pre=D?'Doko-Liste':'Skatliste';const ps=paperSize();
+ const DS=[['Klassisch',L?'Classic':'Klassisch',L?'Clean, rules on top':'Schlicht, Regeln oben'],['Strand',L?'Beach':'Strand',L?'Colourful, one colour per player':'Bunt, jeder Spieler eine Farbe'],['Turnier',L?'Tournament (landscape)':'Turnier (quer)',D?(L?'Fox, Karlchen, Doko & Bock columns':'Spalten für Fuchs, Karlchen, Doko & Bock'):(L?'Seeger-Fabian, ✓/✗ columns':'Seeger-Fabian, ✓/✗-Spalten')]];
+ openOverlay(`<div class="panel"><h2>🖨️ ${L?'Score sheet to print':'Spielliste zum Ausdrucken'}</h2><p style="text-align:center;font-size:14px;opacity:.85" data-notr>${D?(L?'For your Doppelkopf nights with 4 players':'Für eure Doppelkopf-Abende zu viert'):(L?'For your Skat nights with up to 4 players':'Für eure Skatabende mit bis zu 4 Spielern')} · 2 ${L?'pages':'Seiten'}</p>
+  <div class="row"><span style="align-self:center;font-size:14px" data-notr>${L?'Paper':'Papier'}:</span><button class="chip${ps==='letter'?' sel':''}" data-pp="letter" data-notr>🇺🇸 US Letter</button><button class="chip${ps==='a4'?' sel':''}" data-pp="a4" data-notr>🇪🇺 A4</button>${P.cfg.paper?'':`<span style="align-self:center;font-size:11px;opacity:.6" data-notr>(${L?'auto':'automatisch'})</span>`}</div>
+  <div class="row" style="gap:14px;align-items:flex-start">${DS.map(([f,n,d])=>{const u=pdfUrl(base+pre+'-'+f+'.pdf');return`<div style="display:flex;flex-direction:column;align-items:center;width:150px"><img src="${base}${pre}-${f}.jpg" alt="" data-pv="${u}" style="cursor:pointer;width:${f==='Turnier'?150:116}px;border-radius:6px;box-shadow:0 3px 10px rgba(0,0,0,.25);background:#fff"><b style="margin-top:6px" data-notr>${n}</b><span style="font-size:12px;opacity:.75;text-align:center;min-height:30px" data-notr>${d}</span><div style="display:flex;gap:6px;margin-top:4px"><button class="chip" style="white-space:nowrap" data-pa="print" data-u="${u}" data-notr>🖨️ ${L?'Print':'Drucken'}</button><button class="chip" style="white-space:nowrap" data-pa="save" data-u="${u}" data-notr>⬇️ PDF</button></div></div>`}).join('')}</div>
+  <p style="text-align:center;font-size:12px;opacity:.7;margin-top:8px" data-notr>${L?'On iPhone “Print” opens the share menu – choose “Print” or “Save to Files”.':'Auf dem iPhone öffnet „Drucken“ das Teilen-Menü – dort „Drucken“ oder „In Dateien sichern“ wählen.'}</p>
+  <div class="row"><button class="pill sm tan" id="slBack" data-notr>${L?'Back':'Zurück'}</button></div></div>`);
+ ov.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{P.cfg.paper=b.dataset.pp;save();openPrintSheets(back)});
+ ov.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>pdfAction(b.dataset.u,b.dataset.pa));
+ ov.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{const w=window.open(pdfViewer(b.dataset.pv,false),'_blank','noopener');if(!w)location.href=pdfViewer(b.dataset.pv,false)});
+ $('#slBack').onclick=()=>back?back():closeOverlay();dismissable()}
 /* ==========================================================================
    Mehrspieler (Gastgeber rechnet alles, Gäste zeigen nur an) – MQTT wie bei Skat
    ========================================================================== */
@@ -1649,7 +1678,8 @@ function openCheat(tab,back){tab=tab||'rules';const E=typeof EN!=='undefined'&&E
  openOverlay(`<div class="panel cheat"><h2>📄 ${E?'Cheat sheet':'Spickzettel'}</h2><div class="row">${tabs.map(([k,l])=>`<button class="chip${k===tab?' sel':''}" data-ct="${k}">${l}</button>`).join('')}</div>
  ${E?'<p class="hd" style="text-align:center;margin:2px 0">The cheat sheet is in German.</p>':''}
  <div class="chtx" data-notr>${CHEAT[tab]}${tab==='memo'?`<p class="sm">${E?'Tap a card to tick it off.':'Tippe auf ☐, um gespielte Karten abzuhaken.'}</p>`:''}</div>
- <div class="row"><button class="pill sm" id="chBack">${E?'Back':'Zurück'}</button>${tab==='memo'?`<button class="pill sm tan" id="chClr">${E?'Clear':'Zähler leeren'}</button>`:''}<a class="pill sm tan" href="${CHEAT_PDF}" target="_blank" rel="noopener" style="text-decoration:none">🖨️ ${E?'Print (PDF)':'Zum Ausdrucken'}</a></div></div>`);
+ <div class="row"><button class="pill sm" id="chBack">${E?'Back':'Zurück'}</button>${tab==='memo'?`<button class="pill sm tan" id="chClr">${E?'Clear':'Zähler leeren'}</button>`:''}<button class="pill sm tan" id="chPrint">🖨️ ${E?'Print':'Drucken'}</button><button class="pill sm tan" id="chSave">⬇️ PDF</button></div></div>`);
+ $('#chPrint').onclick=()=>pdfAction(pdfUrl(CHEAT_PDF),'print');$('#chSave').onclick=()=>pdfAction(pdfUrl(CHEAT_PDF),'save');
  ov.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>openCheat(b.dataset.ct,back));
  const cks=ov.querySelectorAll('.chtx .ck');cks.forEach((el,i)=>{const on=()=>{el.classList.toggle('on',CHEAT_CK.has(i));el.textContent=CHEAT_CK.has(i)?'☑':'☐'};on();el.onclick=()=>{if(CHEAT_CK.has(i))CHEAT_CK.delete(i);else CHEAT_CK.add(i);on()}});
  const cl=ov.querySelector('#chClr');if(cl)cl.onclick=()=>{CHEAT_CK.clear();openCheat('memo',back)};
@@ -1789,7 +1819,7 @@ function thName(l){return EN?String(l).replace('Strand','Beach').replace('Wilder
 const SKAT_URL='https://wolftronixsd.github.io/hobby-hub/skat/';
 function openMenu(){const c=P.cfg;if(c.bubbles==null)c.bubbles=true;const ch=(k,l)=>`<button class="chip${c[k]?' sel':''}" data-k="${k}">${l}</button>`;
  openOverlay(`<div class="panel"><h2>Doppelkopf am Strand <small style="font:500 14px system-ui;opacity:.7">v${DOKO_VERSION}</small></h2>
- <div class="row"><button class="pill sm tan" id="mMp">👥 ${T('Mehrspieler','Multiplayer')}${NET.role==='host'?' 🟢':''}</button><button class="pill sm tan" id="mShare">📤 ${T('Spiel teilen','Share the game')}</button><a class="pill sm tan" href="${SKAT_URL}" style="text-decoration:none">🃏 ${T('Zu Skat','To Skat')}</a><button class="pill sm tan" id="mCheat">📄 ${T('Spickzettel','Cheat sheet')}</button><button class="pill sm tan" id="mFb">💬 ${T('Feedback','Feedback')}</button></div>
+ <div class="row"><button class="pill sm tan" id="mMp">👥 ${T('Mehrspieler','Multiplayer')}${NET.role==='host'?' 🟢':''}</button><button class="pill sm tan" id="mShare">📤 ${T('Spiel teilen','Share the game')}</button><a class="pill sm tan" href="${SKAT_URL}" style="text-decoration:none">🃏 ${T('Zu Skat','To Skat')}</a><button class="pill sm tan" id="mCheat">📄 ${T('Spickzettel','Cheat sheet')}</button><button class="pill sm tan" id="mFb">💬 ${T('Feedback','Feedback')}</button><button class="pill sm tan" id="mPrint">🖨️ ${T('Spielliste drucken','Print score sheet')}</button></div>
  <div class="row"><button class="pill sm tan" id="mLang">${EN?'🇩🇪 Auf Deutsch spielen':'🇬🇧 Play in English'}</button></div>
  <p class="mh">${T('Thema','Theme')}</p><div class="row">${THEMES.map(([k,l])=>`<button class="chip${curTheme()===k?' sel':''}" data-th="${k}">${thName(l)}</button>`).join('')}</div>
  ${EN?'':`<p class="mh">Dialekt</p><div class="row">${DIALECTS.map(([k,l])=>`<button class="chip${(c.dialect||'hoch')===k?' sel':''}" data-dia="${k}">${k==='mix'?'🎭 Gemischt (Bayrisch, Kölsch, Badisch)':l}</button>`).join('')}</div>`}
@@ -1801,7 +1831,7 @@ function openMenu(){const c=P.cfg;if(c.bubbles==null)c.bubbles=true;const ch=(k,
  <div class="row"><button class="pill sm tan" id="mRules">${T('Regeln','Rules')}</button><button class="pill sm tan" id="mList">${T('Spielliste','Score sheet')}</button><button class="pill sm tan" id="mNew">${T('Was ist neu','What\'s new')}</button><button class="pill sm tan" id="mName">👤 ${T('Namen','Names')}</button></div>
  <div class="row" style="margin-top:10px;position:sticky;bottom:-14px;z-index:3;padding:14px 0 12px;margin-bottom:-12px;background:linear-gradient(rgba(240,226,196,0),rgba(240,226,196,.95) 35%)"><button class="pill" id="mGo" style="min-width:min(70vw,340px);font-size:22px;padding:.5em 1.4em">▶ ${T('Weiterspielen','Continue')}</button></div>
  <p style="text-align:center;opacity:.7;font-size:13px;margin-top:12px">${T('Alle Einstellungen werden automatisch gespeichert.','All settings are saved automatically.')}<br>${T('Stimmen: Supertonic 3 © Supertone Inc. (OpenRAIL-M)','Voices: Supertonic 3 © Supertone Inc. (OpenRAIL-M)')}</p></div>`);
- $('#mGo').onclick=closeOverlay;$('#mVT').onclick=()=>openVT(openMenu);$('#mFb').onclick=()=>openFeedback(openMenu);$('#mCheat').onclick=()=>openCheat('rules',openMenu);$('#mMp').onclick=openMp;$('#mShare').onclick=openShare;$('#mRules').onclick=()=>openRules(openMenu);$('#mList').onclick=()=>openSheet(openMenu);$('#mNew').onclick=openNews;$('#mName').onclick=openNames;
+ $('#mGo').onclick=closeOverlay;$('#mVT').onclick=()=>openVT(openMenu);$('#mFb').onclick=()=>openFeedback(openMenu);$('#mPrint').onclick=()=>openPrintSheets(openMenu);$('#mCheat').onclick=()=>openCheat('rules',openMenu);$('#mMp').onclick=openMp;$('#mShare').onclick=openShare;$('#mRules').onclick=()=>openRules(openMenu);$('#mList').onclick=()=>openSheet(openMenu);$('#mNew').onclick=openNews;$('#mName').onclick=openNames;
  $('#mLang').onclick=()=>{P.cfg.lang=EN?'de':'en';save();location.reload()};
  ov.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{c.theme=b.dataset.th;save();applyTheme();openMenu()});
  ov.querySelectorAll('[data-dia]').forEach(b=>b.onclick=()=>{c.dialect=b.dataset.dia;save();openMenu();setTimeout(()=>quip(1,'greet',1),300);setTimeout(()=>quip(3,'greet',1),2200)});

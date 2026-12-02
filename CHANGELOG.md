@@ -2,6 +2,17 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.52.6 (2026-12-02): print buttons, A4/Letter, Doppelkopf sheets
+
+- New doko/Doko-Liste-{Klassisch,Strand,Turnier}.pdf (+ -A4).
+  - Rules on top: parties, points, announcements, extra points, solo, balance check.
+  - Columns for Re party, announcements and points. The tournament sheet adds Fuchs, Karlchen, Doppelkopf and Bock columns.
+- Every score sheet and cheat sheet now also exists as -A4.pdf.
+  - paperAuto() picks Letter or A4 from the device time zone; Americas → Letter, except mostly-A4 South American and Greenland zones.
+  - It falls back to the language region. The chooser lets you override it (P.cfg.paper).
+- pdfAction() fetches the PDF and either opens the share sheet (iOS: Print / Save to Files), downloads it, or falls back to the new skat/print.html viewer. That viewer has Print, Download and Share buttons and auto-prints on desktop.
+- The cheat sheet's "Zum Ausdrucken" link is replaced by Print and PDF buttons (Skat v1.30.1, Doppelkopf v1.10.0).
+
 ## 2.52.5 (2026-12-02): printable score sheets
 
 - Three 2-page US Letter score sheets in skat/:
