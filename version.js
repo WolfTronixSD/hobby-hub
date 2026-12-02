@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.51.16";
+const APP_VERSION = "2.51.17";
 const CHANGELOG = [
+  {
+    version: "2.51.17",
+    date: "2026-12-01",
+    at: "2026-12-02T00:30:00Z",
+    title: "Skat & Doppelkopf: voice matches the name",
+    changes: [
+      "👨👩 Skat v1.27.4 and Doppelkopf v1.7.3: characters speak with a male or female voice to match their first name, even after renaming"
+    ]
+  },
   {
     version: "2.51.16",
     date: "2026-12-01",

@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Doppelkopf">
 <meta name="theme-color" content="#3aa6d8">
 <title>Doppelkopf am Strand</title>
-<meta name="version" content="1.7.2">
+<meta name="version" content="1.7.3">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -435,8 +435,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.7.2';
+const DOKO_VERSION='1.7.3';
 const DOKO_CHANGES=[
+ ['1.7.3','2026-12-01','👨👩 Stimme passt zum Namen: umbenannte Figuren sprechen mit Männer- oder Frauenstimme passend zum Vornamen'],
  ['1.7.2','2026-12-01','🗣️ „Alle normal“ im Stimmtyp-Fenster setzt auch Tonhöhe und Tempo zurück'],
  ['1.7.1','2026-12-01','🔧 Micky-Maus-Stimmen: manche Geräte spielen Ton mit falscher Geschwindigkeit ab (z. B. iPhone nach Mikrofon-Nutzung). Das Spiel misst das jetzt und gleicht die Stimmen aus'],
  ['1.7.0','2026-12-01','↶ Zug zurück: der neue Knopf links nimmt deine letzte Karte (und eine versehentliche Ansage) zurück, beliebig oft, nur im Spiel gegen den Computer. Stimmtyp-Fenster: Knopf „Alle normal“'],
@@ -1178,7 +1179,11 @@ function stopAmbient(){if(amb){amb.stop();amb=null}}
 let VOICES=[];function loadVoices(){try{VOICES=speechSynthesis.getVoices().filter(v=>(typeof EN!=='undefined'&&EN?/^en/i:/^de/i).test(v.lang))}catch(e){}}
 if('speechSynthesis' in window){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}}
 const MALEV=/markus|yannick|helmut|hans|martin|stefan|viktor|conrad|killian|male|männ|reed|rocko|grandpa|opa|eddy|ralf|thomas/i,FEMV=/anna|petra|helena|katja|marlene|vicki|female|weib|sandy|shelley|grandma|flo|lisa|marie/i;
-function vGender(seat){return look(seat).voice==='f'?2:1}
+/* Stimme passend zum Namen: Andy klingt wie ein Mann, Melli wie eine Frau – außer man hat im Spieler-Editor bewusst umgestellt */
+const NAME_F=/^(melli|melanie|anna|anne|anja|andrea|angela|angelika|birgit|brigitte|carla|carmen|claudia|conny|christa|christine|christina|daniela|doris|elke|elfi|ella|emma|erika|eva|gabi|gabriele|gisela|gitte|greta|hanna|hannah|heidi|heike|helga|ilse|ina|inge|ingrid|iris|jana|jenny|jessica|julia|jutta|karin|katja|kathrin|katrin|kerstin|klara|lea|lena|lisa|lotte|luise|manu|manuela|maria|marie|marion|martina|melissa|mia|michaela|monika|nadine|nicole|nina|petra|renate|rita|rosi|ruth|sabine|sandra|sara|sarah|silke|silvia|simone|sonja|steffi|stefanie|susanne|susi|tanja|tina|uschi|ute|vera|yvonne|mom|mama|oma|wife|mary|linda|jennifer|elizabeth|susan|karen|nancy|lisa|betty|sandra|ashley|kim|amy|emily|olivia|sophia|chloe|grace)$/i;
+const NAME_M=/^(andy|andi|andreas|alex|alexander|bernd|bert|bob|chris|christian|dieter|dirk|felix|frank|franz|fritz|georg|gerd|günter|hans|harald|heinz|helmut|holger|horst|jan|jens|joe|jochen|johann|jörg|josef|jürgen|kalle|karl|klaus|kurt|lars|lukas|manfred|marco|mario|markus|martin|matthias|max|michael|micha|mike|nico|olaf|oliver|otto|paul|peter|ralf|rainer|reinhard|rolf|rudi|sascha|sebastian|sepp|stefan|steffen|sven|thomas|thorsten|tim|tobias|tom|torsten|uwe|volker|walter|werner|wolfgang|wolfi|wolli|opa|papa|dad|john|james|robert|david|richard|joseph|charles|daniel|mark|steve|kevin|brian|george|jack|ryan|corley|michi)$/i;
+function nameGender(seat){let n='';try{n=String(NM(seat)||'').trim().split(/\s+/)[0]}catch(e){}if(!n)return 0;if(NAME_F.test(n))return 2;if(NAME_M.test(n))return 1;if(/[^a]a$|ine$|ette$/i.test(n))return 2;return 0}
+function vGender(seat){const L=look(seat);if(L.voiceSet)return L.voice==='f'?2:1;return nameGender(seat)||(L.voice==='f'?2:1)}
 function vScore(v,seat0){const seat=vGender(seat0);seat0=seat0;return(/premium|enhanced|erweitert|neural|natural|siri/i.test(v.name)?10:0)+((seat===1?MALEV:FEMV).test(v.name)?6:0)+((seat===1?FEMV:MALEV).test(v.name)?-6:0)+(v.localService?1:0)+(diaOf(seat0)==='bayrisch'&&/de-AT/i.test(v.lang)?4:0)+(diaOf(seat0)==='badisch'&&/de-CH/i.test(v.lang)?4:0)}
 const VP={beach:[0,[.88,.95],[1.04,.97]],west:[0,[.8,.92],[1.0,.95]],space:[0,[1.5,1.05],[.6,.95]],vegas:[0,[.84,.94],[1.06,.96]]};
 function say(seat,text){if(!P.cfg.voice||P.cfg.muted||TURBO||AUTO||seat===0)return;if(hdSay(seat,text))return;if(!('speechSynthesis' in window))return;try{if(!VOICES.length)loadVoices();const u=new SpeechSynthesisUtterance(text);u.lang=EN?'en-US':'de-DE';
@@ -1186,7 +1191,7 @@ function say(seat,text){if(!P.cfg.voice||P.cfg.muted||TURBO||AUTO||seat===0)retu
 /* ---------- KI-Stimmen (Supertonic 3, vorab erzeugt) ---------- */
 const HDV={pk:{},ld:{},buf:{},next:0,miss:{}};
 if(P.cfg.hdVoice==null)P.cfg.hdVoice=true;
-function hdKey(seat){return(EN?'en':'de')+'-'+(look(seat).vk||(vGender(seat)===2?'f':'m'))}
+function hdKey(seat){const g=vGender(seat);return(EN?'en':'de')+'-'+(g===1&&look(seat).vk||(g===2?'f':'m'))}
 function hdLoad(k){if(HDV.pk[k]||HDV.ld[k])return;const gj=u=>fetch(u+'?r=5',{cache:'force-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);HDV.ld[k]=Promise.all([gj('voices/voice-'+k+'.json').then(a=>a||gj('../skat/voices/voice-'+k+'.json')),/-k$/.test(k)?null:gj('voices/doko-'+k+'.json'),P.cfg.naughty?gj('voices/naughty-'+k+'.json'):null]).then(([a,d,n])=>{if(a&&a.t)HDV.pk[k]=Object.assign({},a.t,(d&&d.t)||{},(n&&n.t)||{})}).catch(()=>{}).finally(()=>{if(!HDV.pk[k])setTimeout(()=>{HDV.ld[k]=null},60000)})}
 function hdPreload(){if(P.cfg.hdVoice===false||!P.cfg.voice)return;[1,2,3].forEach(s=>hdLoad(hdKey(s)))}
 function hdText(t){return String(t).replace(/[\u{1F000}-\u{1FFFF}☀-➿️]/gu,'').trim()}

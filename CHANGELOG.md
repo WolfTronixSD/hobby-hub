@@ -2,6 +2,12 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.17 (2026-12-01): voice matches the name
+
+- vGender() now checks the first name against lists of common German and English female and male names. Unknown names ending in -a, -ine or -ette count as female.
+- Only an explicit switch in Skat's player editor (stored as voiceSet) overrides the name.
+- In Doppelkopf, Kalle's own voice is used only while seat 2 has a male name.
+
 ## 2.51.16 (2026-12-01): Skat Mickey Mouse fix
 
 - Cause: a pitchF of up to 2× from Skat's character editor, meant for the browser voice, was applied in full to the AI voices once v1.26 made real pitch shifting possible. It is now mapped to 0,86–1,16×.
