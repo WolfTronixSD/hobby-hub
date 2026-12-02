@@ -68,10 +68,10 @@ button{font-family:inherit;cursor:pointer}
 .landscape #bub1{left:37%;top:45%}.landscape #bub2{left:63%;top:45%}.landscape #bub0{left:50%;top:60%}
 .portrait #bub1{left:24%;top:34%}.portrait #bub2{left:76%;top:34%}.portrait #bub0{left:50%;top:62%}
 #cards{position:absolute;inset:0;pointer-events:none;z-index:40}
-.card{position:absolute;left:0;top:0;width:1em;height:1.5em;border-radius:.075em;background:radial-gradient(ellipse at 30% 15%,#ffffff 0,#fdfbf5 45%,#f3eee2 100%);box-shadow:0 .008em .012em rgba(0,0,0,.3),0 .035em .09em rgba(0,0,0,.32),0 .09em .22em rgba(0,0,0,.18),inset 0 0 0 .006em #b9b2a2,inset 0 0 0 .02em #fffdf8,inset 0 0 0 .026em rgba(201,160,70,.55);transition:transform .38s cubic-bezier(.2,.8,.25,1),opacity .35s,filter .2s;transform-origin:50% 50%;will-change:transform;pointer-events:auto;overflow:hidden}
+.card{position:absolute;left:0;top:0;width:1em;height:1.5em;border-radius:.075em;background:radial-gradient(ellipse at 30% 15%,#ffffff 0,#ffffff 55%,#f8f5ec 100%);box-shadow:0 .008em .012em rgba(0,0,0,.3),0 .035em .09em rgba(0,0,0,.32),0 .09em .22em rgba(0,0,0,.18),inset 0 0 0 .006em #b9b2a2,inset 0 0 0 .02em #fffdf8,inset 0 0 0 .026em rgba(201,160,70,.55);transition:transform .38s cubic-bezier(.2,.8,.25,1),opacity .35s,filter .2s;transform-origin:50% 50%;will-change:transform;pointer-events:auto;overflow:hidden}
 .card:not(.back)::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;background:linear-gradient(125deg,rgba(255,255,255,.55) 0,rgba(255,255,255,.12) 22%,rgba(255,255,255,0) 40%,rgba(0,0,0,0) 75%,rgba(0,0,0,.05) 100%)}
 .card .cs{position:relative;z-index:1;filter:drop-shadow(0 .004em .004em rgba(0,0,0,.18))}
-.card.dim{filter:brightness(.6) saturate(.55)}
+.card.dim{filter:brightness(.86) saturate(.75)}
 .card.hint{box-shadow:0 0 0 .025em #ffd54a,0 0 .14em .04em #ffd54a,0 .05em .12em rgba(0,0,0,.35)}
 .card.sel{box-shadow:0 0 0 .022em #ffd54a,0 0 .1em #ffd54a,0 .08em .2em rgba(0,0,0,.45)}
 .card.newc{box-shadow:0 0 0 .025em #ffc928,0 0 .14em .03em rgba(255,201,40,.95),0 .06em .16em rgba(0,0,0,.35)!important;animation:newpulse 1.1s ease-in-out 3;overflow:visible}.newc::after{content:attr(data-nw);position:absolute;left:.03em;top:-.19em;font:800 .11em/1.35 system-ui;color:#3a2600;background:#ffc928;padding:0 .35em;border-radius:.5em;box-shadow:0 .1em .3em rgba(0,0,0,.35)}body.newshow #actionBar{visibility:hidden}@keyframes newpulse{50%{filter:brightness(1.12) drop-shadow(0 0 .06em #ffd54a)}}
@@ -360,8 +360,9 @@ const CANDS0=[{type:'suit',trump:3},{type:'suit',trump:2},{type:'suit',trump:1},
 const cands=()=>P.cfg.saxon?CANDS0.concat([{type:'saxon'}]):CANDS0;
 
 /* ---------- version ---------- */
-const SKAT_VERSION='1.30.2';
+const SKAT_VERSION='1.30.3';
 const SKAT_CHANGES=[
+ ['1.30.3','2026-12-02','🃏 Karten heller: weißere Kartenfläche, und nicht spielbare Karten werden nur noch leicht abgedunkelt'],
  ['1.30.2','2026-12-02','🖨️ Drucken/PDF funktioniert jetzt auch in der Claude-App: die Datei kommt ins Teilen-Menü (Drucken, In Dateien sichern)'],
  ['1.30.1','2026-12-02','🖨️ Drucken- und PDF-Knöpfe bei Spielliste und Spickzettel (iPhone: Teilen-Menü mit Drucken / In Dateien sichern). Papierformat automatisch: US Letter in Amerika, sonst A4 – umschaltbar'],
  ['1.30.0','2026-12-02','🖨️ Spielliste zum Ausdrucken (Menü → Extras): drei Designs – Klassisch, Strand und Turnier – für Skatabende mit bis zu 4 Spielern, mit Regeln und Reizwerten oben'],

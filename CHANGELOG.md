@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.52.8 (2026-12-02): brighter cards
+
+- Card face gradient is now white to #f8f5ec (was #fdfbf5 to #f3eee2). Unplayable cards use brightness 0,86 / saturate 0,75 (was 0,6 / 0,55).
+
 ## 2.52.7 (2026-12-02): printing inside the Claude app
 
 - When not on github.io (inside the Claude artifact), PDFs load from files published next to the page and are handed over with the artifact downloads capability. On iOS that opens the native share sheet. The hub build keeps using fetch plus Web Share, a download, or the print.html viewer.
