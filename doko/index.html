@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Doppelkopf">
 <meta name="theme-color" content="#3aa6d8">
 <title>Doppelkopf am Strand</title>
-<meta name="version" content="1.8.2">
+<meta name="version" content="1.9.0">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -435,8 +435,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.8.2';
+const DOKO_VERSION='1.9.0';
 const DOKO_CHANGES=[
+ ['1.9.0','2026-12-02','💬 Feedback (Menü): Fehler, Wünsche oder Lob direkt per Nachricht an Wolfgang schicken – Spiel, Version und Gerät werden automatisch angehängt'],
  ['1.8.2','2026-12-02','📄 Skat-Spickzettel: Spitze und Sächsische Spitze ergänzt'],
  ['1.8.1','2026-12-01','📜 Einstellungen springen beim Antippen nicht mehr nach oben, du bleibst an der Stelle und siehst, was ausgewählt ist'],
  ['1.8.0','2026-12-01','💬 Sprechblasen abschaltbar (Menü → Ton), die Figuren reden dann nur noch. Ansagen wie Re/Kontra bleiben sichtbar. Menü aufgeräumt: großer „Weiterspielen“-Knopf unten'],
@@ -1428,6 +1429,31 @@ function openVT(back){const c=P.cfg;c.look=c.look||{};const L=EN?'en':'de';
  ov.querySelectorAll('[data-vt]').forEach(b=>b.onclick=()=>{const s=+b.dataset.s;c.look[s]=Object.assign({},c.look[s]||{},{vt:b.dataset.vt});save();ac();vtSample(s);openVT(back)});
  ov.querySelectorAll('[data-vtp]').forEach(b=>b.onclick=()=>{ac();vtSample(+b.dataset.vtp)});
  $('#vtAll').onclick=()=>{seats.forEach(s=>{if(c.look[s]){c.look[s]=Object.assign({},c.look[s],{vt:'normal',pitchF:1,rateF:1});delete c.look[s].vfx}});save();openVT(back)};$('#vtBack').onclick=()=>back?back():closeOverlay();$('#vtOk').onclick=closeOverlay;dismissable()}
+/* ---------- Feedback von Freunden: per E-Mail oder per Nachricht teilen ---------- */
+const FB_MAIL='';
+function fbInfo(){const game=typeof DOKO_VERSION!=='undefined'?'Doppelkopf v'+DOKO_VERSION:'Skat v'+SKAT_VERSION;const ua=navigator.userAgent;
+ const dev=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'anderes Gerät';
+ const br=/CriOS|Chrome/.test(ua)?'Chrome':/FxiOS|Firefox/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':'Browser';
+ const where=location.hostname.includes('github.io')?'Hub':location.hostname.includes('claude')?'Claude':location.hostname;
+ return{game,line:`${game} · ${dev} · ${br} · ${innerWidth}×${innerHeight} · ${where} · ${EN?'EN':'DE'}`}}
+function fbText(kind,msg,name){const i=fbInfo();return`${kind} – ${i.game}\n\n${msg.trim()}\n\n— ${name||'?'}\n(${i.line})`}
+function openFeedback(back){const L=EN;let kind=(window.__fbKind)||(L?'💡 Idea':'💡 Wunsch');const kinds=L?['🐞 Bug','💡 Idea','👍 Praise']:['🐞 Fehler','💡 Wunsch','👍 Lob'];
+ const draft=window.__fbDraft||'';let nm='';try{nm=NM(0)}catch(e){}
+ openOverlay(`<div class="panel"><h2>💬 ${L?'Send feedback':'Feedback senden'}</h2><p style="text-align:center;font-size:14px;opacity:.85" data-notr>${L?'Found a bug or have an idea? Tell Wolfgang!':'Fehler gefunden oder eine Idee? Schreib es Wolfgang!'}</p>
+  <div class="row">${kinds.map(k=>`<button class="chip${k===kind?' sel':''}" data-fbk="${k}" data-notr>${k}</button>`).join('')}</div>
+  <textarea id="fbMsg" rows="5" style="width:100%;box-sizing:border-box;font:16px system-ui;padding:10px;border-radius:12px;border:2px solid #c9b48a;background:#fffaf0;margin:6px 0" placeholder="${L?'What happened, or what would you like?':'Was ist passiert oder was wünschst du dir?'}">${draft.replace(/</g,'&lt;')}</textarea>
+  <input id="fbName" value="${(nm||'').replace(/"/g,'&quot;')}" placeholder="${L?'Your name':'Dein Name'}" style="width:100%;box-sizing:border-box;font:16px system-ui;padding:8px 10px;border-radius:12px;border:2px solid #c9b48a;background:#fffaf0">
+  <p style="text-align:center;font-size:11px;opacity:.6;margin:6px 0" data-notr>${L?'Game, version and device are added automatically.':'Spiel, Version und Gerät werden automatisch angehängt.'}</p>
+  <div class="row">${FB_MAIL?`<button class="pill sm" id="fbMail" data-notr>✉️ ${L?'By email':'Per E-Mail'}</button>`:''}<button class="pill sm${FB_MAIL?' tan':''}" id="fbShare" data-notr>📤 ${L?'Send as message':'Per Nachricht teilen'}</button><button class="pill sm tan" id="fbCopy" data-notr>📋 ${L?'Copy':'Kopieren'}</button></div>
+  <div class="row"><button class="pill sm tan" id="fbBack" data-notr>${L?'Back':'Zurück'}</button></div></div>`);
+ const msg=$('#fbMsg'),nmEl=$('#fbName');msg.oninput=()=>{window.__fbDraft=msg.value};
+ ov.querySelectorAll('[data-fbk]').forEach(b=>b.onclick=()=>{window.__fbKind=b.dataset.fbk;window.__fbDraft=msg.value;openFeedback(back)});
+ const get=()=>{if(!msg.value.trim()){toast(L?'Please write something first 🙂':'Bitte erst etwas schreiben 🙂',1400);msg.focus();return null}return fbText(window.__fbKind||kind,msg.value,nmEl.value.trim())};
+ const done=()=>{window.__fbDraft='';toast(L?'Thanks! 💛':'Danke! 💛',1500)};
+ if(FB_MAIL)$('#fbMail').onclick=()=>{const t=get();if(!t)return;const subj=`${window.__fbKind||kind} – ${fbInfo().game}`;location.href=`mailto:${FB_MAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(t)}`;done()};
+ $('#fbShare').onclick=async()=>{const t=get();if(!t)return;if(navigator.share){try{await navigator.share({text:t});done();return}catch(e){if(e&&e.name==='AbortError')return}}try{await navigator.clipboard.writeText(t);toast(L?'Copied – paste it into a message to Wolfgang':'Kopiert – füge es in eine Nachricht an Wolfgang ein',2200)}catch(e){}};
+ $('#fbCopy').onclick=async()=>{const t=get();if(!t)return;try{await navigator.clipboard.writeText(t);toast(L?'Copied ✓':'Kopiert ✓',1300)}catch(e){msg.select()}};
+ $('#fbBack').onclick=()=>back?back():closeOverlay();dismissable()}
 /* ==========================================================================
    Mehrspieler (Gastgeber rechnet alles, Gäste zeigen nur an) – MQTT wie bei Skat
    ========================================================================== */
@@ -1761,7 +1787,7 @@ function thName(l){return EN?String(l).replace('Strand','Beach').replace('Wilder
 const SKAT_URL='https://wolftronixsd.github.io/hobby-hub/skat/';
 function openMenu(){const c=P.cfg;if(c.bubbles==null)c.bubbles=true;const ch=(k,l)=>`<button class="chip${c[k]?' sel':''}" data-k="${k}">${l}</button>`;
  openOverlay(`<div class="panel"><h2>Doppelkopf am Strand <small style="font:500 14px system-ui;opacity:.7">v${DOKO_VERSION}</small></h2>
- <div class="row"><button class="pill sm tan" id="mMp">👥 ${T('Mehrspieler','Multiplayer')}${NET.role==='host'?' 🟢':''}</button><button class="pill sm tan" id="mShare">📤 ${T('Spiel teilen','Share the game')}</button><a class="pill sm tan" href="${SKAT_URL}" style="text-decoration:none">🃏 ${T('Zu Skat','To Skat')}</a><button class="pill sm tan" id="mCheat">📄 ${T('Spickzettel','Cheat sheet')}</button></div>
+ <div class="row"><button class="pill sm tan" id="mMp">👥 ${T('Mehrspieler','Multiplayer')}${NET.role==='host'?' 🟢':''}</button><button class="pill sm tan" id="mShare">📤 ${T('Spiel teilen','Share the game')}</button><a class="pill sm tan" href="${SKAT_URL}" style="text-decoration:none">🃏 ${T('Zu Skat','To Skat')}</a><button class="pill sm tan" id="mCheat">📄 ${T('Spickzettel','Cheat sheet')}</button><button class="pill sm tan" id="mFb">💬 ${T('Feedback','Feedback')}</button></div>
  <div class="row"><button class="pill sm tan" id="mLang">${EN?'🇩🇪 Auf Deutsch spielen':'🇬🇧 Play in English'}</button></div>
  <p class="mh">${T('Thema','Theme')}</p><div class="row">${THEMES.map(([k,l])=>`<button class="chip${curTheme()===k?' sel':''}" data-th="${k}">${thName(l)}</button>`).join('')}</div>
  ${EN?'':`<p class="mh">Dialekt</p><div class="row">${DIALECTS.map(([k,l])=>`<button class="chip${(c.dialect||'hoch')===k?' sel':''}" data-dia="${k}">${k==='mix'?'🎭 Gemischt (Bayrisch, Kölsch, Badisch)':l}</button>`).join('')}</div>`}
@@ -1773,7 +1799,7 @@ function openMenu(){const c=P.cfg;if(c.bubbles==null)c.bubbles=true;const ch=(k,
  <div class="row"><button class="pill sm tan" id="mRules">${T('Regeln','Rules')}</button><button class="pill sm tan" id="mList">${T('Spielliste','Score sheet')}</button><button class="pill sm tan" id="mNew">${T('Was ist neu','What\'s new')}</button><button class="pill sm tan" id="mName">👤 ${T('Namen','Names')}</button></div>
  <div class="row" style="margin-top:10px;position:sticky;bottom:-14px;z-index:3;padding:14px 0 12px;margin-bottom:-12px;background:linear-gradient(rgba(240,226,196,0),rgba(240,226,196,.95) 35%)"><button class="pill" id="mGo" style="min-width:min(70vw,340px);font-size:22px;padding:.5em 1.4em">▶ ${T('Weiterspielen','Continue')}</button></div>
  <p style="text-align:center;opacity:.7;font-size:13px;margin-top:12px">${T('Alle Einstellungen werden automatisch gespeichert.','All settings are saved automatically.')}<br>${T('Stimmen: Supertonic 3 © Supertone Inc. (OpenRAIL-M)','Voices: Supertonic 3 © Supertone Inc. (OpenRAIL-M)')}</p></div>`);
- $('#mGo').onclick=closeOverlay;$('#mVT').onclick=()=>openVT(openMenu);$('#mCheat').onclick=()=>openCheat('rules',openMenu);$('#mMp').onclick=openMp;$('#mShare').onclick=openShare;$('#mRules').onclick=()=>openRules(openMenu);$('#mList').onclick=()=>openSheet(openMenu);$('#mNew').onclick=openNews;$('#mName').onclick=openNames;
+ $('#mGo').onclick=closeOverlay;$('#mVT').onclick=()=>openVT(openMenu);$('#mFb').onclick=()=>openFeedback(openMenu);$('#mCheat').onclick=()=>openCheat('rules',openMenu);$('#mMp').onclick=openMp;$('#mShare').onclick=openShare;$('#mRules').onclick=()=>openRules(openMenu);$('#mList').onclick=()=>openSheet(openMenu);$('#mNew').onclick=openNews;$('#mName').onclick=openNames;
  $('#mLang').onclick=()=>{P.cfg.lang=EN?'de':'en';save();location.reload()};
  ov.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{c.theme=b.dataset.th;save();applyTheme();openMenu()});
  ov.querySelectorAll('[data-dia]').forEach(b=>b.onclick=()=>{c.dialect=b.dataset.dia;save();openMenu();setTimeout(()=>quip(1,'greet',1),300);setTimeout(()=>quip(3,'greet',1),2200)});

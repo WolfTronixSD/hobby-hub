@@ -2,6 +2,14 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.52.2 (2026-12-02): feedback panel
+
+- New feedback panel: Skat menu → Extras, Doppelkopf menu top row.
+  - Pick a kind (bug / wish / praise), write a message, add a name.
+  - Send it through the Web Share sheet, with a clipboard fallback, or copy it.
+  - Game, version, device, browser, screen size, host and language are attached.
+- An email button appears once FB_MAIL is set.
+
 ## 2.52.1 (2026-12-02): Spitze in the cheat sheet
 
 - Skat cheat sheet: house-rule sections for Spitze (lowest trump wins the last trick: +1 level, announced +2, losing it loses the game) and Sächsische Spitze (reversed Grand, ♦J high, 7 high in the suits, base value 20, ♣J is the Spitze).
