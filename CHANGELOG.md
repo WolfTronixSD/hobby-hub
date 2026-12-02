@@ -2,6 +2,13 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.52.9 (2026-12-02): Skat multiplayer Bock/Ramsch sync, rematch length
+
+- Host toasts that mention Bock, Ramsch, Schieben, Jungfrau, Durchmarsch, Grand Hand, Kontra or Spitze are forwarded to guests.
+- The Bock/Ramsch queue (P.queue/P.qDone) and the Ramsch-round flag are part of the guest view and drive the guest's 🐐/🐷 strip.
+- The result text adds "(Bock ×2)" and any newly triggered Bock round.
+- The list-end panel gets chips for 3/6/9/12/18/24/36 games. The rematch button label and NET.listLen update live.
+
 ## 2.52.8 (2026-12-02): brighter cards
 
 - Card face gradient is now white to #f8f5ec (was #fdfbf5 to #f3eee2). Unplayable cards use brightness 0,86 / saturate 0,75 (was 0,6 / 0,55).

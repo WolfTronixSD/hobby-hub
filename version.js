@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.52.8";
+const APP_VERSION = "2.52.9";
 const CHANGELOG = [
+  {
+    version: "2.52.9",
+    date: "2026-12-02",
+    at: "2026-12-02T18:55:00Z",
+    title: "Skat multiplayer: Bock/Ramsch for everyone, choose rematch length",
+    changes: [
+      "🐐🐷 Skat v1.30.4: Bock round, Ramsch, Schieben, Grand Hand etc. are now shown to all multiplayer players, including the 🐐/🐷 strip and 'new Bock round' in the result",
+      "🔁 At the end of a list you choose how many games the next list or rematch has (3–36)"
+    ]
+  },
   {
     version: "2.52.8",
     date: "2026-12-02",
