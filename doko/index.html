@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Doppelkopf">
 <meta name="theme-color" content="#3aa6d8">
 <title>Doppelkopf am Strand</title>
-<meta name="version" content="1.7.3">
+<meta name="version" content="1.8.0">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -435,8 +435,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.7.3';
+const DOKO_VERSION='1.8.0';
 const DOKO_CHANGES=[
+ ['1.8.0','2026-12-01','💬 Sprechblasen abschaltbar (Menü → Ton), die Figuren reden dann nur noch. Ansagen wie Re/Kontra bleiben sichtbar. Menü aufgeräumt: großer „Weiterspielen“-Knopf unten'],
  ['1.7.3','2026-12-01','👨👩 Stimme passt zum Namen: umbenannte Figuren sprechen mit Männer- oder Frauenstimme passend zum Vornamen'],
  ['1.7.2','2026-12-01','🗣️ „Alle normal“ im Stimmtyp-Fenster setzt auch Tonhöhe und Tempo zurück'],
  ['1.7.1','2026-12-01','🔧 Micky-Maus-Stimmen: manche Geräte spielen Ton mit falscher Geschwindigkeit ab (z. B. iPhone nach Mikrofon-Nutzung). Das Spiel misst das jetzt und gleicht die Stimmen aus'],
@@ -1632,16 +1633,19 @@ const N_BAG=(()=>{try{return JSON.parse(localStorage.getItem('strandNBag')||'{}'
 function nBag(key,n){let b=N_BAG[key];if(!Array.isArray(b)||!b.length||b.some(i=>i>=n)){b=[...Array(n).keys()];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}}
  let i=b.shift();if(b.length&&String(i)===N_PREV.split('|')[1]&&N_PREV.split('|')[0]===key){b.push(i);i=b.shift()}N_BAG[key]=b;N_PREV=key+'|'+i;try{localStorage.setItem('strandNBag',JSON.stringify(N_BAG))}catch(e){}return i}
 function naughtyLine(seat,k){if(!P.cfg.naughty||!seat)return null;const d=nDia(seat);const a=(NAUGHTY[d]||{})[k];return a&&a.length?a[nBag(d+':'+k,a.length)]:null}
-{const _q=quip;quip=function(seat,k,p){p=p==null?.5:p;if(P.cfg.naughty&&seat){if(Math.random()>Math.min(1,p*1.7))return;const s=naughtyLine(seat,k);if(s&&Math.random()<.9){bubble(seat,s,2400);say(seat,s);return}return _q(seat,k,1)}return _q(seat,k,p)}}
+{const _q=quip;quip=function(seat,k,p){p=p==null?.5:p;if(P.cfg.naughty&&seat){if(Math.random()>Math.min(1,p*1.7))return;const s=naughtyLine(seat,k);if(s&&Math.random()<.9){chatBubble(seat,s,2400);say(seat,s);return}return _q(seat,k,1)}return _q(seat,k,p)}}
 {const _dp=diaPick;diaPick=function(k,seat){if(P.cfg.naughty&&Math.random()<.9){const s=naughtyLine(seat,k);if(s)return s}return _dp(k,seat)}}
 let N_LAST=0;
 function naughtyBanter(){if(!P.cfg.naughty||TURBO||AUTO||(typeof NET!=='undefined'&&NET.role==='guest'))return;if(Date.now()-N_LAST<6500||Math.random()>.45)return;
  const ai=[1,2,3].filter(s=>!isHuman(s));if(ai.length<2)return;const a=ai[Math.floor(Math.random()*ai.length)];const others=ai.filter(x=>x!==a);const b=others[Math.floor(Math.random()*others.length)];
  const da=nDia(a);const pool=(NAUGHTY[da]||{}).tease;if(!pool)return;const pr=pool[nBag(da+':tease',pool.length)];N_LAST=Date.now();
- setTimeout(()=>{bubble(a,pr[0],2700);say(a,pr[0])},350);setTimeout(()=>{bubble(b,pr[1],2700);say(b,pr[1]);try{emote(a,'wow')}catch(e){}},3000)}
+ setTimeout(()=>{chatBubble(a,pr[0],2700);say(a,pr[0])},350);setTimeout(()=>{chatBubble(b,pr[1],2700);say(b,pr[1]);try{emote(a,'wow')}catch(e){}},3000)}
 {const _ct=collectTrick;collectTrick=async function(){const r=await _ct.apply(this,arguments);try{naughtyBanter()}catch(e){}return r}}
 function naughtyToggled(c){if(c.naughty&&!P.cfg.naughtyOk){const E=typeof EN!=='undefined'&&EN;if(!window.confirm(E?'Naughty mode: cheeky, suggestive banter and lots of trash talk – adults only (18+). Turn it on?':'Frech-Modus: freche, zweideutige Sprüche und viel Gequatsche – nur für Erwachsene (ab 18). Einschalten?')){c.naughty=false;save();return}P.cfg.naughtyOk=true;save()}
  try{for(const k in HDV.pk)delete HDV.pk[k];for(const k in HDV.ld)delete HDV.ld[k];hdPreload()}catch(e){}if(c.naughty)setTimeout(()=>{const ai=[1,2,3].filter(s=>!isHuman(s));if(ai.length)quip(ai[0],'greet',1)},900)}
+/* Sprechblasen fürs Geplapper abschaltbar (Ansagen wie Re/Kontra bleiben sichtbar) */
+let BUB_CHAT=false;function chatBubble(seat,t,ms){if(P.cfg.bubbles!==false)bubble(seat,t,ms)}
+{const wb=()=>{const _b=bubble;bubble=function(){if(BUB_CHAT&&P.cfg.bubbles===false)return;return _b.apply(this,arguments)}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wb);else wb();const _q=quip;quip=function(){BUB_CHAT=true;try{return _q.apply(this,arguments)}finally{BUB_CHAT=false}}}
 /* ---------- Layout für 4 Plätze ---------- */
 let L={};const handEls=new Map();let trickEls=[];const layer=$('#cards');
 function safeSide(){const d=document.createElement('div');d.style.cssText='position:absolute;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';document.body.appendChild(d);const cs=getComputedStyle(d);const v=Math.max(parseFloat(cs.paddingLeft)||0,parseFloat(cs.paddingRight)||0);d.remove();return v}
@@ -1753,18 +1757,19 @@ function confirmNew(){return window.__noConfirm||window.confirm(T('Neue Liste be
 /* ---------- Menü ---------- */
 function thName(l){return EN?String(l).replace('Strand','Beach').replace('Wilder Westen','Wild West').replace('Weltraum','Space'):l}
 const SKAT_URL='https://wolftronixsd.github.io/hobby-hub/skat/';
-function openMenu(){const c=P.cfg;const ch=(k,l)=>`<button class="chip${c[k]?' sel':''}" data-k="${k}">${l}</button>`;
+function openMenu(){const c=P.cfg;if(c.bubbles==null)c.bubbles=true;const ch=(k,l)=>`<button class="chip${c[k]?' sel':''}" data-k="${k}">${l}</button>`;
  openOverlay(`<div class="panel"><h2>Doppelkopf am Strand <small style="font:500 14px system-ui;opacity:.7">v${DOKO_VERSION}</small></h2>
- <div class="row"><button class="pill sm" id="mGo">${T('Weiterspielen','Continue')}</button><button class="pill sm" id="mMp">👥 ${T('Mehrspieler','Multiplayer')}${NET.role==='host'?' 🟢':''}</button><button class="pill sm tan" id="mShare">📤 ${T('Spiel teilen','Share the game')}</button><a class="pill sm tan" href="${SKAT_URL}" style="text-decoration:none">🃏 ${T('Zu Skat','To Skat')}</a><button class="pill sm tan" id="mCheat">📄 ${T('Spickzettel','Cheat sheet')}</button></div>
+ <div class="row"><button class="pill sm tan" id="mMp">👥 ${T('Mehrspieler','Multiplayer')}${NET.role==='host'?' 🟢':''}</button><button class="pill sm tan" id="mShare">📤 ${T('Spiel teilen','Share the game')}</button><a class="pill sm tan" href="${SKAT_URL}" style="text-decoration:none">🃏 ${T('Zu Skat','To Skat')}</a><button class="pill sm tan" id="mCheat">📄 ${T('Spickzettel','Cheat sheet')}</button></div>
  <div class="row"><button class="pill sm tan" id="mLang">${EN?'🇩🇪 Auf Deutsch spielen':'🇬🇧 Play in English'}</button></div>
  <p class="mh">${T('Thema','Theme')}</p><div class="row">${THEMES.map(([k,l])=>`<button class="chip${curTheme()===k?' sel':''}" data-th="${k}">${thName(l)}</button>`).join('')}</div>
  ${EN?'':`<p class="mh">Dialekt</p><div class="row">${DIALECTS.map(([k,l])=>`<button class="chip${(c.dialect||'hoch')===k?' sel':''}" data-dia="${k}">${k==='mix'?'🎭 Gemischt (Bayrisch, Kölsch, Badisch)':l}</button>`).join('')}</div>`}
  <p class="mh">${T('Spielstärke','Difficulty')}</p><div class="row">${[T('Leicht','Easy'),T('Gut','Good'),T('Schwer','Hard')].map((l,i)=>`<button class="chip${c.level===i?' sel':''}" data-l="${i}">${['🐣','😎','🧠'][i]} ${l}</button>`).join('')}</div>
  <p class="mh">${T('Regeln','Rules')}</p><div class="row">${ch('dulle2',T('Zweite Dulle sticht die erste','Second Dulle beats the first'))}${ch('soloLead',T('Solist kommt raus (Hausregel)','Soloist leads (house rule)'))}</div>
  <div class="row"><span style="align-self:center">${T('Listenlänge','Sheet length')}:</span>${[0,12,24,36].map(n=>`<button class="chip${(c.listLen||0)===n?' sel':''}" data-ll="${n}">${n||'∞'}</button>`).join('')}</div>
- <p class="mh">${T('Ton','Sound')}</p><div class="row">${ch('sfx',T('Kartengeräusche','Card sounds'))}${ch('music',T('Musik','Music'))}${ch('amb',T('Hintergrund','Ambience'))}${ch('voice',T('Stimmen','Voices'))}${ch('hdVoice',T('KI-Stimmen ✨','AI voices ✨'))}${ch('naughty',T('😈 Frech-Modus (18+)','😈 Naughty mode (18+)'))}<button class="chip" id="mVT">🗣️ ${T('Stimmtyp','Voice type')}</button></div>
+ <p class="mh">${T('Ton','Sound')}</p><div class="row">${ch('sfx',T('Kartengeräusche','Card sounds'))}${ch('music',T('Musik','Music'))}${ch('amb',T('Hintergrund','Ambience'))}${ch('voice',T('Stimmen','Voices'))}${ch('hdVoice',T('KI-Stimmen ✨','AI voices ✨'))}${ch('bubbles',T('💬 Sprechblasen','💬 Speech bubbles'))}${ch('naughty',T('😈 Frech-Modus (18+)','😈 Naughty mode (18+)'))}<button class="chip" id="mVT">🗣️ ${T('Stimmtyp','Voice type')}</button></div>
  <p class="mh">${T('Ansicht','View')}</p><div class="row">${ch('four',T('Vierfarbenblatt','Four-colour deck'))}${ch('fast',T('Schnelles Tempo','Fast pace'))}${ch('coachLive',T('🧑‍🏫 Tipps beim Spielen','🧑‍🏫 Live tips'))}</div>
- <div class="row"><button class="pill sm tan" id="mRules">${T('Regeln','Rules')}</button><button class="pill sm tan" id="mList">${T('Spielliste','Score sheet')}</button><button class="pill sm tan" id="mNew">${T('Was ist neu','What\'s new')}</button><button class="pill sm" id="mName">👤 ${T('Namen','Names')}</button></div>
+ <div class="row"><button class="pill sm tan" id="mRules">${T('Regeln','Rules')}</button><button class="pill sm tan" id="mList">${T('Spielliste','Score sheet')}</button><button class="pill sm tan" id="mNew">${T('Was ist neu','What\'s new')}</button><button class="pill sm tan" id="mName">👤 ${T('Namen','Names')}</button></div>
+ <div class="row" style="margin-top:10px;position:sticky;bottom:-14px;z-index:3;padding:14px 0 12px;margin-bottom:-12px;background:linear-gradient(rgba(240,226,196,0),rgba(240,226,196,.95) 35%)"><button class="pill" id="mGo" style="min-width:min(70vw,340px);font-size:22px;padding:.5em 1.4em">▶ ${T('Weiterspielen','Continue')}</button></div>
  <p style="text-align:center;opacity:.7;font-size:13px;margin-top:12px">${T('Alle Einstellungen werden automatisch gespeichert.','All settings are saved automatically.')}<br>${T('Stimmen: Supertonic 3 © Supertone Inc. (OpenRAIL-M)','Voices: Supertonic 3 © Supertone Inc. (OpenRAIL-M)')}</p></div>`);
  $('#mGo').onclick=closeOverlay;$('#mVT').onclick=()=>openVT(openMenu);$('#mCheat').onclick=()=>openCheat('rules',openMenu);$('#mMp').onclick=openMp;$('#mShare').onclick=openShare;$('#mRules').onclick=()=>openRules(openMenu);$('#mList').onclick=()=>openSheet(openMenu);$('#mNew').onclick=openNews;$('#mName').onclick=openNames;
  $('#mLang').onclick=()=>{P.cfg.lang=EN?'de':'en';save();location.reload()};

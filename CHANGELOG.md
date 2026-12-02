@@ -2,6 +2,13 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.18 (2026-12-01): speech bubbles toggle, tidier menu
+
+- New "💬 Sprechblasen" chip under Ton.
+  - When off, chatter bubbles (quips, naughty lines, tease exchanges) are hidden.
+  - Announcements, reservations and multiplayer chat still show.
+- Menu: the Continue button moved to a large button pinned to the bottom of the panel. Every other button is now tan, so red marks only the main action.
+
 ## 2.51.17 (2026-12-01): voice matches the name
 
 - vGender() now checks the first name against lists of common German and English female and male names. Unknown names ending in -a, -ine or -ette count as female.

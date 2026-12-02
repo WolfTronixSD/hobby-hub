@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.51.17";
+const APP_VERSION = "2.51.18";
 const CHANGELOG = [
+  {
+    version: "2.51.18",
+    date: "2026-12-01",
+    at: "2026-12-02T01:00:00Z",
+    title: "Skat & Doppelkopf: speech bubbles toggle, tidier menu",
+    changes: [
+      "💬 Skat v1.28.0 and Doppelkopf v1.8.0: speech bubbles can be turned off (characters just talk); announcements stay visible",
+      "▶ Big 'Continue' button at the bottom of the menu, always in view; the other buttons are no longer red"
+    ]
+  },
   {
     version: "2.51.17",
     date: "2026-12-01",
