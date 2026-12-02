@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.52.4";
+const APP_VERSION = "2.52.5";
 const CHANGELOG = [
+  {
+    version: "2.52.5",
+    date: "2026-12-02",
+    at: "2026-12-02T17:15:00Z",
+    title: "Skat: printable score sheets",
+    changes: [
+      "🖨️ Skat v1.30.0: three printable score sheets (Classic, Beach, Tournament) for Skat nights with up to 4 players, with rules and bid values on top – Menu → Extras"
+    ]
+  },
   {
     version: "2.52.4",
     date: "2026-12-02",

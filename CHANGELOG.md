@@ -2,6 +2,15 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.52.5 (2026-12-02): printable score sheets
+
+- Three 2-page US Letter score sheets in skat/:
+  - Skatliste-Klassisch.pdf: green, with a compact rules box.
+  - Skatliste-Strand.pdf: beach banner, base values shown as card tiles, one colour per player.
+  - Skatliste-Turnier.pdf: landscape, rules sidebar, columns for m/o, H, S, Sw, O, K/R and Bock, ✓/✗ per player, Seeger-Fabian totals.
+  - Each has 4 player columns (+/− and running total) and a continuation page.
+- Skat menu → Extras → "🖨️ Spielliste drucken" opens a chooser with thumbnails.
+
 ## 2.52.4 (2026-12-02): cheat sheet fix
 
 - The previous update embedded the cheat sheet data for both games instead of just the current one, so the panel showed "undefined". Each game now embeds only its own section.
