@@ -360,8 +360,9 @@ const CANDS0=[{type:'suit',trump:3},{type:'suit',trump:2},{type:'suit',trump:1},
 const cands=()=>P.cfg.saxon?CANDS0.concat([{type:'saxon'}]):CANDS0;
 
 /* ---------- version ---------- */
-const SKAT_VERSION='1.28.0';
+const SKAT_VERSION='1.28.1';
 const SKAT_CHANGES=[
+ ['1.28.1','2026-12-01','📜 Einstellungen springen beim Antippen nicht mehr nach oben, du bleibst an der Stelle und siehst, was ausgewählt ist'],
  ['1.28.0','2026-12-01','💬 Sprechblasen abschaltbar (Einstellungen → Ton), die Figuren reden dann nur noch. Menü aufgeräumt: großer „Weiterspielen“-Knopf unten, nur er ist noch rot'],
  ['1.27.4','2026-12-01','👨👩 Stimme passt zum Namen: Andy spricht mit Männerstimme, Melli mit Frauenstimme – auch wenn du Figuren umbenennst. Wer im Spieler-Editor bewusst den Grundton umstellt, behält seine Wahl'],
  ['1.27.3','2026-12-01','🐭 Micky-Maus-Stimme behoben: der alte Tonhöhen-Regler aus dem Figuren-Editor verstellt die KI-Stimmen nur noch leicht. „Alle normal“ setzt auch Tonhöhe und Tempo zurück'],
@@ -850,7 +851,7 @@ function updateInfo(){const gi=$('#gameInfo');const st=gi;if(S.phase!=='play'){g
  gi.style.display='flex';gi.innerHTML=`${S.game.type==='suit'?`<span class="si">${suitSvg(S.game.trump)}</span>`:''}${gameName(S.game)} · Reiz ${S.bid} · Stich ${Math.min(10,S.trickNo+1)}/10`;gi.querySelector('.si')&&(gi.querySelector('.si').style.color=S.game.type==='suit'?(S.game.trump<2?'#ff7a7a':'#fff'):'')}
 const ov=$('#overlay');
 function dismissable(onClose){ov.onclick=e=>{if(e.target===ov){ov.onclick=null;if(onClose)onClose();else closeOverlay()}}}
-function openOverlay(html,cls){{const mx=document.getElementById('mixer');if(mx)mx.remove()}ov.onclick=null;ov.classList.remove('left');ov.innerHTML=html;ov.classList.add('show');return ov}
+function openOverlay(html,cls){{const mx=document.getElementById('mixer');if(mx)mx.remove()}ov.onclick=null;ov.classList.remove('left');const _oh=ov.classList.contains('show')&&ov.querySelector('.panel h2'),_ht=_oh&&_oh.textContent,_pp=ov.querySelector('.panel'),_ps=_pp?_pp.scrollTop:0,_os=ov.scrollTop;ov.innerHTML=html;ov.classList.add('show');{const h=ov.querySelector('.panel h2');if(_ht&&h&&h.textContent===_ht){const p=ov.querySelector('.panel');if(p)p.scrollTop=_ps;ov.scrollTop=_os}}return ov}
 let ON_CLOSE=null;
 function closeOverlay(){ov.classList.remove('show');ov.innerHTML='';if(ON_CLOSE){const f=ON_CLOSE;ON_CLOSE=null;f()}}
 function realCards(cards,w=44,step=.42,tilt=0){const n=cards.length;if(!n)return'';const W=w*(1+step*(n-1))+6,H=w*1.5+6;

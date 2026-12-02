@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Doppelkopf">
 <meta name="theme-color" content="#3aa6d8">
 <title>Doppelkopf am Strand</title>
-<meta name="version" content="1.8.0">
+<meta name="version" content="1.8.1">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -435,8 +435,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.8.0';
+const DOKO_VERSION='1.8.1';
 const DOKO_CHANGES=[
+ ['1.8.1','2026-12-01','📜 Einstellungen springen beim Antippen nicht mehr nach oben, du bleibst an der Stelle und siehst, was ausgewählt ist'],
  ['1.8.0','2026-12-01','💬 Sprechblasen abschaltbar (Menü → Ton), die Figuren reden dann nur noch. Ansagen wie Re/Kontra bleiben sichtbar. Menü aufgeräumt: großer „Weiterspielen“-Knopf unten'],
  ['1.7.3','2026-12-01','👨👩 Stimme passt zum Namen: umbenannte Figuren sprechen mit Männer- oder Frauenstimme passend zum Vornamen'],
  ['1.7.2','2026-12-01','🗣️ „Alle normal“ im Stimmtyp-Fenster setzt auch Tonhöhe und Tempo zurück'],
@@ -1719,7 +1720,7 @@ function renderAnnBtn(){const b=$('#annBtn');if(!b)return;const l=(S.phase==='pl
 let ANN_ARM=null,LAST_CARD_TAP=0;document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('.card'))LAST_CARD_TAP=Date.now()},{capture:true,passive:true});
 const ov=$('#overlay');
 function dismissable(onClose){ov.onclick=e=>{if(e.target===ov){ov.onclick=null;if(onClose)onClose();else closeOverlay()}}}
-function openOverlay(html){{const mx=document.getElementById('mixer');if(mx)mx.remove()}ov.onclick=null;ov.innerHTML=html;ov.classList.add('show');return ov}
+function openOverlay(html){{const mx=document.getElementById('mixer');if(mx)mx.remove()}ov.onclick=null;const _oh=ov.classList.contains('show')&&ov.querySelector('.panel h2'),_ht=_oh&&_oh.textContent,_pp=ov.querySelector('.panel'),_ps=_pp?_pp.scrollTop:0,_os=ov.scrollTop;ov.innerHTML=html;ov.classList.add('show');{const h=ov.querySelector('.panel h2');if(_ht&&h&&h.textContent===_ht){const p=ov.querySelector('.panel');if(p)p.scrollTop=_ps;ov.scrollTop=_os}}return ov}
 let ON_CLOSE=null;function closeOverlay(){ov.classList.remove('show');ov.innerHTML='';if(ON_CLOSE){const f=ON_CLOSE;ON_CLOSE=null;f()}}
 function realCards(cards,w=40,step=.42){const n=cards.length;if(!n)return'';const W=w*(1+step*(n-1))+6,H=w*1.5+6;
  return `<span class="rcs" style="font-size:${w}px;width:${W}px;height:${H}px">${cards.map((c,i)=>`<div class="card" style="color:${suitColor(c.s)};transform:translate(${(i*step).toFixed(2)}em,0);transition:none;pointer-events:none;z-index:${i}">${cardSvg(c)}</div>`).join('')}</span>`}

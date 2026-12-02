@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.51.19 (2026-12-01): settings keep scroll position
+
+- When openOverlay re-renders a panel with the same title (for example a chip toggled in the menu), it restores the scroll position of both the panel and the overlay.
+
 ## 2.51.18 (2026-12-01): speech bubbles toggle, tidier menu
 
 - New "💬 Sprechblasen" chip under Ton.
