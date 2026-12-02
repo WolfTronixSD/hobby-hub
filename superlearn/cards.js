@@ -51,16 +51,16 @@ function pickDeckSheet(cb) {
 /* ---------- CARDS: deck library + loaders ---------- */
 Views.cards = (el) => {
   el.innerHTML = `
-  <div class="row sp"><h1>🃏 ${T("Your decks", "Deine Decks")}</h1><button class="btn pri" id="cLoad">🌐 ${T("Get more decks", "Mehr Decks")}</button></div>
+  <div class="row sp"><h1>🃏 ${T("Your decks", "Deine Decks")}</h1><div class="row"><button class="btn pri" id="cLib">📚 ${T("Card library", "Kartenbibliothek")}</button><button class="btn" id="cLoad">🌐 ${T("Online", "Online")}</button></div></div>
   <p class="mut">${T("Wrong answers come back a few cards later until you know them. Right ones wait longer and longer (spaced repetition).", "Falsche Antworten kommen ein paar Karten später wieder, bis du sie kannst. Richtige warten immer länger (Spaced Repetition).")}</p>
   <div class="grid">${allDecks().map((d) => { const m = mastery(d), due = dueCount(d); return `<button class="tile" data-deck="${d.id}"><span class="em">${d.emoji}</span><b>${esc(d.name)}</b><small>${d.cards.length} ${T("cards", "Karten")}${S.swap[d.id] ? " · 🔁" : ""}</small><div class="bar" style="margin-top:auto"><i style="width:${Math.round(m * 100)}%"></i></div>${due ? `<span class="badge pill">${due}</span>` : ""}</button>`; }).join("")}
     <button class="tile" id="cNew"><span class="em">✍️</span><b>${T("Make your own", "Eigenes Deck")}</b><small>${T("Type or paste a list", "Liste tippen oder einfügen")}</small></button></div>`;
   $$("[data-deck]", el).forEach((b) => b.onclick = () => go("deck", b.dataset.deck));
-  $("#cLoad").onclick = openLoader; $("#cNew").onclick = () => editDeck();
+  $("#cLoad").onclick = openLoader; $("#cLib").onclick = () => go("library"); $("#cNew").onclick = () => editDeck();
 };
 
 function addDeck(d) {
-  const id = "u" + Date.now().toString(36); const deck = { id, name: d.name, emoji: d.emoji || "📦", fl: d.fl || "en-US", bl: d.bl || "en-US", src: d.src || "", cards: d.cards };
+  const id = "u" + Date.now().toString(36); const deck = { id, name: d.name, emoji: d.emoji || "📦", fl: d.fl || "en-US", bl: d.bl || "en-US", src: d.src || "", cards: d.cards }; if (d.libId) deck.libId = d.libId;
   S.decks.push(deck); save(); return deck;
 }
 function openLoader() {

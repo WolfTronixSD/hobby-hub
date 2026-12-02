@@ -84,7 +84,7 @@ const Views = {};
 let current = "home", cleanup = null;
 function go(v, arg) {
   if (cleanup) { try { cleanup(); } catch {} cleanup = null; }
-  current = v; $$("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === v || (v === "deck" || v === "study") && b.dataset.v === "cards"));
+  current = v; $$("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.v === v || (v === "deck" || v === "study" || v === "library") && b.dataset.v === "cards"));
   const el = $("#view"); el.innerHTML = ""; el.className = "fadein"; void el.offsetWidth;
   (Views[v] || Views.home)(el, arg); scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
   history.replaceState(null, "", "#" + v);
@@ -202,7 +202,7 @@ function openSettings() {
     <div class="card">
       <h3>💾 ${T("Backup", "Sicherung")}</h3>
       <div class="row"><button class="btn sm" id="stExp">⬇️ ${T("Export", "Exportieren")}</button><label class="btn sm">⬆️ ${T("Import", "Importieren")}<input type="file" id="stImp" accept=".json,application/json" hidden></label><button class="btn sm bad" id="stReset">🗑️ ${T("Reset progress", "Fortschritt löschen")}</button></div>
-      <p class="mut small">${T("Everything is stored on this device only.", "Alles wird nur auf diesem Gerät gespeichert.")} · Superlearning Alpha v1.0.0</p>
+      <p class="mut small">${T("Everything is stored on this device only.", "Alles wird nur auf diesem Gerät gespeichert.")} · Superlearning Alpha v1.1.0</p>
     </div>
     <button class="btn wide pri" id="stDone">✓ ${T("Done", "Fertig")}</button>`, (s) => {
     $$("[data-lang]", s).forEach((b) => b.onclick = () => { S.lang = b.dataset.lang; save(); i18nStatic(); closeSheet(); go(current); updateTop(); });
@@ -268,6 +268,7 @@ Views.home = (el) => {
     <button class="tile" data-go="cards"><span class="em">🃏</span><b>${T("Flashcards", "Lernkarten")}</b><small>${T("Wrong ones come back", "Falsche kommen wieder")}</small></button>
     <button class="tile" data-go="memory"><span class="em">🧩</span><b>Memory</b><small>${T("Find the pairs", "Finde die Paare")}</small></button>
     <button class="tile" id="tMix"><span class="em">🎛️</span><b>${T("Sound carpet", "Klangteppich")}</b><small>${T("Beats, waves, rain, gulls", "Beats, Wellen, Regen, Möwen")}</small></button>
+    <button class="tile" data-go="library"><span class="em">📚</span><b>${T("Card library", "Kartenbibliothek")}</b><small>${T(`${LIB.length + GENERATORS.length} free decks, 12 subjects`, `${LIB.length + GENERATORS.length} Gratis-Decks, 12 Themen`)}</small></button>
     <button class="tile" id="tBadges"><span class="em">🏆</span><b>${T("Badges", "Abzeichen")}</b><small>${S.badges.length}/${Object.keys(BADGES).length}</small></button>
   </div>`;
   $("#mascot").onclick = () => { Snd.unlock(); Snd.sfx("boing"); buzz(); const q = quip("tap"); $("#bub").textContent = q; Voice.say(q, T("en-US", "de-DE"), { force: true, fun: Math.random() < 0.5 ? "chipmunk" : S.fun }); };
@@ -526,6 +527,6 @@ function boot() {
   const first = () => { Snd.unlock(); try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch {} document.removeEventListener("pointerdown", first); }; document.addEventListener("pointerdown", first);
   updateTop();
   const h = (location.hash || "").slice(1);
-  go(["relax", "listen", "cards", "memory"].includes(h) ? h : "home");
+  go(["relax", "listen", "cards", "memory", "library"].includes(h) ? h : "home");
 }
 document.addEventListener("DOMContentLoaded", () => setTimeout(boot, 0));

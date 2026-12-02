@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.51.19";
+const APP_VERSION = "2.52.0";
 const CHANGELOG = [
+  {
+    version: "2.52.0",
+    date: "2026-12-01",
+    at: "2026-12-02T03:30:00Z",
+    title: "Superlearning: card library",
+    changes: [
+      "📚 Superlearning Alpha v1.1.0: new card library with 46 free decks (908 cards) in 12 subjects: languages, science, math, geography, history, coding, electronics, radio & flying, music & art, body & health and fun",
+      "🎲 12 endless practice decks with a fresh set every time: times tables, mental math, percent, Roman numerals, binary, hex, unit conversions, time math and Ohm's law",
+      "🌐 More free online sources: The Trivia API (10 topics), Wikidata (elements, currencies, languages, books, films, paintings, cities) and 24 Open Trivia DB topics, plus search, subject filters, preview and a daily Brain buffet"
+    ]
+  },
   {
     version: "2.51.19",
     date: "2026-12-01",

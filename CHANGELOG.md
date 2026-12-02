@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.52.0 (2026-12-01): Superlearning card library
+
+- superlearn v1.1.0: new `library.js` (46 built-in decks in 12 subjects, 12 random generators, The Trivia API and Wikidata SPARQL loaders) and `library-ui.js` (library screen with search, subject chips, preview sheet, Brain buffet); Open Trivia DB categories expanded to 24; library button on the decks screen and home; superlearn sw cache 1.1.0.
+
 ## 2.51.19 (2026-12-01): settings keep scroll position
 
 - When openOverlay re-renders a panel with the same title (for example a chip toggled in the menu), it restores the scroll position of both the panel and the overlay.
