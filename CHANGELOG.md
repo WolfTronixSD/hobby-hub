@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.52.10 (2026-12-02): naughty mode round 3
+
+- About 40 new lines per German dialect (10 more tease pairs, more trick, win, loss, Kontra and Re lines); English unchanged. German naughty packs now hold 926 clips per voice. Voice URLs bumped to ?r=6.
+
 ## 2.52.9 (2026-12-02): Skat multiplayer Bock/Ramsch sync, rematch length
 
 - Host toasts that mention Bock, Ramsch, Schieben, Jungfrau, Durchmarsch, Grand Hand, Kontra or Spitze are forwarded to guests.
