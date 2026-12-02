@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.52.7 (2026-12-02): printing inside the Claude app
+
+- When not on github.io (inside the Claude artifact), PDFs load from files published next to the page and are handed over with the artifact downloads capability. On iOS that opens the native share sheet. The hub build keeps using fetch plus Web Share, a download, or the print.html viewer.
+
 ## 2.52.6 (2026-12-02): print buttons, A4/Letter, Doppelkopf sheets
 
 - New doko/Doko-Liste-{Klassisch,Strand,Turnier}.pdf (+ -A4).

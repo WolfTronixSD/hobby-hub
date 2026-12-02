@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Doppelkopf">
 <meta name="theme-color" content="#3aa6d8">
 <title>Doppelkopf am Strand</title>
-<meta name="version" content="1.10.0">
+<meta name="version" content="1.10.1">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -435,8 +435,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.10.0';
+const DOKO_VERSION='1.10.1';
 const DOKO_CHANGES=[
+ ['1.10.1','2026-12-02','🖨️ Drucken/PDF funktioniert jetzt auch in der Claude-App: die Datei kommt ins Teilen-Menü (Drucken, In Dateien sichern)'],
  ['1.10.0','2026-12-02','🖨️ Spielliste zum Ausdrucken (Menü): drei Designs – Klassisch, Strand und Turnier – mit Punkte-Regeln oben. Drucken- und PDF-Knöpfe auch beim Spickzettel. Papierformat automatisch: US Letter in Amerika, sonst A4'],
  ['1.9.2','2026-12-02','📄 Spickzettel zeigt wieder Inhalt statt „undefined“'],
  ['1.9.1','2026-12-02','✉️ Feedback jetzt auch per E-Mail an Wolfgang'],
@@ -1466,15 +1467,21 @@ function paperAuto(){let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().ti
   if(/^(Pacific\/Honolulu|Asia\/Manila|Pacific\/Guam|Pacific\/Saipan|America\/Puerto_Rico)$/.test(tz))return'letter';return'a4'}
  const r=(navigator.language||'').split('-')[1]||'';return/^(US|CA|MX|PH|CL|CO|VE|CR|GT|PA|DO|SV|HN|NI|PR)$/i.test(r)?'letter':'a4'}
 function paperSize(){return P.cfg.paper==='a4'||P.cfg.paper==='letter'?P.cfg.paper:paperAuto()}
-function pdfUrl(u){return paperSize()==='a4'?u.replace(/\.pdf$/,'-A4.pdf'):u}
-function pdfViewer(u,print){return HUB_URL+'skat/print.html?f='+encodeURIComponent(u)+(print?'&p=1':'')}
+const ON_HUB=/github\.io$/.test(location.hostname);
+/* Im Claude-Artefakt liegen die PDFs als eigene Dateien neben der Seite – dort relativ laden */
+function pdfLocal(u){return ON_HUB?u:u.split('/').pop()}
+function pdfUrl(u){return pdfLocal(paperSize()==='a4'?u.replace(/\.pdf$/,'-A4.pdf'):u)}
+function pdfViewer(u,print){if(!/^https?:/.test(u))u=HUB_URL+(typeof DOKO_VERSION!=='undefined'?'doko/':'skat/')+u;return HUB_URL+'skat/print.html?f='+encodeURIComponent(u)+(print?'&p=1':'')}
 async function pdfAction(url,mode){const L=EN;const name=url.split('/').pop();let file=null;
  try{toast(L?'Loading PDF …':'Lade PDF …',900);const r=await fetch(url,{cache:'no-cache'});if(!r.ok)throw 0;const b=await r.blob();file=new File([b],name,{type:'application/pdf'})}catch(e){}
+ /* Im Claude-Artefakt: Datei über die App speichern bzw. teilen (iPhone: Teilen-Menü mit Drucken) */
+ if(file&&!ON_HUB&&window.claude&&typeof claude.use==='function'){let dl=null;try{dl=await claude.use('downloads')}catch(e){}
+  if(dl){try{await dl.save({filename:name,data:file});return}catch(e){if(e&&e.code==='declined')return;if(e&&e.code==='host_unavailable'){toast(L?'Saving files does not work in this app – open the game in the browser':'Speichern geht in dieser App nicht – Spiel im Browser öffnen',2600);return}}}}
  if(file&&mode==='print'&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==='AbortError')return}}
  if(file&&mode==='save'){try{const ou=URL.createObjectURL(file);const a=document.createElement('a');a.href=ou;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(ou),20000);toast(L?'PDF saved ✓ (Downloads)':'PDF gespeichert ✓ (Downloads)',1800);return}catch(e){}
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==='AbortError')return}}}
  const w=window.open(pdfViewer(url,mode==='print'),'_blank','noopener');if(!w)location.href=pdfViewer(url,mode==='print')}
-function openPrintSheets(back){const L=EN;const D=typeof DOKO_VERSION!=='undefined';const base=HUB_URL+(D?'doko/':'skat/'),pre=D?'Doko-Liste':'Skatliste';const ps=paperSize();
+function openPrintSheets(back){const L=EN;const D=typeof DOKO_VERSION!=='undefined';const base=ON_HUB?HUB_URL+(D?'doko/':'skat/'):'',pre=D?'Doko-Liste':'Skatliste';const ps=paperSize();
  const DS=[['Klassisch',L?'Classic':'Klassisch',L?'Clean, rules on top':'Schlicht, Regeln oben'],['Strand',L?'Beach':'Strand',L?'Colourful, one colour per player':'Bunt, jeder Spieler eine Farbe'],['Turnier',L?'Tournament (landscape)':'Turnier (quer)',D?(L?'Fox, Karlchen, Doko & Bock columns':'Spalten für Fuchs, Karlchen, Doko & Bock'):(L?'Seeger-Fabian, ✓/✗ columns':'Seeger-Fabian, ✓/✗-Spalten')]];
  openOverlay(`<div class="panel"><h2>🖨️ ${L?'Score sheet to print':'Spielliste zum Ausdrucken'}</h2><p style="text-align:center;font-size:14px;opacity:.85" data-notr>${D?(L?'For your Doppelkopf nights with 4 players':'Für eure Doppelkopf-Abende zu viert'):(L?'For your Skat nights with up to 4 players':'Für eure Skatabende mit bis zu 4 Spielern')} · 2 ${L?'pages':'Seiten'}</p>
   <div class="row"><span style="align-self:center;font-size:14px" data-notr>${L?'Paper':'Papier'}:</span><button class="chip${ps==='letter'?' sel':''}" data-pp="letter" data-notr>🇺🇸 US Letter</button><button class="chip${ps==='a4'?' sel':''}" data-pp="a4" data-notr>🇪🇺 A4</button>${P.cfg.paper?'':`<span style="align-self:center;font-size:11px;opacity:.6" data-notr>(${L?'auto':'automatisch'})</span>`}</div>
@@ -1483,7 +1490,7 @@ function openPrintSheets(back){const L=EN;const D=typeof DOKO_VERSION!=='undefin
   <div class="row"><button class="pill sm tan" id="slBack" data-notr>${L?'Back':'Zurück'}</button></div></div>`);
  ov.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{P.cfg.paper=b.dataset.pp;save();openPrintSheets(back)});
  ov.querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>pdfAction(b.dataset.u,b.dataset.pa));
- ov.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{const w=window.open(pdfViewer(b.dataset.pv,false),'_blank','noopener');if(!w)location.href=pdfViewer(b.dataset.pv,false)});
+ ov.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{if(!ON_HUB){pdfAction(b.dataset.pv,'print');return}const w=window.open(pdfViewer(b.dataset.pv,false),'_blank','noopener');if(!w)location.href=pdfViewer(b.dataset.pv,false)});
  $('#slBack').onclick=()=>back?back():closeOverlay();dismissable()}
 /* ==========================================================================
    Mehrspieler (Gastgeber rechnet alles, Gäste zeigen nur an) – MQTT wie bei Skat

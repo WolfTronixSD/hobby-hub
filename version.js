@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.52.6";
+const APP_VERSION = "2.52.7";
 const CHANGELOG = [
+  {
+    version: "2.52.7",
+    date: "2026-12-02",
+    at: "2026-12-02T17:55:00Z",
+    title: "Skat & Doppelkopf: printing inside the Claude app",
+    changes: [
+      "🖨️ Skat v1.30.2 and Doppelkopf v1.10.1: Print/PDF also works when the game runs inside the Claude app (share menu with Print / Save to Files)"
+    ]
+  },
   {
     version: "2.52.6",
     date: "2026-12-02",
