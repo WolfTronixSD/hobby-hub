@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.52.3";
+const APP_VERSION = "2.52.4";
 const CHANGELOG = [
+  {
+    version: "2.52.4",
+    date: "2026-12-02",
+    at: "2026-12-02T17:00:00Z",
+    title: "Fix: cheat sheet showed 'undefined'",
+    changes: [
+      "📄 Skat v1.29.2 and Doppelkopf v1.9.2: the in-game cheat sheet shows its content again"
+    ]
+  },
   {
     version: "2.52.3",
     date: "2026-12-02",
