@@ -2,6 +2,11 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.52.1 (2026-12-02): Spitze in the cheat sheet
+
+- Skat cheat sheet: house-rule sections for Spitze (lowest trump wins the last trick: +1 level, announced +2, losing it loses the game) and Sächsische Spitze (reversed Grand, ♦J high, 7 high in the suits, base value 20, ♣J is the Spitze).
+- The PDF stays at 3 US Letter pages. The in-game panel was regenerated (Skat v1.28.2, Doppelkopf v1.8.2).
+
 ## 2.52.0 (2026-12-01): Superlearning card library
 
 - superlearn v1.1.0: new `library.js` (46 built-in decks in 12 subjects, 12 random generators, The Trivia API and Wikidata SPARQL loaders) and `library-ui.js` (library screen with search, subject chips, preview sheet, Brain buffet); Open Trivia DB categories expanded to 24; library button on the decks screen and home; superlearn sw cache 1.1.0.
