@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.52.3 (2026-12-02): feedback by email
+
+- FB_MAIL is set, so the feedback panel now shows a "✉️ Per E-Mail" button. It opens a prefilled mailto: with subject and body. The address is assembled at runtime so it is not a plain string in the source.
+
 ## 2.52.2 (2026-12-02): feedback panel
 
 - New feedback panel: Skat menu → Extras, Doppelkopf menu top row.

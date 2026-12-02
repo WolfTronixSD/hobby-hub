@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Doppelkopf">
 <meta name="theme-color" content="#3aa6d8">
 <title>Doppelkopf am Strand</title>
-<meta name="version" content="1.9.0">
+<meta name="version" content="1.9.1">
 <style>
 :root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -435,8 +435,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.9.0';
+const DOKO_VERSION='1.9.1';
 const DOKO_CHANGES=[
+ ['1.9.1','2026-12-02','✉️ Feedback jetzt auch per E-Mail an Wolfgang'],
  ['1.9.0','2026-12-02','💬 Feedback (Menü): Fehler, Wünsche oder Lob direkt per Nachricht an Wolfgang schicken – Spiel, Version und Gerät werden automatisch angehängt'],
  ['1.8.2','2026-12-02','📄 Skat-Spickzettel: Spitze und Sächsische Spitze ergänzt'],
  ['1.8.1','2026-12-01','📜 Einstellungen springen beim Antippen nicht mehr nach oben, du bleibst an der Stelle und siehst, was ausgewählt ist'],
@@ -1430,7 +1431,7 @@ function openVT(back){const c=P.cfg;c.look=c.look||{};const L=EN?'en':'de';
  ov.querySelectorAll('[data-vtp]').forEach(b=>b.onclick=()=>{ac();vtSample(+b.dataset.vtp)});
  $('#vtAll').onclick=()=>{seats.forEach(s=>{if(c.look[s]){c.look[s]=Object.assign({},c.look[s],{vt:'normal',pitchF:1,rateF:1});delete c.look[s].vfx}});save();openVT(back)};$('#vtBack').onclick=()=>back?back():closeOverlay();$('#vtOk').onclick=closeOverlay;dismissable()}
 /* ---------- Feedback von Freunden: per E-Mail oder per Nachricht teilen ---------- */
-const FB_MAIL='';
+const FB_MAIL=['wolfgangf543210','gmail.com'].join('@');
 function fbInfo(){const game=typeof DOKO_VERSION!=='undefined'?'Doppelkopf v'+DOKO_VERSION:'Skat v'+SKAT_VERSION;const ua=navigator.userAgent;
  const dev=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'anderes Gerät';
  const br=/CriOS|Chrome/.test(ua)?'Chrome':/FxiOS|Firefox/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':'Browser';

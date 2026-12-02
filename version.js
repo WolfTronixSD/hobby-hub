@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.52.2";
+const APP_VERSION = "2.52.3";
 const CHANGELOG = [
+  {
+    version: "2.52.3",
+    date: "2026-12-02",
+    at: "2026-12-02T16:55:00Z",
+    title: "Skat & Doppelkopf: feedback by email",
+    changes: [
+      "✉️ Skat v1.29.1 and Doppelkopf v1.9.1: the feedback panel can now also send an email to Wolfgang"
+    ]
+  },
   {
     version: "2.52.2",
     date: "2026-12-02",

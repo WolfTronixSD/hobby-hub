@@ -360,8 +360,9 @@ const CANDS0=[{type:'suit',trump:3},{type:'suit',trump:2},{type:'suit',trump:1},
 const cands=()=>P.cfg.saxon?CANDS0.concat([{type:'saxon'}]):CANDS0;
 
 /* ---------- version ---------- */
-const SKAT_VERSION='1.29.0';
+const SKAT_VERSION='1.29.1';
 const SKAT_CHANGES=[
+ ['1.29.1','2026-12-02','✉️ Feedback jetzt auch per E-Mail an Wolfgang'],
  ['1.29.0','2026-12-02','💬 Feedback senden (Menü → Extras): Fehler, Wünsche oder Lob direkt per Nachricht an Wolfgang schicken – Spiel, Version und Gerät werden automatisch angehängt'],
  ['1.28.2','2026-12-02','📄 Spickzettel: Spitze und Sächsische Spitze erklärt'],
  ['1.28.1','2026-12-01','📜 Einstellungen springen beim Antippen nicht mehr nach oben, du bleibst an der Stelle und siehst, was ausgewählt ist'],
@@ -1714,7 +1715,7 @@ function naughtyToggled(c){if(c.naughty&&!P.cfg.naughtyOk){const E=typeof EN!=='
 let BUB_CHAT=false;function chatBubble(seat,t,ms){if(P.cfg.bubbles!==false)bubble(seat,t,ms)}
 {const wb=()=>{const _b=bubble;bubble=function(){if(BUB_CHAT&&P.cfg.bubbles===false)return;return _b.apply(this,arguments)}};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wb);else wb();const _q=quip;quip=function(){BUB_CHAT=true;try{return _q.apply(this,arguments)}finally{BUB_CHAT=false}}}
 /* ---------- Feedback von Freunden: per E-Mail oder per Nachricht teilen ---------- */
-const FB_MAIL='';
+const FB_MAIL=['wolfgangf543210','gmail.com'].join('@');
 function fbInfo(){const game=typeof DOKO_VERSION!=='undefined'?'Doppelkopf v'+DOKO_VERSION:'Skat v'+SKAT_VERSION;const ua=navigator.userAgent;
  const dev=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'anderes Gerät';
  const br=/CriOS|Chrome/.test(ua)?'Chrome':/FxiOS|Firefox/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':'Browser';
