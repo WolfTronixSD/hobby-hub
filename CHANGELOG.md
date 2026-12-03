@@ -2,6 +2,11 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.52.11 (2026-12-03): readable cards, game badge
+
+- Card indices are now 24-unit Arial Black (was 16-unit Georgia) with a larger suit pip, moved slightly inward.
+- Skat: the declarer's name plate gets a badge with game symbol, bid value and H/O for hand or ouvert. It sits left of the plate in landscape and below it in portrait.
+
 ## 2.52.10 (2026-12-02): naughty mode round 3
 
 - About 40 new lines per German dialect (10 more tease pairs, more trick, win, loss, Kontra and Re lines); English unchanged. German naughty packs now hold 926 clips per voice. Voice URLs bumped to ?r=6.
