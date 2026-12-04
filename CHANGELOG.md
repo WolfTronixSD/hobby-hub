@@ -2,6 +2,12 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.52.12 (2026-12-04): guest Schieberamsch, more naughty lines
+
+- Skat multiplayer: a guest who takes the Skat in Schieberamsch is asked with a new 'push' request and chooses 2 non-jack cards in the normal discard bar. If they time out or drop, the AI picks the cards instead.
+- The discard bar now says "schieben" instead of "drücken" while passing cards on.
+- 29 new German naughty lines with voices (naughty-de packs now 953 clips). Voice URLs bumped to ?r=7.
+
 ## 2.52.11 (2026-12-03): readable cards, game badge
 
 - Card indices are now 24-unit Arial Black (was 16-unit Georgia) with a larger suit pip, moved slightly inward.

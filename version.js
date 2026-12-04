@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.52.11";
+const APP_VERSION = "2.52.12";
 const CHANGELOG = [
+  {
+    version: "2.52.12",
+    date: "2026-12-04",
+    at: "2026-12-04T22:20:00Z",
+    title: "Skat: guests choose their own Schieberamsch cards; 29 more naughty lines",
+    changes: [
+      "🔀 Skat v1.31.2: in multiplayer Schieberamsch, guests now pick the 2 cards they pass on themselves (the AI used to do it for them)",
+      "😈 Skat v1.31.2 and Doppelkopf v1.11.2: 29 new crude naughty lines in German and the dialects"
+    ]
+  },
   {
     version: "2.52.11",
     date: "2026-12-03",
