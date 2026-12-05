@@ -1,13 +1,15 @@
-// Superlearning Alpha v1.6.1: car voice routing for CarPlay and Bluetooth.
+// Superlearning Alpha v1.6.1 (hotfix v1.6.2): car voice routing for CarPlay and Bluetooth.
 // On iPhone the built-in speech voice (speechSynthesis) plays on its own audio route, which often stays on the phone
 // speaker in CarPlay, while normal media audio goes to the car. So in the car we offer three outputs:
 //  online  – the text is turned into an MP3 by an online voice and played through the media player (goes to CarPlay)
 //  carplay – the device voice, but all other web audio is paused while it speaks so iOS can hand it the car route
 //  device  – the device voice as before
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-S.car.out = S.car.out || (IS_IOS ? "online" : "device");
+// v1.6.2: the online voice was silent for some iPhones, so the device voice is the default again; online and CarPlay fix are opt-in
+if (!S.car.outV2) { S.car.outV2 = 1; S.car.out = "device"; try { save(); } catch {} }
+S.car.out = S.car.out || "device";
 const CAR_OUT = {
-  online: { emoji: "☁️", en: "Online voice (best for CarPlay)", de: "Online-Stimme (am besten für CarPlay)" },
+  online: { emoji: "☁️", en: "Online voice (try for CarPlay)", de: "Online-Stimme (für CarPlay testen)" },
   carplay: { emoji: "🚘", en: "Device voice, CarPlay fix", de: "Gerätestimme, CarPlay-Trick" },
   device: { emoji: "📱", en: "Device voice", de: "Gerätestimme" }
 };
@@ -21,12 +23,12 @@ const CarVoice = {
     if (rest) out.push(rest); return out;
   },
   url(text, lang) { return `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${encodeURIComponent(Voice.base(lang))}&q=${encodeURIComponent(text)}`; },
-  playUrl(url, rate) {
+  playUrl(url, rate, maxMs = 20000) {
     return new Promise((ok, no) => {
       const a = this.player(); let done = false, started = false;
-      const fin = (err) => { if (done) return; done = true; clearTimeout(t0); a.onended = a.onerror = a.onplaying = null; err ? no(err) : ok(); };
-      const t0 = setTimeout(() => { if (!started) fin(new Error("timeout")); }, 6000);
-      a.onplaying = () => { started = true; };
+      const fin = (err) => { if (done) return; done = true; clearTimeout(t0); clearTimeout(t1); a.onended = a.onerror = a.onplaying = null; err ? no(err) : ok(); };
+      const t0 = setTimeout(() => { if (!started) fin(new Error("timeout")); }, 4000);
+      let t1 = null; a.onplaying = () => { if (started) return; started = true; t1 = setTimeout(() => fin(new Error("stuck")), 4000 + maxMs); };
       a.onended = () => fin(); a.onerror = () => fin(new Error("load"));
       a.loop = false; a.src = url; a.volume = 1; a.playbackRate = rate; try { a.preservesPitch = true; a.webkitPreservesPitch = true; } catch {}
       this.cur = fin; a.play().catch((e) => fin(e));
@@ -37,20 +39,21 @@ const CarVoice = {
     const rate = Math.max(0.6, Math.min(1.6, (opts.rate || Voice.rate || 1) / 0.95)), gen = Car.gen;
     if (Car.silent) Car.silent.pause(); // iOS plays one media element at a time
     Snd.duck(true);
-    try { for (const part of this.chunks(text)) { if (gen !== Car.gen || !Car.on) break; await this.playUrl(this.url(part, lang), rate); } this.fails = 0; }
+    try { for (const part of this.chunks(text)) { if (gen !== Car.gen || !Car.on) break; await this.playUrl(this.url(part, lang), rate, part.length * 110 / rate); } this.fails = 0; }
     catch (e) {
-      this.fails++; if (this.fails >= 2 && S.car.out === "online") { S.car.out = "carplay"; save(); toast(T("☁️ Online voice not reachable, using the device voice", "☁️ Online-Stimme nicht erreichbar, nutze die Gerätestimme"), 3500); }
+      this.fails++; if (this.fails >= 2 && S.car.out === "online") { S.car.out = "device"; save(); toast(T("☁️ Online voice not reachable, using the device voice", "☁️ Online-Stimme nicht erreichbar, nutze die Gerätestimme"), 3500); }
+      try { this.el && this.el.pause(); } catch {}
       Snd.duck(false); if (Car.silent && Car.on) Car.silent.play().catch(() => {});
-      return this.carplay(text, lang, opts);
+      return Voice.say(text, lang, Object.assign({ force: true, fun: "normal" }, opts));
     }
     Snd.duck(false);
     if (Car.silent && Car.on) Car.silent.play().catch(() => {}); // keep the steering wheel buttons connected
   },
   async carplay(text, lang, opts) {
-    const ctx = Snd.ctx, had = ctx && ctx.state === "running", sess = navigator.audioSession, oldType = sess && sess.type;
-    try { if (Car.silent) Car.silent.pause(); if (had) await ctx.suspend(); if (sess) sess.type = "auto"; } catch {}
+    const ctx = Snd.ctx, had = ctx && ctx.state === "running", quick = (pr) => Promise.race([pr, new Promise((r) => setTimeout(r, 400))]).catch(() => {});
+    try { if (Car.silent) Car.silent.pause(); if (had) await quick(ctx.suspend()); } catch {}
     try { await Voice.say(text, lang, Object.assign({ force: true, fun: "normal" }, opts)); }
-    finally { try { if (sess && oldType) sess.type = oldType; if (had) await ctx.resume(); if (Car.silent && Car.on) Car.silent.play().catch(() => {}); } catch {} }
+    finally { try { if (had) await quick(ctx.resume()); if (Car.silent && Car.on) Car.silent.play().catch(() => {}); } catch {} }
   },
   say(text, lang, opts = {}) {
     if (!text) return Promise.resolve();
@@ -66,7 +69,7 @@ Car.say = function (text, lang, opts = {}) { if (!this.on) return Promise.resolv
 const _voiceStop = Voice.stop.bind(Voice);
 Voice.stop = function () { _voiceStop(); CarVoice.stop(); };
 // iOS only lets a media element play by itself after it was started once by a tap: unlock it on the start tap
-CarVoice.unlock = function () { const a = this.player(); if (a.dataset.ok) return; a.dataset.ok = 1; a.src = silentWavUrl(); a.play().then(() => a.pause()).catch(() => { delete a.dataset.ok; }); };
+CarVoice.unlock = function () { try { if (window.speechSynthesis && !this.ttsOk) { this.ttsOk = 1; const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } } catch {} if (S.car.out !== "online") return; const a = this.player(); if (a.dataset.ok) return; a.dataset.ok = 1; a.src = silentWavUrl(); a.play().then(() => a.pause()).catch(() => { delete a.dataset.ok; }); };
 const _carStartCV = Car.start;
 Car.start = function () { CarVoice.unlock(); return _carStartCV.call(this); };
 // leaving car mode releases the player

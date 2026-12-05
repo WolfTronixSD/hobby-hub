@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.57.1";
+const APP_VERSION = "2.57.2";
 const CHANGELOG = [
+  {
+    version: "2.57.2",
+    date: "2026-12-05",
+    at: "2026-12-05T23:20:00Z",
+    title: "Superlearning: car mode voice fix",
+    changes: [
+      "🔊 Superlearning Alpha v1.6.2: car mode speaks with the device voice again by default (the online voice stayed silent on some iPhones). Online voice and CarPlay fix stay as options to try, and both now switch to the device voice right away if they fail"
+    ]
+  },
   {
     version: "2.57.1",
     date: "2026-12-05",

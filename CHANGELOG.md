@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.57.2 (2026-12-05): Superlearning car voice hotfix
+
+- superlearn v1.6.2: `S.car.out` defaults to `device` again (one-time migration `S.car.outV2`); online voice gets a 4 s start timeout plus a length-based end watchdog and falls back to plain `Voice.say` at once; the CarPlay trick no longer waits forever on `AudioContext.suspend/resume` and leaves `navigator.audioSession` alone; the start tap primes `speechSynthesis`, and the media player is only unlocked in online mode.
+
 ## 2.57.1 (2026-12-05): Superlearning car voice via CarPlay
 
 - superlearn v1.6.1: `carvoice.js`. iOS plays `speechSynthesis` on its own route (often the phone speaker under CarPlay). Car mode now speaks through a media element with an online MP3 voice (chunks of ≤180 chars, playbackRate for speed, unlocked on the start tap, falls back to the device voice and after two failures switches to the CarPlay trick), or the device voice while the AudioContext is suspended, the silent Now Playing loop paused and `navigator.audioSession.type` set to auto.
