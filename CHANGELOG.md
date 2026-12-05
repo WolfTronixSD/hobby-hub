@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.57.0 (2026-12-05): Superlearning Ham Radio Academy
+
+- superlearn v1.6.0: `ham.js` plus `ham/{tech,general,extra}.json` and the pool figures (NCVEC pools, public domain, via russolsen/ham_radio_question_pool; answer keys cross-checked against the official PDFs incl. Feb 2026 errata). Pools load on demand and register as built-in decks `ham-tech`, `ham-general`, `ham-extra`; new views `ham` and `hamq` (practice and exam); quiz and car mode keep the official A–D order (`card.ord`); learn/type on ham decks open the multiple-choice screen; car mode skips internet top-ups for ham decks.
+
 ## 2.56.1 (2026-12-05): scorekeeper, Doppelkopf house rules, learning mode
 
 - New skat/schreiber.html, linked from both game menus.

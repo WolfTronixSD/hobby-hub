@@ -174,7 +174,7 @@ const Car = {
       await this.nap(350); if (!ok()) continue;
       await this.say(c.f, d.fl); if (!ok()) continue;
       if (S.car.choices && c.c && c.c.length) {
-        this.opts = Loaders.shuffle([c.b, ...c.c]); this.optsFor = c.f; this.render(c, false);
+        this.opts = c.ord ? c.ord.slice() : Loaders.shuffle([c.b, ...c.c]); this.optsFor = c.f; this.render(c, false);
         for (let k = 0; k < this.opts.length && ok(); k++) await this.say(`${"ABCD"[k]}: ${this.opts[k]}`, d.bl, { rate: S.rate * 1.05 });
         if (!ok()) continue;
       }

@@ -287,3 +287,55 @@ h3.sec { margin: 6px 4px 10px; }
 .hm i.now { outline: 2px solid var(--sun); }
 kbd { font: 600 13px/1 ui-monospace, Menlo, monospace; padding: 4px 7px; border-radius: 7px; background: var(--card2); border: 1px solid var(--line); border-bottom-width: 2px; }
 @media (hover: none) { .deskonly { display: none; } }
+/* v1.6 Ham Radio Academy */
+.hamhero { display: flex; gap: 14px; align-items: center; background: linear-gradient(135deg, color-mix(in srgb, #46e0c8 16%, transparent), color-mix(in srgb, #8b7bff 14%, transparent)); }
+.hamhero h1 { margin: 0 0 4px; }
+.hamwave { width: 88px; flex: none; color: var(--acc); overflow: visible; }
+.hamwave path[class] { stroke: var(--acc); stroke-width: 2.5; fill: none; stroke-linecap: round; opacity: 0; animation: hamw 2.4s ease-out infinite; }
+.hamwave .w2 { animation-delay: .4s; } .hamwave .w3 { animation-delay: .8s; }
+@keyframes hamw { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+.callsign { display: inline-flex; flex-direction: column; align-items: flex-start; margin: 8px 6px 0 0; padding: 6px 12px; border-radius: 12px; background: #000a; border: 1px solid var(--line); font-family: ui-monospace, Menlo, monospace; vertical-align: middle; }
+.callsign small { font-size: 10px; color: var(--mut); letter-spacing: 1px; text-transform: uppercase; } .callsign b { font-size: 22px; letter-spacing: 3px; color: #ffb15c; text-shadow: 0 0 10px #ff8a0088; }
+.hamtabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.hamtab { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); }
+.hamtab span { font-size: 26px; } .hamtab b { font-size: 14px; } .hamtab small { color: var(--mut); font-variant-numeric: tabular-nums; }
+.hamtab.on { border-color: var(--hc); background: color-mix(in srgb, var(--hc) 18%, var(--card)); box-shadow: 0 0 18px color-mix(in srgb, var(--hc) 30%, transparent); }
+.hamclass { border-color: color-mix(in srgb, var(--hc) 40%, var(--line)); }
+.hamtop { display: flex; gap: 14px; align-items: center; } .hamtop .mut { margin-top: 3px; }
+.hamring { width: 96px; height: 96px; } .hamring b { font-size: 24px; }
+.hamacts { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); margin-top: 14px; }
+.hamacts .tile { min-height: 100px; } .hamacts .hamexam { background: linear-gradient(135deg, color-mix(in srgb, var(--hc) 30%, transparent), var(--card)); border-color: var(--hc); }
+.hamacts .tile.hot { border-color: color-mix(in srgb, var(--hot) 60%, var(--line)); }
+.hamsub, .exsub { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 10px 4px; border-bottom: 1px solid var(--line); }
+.hsid { font: 700 14px ui-monospace, Menlo, monospace; background: var(--card2); border-radius: 8px; padding: 6px 7px; flex: none; }
+.hsn { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; } .hsn small { color: var(--mut); font-size: 12px; }
+.hsn .bar { display: block; height: 6px; margin: 0; } .hspct { font-variant-numeric: tabular-nums; font-weight: 700; width: 44px; text-align: right; }
+.spin { font-size: 44px; animation: wob 1.2s ease-in-out infinite; }
+.hamq { margin-top: 12px; } .hqhead { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; } .hqhead .btn { margin-left: auto; }
+.hqid { font: 700 13px ui-monospace, Menlo, monospace; padding: 4px 8px; border-radius: 8px; background: var(--card2); color: var(--acc); }
+.hqtext { font-family: var(--head); font-size: clamp(18px, 4.6vw, 23px); line-height: 1.35; margin-bottom: 12px; }
+.hamfig { display: block; width: 100%; background: #fff; border-radius: 14px; padding: 8px; margin-bottom: 12px; text-align: center; }
+.hamfig img { max-width: 100%; max-height: 240px; object-fit: contain; } .hamfig small { display: block; color: #445; }
+.hamzoom { width: 100%; background: #fff; border-radius: 14px; margin-bottom: 12px; }
+.hqopts { display: grid; gap: 8px; }
+.hqopt { display: flex; gap: 12px; align-items: flex-start; text-align: left; padding: 12px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); font-size: 16px; line-height: 1.35; transition: transform .1s, background .2s; min-height: 48px; }
+.hqopt:hover:not(:disabled) { background: var(--card2); } .hqopt:active { transform: scale(.98); }
+.hql { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--card2); font-weight: 700; }
+.hqopt.sel { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 16%, var(--card)); } .hqopt.sel .hql { background: var(--acc); color: #051020; }
+.hqopt.right { border-color: var(--good); background: color-mix(in srgb, var(--good) 22%, var(--card)); } .hqopt.right .hql { background: var(--good); color: #051020; }
+.hqopt.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 20%, var(--card)); animation: shake .35s; } .hqopt.wrong .hql { background: var(--bad); }
+.hqopt:disabled { cursor: default; color: inherit; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.hqfoot { margin-top: 10px; } .hqres { font-weight: 700; margin-bottom: 8px; } .hqres.ok { color: var(--good); } .hqres.no { color: var(--bad); }
+.hqnav { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; margin-top: 12px; }
+.hqnav button { height: 38px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); font-size: 13px; font-variant-numeric: tabular-nums; }
+.hqnav .done { background: color-mix(in srgb, var(--acc) 22%, var(--card)); } .hqnav .cur { border: 2px solid var(--acc); }
+.stamp { display: inline-block; font: 800 34px var(--head); letter-spacing: 4px; padding: 6px 22px; border: 5px solid; border-radius: 14px; transform: rotate(-6deg); margin: 6px 0 12px; animation: stampin .5s cubic-bezier(.2, 1.6, .4, 1); }
+.stamp.ok { color: var(--good); } .stamp.no { color: var(--bad); }
+@keyframes stampin { from { transform: rotate(-6deg) scale(2.4); opacity: 0; } }
+.cert { margin: 12px auto; max-width: 420px; padding: 16px; border-radius: 14px; background: linear-gradient(135deg, #fff8e6, #f3e3b8); color: #3a2a10; border: 3px double #b08a3a; font-family: Georgia, serif; display: grid; gap: 4px; }
+.certh { font-weight: 700; font-size: 18px; } .certc { font: 700 30px ui-monospace, Menlo, monospace; letter-spacing: 4px; color: #8a4a00; } .certs { font-weight: 700; } .cert .mut { color: #7a6a4a; }
+.exsubs { text-align: left; } .exsub b { font-variant-numeric: tabular-nums; width: 40px; text-align: right; }
+.hqrev { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .hqrev b { font-family: ui-monospace, Menlo, monospace; color: var(--acc); }
+.hamtile { background: linear-gradient(135deg, color-mix(in srgb, #ffb15c 20%, transparent), var(--card)); }
+@media (max-width: 380px) { .hamhero { flex-direction: column; align-items: flex-start; } .hamwave { width: 64px; } }
