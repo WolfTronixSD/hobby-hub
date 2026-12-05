@@ -4,12 +4,24 @@ const CHANGELOG = [
   {
     version: "2.57.0",
     date: "2026-12-05",
-    at: "2026-12-05T21:30:00Z",
+    at: "2026-12-05T21:45:00Z",
     title: "Superlearning: Ham Radio Academy",
     changes: [
       "📻 Superlearning Alpha v1.6.0: all official US amateur radio exam questions – Technician (2026–2030 pool, 409), General (2023–2027, 423) and Amateur Extra (2024–2028, 599), with the figures and the latest errata",
       "📝 Practice exams like the real test (one question per group, 35 or 50 questions, pass mark shown), PASS stamp, practice certificate and results per topic",
       "🧠 Learn by topic with instant feedback, FCC rule links, Morse code beeps for right answers, mistakes list, readiness meter, a practice call sign spoken in the phonetic alphabet, and hands-free study in car mode"
+    ]
+  },
+  {
+    version: "2.56.1",
+    date: "2026-12-05",
+    at: "2026-12-05T21:30:00Z",
+    title: "Skat & Doppelkopf: scorekeeper, house rules, learning mode and more",
+    changes: [
+      "✍️ Scorekeeper for real-card game nights (Skat with Seeger-Fabian, Doppelkopf for 4 or 5 players): enter games, totals are worked out automatically, print or share",
+      "🏠 Doppelkopf v1.12.0: new house rules Schweinchen, Armut, Bock rounds and compulsory solo; badges show solo type, wedding, poverty and pigs",
+      "🎓 Learning mode in both games: after your move the coach explains what would have been better",
+      "🎙️ Doppelkopf: record your own voices; 📲 home-screen hint, app icon and offline play; 🔁 guests rejoin the table automatically after a reload"
     ]
   },
   {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Doppelkopf">
@@ -399,6 +399,12 @@ body:has(#overlay.show) #leadTip,body:has(#overlay.show) #annBtn{opacity:0!impor
 #bUndo.off{opacity:.4}
 .landscape #bUndo{top:42%}.portrait #bUndo{top:37%}
 #annBtn{min-width:0;width:auto}
+
+.plate .gb{position:absolute;left:-2.3em;top:.1em;display:none;flex-direction:column;gap:3px;align-items:center;font-size:clamp(13px,3.2vh,20px);pointer-events:none}
+.plate .gb i{font-style:normal;display:flex;align-items:center;justify-content:center;width:1.75em;height:1.75em;border-radius:50%;background:#fffaf0;color:#1b1b1b;border:2px solid #e8b923;font:800 1em system-ui,sans-serif;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.plate .gb i.gt.su{font-size:1.25em}.plate .gb i.gt.r{color:#d3121c}
+.plate .gb i.gx{background:#e8b923;color:#16261c;font-size:.7em;width:auto;min-width:1.6em;padding:0 .3em;height:1.4em;border-radius:9px}
+.portrait .plate .gb{left:50%;top:calc(100% + 4px);transform:translateX(-50%);flex-direction:row}
 </style>
 </head>
 <body>
@@ -442,8 +448,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.11.3';
+const DOKO_VERSION='1.12.0';
 const DOKO_CHANGES=[
+ ['1.12.0','2026-12-05','🎙️ Eigene Stimmen aufnehmen (Menü → Ton). 🎓 Lernmodus: der Coach erklärt nach deinem Zug, was besser gewesen wäre. 📲 Hinweis zum Home-Bildschirm. 🔁 Mitspieler kommen nach Neuladen automatisch zurück an den Tisch. 🏠 Neue Hausregeln: 🐷 Schweinchen, 🪙 Armut, 🐐 Bockrunden, ⚠️ Pflichtsolo (Menü → Regeln). 🏷️ Abzeichen neben den Namen zeigen Solo-Art, Hochzeit, Armut und Schweinchen. ✍️ Spielschreiber für echte Kartenrunden (4 oder 5 Spieler)'],
  ['1.11.3','2026-12-04','🎨 Pik und Kreuz nicht mehr verwechseln: größere Farbzeichen in den Kartenecken, und das Vierfarbenblatt ist jetzt eingeschaltet (♠ grün, ♦ orange) – abschaltbar im Menü unter Ansicht'],
  ['1.11.2','2026-12-04','😈 29 neue derbe Sprüche auf Deutsch und in den Dialekten'],
  ['1.11.1','2026-12-03','🃏 Karten viel besser lesbar: große, fette Eckzeichen'],
@@ -770,7 +777,7 @@ async function playTrick(resume){if(!resume)S.trick=[];const g=S.game;
  for(let k=S.trick.length;k<4;k++){const seat=(S.leader+k)%4;S.turn=seat;setTurn(seat);renderAnnBtn();
   /* KI-Ansagen vor dem Ausspielen */
   mpSync();if((seat!==0||AUTO)&&!isRem(seat)){let tries=0;while(tries++<5&&aiWantsAnnounce(seat)){announce(seat,nextAnn(seat));await think(.8);chkU()}}
-  let card;if(seat===0&&!AUTO){S.legalSet=new Set(legalMoves(S.hands[0],S.trick,g).map(c=>c.id));renderHand();if(P.cfg.coachLive)coachTip();chkU();if(!NET.role){UNDO_STACK.push(structuredClone(S));if(UNDO_STACK.length>14)UNDO_STACK.shift()}renderUndo();card=await waitInput();if(card===UNDO_TOK)throw UNDO_TOK;S.legalSet=null;S.hintId=null}
+  let card;if(seat===0&&!AUTO){S.legalSet=new Set(legalMoves(S.hands[0],S.trick,g).map(c=>c.id));renderHand();if(P.cfg.coachLive)coachTip();chkU();if(!NET.role){UNDO_STACK.push(structuredClone(S));if(UNDO_STACK.length>14)UNDO_STACK.shift()}renderUndo();let __sug=null;try{if(P.cfg.lern)__sug=hintCard()}catch(e){}card=await waitInput();if(card===UNDO_TOK)throw UNDO_TOK;S.legalSet=null;S.hintId=null;if(__sug&&card&&card.id)lernExplain(__sug,card,S.trick.slice(),g)}
   else if(isRem(seat)){const lg=legalMoves(S.hands[seat],S.trick,g);const id=await rAsk(seat,'play',{legal:lg.map(c=>c.id)},()=>aiPlay(seat).id);card=lg.find(c=>c.id===id)||aiPlay(seat)}
   else{await think(S.trick.length?1:1.15);chkU();card=aiPlay(seat)}
   S.hands[seat]=S.hands[seat].filter(c=>c.id!==card.id);S.trick.push({seat,card});S.played.push(card);
@@ -800,7 +807,58 @@ async function finish(){S.phase='done';P.unfinished=false;renderAnnBtn();updateI
  await showResult(r)}
 
 /* ---------- Stubs für Skat-Module ---------- */
-const photoLayer=()=>'';const hasClip=()=>false;const playClip=()=>false;const VCATS=[];const CATMAP={};
+const photoLayer=()=>'';
+/* ---------- eigene Stimmen ---------- */
+const VCATS=[['greet','👋 Begrüßung','Hallo!'],['winT','😀 Stich gemacht','Meiner!'],['lostT','😖 Stich verloren','Mist!'],['won','🏆 Spiel gewonnen','Gewonnen!'],['lost','😭 Spiel verloren','Verloren…'],['kontra','💥 Kontra','Kontra!'],['re','🔥 Re','Re!']];
+const CATMAP={pass:'no',big:'yes',beat:'won'};
+const VFXS=[['normal','🙂 Normal'],['maus','🐭 Mickymaus'],['baer','🐻 Bär'],['echo','🏔️ Echo'],['funk','📻 Funk'],['halle','⛪ Halle']];
+const VDB={db:null,cache:{},has:{}};
+function vdb(){return new Promise((res,rej)=>{if(VDB.db)return res(VDB.db);try{const r=indexedDB.open('doko-voices',1);r.onupgradeneeded=()=>r.result.createObjectStore('c');r.onsuccess=()=>{VDB.db=r.result;res(VDB.db)};r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function vPut(key,blob){const db=await vdb();await new Promise((res,rej)=>{const tx=db.transaction('c','readwrite');if(blob)tx.objectStore('c').put(blob,key);else tx.objectStore('c').delete(key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});delete VDB.cache[key];if(blob)VDB.has[key]=true;else delete VDB.has[key]}
+async function vLoadAll(){try{const db=await vdb();await new Promise(res=>{const r=db.transaction('c').objectStore('c').getAllKeys();r.onsuccess=()=>{VDB.has={};(r.result||[]).forEach(k=>VDB.has[k]=true);res()};r.onerror=res})}catch(e){}}
+function hasClip(seat,cat){cat=CATMAP[cat]||cat;return!!VDB.has[seat+':'+cat]}
+function polish(a,buf){const ch=buf.numberOfChannels,n=buf.length,thr=.02;let s=0,e=n-1,pk=0;const d0=buf.getChannelData(0);
+ while(s<n&&Math.abs(d0[s])<thr)s++;while(e>s&&Math.abs(d0[e])<thr)e--;s=Math.max(0,s-Math.floor(buf.sampleRate*.03));e=Math.min(n-1,e+Math.floor(buf.sampleRate*.12));if(e-s<buf.sampleRate*.1){s=0;e=n-1}
+ for(let c=0;c<ch;c++){const d=buf.getChannelData(c);for(let i=s;i<=e;i++)pk=Math.max(pk,Math.abs(d[i]))}const gain=pk>0?Math.min(6,.9/pk):1;
+ const out=a.createBuffer(ch,e-s+1,buf.sampleRate),fd=Math.floor(buf.sampleRate*.01);for(let c=0;c<ch;c++){const d=buf.getChannelData(c),o=out.getChannelData(c);for(let i=0;i<=e-s;i++){let v=d[s+i]*gain;if(i<fd)v*=i/fd;if(e-s-i<fd)v*=(e-s-i)/fd;o[i]=v}}return out}
+async function vBuf(a,key){if(VDB.cache[key])return VDB.cache[key];const db=await vdb();const blob=await new Promise((res,rej)=>{const r=db.transaction('c').objectStore('c').get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});if(!blob)return null;
+ const ab=await blob.arrayBuffer();const buf=await new Promise((res,rej)=>{const p=a.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)});return VDB.cache[key]=polish(a,buf)}
+function playClip(seat,cat,force){cat=CATMAP[cat]||cat;const key=seat+':'+cat;if(!VDB.has[key])return false;if(!force&&(!P.cfg.voice||P.cfg.muted||TURBO||AUTO))return true;const a=ac();if(!a)return true;try{speechSynthesis.cancel()}catch(e){}
+ vBuf(a,key).then(buf=>{if(!buf)return;const s=a.createBufferSource();s.buffer=buf;const fx=look(seat).vfx||'normal';s.playbackRate.value={maus:1.45,baer:.74}[fx]||1;let n=s;
+  if(fx==='funk'){const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=1600;f.Q.value=1.1;const sh=a.createWaveShaper();const cv=new Float32Array(256);for(let i=0;i<256;i++){const x=i/128-1;cv[i]=Math.tanh(x*4)}sh.curve=cv;n.connect(f).connect(sh);n=sh;nburst(a,a.currentTime+buf.duration+.02,'highpass',3000,0,.05,.005,.12,.7,0)}
+  const g=a.createGain();g.gain.value=(fx==='funk'?.5:1.1)*vol('voice');n.connect(g);const out=(()=>{const vb=VBUS||MASTER;if(a.createStereoPanner){const pp=a.createStereoPanner();pp.pan.value=SEATPAN[seat]||0;pp.connect(vb);return pp}return vb})();g.connect(out);
+  if(fx==='echo'){const d=a.createDelay(1);d.delayTime.value=.3;const fb=a.createGain();fb.gain.value=.42;const lp=a.createBiquadFilter();lp.frequency.value=2500;g.connect(d);d.connect(lp).connect(fb).connect(d);fb.connect(out)}
+  if(fx==='halle'){const rl=a.sampleRate*2.2,ir=a.createBuffer(2,rl,a.sampleRate);for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<rl;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/rl,2.5)}const cv=a.createConvolver();cv.buffer=ir;const wg=a.createGain();wg.gain.value=.35;g.connect(cv).connect(wg).connect(out)}
+  s.start();const el=$('#av'+seat);if(el){el.classList.add('talk');setTimeout(()=>el.classList.remove('talk'),buf.duration*1000/s.playbackRate.value)}}).catch(()=>{});return true}
+function sayC(seat,text,cat){if(hasClip(seat,cat)){playClip(seat,cat);return}say(seat,text)}
+let REC=null;
+async function recToggle(k,cat,btn){if(REC){REC.stop();return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('Aufnehmen geht hier nicht – nimm eine Datei 📁',2800);return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const mt=['audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';const mr=new MediaRecorder(st,mt?{mimeType:mt}:undefined);const parts=[];
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
+  mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());clearTimeout(REC&&REC.to);REC=null;const blob=new Blob(parts,{type:mr.mimeType||mt||'audio/mp4'});
+   if(blob.size>800){try{await vPut(k+':'+cat,blob);playClip(k,cat,true)}catch(e){toast('Speichern ging nicht',2000)}}openVoices()};
+  mr.start();REC={stop:()=>{if(mr.state!=='inactive')mr.stop()},to:setTimeout(()=>REC&&REC.stop(),6000)};btn.textContent='⏹ Stopp';btn.classList.add('rec')}
+ catch(e){toast('Mikrofon nicht erlaubt – nimm stattdessen eine Datei 📁',3000)}}
+function pickClip(k,cat){const i=document.createElement('input');i.type='file';i.accept='audio/*,.m4a,.mp3,.wav,.aac,.caf';i.style.display='none';document.body.appendChild(i);
+ i.onchange=async()=>{const f=i.files&&i.files[0];i.remove();if(!f)return;if(f.size>4e6){toast('Datei zu groß (max. 4 MB)',2200);return}
+  try{await vPut(k+':'+cat,f);const a=ac();if(a)await vBuf(a,k+':'+cat);playClip(k,cat,true)}catch(e){await vPut(k+':'+cat,null).catch(()=>{});toast('Diese Audiodatei kann ich nicht abspielen',2600)}openVoices()};i.click()}
+const CANREC=(()=>{try{return window.self===window.top&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)}catch(e){return false}})();
+function openVoices(){const c=P.cfg;c.look=c.look||{};
+ const sec=k=>`<div class="psec"><p class="pl" style="text-align:center;font-weight:700">${NM(k)}</p>
+  <div class="pl">Effekt</div><div class="row" style="margin-top:2px">${VFXS.map(([v,l])=>`<button class="chip${(look(k).vfx||'normal')===v?' sel':''}" data-vfx="${v}" data-k="${k}">${l}</button>`).join('')}</div>
+  ${VCATS.map(([cat,l])=>{const h=VDB.has[k+':'+cat];return `<div class="vrow"><span class="vl">${h?'✅':'▫️'} ${l}</span>${CANREC?`<button class="chip" data-rec="${cat}" data-k="${k}">🔴</button>`:''}<button class="chip" data-file="${cat}" data-k="${k}">📁</button>${h?`<button class="chip" data-play="${cat}" data-k="${k}">▶</button><button class="chip" data-del="${cat}" data-k="${k}">🗑</button>`:''}</div>`}).join('')}</div>`;
+ openOverlay(`<div class="panel"><h2>🎙️ ${T('Eigene Stimmen','Own voices')}</h2><p style="text-align:center;font-size:14px;opacity:.85">${CANREC?'🔴 antippen, sprechen, nochmal antippen (max. 6 Sek.) – oder mit 📁 eine Sprachmemo/Audiodatei wählen.':'Nimm den Satz in der Sprachmemos-App auf (oder nimm eine Audiodatei) und wähle ihn hier mit 📁. Direkt aufnehmen geht hier nicht – im Hobby Hub schon.'} Leere Plätze spricht weiter die Computerstimme. Stille wird abgeschnitten und die Lautstärke angeglichen.</p>
+  <div class="pgrid"><div>${sec(1)}</div><div>${sec(2)}</div><div>${sec(3)}</div></div><div class="row"><button class="pill sm tan" id="vBack">Zurück</button><button class="pill sm" id="vOk">Fertig</button></div></div>`);
+ ov.querySelectorAll('[data-vfx]').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;c.look[k]=Object.assign({},c.look[k]||{},{vfx:b.dataset.vfx});save();const any=VCATS.find(([cat])=>VDB.has[k+':'+cat]);if(any)playClip(k,any[0],true);openVoices()});
+ ov.querySelectorAll('[data-rec]').forEach(b=>b.onclick=()=>recToggle(+b.dataset.k,b.dataset.rec,b));
+ ov.querySelectorAll('[data-file]').forEach(b=>b.onclick=()=>pickClip(+b.dataset.k,b.dataset.file));
+ ov.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>playClip(+b.dataset.k,b.dataset.play,true));
+ ov.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{await vPut(b.dataset.k+':'+b.dataset.del,null).catch(()=>{});openVoices()});
+ $('#vBack').onclick=()=>{if(REC)REC.stop();openMenu()};$('#vOk').onclick=()=>{if(REC)REC.stop();closeOverlay()};dismissable(()=>{if(REC)REC.stop();closeOverlay()})}
+vLoadAll();
+
 /* ---------- SVG art ---------- */
 const SUITPATH={
 0:'<path d="M50 3 L91 50 L50 97 L9 50Z"/>',
@@ -1392,7 +1450,81 @@ function openMixer(){let m=$('#mixer');if(m){m.remove();return}const r=$('#btnMu
  addEventListener('focus',claim);document.addEventListener('pointerdown',claim,{capture:true,passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.hasFocus())claim()});setTimeout(claim,300)})();
 {const _ac=ac;ac=function(){if(window.__audioYield)return null;return _ac.apply(this,arguments)};const _sy=say;say=function(){if(window.__audioYield)return;return _sy.apply(this,arguments)}}
 /* Einmalig: Vierfarbenblatt einschalten, damit Pik und Kreuz nicht verwechselt werden (abschaltbar unter Ansicht) */
-setTimeout(()=>{try{if(!P.cfg.fourMig){P.cfg.fourMig=1;if(!P.cfg.four){P.cfg.four=true;save();try{renderHand()}catch(e){}toast(EN?'🎨 Four-colour deck on: ♠ green, ♦ orange – easier to tell apart (Settings → View)':'🎨 Vierfarbenblatt an: ♠ grün, ♦ orange – leichter zu unterscheiden (Einstellungen → Ansicht)',3200)}else save()}}catch(e){}},1800);
+setTimeout(()=>{try{if(!P.cfg.fourMig){P.cfg.fourMig=1;if(!P.cfg.four){P.cfg.four=true;save();try{if(typeof restyle==='function')restyle();else for(const[id,el]of handEls){const c=DECK.find(x=>x.id===id);if(!c)continue;el.style.color=suitColor(c.s);el.innerHTML=cardSvg(c)}}catch(e){}toast(EN?'🎨 Four-colour deck on: ♠ green, ♦ orange – easier to tell apart (Settings → View)':'🎨 Vierfarbenblatt an: ♠ grün, ♦ orange – leichter zu unterscheiden (Einstellungen → Ansicht)',3200)}else save()}}catch(e){}},1800);
+/* ---------- Doppelkopf-Hausregeln: Schweinchen, Bockrunden, Armut, Pflichtsolo ---------- */
+/* Schweinchen: Wer beide Füchse (♦A) hat, dem gehören die höchsten Trümpfe – über den Dullen */
+{const _tp=tpow;tpow=function(c,g){g=g||NORMAL;if(S&&S.schwein!=null&&isFuchs(c)&&isTrump(c,g)&&(g.type!=='solo'||g.solo===0))return 110;return _tp(c,g)}}
+function drAsk(title,txt,yes,no){return new Promise(res=>{openOverlay(`<div class="panel"><h2>${title}</h2><p style="text-align:center">${txt}</p><div class="row"><button class="pill sm" id="drY">${yes}</button><button class="pill sm tan" id="drN">${no}</button></div></div>`);$('#drY').onclick=()=>{closeOverlay();res(true)};$('#drN').onclick=()=>{closeOverlay();res(false)}})}
+const trumpCount=h=>h.filter(c=>isTrump(c,NORMAL)).length;
+/* Armut: höchstens 3 Trümpfe → Trümpfe an einen Partner abgeben, der gleich viele Karten zurückgibt */
+async function armutPhase(){if(!P.cfg.armut||NET.role)return false;const vh=(S.dealer+1)%4;
+ const poor=[0,1,2,3].map(k=>(vh+k)%4).find(x=>trumpCount(S.hands[x])<=3&&S.hands[x].filter(isAlte).length<2);if(poor==null)return false;
+ let ann;if(poor===0&&!AUTO)ann=await drAsk('🪙 '+T('Armut?','Poverty?'),T(`Du hast nur <b>${trumpCount(S.hands[0])} Trümpfe</b>. Mit „Armut“ gibst du sie einem Mitspieler, der dir gleich viele Karten zurückgibt – ihr spielt dann zusammen Re.`,`You only have <b>${trumpCount(S.hands[0])} trumps</b>. With “poverty” you give them to a partner who gives you the same number of cards back – you then play Re together.`),T('Armut ansagen','Declare poverty'),T('Normal spielen','Play normally'));
+ else ann=!AUTO||true;if(!ann)return false;
+ if(poor){bubble(poor,T('Armut!','Poverty!'),1800);say(poor,T('Armut!','Poverty!'))}bc(`🪙 <b>${NM(poor)}</b> ${T('hat Armut','declares poverty')} (${trumpCount(S.hands[poor])} ${T('Trümpfe','trumps')})`,2200);await think(1.2);
+ let acc=null;for(let k=1;k<4;k++){const x=(poor+k)%4;let yes;
+  if(x===0&&!AUTO)yes=await drAsk('🪙 '+T('Armut mitnehmen?','Take the poverty?'),T(`<b>${NM(poor)}</b> gibt dir ${trumpCount(S.hands[poor])} Trümpfe, du gibst gleich viele Karten zurück (die schwächsten Fehlkarten) und ihr spielt zusammen Re.`,`<b>${NM(poor)}</b> gives you ${trumpCount(S.hands[poor])} trumps, you give back the same number of cards (your weakest side cards) and you play Re together.`),T('Mitnehmen','Take it'),T('Nein','No'));
+  else{await think(.6);const i=handInfo(S.hands[x]);yes=i.tr>=7&&i.hi>=3;if(x)bubble(x,yes?T('Ich nehm sie!','I\'ll take it!'):T('Nee danke','No thanks'),1300)}
+  if(yes){acc=x;break}}
+ if(acc==null){bc(T('Keiner nimmt die Armut – es wird normal gespielt','Nobody takes the poverty – playing a normal game'),2200);await think(1);return false}
+ const give=S.hands[poor].filter(c=>isTrump(c,NORMAL));S.hands[poor]=S.hands[poor].filter(c=>!give.includes(c));S.hands[acc]=S.hands[acc].concat(give);
+ const val=c=>(isTrump(c,NORMAL)?100+tpow(c,NORMAL):0)+PTS[c.r]*2+(c.r==='A'?15:0);const back=S.hands[acc].slice().sort((a,b)=>val(a)-val(b)).slice(0,give.length);
+ S.hands[acc]=S.hands[acc].filter(c=>!back.includes(c));S.hands[poor]=S.hands[poor].concat(back);
+ const nb=back.filter(c=>isTrump(c,NORMAL)).length;
+ S.game={type:'normal',armut:true};S.re=new Set([poor,acc]);S.reCount=2;S.soloist=null;S.armut={poor,acc};
+ bc(`🤝 <b>${NM(acc)}</b> ${T('nimmt die Armut','takes the poverty')} – ${give.length} ${T('Trümpfe gegen','trumps for')} ${give.length} ${T('Karten','cards')}${nb?` (${nb} ${T('Trumpf zurück','trump back')})`:''}. ${T('Beide spielen Re.','Both play Re.')}`,3000);await think(1.8);return true}
+{const _ik=initKnown;initKnown=function(){const r=_ik.apply(this,arguments);try{if(S.armut){reveal(S.armut.poor,'re');reveal(S.armut.acc,'re')}}catch(e){}return r}}
+/* Pflichtsolo: Wer in der Liste noch kein Solo gespielt hat, muss am Ende eins spielen */
+function pflichtSeat(){if(!P.cfg.pflicht||!(P.cfg.listLen>0)||NET.role)return null;P.pflicht=P.pflicht||{};const owe=SEATS.filter(x=>!P.pflicht[x]);if(!owe.length)return null;
+ const left=P.cfg.listLen-((P.gameNo||1)-1);if(left>owe.length)return null;const vh=(S.dealer+1)%4;return[0,1,2,3].map(k=>(vh+k)%4).find(x=>owe.includes(x))}
+function humanForcedSolo(){return new Promise(res=>{const opts=[['D','👑 '+T('Damensolo','Queens solo')],['B','🤵 '+T('Bubensolo','Jacks solo')],['F','🍽️ '+T('Fleischloser','Aces solo')]];[3,2,1,0].forEach(s=>opts.push([String(s),`<span style="color:${suitColor(s)}">${suitSvg(s,'svi')}</span> ${SUITN()[s]}${T('-Solo',' solo')}`]));
+ const sug=aiSoloChoice(0);openOverlay(`<div class="panel"><h2>⚠️ ${T('Pflichtsolo','Compulsory solo')}</h2><p style="text-align:center">${T('Die Liste geht zu Ende und du hast noch kein Solo gespielt – jetzt musst du eins spielen. Welches?','The sheet is ending and you have not played a solo yet – you must play one now. Which?')}</p><div class="row" style="flex-wrap:wrap">${opts.map(([k,l])=>`<button class="chip${sug&&String(sug.solo)===k?' sel':''}" data-ps="${k}">${l}</button>`).join('')}</div></div>`);
+ ov.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{const k=b.dataset.ps;closeOverlay();res({type:'solo',solo:/^\d$/.test(k)?+k:k})})})}
+{const _r=reservations;reservations=async function(){S.schwein=null;S.armut=null;
+ if((P.gameNo||1)===1){P.pflicht={};P.bockLeft=0}
+ const ps=pflichtSeat();
+ if(ps!=null){const g=ps===0&&!AUTO?await humanForcedSolo():(aiSoloChoice(ps)||{type:'solo',solo:'D'});S.game=g;S.re=new Set([ps]);S.reCount=1;S.soloist=ps;
+  if(ps){bubble(ps,gameName(g)+'!',2200);say(ps,gameName(g)+'!')}bc(`⚠️ ${T('Pflichtsolo','Compulsory solo')}: <b>${NM(ps)}</b> ${T('spielt','plays')} <b>${gameName(g)}</b>`,2600);await think(1.6)}
+ else if(!(await armutPhase()))await _r.apply(this,arguments);
+ if(P.cfg.schwein){const g=S.game;if(g&&(g.type!=='solo'||g.solo===0)){const h=SEATS.find(x=>S.hands[x].filter(isFuchs).length===2);if(h!=null){S.schwein=h;if(h)bubble(h,T('Schweinchen! 🐷','Pigs! 🐷'),1800);bc(`🐷 <b>${NM(h)}</b> ${T('hat Schweinchen – beide Füchse sind die höchsten Trümpfe!','has the pigs – both foxes are the highest trumps!')}`,2600)}}}
+ if(P.cfg.bock&&(P.bockLeft||0)>0)bc(`🐐 ${T('Bockspiel – zählt doppelt','Bock game – counts double')} (${T('noch','left')} ${P.bockLeft})`,2200)}}
+/* Bockrunden: nach 120:120 oder verlorenem Re/Kontra zählen die nächsten 4 Spiele doppelt (höchstens 8 offen) */
+{const _st=settle;settle=function(){const r=_st.apply(this,arguments);if(P.cfg.bock){if((P.bockLeft||0)>0){r.delta=r.delta.map(x=>x*2);r.total*=2;r.lines.push(['🐐 '+T('Bockspiel: alles','Bock game: everything'),'×2']);r.bock=true}
+  const why=[];if(r.E.re===120&&r.E.ko===120)why.push('120:120');if(r.A.ko>=0&&r.win==='re')why.push(T('Kontra verloren','Kontra lost'));if(r.A.re>=0&&r.win==='ko')why.push(T('Re verloren','Re lost'));r.bockWhy=why}return r}}
+{const _f=finish;finish=function(){const out=_f.apply(this,arguments);try{const r=S.result,g=S.game;if(g&&g.type==='solo'&&S.soloist!=null){P.pflicht=P.pflicht||{};P.pflicht[S.soloist]=1}
+  if(P.cfg.bock&&r){if(r.bock)P.bockLeft=Math.max(0,(P.bockLeft||0)-1);if(r.bockWhy&&r.bockWhy.length){P.bockLeft=Math.min(8,(P.bockLeft||0)+4);setTimeout(()=>bc(`🐐 ${T('Neue Bockrunde','New Bock round')}: ${r.bockWhy.join(', ')} – ${T('Bockspiele jetzt','Bock games now')}: ${P.bockLeft} (${T('je ×2','each ×2')})`,3000),1200)}}save()}catch(e){}return out}}
+/* ---------- 🎓 Lernmodus: der Coach erklärt nach deinem Zug, was besser gewesen wäre ---------- */
+function lernTip(html){let e=document.getElementById('lernTip');if(!e){e=document.createElement('div');e.id='lernTip';e.style.cssText='position:absolute;left:50%;top:38%;transform:translateX(-50%);z-index:70;max-width:min(92vw,520px);background:rgba(22,38,28,.94);color:#fff;border:2px solid #e8b923;border-radius:14px;padding:10px 14px;font:600 15px/1.35 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.4);display:none;cursor:pointer';e.onclick=()=>{e.style.display='none'};(document.getElementById('stage')||document.body).appendChild(e)}
+ e.innerHTML='🎓 '+html+`<div style="font-size:11px;opacity:.7;margin-top:4px">${EN?'tap to close · learning mode in settings':'Antippen zum Schließen · Lernmodus in den Einstellungen'}</div>`;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>{e.style.display='none'},6500)}
+function lernName(c){const sym=['♦','♥','♠','♣'][c.s];const r={B:EN?'J':'B',D:EN?'Q':'D',K:'K',A:'A'}[c.r]||c.r;return`<b style="color:${suitColor(c.s)};background:#fff;border-radius:5px;padding:0 4px">${sym}${r}</b>`}
+function lernExplain(sug,mine,trick,g){try{if(!P.cfg.lern||AUTO||!sug||!mine||sug.id===mine.id)return;
+ const DK=typeof DOKO_VERSION!=='undefined';const wIdx=t=>DK?trickWinnerIdx(t,g,S.trickNo===11):trickWinner(t,g);
+ const mate=x=>{if(x===0)return true;if(DK){const k=S.known&&S.known[0];return!!(k&&k[x]&&k[x]===partyOf(0))}if(g.ramsch||g.type==='ramsch')return false;const d=S.declarer;return d!==0&&x!==d};
+ const tp=trick.reduce((a,x)=>a+PTS[x.card.r],0);const n=DK?4:3;const last=trick.length===n-1;
+ const res=c=>{const t=trick.concat([{seat:0,card:c}]);const w=t[wIdx(t)].seat;return{w,me:w===0,mateW:mate(w)}};
+ const a=res(mine),b=res(sug);const S_=lernName(sug),M=lernName(mine);let why='';
+ if(trick.length){const curW=trick[wIdx(trick)].seat;
+  if(b.me&&!a.mateW)why=EN?`With ${S_} you would have won this trick${tp?' ('+tp+' points)':''}.`:`Mit ${S_} hättest du den Stich${tp?' ('+tp+' Augen)':''} geholt.`;
+  else if(a.me&&mate(curW)&&curW!==0)why=EN?`Your partner already had the trick – no need to overtake. Better give ${S_} (${PTS[sug.r]>=10?'load points':'save your strong card'}).`:`Dein Partner hatte den Stich schon – nicht drüberstechen. Besser ${S_} (${PTS[sug.r]>=10?'Augen schmieren':'starke Karte sparen'}).`;
+  else if(!a.mateW&&PTS[mine.r]>PTS[sug.r]+2)why=EN?`${M} gives ${PTS[mine.r]} points to the opponents – ${S_} would have been cheaper.`:`${M} schenkt dem Gegner ${PTS[mine.r]} Augen – ${S_} wäre billiger gewesen.`;
+  else if(a.mateW&&last&&PTS[sug.r]>PTS[mine.r]+2)why=EN?`Your side wins this trick for sure – load it with ${S_} (${PTS[sug.r]} points).`:`Der Stich gehört sicher euch – schmier ${S_} (${PTS[sug.r]} Augen) drauf.`;
+  else if(a.me&&b.me&&!last)why=EN?`You win it either way – but ${S_} is safer/cheaper here.`:`Den Stich holst du so oder so – aber ${S_} ist hier sicherer bzw. billiger.`}
+ else{const tr=c=>isTrump(c,g);
+  if(tr(sug)&&!tr(mine))why=EN?`Leading: the coach would pull trumps with ${S_} to take them away from the opponents.`:`Beim Ausspielen hätte der Coach mit ${S_} Trumpf gezogen, um den Gegnern die Trümpfe abzunehmen.`;
+  else if(!tr(sug)&&tr(mine))why=EN?`Leading: better save your trumps and play ${S_} – a side suit first.`:`Beim Ausspielen besser Trümpfe sparen und ${S_} spielen – erst eine Fehlfarbe.`;
+  else if(PTS[mine.r]>=10&&PTS[sug.r]<10)why=EN?`${M} is a full card – leading it risks ${PTS[mine.r]} points. ${S_} was safer.`:`${M} ist eine volle Karte – ausgespielt riskierst du ${PTS[mine.r]} Augen. ${S_} war sicherer.`}
+ if(!why)why=EN?`The coach would have played ${S_} here.`:`Der Coach hätte hier ${S_} gespielt.`;
+ lernTip(why)}catch(e){}}
+/* ---------- 📲 Hinweis: aufs Handy holen (Home-Bildschirm) ---------- */
+(()=>{try{if(/github\.io$/.test(location.hostname)&&'serviceWorker' in navigator)navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{})}catch(e){}})();
+(()=>{try{if(!/github\.io$/.test(location.hostname))return;const st=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(st)return;
+ if(localStorage.getItem('strandA2hs'))return;let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)&&!/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+ setTimeout(()=>{if(localStorage.getItem('strandA2hs'))return;if(!ios&&!dp)return;const b=document.createElement('div');
+  b.style.cssText='position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;max-width:min(94vw,460px);background:#fffaf0;color:#3b2f1e;border:2px solid #e8b923;border-radius:16px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35);font:600 15px/1.35 system-ui,sans-serif;display:flex;gap:10px;align-items:center';
+  b.innerHTML=`<div style="font-size:28px">📲</div><div style="flex:1">${ios?(EN?'Tip: tap <b>Share ⬆️</b> → <b>“Add to Home Screen”</b> – the game then starts like an app, full screen and offline.':'Tipp: Tippe auf <b>Teilen ⬆️</b> → <b>„Zum Home-Bildschirm“</b> – dann startet das Spiel wie eine App, im Vollbild und auch offline.'):(EN?'Install the game as an app – full screen and offline.':'Spiel als App installieren – Vollbild und auch offline.')}</div>${dp?`<button id="a2Ok" style="border:0;border-radius:999px;padding:8px 14px;font:700 15px system-ui;color:#fff;background:#b42020">${EN?'Install':'Installieren'}</button>`:''}<button id="a2X" style="border:0;background:none;font-size:22px;cursor:pointer;color:#3b2f1e">✕</button>`;
+  document.body.appendChild(b);const done=()=>{try{localStorage.setItem('strandA2hs','1')}catch(e){}b.remove()};b.querySelector('#a2X').onclick=done;
+  if(dp)b.querySelector('#a2Ok').onclick=async()=>{try{dp.prompt();await dp.userChoice}catch(e){}done()};setTimeout(()=>{if(b.isConnected)b.style.opacity='.95'},100)},25000)}catch(e){}})();
 /* ---------- Stimmtyp für die KI-Stimmen ---------- */
 const VT={normal:{p:1,t:1,de:'🙂 Normal',en:'🙂 Normal'},
  tief:{p:.8,t:.97,de:'🐻 Tief',en:'🐻 Deep'},
@@ -1496,6 +1628,7 @@ async function pdfAction(url,mode){const L=EN;const name=url.split('/').pop();le
  if(file&&mode==='save'){try{const ou=URL.createObjectURL(file);const a=document.createElement('a');a.href=ou;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(ou),20000);toast(L?'PDF saved ✓ (Downloads)':'PDF gespeichert ✓ (Downloads)',1800);return}catch(e){}
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});return}catch(e){if(e&&e.name==='AbortError')return}}}
  const w=window.open(pdfViewer(url,mode==='print'),'_blank','noopener');if(!w)location.href=pdfViewer(url,mode==='print')}
+function openSchreiber(){const D=typeof DOKO_VERSION!=='undefined';const u=HUB_URL+'skat/schreiber.html?g='+(D?'doko':'skat');if(ON_HUB){location.href=u;return}const w=window.open(u,'_blank','noopener');if(!w)location.href=u}
 function openPrintSheets(back){const L=EN;const D=typeof DOKO_VERSION!=='undefined';const base=ON_HUB?HUB_URL+(D?'doko/':'skat/'):'',pre=D?'Doko-Liste':'Skatliste';const ps=paperSize();
  const DS=[['Klassisch',L?'Classic':'Klassisch',L?'Clean, rules on top':'Schlicht, Regeln oben'],['Strand',L?'Beach':'Strand',L?'Colourful, one colour per player':'Bunt, jeder Spieler eine Farbe'],['Turnier',L?'Tournament (landscape)':'Turnier (quer)',D?(L?'Fox, Karlchen, Doko & Bock columns':'Spalten für Fuchs, Karlchen, Doko & Bock'):(L?'Seeger-Fabian, ✓/✗ columns':'Seeger-Fabian, ✓/✗-Spalten')]];
  openOverlay(`<div class="panel"><h2>🖨️ ${L?'Score sheet to print':'Spielliste zum Ausdrucken'}</h2><p style="text-align:center;font-size:14px;opacity:.85" data-notr>${D?(L?'For your Doppelkopf nights with 4 players':'Für eure Doppelkopf-Abende zu viert'):(L?'For your Skat nights with up to 4 players':'Für eure Skatabende mit bis zu 4 Spielern')} · 2 ${L?'pages':'Seiten'}</p>
@@ -1621,7 +1754,7 @@ function mpStop(){for(const st of [1,2,3]){const cc=NET.conns[st];if(cc)cc.send(
 /* ---------------- Gast ---------------- */
 function mpHostRestarted(){NET.view=null;if(NET.abortAsk){const r=NET.abortAsk;NET.abortAsk=null;r()}if(resolver){resolver=null}S.legalSet=null;closeOverlay();renderHand()}
 async function mpGuest(){document.body.classList.add('mpGuest');try{const gc=JSON.parse(localStorage.getItem('dokoGuestCfg')||'{}');Object.assign(P.cfg,gc)}catch(e){}save=function(){try{localStorage.setItem('dokoGuestCfg',JSON.stringify(P.cfg))}catch(e){}};applyTheme(true);
- let auto=null;try{auto=sessionStorage.getItem('dokoMpAuto')&&localStorage.getItem('dokoMpName');sessionStorage.removeItem('dokoMpAuto')}catch(e){}
+ let auto=null;try{const __l=(()=>{try{const l=JSON.parse(localStorage.getItem('dokoMpLast')||'null');const r=new URLSearchParams(location.search).get('join');return!!(l&&r&&l.room===r&&Date.now()-l.t<6*3600e3)}catch(e){return false}})();auto=(sessionStorage.getItem('dokoMpAuto')||__l)&&localStorage.getItem('dokoMpName');sessionStorage.removeItem('dokoMpAuto')}catch(e){}
  const prevName=(()=>{try{return localStorage.getItem('dokoMpName')||localStorage.getItem('skatMpName')||(P.seen?P.names[0]:'')||''}catch(e){return''}})();
  const name=auto||await new Promise(res=>{openOverlay(`<div class="panel"><h2>🃏 Doppelkopf am Strand</h2><p style="text-align:center">${T('Du wurdest zu einer Runde Doppelkopf eingeladen!','You have been invited to a round of Doppelkopf!')}</p><p class="mh" style="text-align:center">${T('Dein Name','Your name')}</p>
   <input id="mpName" maxlength="14" value="${prevName.replace(/"/g,'')}" placeholder="Name" style="width:100%;font:18px system-ui;padding:10px;border-radius:10px;border:1px solid #bba;box-sizing:border-box;-webkit-user-select:text;user-select:text">
@@ -1636,8 +1769,8 @@ async function mpGuest(){document.body.classList.add('mpGuest');try{const gc=JSO
  if(!NET.mq){openOverlay(`<div class="panel"><h2>${T('Keine Verbindung','No connection')}</h2><p style="text-align:center">${T('Der Mehrspieler-Server ist nicht erreichbar – Internetverbindung prüfen.','The multiplayer server is unreachable – check your internet connection.')}</p><p class="hd" style="text-align:center">${last}</p><div class="row"><button class="pill sm" id="mpRe">${T('Nochmal','Retry')}</button></div></div>`);$('#mpRe').onclick=()=>location.reload();return}
  NET.me=gid+'_'+Math.random().toString(36).slice(2,6);NET.epoch=Date.now();NET.role='guest';NET.gid=gid;NET.lastHost=0;
  const send=m=>mqSend(mqT('h'),Object.assign({g:gid},m));NET.send=send;
- const sub=()=>NET.mq.subscribe(mqT('g/'+gid),{qos:1});sub();NET.mq.on('connect',()=>{sub();send({t:'hello',name,fig:myFig()})});
- const hello=()=>send({t:'hello',name,fig:myFig()});hello();
+ const sub=()=>NET.mq.subscribe(mqT('g/'+gid),{qos:1});sub();NET.mq.on('connect',()=>{sub();send((()=>{try{localStorage.setItem('dokoMpLast',JSON.stringify({room:new URLSearchParams(location.search).get('join'),t:Date.now()}));localStorage.setItem('dokoMpName',name)}catch(e){}return{t:'hello',name,fig:myFig()}})())});
+ const hello=()=>send((()=>{try{localStorage.setItem('dokoMpLast',JSON.stringify({room:new URLSearchParams(location.search).get('join'),t:Date.now()}));localStorage.setItem('dokoMpName',name)}catch(e){}return{t:'hello',name,fig:myFig()}})());hello();
  setInterval(()=>{if(NET.left||NET.ended)return;send({t:'hb'});const quiet=NET.lastHost&&Date.now()-NET.lastHost>12000;if(quiet){mpBanner(T('📡 Verbindung zum Gastgeber unterbrochen – warte …','📡 Lost the host – waiting …'));if(Date.now()-(NET.lastHello||0)>5000){NET.lastHello=Date.now();hello()}}else if(!NET.lastHost&&Date.now()-(NET.lastHello||0)>4000){NET.lastHello=Date.now();hello()}},4000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!NET.left){try{if(!NET.mq.connected)NET.mq.reconnect()}catch(e){}setTimeout(hello,500)}});
  const q=[];let busy=false;const pump=async()=>{if(busy)return;busy=true;while(q.length){const m=q.shift();try{
@@ -1684,7 +1817,7 @@ function openGuestMenu(){const c=P.cfg;const ch=(k,l)=>`<button class="chip${c[k
  <div class="row"><button class="pill sm" id="gGo">${T('Weiterspielen','Continue')}</button><button class="pill sm tan" id="gList">${T('Spielliste','Score sheet')}</button><button class="pill sm tan" id="gRules">${T('Regeln','Rules')}</button><button class="pill sm tan" id="gCheat">📄 ${T('Spickzettel','Cheat sheet')}</button></div>
  <p class="mh">${T('Thema','Theme')}</p><div class="row">${THEMES.map(([k,l])=>`<button class="chip${curTheme()===k?' sel':''}" data-th="${k}">${thName(l)}</button>`).join('')}</div>
  <p class="mh">${T('Ton','Sound')}</p><div class="row">${ch('sfx',T('Kartengeräusche','Card sounds'))}${ch('music',T('Musik','Music'))}${ch('amb',T('Hintergrund','Ambience'))}${ch('voice',T('Stimmen','Voices'))}${ch('hdVoice',T('KI-Stimmen ✨','AI voices ✨'))}</div>
- <p class="mh">${T('Ansicht','View')}</p><div class="row">${ch('four',T('Vierfarbenblatt','Four-colour deck'))}${ch('coachLive',T('🧑‍🏫 Tipps beim Spielen','🧑‍🏫 Live tips'))}</div>
+ <p class="mh">${T('Ansicht','View')}</p><div class="row">${ch('four',T('Vierfarbenblatt','Four-colour deck'))}${ch('coachLive',T('🧑‍🏫 Tipps beim Spielen','🧑‍🏫 Live tips'))}${ch('lern',T('🎓 Lernmodus','🎓 Learning mode'))}</div>
  <p class="mh">${T('Kurz sagen','Quick chat')}</p><div class="row">${['👍','😂','😮','🍀',T('Gut gespielt!','Well played!'),T('Mist!','Oh no!'),T('Na warte!','Just you wait!')].map(t=>`<button class="chip" data-chat="${t}">${t}</button>`).join('')}</div>
  <div class="row"><button class="pill sm tan" id="gLeave">🚪 ${T('Tisch verlassen','Leave the table')}</button></div></div>`);
  $('#gGo').onclick=closeOverlay;$('#gCheat').onclick=()=>openCheat('rules',openGuestMenu);$('#gList').onclick=()=>openSheet(openGuestMenu);$('#gRules').onclick=()=>openRules(openGuestMenu);
@@ -1782,6 +1915,15 @@ function updatePlates(showScores){const lead=Math.max(...P.scores);
   const ann=S.ann&&S.known&&S.phase!=='idle'?(()=>{const p=S.known[0][i]||(S.phase==='done'?partyOf(i):null);if(!p)return'';const l=S.ann[p];return l>=1&&S.annBy[p]===i?`<span class="an">${annLabel(p,l)}</span>`:''})():'';
   if(showScores){const d=S.result&&S.result.delta[i];ps.innerHTML=(d?`<span class="d${d<0?' neg':''}">${d>0?'+':''}${d}</span>`:'')+`<b>${P.scores[i]}</b>`}
   else ps.innerHTML=partyBadge(0,i)+ann+`<span class="tot">${P.scores[i]}</span>`}
+ /* Abzeichen: Solo-Art, Hochzeit, Armut, Schweinchen */
+ for(const i of SEATS){const pl=$('#pl'+i);if(!pl)continue;let gb=pl.querySelector('.gb');if(!gb){gb=document.createElement('div');gb.className='gb';pl.appendChild(gb)}
+  const g=S.game,live=S.phase==='play'||S.phase==='done';const b=[];
+  if(live&&g){if(g.type==='solo'&&S.soloist===i){const so=g.solo;const sym=typeof so==='number'?['♦','♥','♠','♣'][so]:{D:'D',B:'B',F:'A'}[so];b.push(`<i class="gt${so===0||so===1?' r':''}${typeof so==='number'?' su':''}">${sym}</i><i class="gx">Solo</i>`)}
+   if(g.type==='hochzeit'&&S.soloist===i)b.push('<i class="gt">💍</i>');
+   if(S.armut&&(S.armut.poor===i||S.armut.acc===i))b.push('<i class="gt">🪙</i>');
+   if(S.schwein===i)b.push('<i class="gt">🐷</i>')}
+  gb.innerHTML=b.join('');gb.style.display=b.length?'flex':'none'}
+ try{if(P.cfg.bock&&(P.bockLeft||0)>0&&S.phase!=='idle')$('#tmain').textContent+=' · 🐐'}catch(e){}
  $('#tmain').textContent=T('Spiel ','Game ')+P.gameNo+(P.cfg.listLen?'/'+P.cfg.listLen:'');
  const d0=showScores&&S.result?S.result.delta[0]:0;$('#tsub').innerHTML=`${NM(0)} ${partyBadge(0,0)}${d0?`<span class="d${d0<0?' neg':''}">${d0>0?'+':''}${d0}</span> `:''}<b>${P.scores[0]}</b>`}
 function placeMyPlate(){const pl=$('#pl0');if(!pl||!L.cw)return;return;if(L.land){pl.style.left=Math.max(110,L.W*.5-L.handSpan/2-10)+'px';pl.style.top=(L.handTop-58)+'px'}else{pl.style.left='50%';pl.style.top=(L.handTop-62)+'px'}}
@@ -1841,19 +1983,19 @@ function thName(l){return EN?String(l).replace('Strand','Beach').replace('Wilder
 const SKAT_URL='https://wolftronixsd.github.io/hobby-hub/skat/';
 function openMenu(){const c=P.cfg;if(c.bubbles==null)c.bubbles=true;const ch=(k,l)=>`<button class="chip${c[k]?' sel':''}" data-k="${k}">${l}</button>`;
  openOverlay(`<div class="panel"><h2>Doppelkopf am Strand <small style="font:500 14px system-ui;opacity:.7">v${DOKO_VERSION}</small></h2>
- <div class="row"><button class="pill sm tan" id="mMp">👥 ${T('Mehrspieler','Multiplayer')}${NET.role==='host'?' 🟢':''}</button><button class="pill sm tan" id="mShare">📤 ${T('Spiel teilen','Share the game')}</button><a class="pill sm tan" href="${SKAT_URL}" style="text-decoration:none">🃏 ${T('Zu Skat','To Skat')}</a><button class="pill sm tan" id="mCheat">📄 ${T('Spickzettel','Cheat sheet')}</button><button class="pill sm tan" id="mFb">💬 ${T('Feedback','Feedback')}</button><button class="pill sm tan" id="mPrint">🖨️ ${T('Spielliste drucken','Print score sheet')}</button></div>
+ <div class="row"><button class="pill sm tan" id="mMp">👥 ${T('Mehrspieler','Multiplayer')}${NET.role==='host'?' 🟢':''}</button><button class="pill sm tan" id="mShare">📤 ${T('Spiel teilen','Share the game')}</button><a class="pill sm tan" href="${SKAT_URL}" style="text-decoration:none">🃏 ${T('Zu Skat','To Skat')}</a><button class="pill sm tan" id="mCheat">📄 ${T('Spickzettel','Cheat sheet')}</button><button class="pill sm tan" id="mFb">💬 ${T('Feedback','Feedback')}</button><button class="pill sm tan" id="mPrint">🖨️ ${T('Spielliste drucken','Print score sheet')}</button><button class="pill sm tan" id="mSchr">✍️ ${T('Spielschreiber','Scorekeeper')}</button></div>
  <div class="row"><button class="pill sm tan" id="mLang">${EN?'🇩🇪 Auf Deutsch spielen':'🇬🇧 Play in English'}</button></div>
  <p class="mh">${T('Thema','Theme')}</p><div class="row">${THEMES.map(([k,l])=>`<button class="chip${curTheme()===k?' sel':''}" data-th="${k}">${thName(l)}</button>`).join('')}</div>
  ${EN?'':`<p class="mh">Dialekt</p><div class="row">${DIALECTS.map(([k,l])=>`<button class="chip${(c.dialect||'hoch')===k?' sel':''}" data-dia="${k}">${k==='mix'?'🎭 Gemischt (Bayrisch, Kölsch, Badisch)':l}</button>`).join('')}</div>`}
  <p class="mh">${T('Spielstärke','Difficulty')}</p><div class="row">${[T('Leicht','Easy'),T('Gut','Good'),T('Schwer','Hard')].map((l,i)=>`<button class="chip${c.level===i?' sel':''}" data-l="${i}">${['🐣','😎','🧠'][i]} ${l}</button>`).join('')}</div>
- <p class="mh">${T('Regeln','Rules')}</p><div class="row">${ch('dulle2',T('Zweite Dulle sticht die erste','Second Dulle beats the first'))}${ch('soloLead',T('Solist kommt raus (Hausregel)','Soloist leads (house rule)'))}</div>
+ <p class="mh">${T('Regeln','Rules')}</p><div class="row">${ch('dulle2',T('Zweite Dulle sticht die erste','Second Dulle beats the first'))}${ch('soloLead',T('Solist kommt raus (Hausregel)','Soloist leads (house rule)'))}${ch('schwein',T('🐷 Schweinchen','🐷 Pigs'))}${ch('armut',T('🪙 Armut','🪙 Poverty'))}${ch('bock',T('🐐 Bockrunden','🐐 Bock rounds'))}${ch('pflicht',T('⚠️ Pflichtsolo','⚠️ Compulsory solo'))}</div>
  <div class="row"><span style="align-self:center">${T('Listenlänge','Sheet length')}:</span>${[0,12,24,36].map(n=>`<button class="chip${(c.listLen||0)===n?' sel':''}" data-ll="${n}">${n||'∞'}</button>`).join('')}</div>
- <p class="mh">${T('Ton','Sound')}</p><div class="row">${ch('sfx',T('Kartengeräusche','Card sounds'))}${ch('music',T('Musik','Music'))}${ch('amb',T('Hintergrund','Ambience'))}${ch('voice',T('Stimmen','Voices'))}${ch('hdVoice',T('KI-Stimmen ✨','AI voices ✨'))}${ch('bubbles',T('💬 Sprechblasen','💬 Speech bubbles'))}${ch('naughty',T('😈 Frech-Modus (18+)','😈 Naughty mode (18+)'))}<button class="chip" id="mVT">🗣️ ${T('Stimmtyp','Voice type')}</button></div>
+ <p class="mh">${T('Ton','Sound')}</p><div class="row">${ch('sfx',T('Kartengeräusche','Card sounds'))}${ch('music',T('Musik','Music'))}${ch('amb',T('Hintergrund','Ambience'))}${ch('voice',T('Stimmen','Voices'))}${ch('hdVoice',T('KI-Stimmen ✨','AI voices ✨'))}${ch('bubbles',T('💬 Sprechblasen','💬 Speech bubbles'))}${ch('naughty',T('😈 Frech-Modus (18+)','😈 Naughty mode (18+)'))}<button class="chip" id="mVT">🗣️ ${T('Stimmtyp','Voice type')}</button><button class="chip" id="mVoices">🎙️ ${T('Eigene Stimmen','Own voices')}</button></div>
  <p class="mh">${T('Ansicht','View')}</p><div class="row">${ch('four',T('Vierfarbenblatt','Four-colour deck'))}${ch('fast',T('Schnelles Tempo','Fast pace'))}${ch('coachLive',T('🧑‍🏫 Tipps beim Spielen','🧑‍🏫 Live tips'))}</div>
  <div class="row"><button class="pill sm tan" id="mRules">${T('Regeln','Rules')}</button><button class="pill sm tan" id="mList">${T('Spielliste','Score sheet')}</button><button class="pill sm tan" id="mNew">${T('Was ist neu','What\'s new')}</button><button class="pill sm tan" id="mName">👤 ${T('Namen','Names')}</button></div>
  <div class="row" style="margin-top:10px;position:sticky;bottom:-14px;z-index:3;padding:14px 0 12px;margin-bottom:-12px;background:linear-gradient(rgba(240,226,196,0),rgba(240,226,196,.95) 35%)"><button class="pill" id="mGo" style="min-width:min(70vw,340px);font-size:22px;padding:.5em 1.4em">▶ ${T('Weiterspielen','Continue')}</button></div>
  <p style="text-align:center;opacity:.7;font-size:13px;margin-top:12px">${T('Alle Einstellungen werden automatisch gespeichert.','All settings are saved automatically.')}<br>${T('Stimmen: Supertonic 3 © Supertone Inc. (OpenRAIL-M)','Voices: Supertonic 3 © Supertone Inc. (OpenRAIL-M)')}</p></div>`);
- $('#mGo').onclick=closeOverlay;$('#mVT').onclick=()=>openVT(openMenu);$('#mFb').onclick=()=>openFeedback(openMenu);$('#mPrint').onclick=()=>openPrintSheets(openMenu);$('#mCheat').onclick=()=>openCheat('rules',openMenu);$('#mMp').onclick=openMp;$('#mShare').onclick=openShare;$('#mRules').onclick=()=>openRules(openMenu);$('#mList').onclick=()=>openSheet(openMenu);$('#mNew').onclick=openNews;$('#mName').onclick=openNames;
+ $('#mGo').onclick=closeOverlay;$('#mVT').onclick=()=>openVT(openMenu);$('#mVoices').onclick=openVoices;$('#mFb').onclick=()=>openFeedback(openMenu);$('#mPrint').onclick=()=>openPrintSheets(openMenu);$('#mSchr').onclick=openSchreiber;$('#mCheat').onclick=()=>openCheat('rules',openMenu);$('#mMp').onclick=openMp;$('#mShare').onclick=openShare;$('#mRules').onclick=()=>openRules(openMenu);$('#mList').onclick=()=>openSheet(openMenu);$('#mNew').onclick=openNews;$('#mName').onclick=openNames;
  $('#mLang').onclick=()=>{P.cfg.lang=EN?'de':'en';save();location.reload()};
  ov.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{c.theme=b.dataset.th;save();applyTheme();openMenu()});
  ov.querySelectorAll('[data-dia]').forEach(b=>b.onclick=()=>{c.dialect=b.dataset.dia;save();openMenu();setTimeout(()=>quip(1,'greet',1),300);setTimeout(()=>quip(3,'greet',1),2200)});
