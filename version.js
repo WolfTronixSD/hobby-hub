@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.53.0";
+const APP_VERSION = "2.54.0";
 const CHANGELOG = [
+  {
+    version: "2.54.0",
+    date: "2026-12-04",
+    at: "2026-12-05T03:20:00Z",
+    title: "Superlearning: deep meditation",
+    changes: [
+      "🪷 Superlearning Alpha v1.3.0: eight voice-guided meditations – resonance breathing (6 breaths a minute), cyclic sighing, focus before learning, wakeful rest after learning, body scan, yoga nidra deep rest, loving kindness and a silent timer with bells",
+      "🥣 Realistic sounds made live on your device: singing bowls, temple gong, wind chimes, tingsha, wood block, heartbeat, frame drum, water drops and an old clock as metronome, plus tanpura, Om choir, crystal bowls, shruti box and deep earth drones in a stone-hall reverb",
+      "🌬️ A breath tone that rises and sinks with your breathing, a dim mode for eyes-closed sessions, and a page explaining the research behind each session"
+    ]
+  },
   {
     version: "2.53.0",
     date: "2026-12-04",

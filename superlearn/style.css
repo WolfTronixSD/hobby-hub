@@ -233,3 +233,22 @@ body.driving { overflow: hidden; }
 .cbtns button:active { transform: scale(.95); background: #ffffff2a; } .cbtns small { font-size: 12px; font-weight: 600; opacity: .8; }
 .cbtns .cgood { background: #4ade8026; border-color: #4ade8060; } .cbtns .cbad { background: #ff6b6b22; border-color: #ff6b6b55; }
 @media (min-width: 800px) { .cbtns { max-width: 900px; margin: 0 auto; width: 100%; } }
+/* v1.3 deep meditation */
+h3.sec { margin: 6px 4px 10px; }
+.medlink { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: linear-gradient(135deg, color-mix(in srgb, var(--acc2) 22%, transparent), color-mix(in srgb, var(--acc) 14%, transparent)); }
+.medlink > span { font-size: 34px; } .medlink div { flex: 1; } .medlink b { display: block; } .medlink small { color: var(--mut); } .medlink i { font-style: normal; font-size: 28px; opacity: .6; }
+.medtile { min-height: 110px; } .medtile small { color: var(--mut); line-height: 1.35; }
+.medov { position: fixed; inset: 0; z-index: 45; background: radial-gradient(120% 90% at 50% 10%, #1b1840, #05060f 70%); color: #eef0ff; display: flex; flex-direction: column;
+  padding: calc(10px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom)); animation: fade .4s; transition: background 1s; }
+.medov.dim { background: #000; } .medov.dim .morb { opacity: .35; box-shadow: none; } .medov.dim .msay, .medov.dim .ctop, .medov.dim .mbtns { opacity: .45; }
+.mmain { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; min-height: 0; }
+.morbbox { width: min(70vw, 50vh, 340px); aspect-ratio: 1; display: grid; place-items: center; }
+.morb { width: 100%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; transform: scale(.55); transition: transform 4s ease-in-out, opacity 1s;
+  background: radial-gradient(circle at 38% 32%, #ffffffb0, #b9a8ff 30%, #6b5cff 62%, #2a1f7a 100%); box-shadow: 0 0 80px #7c6cff88, 0 0 160px #46e0c833, inset 0 -14px 40px #0006; }
+.morb span { font-family: var(--head); font-size: clamp(18px, 5vw, 26px); color: #0d0a2a; font-weight: 600; text-shadow: 0 1px 0 #fff8; }
+.msay { font-family: var(--head); font-size: clamp(18px, 4.6vw, 28px); line-height: 1.35; max-width: 680px; min-height: 2.7em; color: #e4e2ff; transition: opacity .6s; }
+.mcount { color: #9d98d8; font-size: 14px; min-height: 18px; font-variant-numeric: tabular-nums; }
+.mbtns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 560px; width: 100%; margin: 0 auto; }
+.mbtns button { min-height: 70px; border-radius: 20px; background: #ffffff12; color: #fff; font-size: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid #ffffff1c; }
+.mbtns small { font-size: 12px; font-weight: 600; opacity: .8; }
+@media (prefers-reduced-motion: reduce) { .morb { transition: opacity 1s; } }
