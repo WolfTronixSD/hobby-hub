@@ -339,3 +339,13 @@ kbd { font: 600 13px/1 ui-monospace, Menlo, monospace; padding: 4px 7px; border-
 .hqrev { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; } .hqrev b { font-family: ui-monospace, Menlo, monospace; color: var(--acc); }
 .hamtile { background: linear-gradient(135deg, color-mix(in srgb, #ffb15c 20%, transparent), var(--card)); }
 @media (max-width: 380px) { .hamhero { flex-direction: column; align-items: flex-start; } .hamwave { width: 64px; } }
+/* v1.7.0 version badge and history */
+.ver { position: relative; flex: none; border: 1px solid var(--line); background: color-mix(in srgb, var(--acc) 14%, transparent); color: var(--acc); font: 600 11px/1 var(--head); letter-spacing: .5px; padding: 6px 8px; border-radius: 999px; cursor: pointer; }
+.ver.new::after { content: ""; position: absolute; top: -2px; right: -2px; width: 8px; height: 8px; border-radius: 50%; background: #ff5a6e; box-shadow: 0 0 0 2px var(--bg); }
+.hist-list { display: grid; gap: 10px; margin: 10px 0; }
+.hist-v { padding: 12px 14px; } .hist-v.now { border-color: var(--acc); }
+.hist-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .hist-h .mut { margin-left: auto; }
+.hist-v ul { margin: 6px 0 0; padding-left: 18px; } .hist-v li { margin: 3px 0; font-size: 14px; }
+@media (max-width: 360px) { .ver { padding: 5px 6px; font-size: 10px; } }
+@media (max-width: 430px) { .top .mw { display: none; } .top { gap: 8px; } }
+@media (max-width: 360px) { .bt b { font-size: 15px; } .top { gap: 6px; padding-left: 12px; padding-right: 12px; } .top .pulse { padding-left: 10px; padding-right: 10px; min-width: 0; } .top .icon { width: 40px; } }

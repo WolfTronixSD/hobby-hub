@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.57.2";
+const APP_VERSION = "2.58.0";
 const CHANGELOG = [
+  {
+    version: "2.58.0",
+    date: "2026-12-05",
+    at: "2026-12-05T23:40:00Z",
+    title: "Superlearning: version and history at the top",
+    changes: [
+      "🆕 Superlearning Alpha v1.7.0: the version now shows at the top of the app. Tap it for a “What's new” list of every update; a dot marks an update you have not looked at yet"
+    ]
+  },
   {
     version: "2.57.2",
     date: "2026-12-05",
