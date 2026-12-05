@@ -129,6 +129,7 @@ function openMixer() {
     </div>
     <div class="card">
       <div class="sw"><div><b>🎻 ${T("Lozanov baroque pad · 60 BPM", "Lozanov-Barock · 60 BPM")}</b><div class="mut small">${T("Slow largo rhythm, the classic superlearning tempo", "Langsames Largo, das klassische Superlearning-Tempo")}</div></div>${tog("mxMusic", o.musicOn)}</div>
+      <div class="chips" style="margin-top:8px">${[["strings", "🎻", "Strings pad", "Streicher"], ["harpsi", "🎹", "Harpsichord", "Cembalo"]].map(([k, e, en, de]) => `<button class="chip ${(o.musicStyle || "strings") === k ? "on" : ""}" data-mstyle="${k}">${e} ${T(en, de)}</button>`).join("")}</div>
       <label class="lbl">${T("Volume", "Lautstärke")}</label><input type="range" id="mxMV" min="0" max="100" value="${o.musicVol}">
     </div>
     <div class="card">
@@ -146,6 +147,7 @@ function openMixer() {
     $$("[data-scape]", s).forEach((b) => b.onclick = () => { Snd.startScape(b.dataset.scape); re(); });
     $$("[data-sleep]", s).forEach((b) => b.onclick = () => { Sleep.set(+b.dataset.sleep); re(); });
     $("#mxScape", s).onclick = () => { o.scapeOn ? Snd.stopScape() : Snd.startScape(o.scape === "none" ? "ocean" : o.scape); re(); };
+    $$("[data-mstyle]", s).forEach((x) => x.onclick = () => { o.musicStyle = x.dataset.mstyle; if (o.musicOn) Snd.startMusic(); re(); });
     $("#mxMusic", s).onclick = () => { o.musicOn ? Snd.stopMusic() : Snd.startMusic(); re(); };
     $("#mxDuck", s).onclick = () => { o.duck = !o.duck; Snd.applyVolumes(); re(); };
     $("#mxAll", s).onclick = () => { Snd.stopBeats(); Snd.stopScape(); Snd.stopMusic(); Player.pause(); Voice.stop(); re(); };
@@ -202,7 +204,7 @@ function openSettings() {
     <div class="card">
       <h3>💾 ${T("Backup", "Sicherung")}</h3>
       <div class="row"><button class="btn sm" id="stExp">⬇️ ${T("Export", "Exportieren")}</button><label class="btn sm">⬆️ ${T("Import", "Importieren")}<input type="file" id="stImp" accept=".json,application/json" hidden></label><button class="btn sm bad" id="stReset">🗑️ ${T("Reset progress", "Fortschritt löschen")}</button></div>
-      <p class="mut small">${T("Everything is stored on this device only.", "Alles wird nur auf diesem Gerät gespeichert.")} · Superlearning Alpha v1.1.0</p>
+      <p class="mut small">${T("Everything is stored on this device only.", "Alles wird nur auf diesem Gerät gespeichert.")} · Superlearning Alpha v1.2.0</p>
     </div>
     <button class="btn wide pri" id="stDone">✓ ${T("Done", "Fertig")}</button>`, (s) => {
     $$("[data-lang]", s).forEach((b) => b.onclick = () => { S.lang = b.dataset.lang; save(); i18nStatic(); closeSheet(); go(current); updateTop(); });
@@ -527,6 +529,6 @@ function boot() {
   const first = () => { Snd.unlock(); try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch {} document.removeEventListener("pointerdown", first); }; document.addEventListener("pointerdown", first);
   updateTop();
   const h = (location.hash || "").slice(1);
-  go(["relax", "listen", "cards", "memory", "library"].includes(h) ? h : "home");
+  go(["relax", "listen", "cards", "memory", "library", "car"].includes(h) ? h : "home");
 }
 document.addEventListener("DOMContentLoaded", () => setTimeout(boot, 0));

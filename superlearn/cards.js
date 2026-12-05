@@ -60,7 +60,7 @@ Views.cards = (el) => {
 };
 
 function addDeck(d) {
-  const id = "u" + Date.now().toString(36); const deck = { id, name: d.name, emoji: d.emoji || "📦", fl: d.fl || "en-US", bl: d.bl || "en-US", src: d.src || "", cards: d.cards }; if (d.libId) deck.libId = d.libId;
+  const id = "u" + Date.now().toString(36); const deck = { id, name: d.name, emoji: d.emoji || "📦", fl: d.fl || "en-US", bl: d.bl || "en-US", src: d.src || "", cards: d.cards }; if (d.libId) deck.libId = d.libId; if (d.subj) deck.subj = d.subj; if (d.online) deck.online = d.online;
   S.decks.push(deck); save(); return deck;
 }
 function openLoader() {

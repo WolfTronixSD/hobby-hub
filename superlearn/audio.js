@@ -23,7 +23,7 @@ const R = (a, b) => a + Math.random() * (b - a);
 
 const Snd = {
   ctx: null, master: null, buses: {}, nb: {}, beat: null, scape: null, music: null,
-  o: { beatsOn: false, wave: "alpha", beatHz: 10, carrier: 200, mode: "binaural", beatVol: 40, scape: "ocean", scapeOn: false, scapeVol: 50, musicOn: false, musicVol: 35, mediaVol: 80, duck: true },
+  o: { beatsOn: false, wave: "alpha", beatHz: 10, carrier: 200, mode: "binaural", beatVol: 40, scape: "ocean", scapeOn: false, scapeVol: 50, musicOn: false, musicVol: 35, musicStyle: "strings", mediaVol: 80, duck: true },
 
   unlock() {
     if (!this.ctx) {
@@ -207,10 +207,21 @@ const Snd = {
     const tick = () => {
       while (m.next < this.now() + 0.6) {
         const bar = Math.floor(m.step / 4) % 8, beat = m.step % 4, ch = this.CHORDS[bar], t = m.next;
-        if (beat === 0) { ch.forEach((f, i) => note(f, t, 4.2, 0.05, "sine", (i - 1) * 0.4)); note(ch[0] / 2, t, 4, 0.07, "sine"); }
-        const arp = [ch[0] * 2, ch[1] * 2, ch[2] * 2, ch[1] * 2][beat];
-        note(arp, t, 0.9, 0.035, "triangle", beat % 2 ? 0.3 : -0.3);
-        if (Math.random() < 0.25) note(arp * 2, t + 0.5, 0.6, 0.015, "sine", R(-0.6, 0.6));
+        if (this.o.musicStyle === "harpsi") { // harpsichord: plucked chord on 1, walking bass, two-voice arpeggio in eighths
+          const pluck = (f, tt, vol, pan) => { const o = ctx.createOscillator(), g = ctx.createGain(), lpf = ctx.createBiquadFilter(); o.type = "sawtooth"; o.frequency.value = f; lpf.type = "lowpass"; lpf.frequency.setValueAtTime(4200, tt); lpf.frequency.exponentialRampToValueAtTime(500, tt + 0.6);
+            g.gain.setValueAtTime(0.0001, tt); g.gain.exponentialRampToValueAtTime(vol, tt + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, tt + 1.1);
+            let dst = m.out; if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = pan; p.connect(m.out); dst = p; } o.connect(lpf).connect(g).connect(dst); o.start(tt); o.stop(tt + 1.2); };
+          const nxt = this.CHORDS[(bar + 1) % 8], bass = [ch[0] / 2, ch[1] / 2, ch[2] / 2, (ch[0] + nxt[0]) / 4][beat];
+          pluck(bass, t, 0.05, -0.2);
+          if (beat === 0) ch.forEach((f, i) => pluck(f, t + i * 0.03, 0.018, 0.2));
+          const up = [ch[0] * 2, ch[1] * 2, ch[2] * 2, ch[0] * 4, ch[2] * 2, ch[1] * 2, ch[0] * 2, ch[1] * 2];
+          pluck(up[(beat * 2) % 8], t, 0.022, 0.35); pluck(up[(beat * 2 + 1) % 8], t + 0.5, 0.018, 0.35);
+        } else {
+          if (beat === 0) { ch.forEach((f, i) => note(f, t, 4.2, 0.05, "sine", (i - 1) * 0.4)); note(ch[0] / 2, t, 4, 0.07, "sine"); }
+          const arp = [ch[0] * 2, ch[1] * 2, ch[2] * 2, ch[1] * 2][beat];
+          note(arp, t, 0.9, 0.035, "triangle", beat % 2 ? 0.3 : -0.3);
+          if (Math.random() < 0.25) note(arp * 2, t + 0.5, 0.6, 0.015, "sine", R(-0.6, 0.6));
+        }
         m.step++; m.next += 1; // 60 BPM
       }
     };

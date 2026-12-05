@@ -1,6 +1,18 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.52.13";
+const APP_VERSION = "2.53.0";
 const CHANGELOG = [
+  {
+    version: "2.53.0",
+    date: "2026-12-04",
+    at: "2026-12-05T03:30:00Z",
+    title: "Superlearning: car mode",
+    changes: [
+      "🚗 Superlearning Alpha v1.2.0: hands-free car mode reads each card, waits while you think, says the answer and moves on; voice commands, steering wheel and headphone buttons, huge dashboard screen, optional answer-out-loud",
+      "🎯 Clearer screen: the subject you're learning is big on top, with one-tap +25, +50 or +100 new cards from the internet; decks grouped by subject and a subject picker",
+      "🎙️ Voice studio: natural and premium voices ranked first, previews, female/male filter and warm speaking styles",
+      "🎻 One-tap 60 BPM baroque music on home and in car mode, new harpsichord style; card of the day, Surprise me slot machine and new badges"
+    ]
+  },
   {
     version: "2.52.13",
     date: "2026-12-04",

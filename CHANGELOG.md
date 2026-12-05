@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.53.0 (2026-12-04): Superlearning car mode
+
+- superlearn v1.2.0: `car.js` (hands-free loop with cancellable speech and waits, Web Speech recognition for commands and spoken answers, Media Session handlers on a looping near-silent audio element for wheel/headphone buttons, screen wake lock, auto-fetch of 25 cards per round, car sounds); `more.js` (subject detection, bulk loader for 25/50/100 cards from Open Trivia DB with session token and 5 s spacing, The Trivia API, MyMemory word lists with a per-pair offset, generator and library fallback offline; subject picker, Surprise me, card of the day, grouped decks screen, new badges); `voices.js` (voice ranking, voice studio, speaking styles); harpsichord style for the 60 BPM baroque pad; car tab.
+
 ## 2.52.13 (2026-12-04): spades vs clubs
 
 - Corner suit pips are 17 units (was 12,5).
