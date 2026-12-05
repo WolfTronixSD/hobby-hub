@@ -1,7 +1,7 @@
 // Superlearning Alpha card library screen: free decks by subject, endless generators, online sources.
 const libAdded = (id) => S.decks.find((d) => d.libId === id);
-function libDeck(e) { return { name: libName(e), emoji: e.emoji, fl: e.fl, bl: e.bl, src: T("Superlearning library", "Superlearning-Bibliothek"), cards: libCards(e), libId: e.id }; }
-function genDeck(g) { return { name: `${S.lang === "de" ? g.name[1] : g.name[0]} 🎲`, emoji: g.emoji, fl: "en-US", bl: "en-US", src: T("Generated", "Generiert"), cards: g.make() }; }
+function libDeck(e) { return { name: libName(e), emoji: e.emoji, fl: e.fl, bl: e.bl, src: T("Superlearning library", "Superlearning-Bibliothek"), cards: libCards(e), libId: e.id, subj: e.subj }; }
+function genDeck(g) { return { name: `${S.lang === "de" ? g.name[1] : g.name[0]} 🎲`, emoji: g.emoji, fl: "en-US", bl: "en-US", src: T("Generated", "Generiert"), cards: g.make(), subj: g.subj }; }
 function addAndGo(d, mode) {
   const deck = addDeck(d); addXp(5); Snd.sfx("match"); Confetti.burst(70);
   toast(`✅ ${deck.emoji} ${deck.name} · ${deck.cards.length} ${T("cards", "Karten")}`); closeSheet();
