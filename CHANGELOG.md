@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.57.0 (2026-12-05): Superlearning Ham Radio Academy
+
+- superlearn v1.6.0: `ham.js` plus `ham/{tech,general,extra}.json` and the pool figures (NCVEC pools, public domain, via russolsen/ham_radio_question_pool; answer keys cross-checked against the official PDFs incl. Feb 2026 errata). Pools load on demand and register as built-in decks `ham-tech`, `ham-general`, `ham-extra`; new views `ham` and `hamq` (practice and exam); quiz and car mode keep the official A–D order (`card.ord`); learn/type on ham decks open the multiple-choice screen; car mode skips internet top-ups for ham decks.
+
 ## 2.56.0 (2026-12-05): Superlearning daily challenge, focus timer, audit
 
 - superlearn v1.5.0: `bells.js` (daily challenge via `S.daily`, Focus pomodoro timer persisted in `S.focus` with a top-bar pill, XP per local day in `S.days` and a 16-week heatmap, keyboard shortcuts, switch aria-labels via MutationObserver, reduced-motion confetti, stale mistake lists dropped, migration for UTC-dated `lastDay`).

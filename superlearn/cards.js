@@ -230,7 +230,7 @@ Views.study = (el, a) => {
     const q = pool(), wrongs = new Map(); let right = 0, answered = 0, combo = 0, xp = 0;
     const draw = () => {
       if (!alive) return; if (!q.length) return summary(right, answered, [...wrongs.values()], xp, combo > 2 ? `· 🔥 ${combo}` : "");
-      const card = q[0], others = Loaders.shuffle(d.cards.filter((c) => c.b !== card.b).map((c) => c.b)), opts = Loaders.shuffle([card.b, ...(card.c && card.c.length >= 3 ? card.c.slice(0, 3) : [...new Set(others)].slice(0, 3))]);
+      const card = q[0], others = Loaders.shuffle(d.cards.filter((c) => c.b !== card.b).map((c) => c.b)), opts = card.ord ? card.ord.slice() : Loaders.shuffle([card.b, ...(card.c && card.c.length >= 3 ? card.c.slice(0, 3) : [...new Set(others)].slice(0, 3))]); // official A-D order for exam pools
       el.innerHTML = `${header("🔘 Quiz", `<span class="combo">${combo > 1 ? "🔥×" + combo : ""}</span>`)}
         <div class="stage"><div class="flash" style="height:auto;min-height:180px;cursor:default"><div class="face front" style="position:relative;min-height:180px"><button class="btn sm spk" id="qSay">🔊</button>${card.e ? `<div class="em">${card.e}</div>` : ""}<div class="txt ${isLong(card.f) ? "long" : ""}">${esc(card.f)}</div></div></div></div>
         <div class="timerbar"><i id="qT" style="width:100%"></i></div>
