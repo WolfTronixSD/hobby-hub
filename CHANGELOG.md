@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.55.0 (2026-12-04): Superlearning back button, summaries, mistakes
+
+- superlearn v1.4.0: `review.js` wraps `go()` with a navigation stack (top-bar back button, history.pushState for the phone back gesture, Escape), wraps `grade()` to keep `S.fails` per deck (wrong = 2, each right answer −1), session history `S.hist`, mistake drills on Home/deck/car, car drive summary; learn mode undo stack; richer study summary.
+
 ## 2.54.0 (2026-12-04): Superlearning deep meditation
 
 - superlearn v1.3.0: `meditate.js` with its own meditation bus and a generated convolution reverb; modal-synthesis singing bowl (inharmonic modes split into beating pairs), gong with blooming partials, koshi-style chimes, tingsha, wood block, heartbeat, frame drum, drops, clock; tanpura with a swept jawari filter, formant Om choir, crystal bowls, shruti box, earth drone; breath-paced tone; pause-aware guided session runner with eight bilingual scripts, research sheet, sound lab and sound bath; ducks under the voice; entry from Relax, Home and the mixer.

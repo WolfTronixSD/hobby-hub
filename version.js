@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.54.0";
+const APP_VERSION = "2.55.0";
 const CHANGELOG = [
+  {
+    version: "2.55.0",
+    date: "2026-12-04",
+    at: "2026-12-05T05:40:00Z",
+    title: "Superlearning: back button, summaries, learn only what failed",
+    changes: [
+      "‹ Superlearning Alpha v1.4.0: a back button in the top bar on every screen, also works with the phone's back gesture and Escape; ↩ go back to the previous card while learning",
+      "🎯 Learn only what failed: every wrong answer (learn, quiz, typing, blitz, car) goes on a mistakes list per deck and leaves it after two right answers. Drill it from Home, the deck page, the summary or hands-free in car mode",
+      "📊 New session summary with score ring, right and wrong, time, seconds per card, XP and comparison to last time, plus a drive summary after car mode and your recent sessions per deck"
+    ]
+  },
   {
     version: "2.54.0",
     date: "2026-12-04",

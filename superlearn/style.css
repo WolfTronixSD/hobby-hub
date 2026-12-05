@@ -252,3 +252,15 @@ h3.sec { margin: 6px 4px 10px; }
 .mbtns button { min-height: 70px; border-radius: 20px; background: #ffffff12; color: #fff; font-size: 24px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid #ffffff1c; }
 .mbtns small { font-size: 12px; font-weight: 600; opacity: .8; }
 @media (prefers-reduced-motion: reduce) { .morb { transition: opacity 1s; } }
+/* v1.4 back button, mistakes, summaries */
+.backbtn { font-size: 30px; line-height: 1; font-weight: 700; display: grid; place-items: center; padding-bottom: 4px; }
+.backbtn[hidden] { display: none; }
+.failcard { border-color: color-mix(in srgb, var(--hot) 45%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, var(--hot) 14%, transparent), var(--card)); }
+.failcard h3 { margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+.sumbox { display: flex; gap: 16px; align-items: center; justify-content: center; flex-wrap: wrap; margin: 10px 0 14px; }
+.sumring { width: 120px; height: 120px; position: relative; display: grid; place-items: center; flex: none; }
+.sumring svg { position: absolute; inset: 0; } .sumring circle { transition: stroke-dashoffset 1s ease-out; }
+.sumring b { font-family: var(--head); font-size: 30px; }
+.sumgrid { display: grid; grid-template-columns: repeat(3, minmax(84px, 1fr)); gap: 8px; flex: 1; min-width: 250px; max-width: 420px; }
+.sumgrid div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 6px; text-align: center; }
+.sumgrid b { display: block; font-size: 17px; white-space: nowrap; } .sumgrid small { color: var(--mut); font-size: 12px; }
