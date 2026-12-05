@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.58.0 (2026-12-05): Superlearning version badge and history
+
+- superlearn v1.7.0: `history.js` adds a version pill (`#verBtn`) next to the brand in the top bar and a bilingual "What's new" sheet built from `SL_HISTORY`; `S.seenVer` drives a dot for unseen updates; settings footer reads `SL_VERSION`; the idle mixer pill shows only 🎛️ on phones so the top bar fits.
+
 ## 2.57.2 (2026-12-05): Superlearning car voice hotfix
 
 - superlearn v1.6.2: `S.car.out` defaults to `device` again (one-time migration `S.car.outV2`); online voice gets a 4 s start timeout plus a length-based end watchdog and falls back to plain `Voice.say` at once; the CarPlay trick no longer waits forever on `AudioContext.suspend/resume` and leaves `navigator.audioSession` alone; the start tap primes `speechSynthesis`, and the media player is only unlocked in online mode.

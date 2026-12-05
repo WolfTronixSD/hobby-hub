@@ -1,0 +1,33 @@
+// Superlearning Alpha v1.7.0: version badge in the top bar and a "What's new" history sheet.
+const SL_VERSION = "1.7.0";
+const SL_HISTORY = [
+  { v: "1.7.0", d: "2026-12-05", emoji: "🆕", en: ["Version shown at the top of the app", "Tap it to see this history of all updates", "A dot on the badge marks a new update you have not seen yet"], de: ["Version oben in der App", "Antippen zeigt diese Liste aller Updates", "Ein Punkt am Abzeichen zeigt ein neues, noch nicht angesehenes Update"] },
+  { v: "1.6.2", d: "2026-12-05", emoji: "🔊", en: ["Fix: car mode speaks again with the phone's own voice by default", "Online voice and CarPlay fix switch to the phone voice right away if they fail"], de: ["Fix: der Automodus spricht wieder standardmäßig mit der Gerätestimme", "Online-Stimme und CarPlay-Trick wechseln sofort zur Gerätestimme, wenn sie scheitern"] },
+  { v: "1.6.1", d: "2026-12-05", emoji: "🚘", en: ["Voice output choice in car mode: online voice, CarPlay fix or device voice, to get the voice through CarPlay"], de: ["Wahl der Sprachausgabe im Automodus: Online-Stimme, CarPlay-Trick oder Gerätestimme, damit die Stimme über CarPlay kommt"] },
+  { v: "1.6.0", d: "2026-12-05", emoji: "📻", en: ["Ham Radio Academy: Technician, General and Extra question pools", "Practice and exam mode, figures, Morse sounds and a practice call sign"], de: ["Amateurfunk-Akademie: Fragenkataloge Technician, General und Extra", "Übungs- und Prüfungsmodus, Abbildungen, Morsetöne und ein Übungsrufzeichen"] },
+  { v: "1.5.0", d: "2026-12-05", emoji: "🔔", en: ["Daily challenge and Focus timer", "Activity heatmap and keyboard shortcuts", "Streaks use your local day; safer backup import"], de: ["Tagesaufgabe und Fokus-Timer", "Aktivitäts-Kalender und Tastenkürzel", "Serien zählen nach deinem lokalen Tag; sichererer Backup-Import"] },
+  { v: "1.4.0", d: "2026-12-04", emoji: "↩️", en: ["Back button and phone back gesture", "Session summaries and history", "Mistake drills: learn only what you got wrong"], de: ["Zurück-Taste und Zurück-Geste", "Zusammenfassungen und Verlauf", "Fehler-Training: nur lernen, was falsch war"] },
+  { v: "1.3.0", d: "2026-12-04", emoji: "🧘", en: ["Deep meditation with singing bowls, gongs, chimes and drones", "Eight voice-guided sessions and a sound bath"], de: ["Tiefe Meditation mit Klangschalen, Gongs, Zimbeln und Bordunen", "Acht geführte Sitzungen und ein Klangbad"] },
+  { v: "1.2.0", d: "2026-12-04", emoji: "🚗", en: ["Hands-free car mode with voice commands and steering wheel buttons", "Subject picker, Surprise me and card of the day", "Baroque harpsichord music and a voice studio"], de: ["Freihändiger Automodus mit Sprachbefehlen und Lenkradtasten", "Themenwahl, Überrasch mich und Karte des Tages", "Barockes Cembalo und ein Stimmenstudio"] },
+  { v: "1.1.0", d: "2026-12-01", emoji: "📚", en: ["Card library: 46 decks in 12 subjects", "Random generators and online quiz sources"], de: ["Kartenbibliothek: 46 Stapel in 12 Themen", "Zufallsgeneratoren und Online-Quizquellen"] },
+  { v: "1.0.0", d: "2026-11-29", emoji: "🧠", en: ["First release: binaural beats, relax and breathing", "Flashcards, memory game, read-aloud and listen mode"], de: ["Erste Version: binaurale Beats, Entspannung und Atmung", "Karteikarten, Memory, Vorlesen und Hörmodus"] }
+];
+window.SL_VERSION = SL_VERSION;
+const fmtDay = (d) => { try { return new Date(d + "T12:00:00").toLocaleDateString(S.lang === "de" ? "de-DE" : undefined, { year: "numeric", month: "short", day: "numeric" }); } catch { return d; } };
+function showHistory() {
+  S.seenVer = SL_VERSION; save(); verMark();
+  sheet(`<h3>🆕 ${T("What's new", "Neuigkeiten")}</h3>
+    <p class="mut small">Superlearning Alpha v${SL_VERSION}</p>
+    <div class="hist-list">${SL_HISTORY.map((h, i) => `<div class="card hist-v${i ? "" : " now"}">
+      <div class="hist-h"><b>${h.emoji} v${h.v}</b>${i ? "" : `<span class="badge">${T("current", "aktuell")}</span>`}<span class="mut small">${fmtDay(h.d)}</span></div>
+      <ul>${(S.lang === "de" ? h.de : h.en).map((x) => `<li>${x}</li>`).join("")}</ul></div>`).join("")}</div>
+    <div class="row"><button class="btn" id="histOk">${T("Close", "Schließen")}</button></div>`, (s) => { $("#histOk", s).onclick = closeSheet; });
+}
+function verMark() { const b = $("#verBtn"); if (b) b.classList.toggle("new", S.seenVer !== SL_VERSION); }
+(function () {
+  const brand = $("#homeBtn"); if (!brand || $("#verBtn")) return;
+  brand.insertAdjacentHTML("afterend", `<button class="ver" id="verBtn" aria-label="Version ${SL_VERSION}, what's new">v${SL_VERSION}</button>`);
+  $("#verBtn").onclick = showHistory;
+  if (!S.seenVer) S.seenVer = "1.6.2"; // existing users: point out this update once
+  verMark();
+})();
