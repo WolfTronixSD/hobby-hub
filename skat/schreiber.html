@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e5e6f"><title>Spielschreiber – Skat & Doppelkopf</title>
+<style id="pg">@page{size:letter;margin:12mm}</style>
+<style>
+:root{--ink:#3b2f1e;--sand:#f6ecd6;--card:#fffaf0;--edge:#d9c299;--red:#b42020;--sea:#0e5e6f;--ok:#15803d}
+*{box-sizing:border-box}html,body{margin:0;background:linear-gradient(#bfe7f7,#f6ecd6 260px);color:var(--ink);font:16px/1.35 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100%}
+header{position:sticky;top:0;z-index:5;background:rgba(14,94,111,.96);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header h1{font:700 19px Georgia,serif;margin:0 auto 0 0}
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,.15);border-radius:999px;padding:3px}
+.tabs button{border:0;border-radius:999px;padding:6px 12px;font:700 14px system-ui;background:transparent;color:#fff;cursor:pointer}.tabs button.on{background:#fff;color:var(--sea)}
+main{max-width:980px;margin:0 auto;padding:10px 10px 90px}
+.box{background:var(--card);border:2px solid var(--edge);border-radius:16px;padding:12px;margin:10px 0;box-shadow:0 3px 10px rgba(0,0,0,.08)}
+h2{font:700 17px Georgia,serif;margin:0 0 8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+label.ck{display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border:2px solid var(--edge);border-radius:999px;background:#fff;font-size:14px;cursor:pointer;user-select:none}
+label.ck input{margin:0}label.ck:has(input:checked){background:#ffe9a8;border-color:#e0a800}
+.chip{border:2px solid var(--edge);background:#fff;border-radius:999px;padding:6px 12px;font:600 14px system-ui;cursor:pointer;color:var(--ink)}.chip.on{background:var(--sea);border-color:var(--sea);color:#fff}
+.chip.su{font-size:18px;padding:4px 12px}.r{color:#d3121c}.chip.on .r{color:#fff}
+input[type=text],input[type=number],select{font:16px system-ui;padding:7px 9px;border:2px solid var(--edge);border-radius:10px;background:#fff;color:var(--ink);min-width:0}
+input.nm{width:9em}input.sm{width:5em}
+.btn{border:0;border-radius:999px;padding:10px 18px;font:700 16px system-ui;color:#fff;background:linear-gradient(#d13b3b,#9b1c1c);box-shadow:0 3px 0 #6d1212;cursor:pointer}
+.btn.tan{color:var(--ink);background:linear-gradient(#f3e3c3,#d9c299);box-shadow:0 3px 0 #a8915f}.btn.sm{padding:7px 12px;font-size:14px}.btn:disabled{opacity:.45}
+.val{font:800 22px system-ui;color:var(--sea)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:5px 4px;text-align:center;border-bottom:1px solid #eadfc6}th{background:#f1e5c8;position:sticky;top:0}
+td.l{text-align:left}td.neg{color:var(--red)}td.pos{color:var(--ok)}tr.sum td{font-weight:800;border-top:2px solid var(--ink)}tr.out td.p{opacity:.35}
+.tw{overflow:auto;max-height:55vh}
+.rank{display:flex;flex-direction:column;gap:4px}.rank div{display:flex;justify-content:space-between;padding:6px 10px;border-radius:10px;background:#fff}.rank div:first-child{background:#fff3c4;font-weight:800}
+.hint{font-size:13px;opacity:.75}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,250,240,.97);border-top:2px solid var(--edge);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:5}
+.hide{display:none!important}
+@media print{header,.bar,.noprint,#entry,#setup{display:none!important}body{background:#fff}.box{border:0;box-shadow:none;padding:0}.tw{max-height:none;overflow:visible}th{position:static}table{font-size:11px}#printhead{display:block!important}}
+#printhead{display:none;font:700 18px Georgia,serif;margin-bottom:6px}
+</style></head><body>
+<header><h1>✍️ Spielschreiber</h1><div class="tabs"><button id="tSkat">♣ Skat</button><button id="tDoko">♠ Doppelkopf</button></div><button class="btn tan sm" id="back">← Zum Spiel</button></header>
+<main>
+<div id="printhead"></div>
+<section class="box" id="setup"><h2>Spieler</h2>
+ <div class="row" id="cnt"></div><div class="row" id="names"></div>
+ <p class="hint" id="setHint"></p></section>
+<section class="box" id="entry"><h2 id="entT">Neues Spiel eintragen</h2><div id="form"></div>
+ <div class="row" style="justify-content:space-between;margin-top:10px"><div>Wert: <span class="val" id="val">–</span> <span class="hint" id="valWhy"></span></div>
+ <div class="row"><input type="number" class="sm" id="ovr" placeholder="Wert" title="Wert von Hand"><button class="btn" id="add">＋ Eintragen</button></div></div></section>
+<section class="box"><h2>Liste <span class="hint" id="listInfo"></span></h2><div class="tw"><table id="tab"></table></div></section>
+<section class="box"><h2>🏆 Stand</h2><div class="rank" id="rank"></div><p class="hint" id="rankHint"></p></section>
+</main>
+<div class="bar"><button class="btn tan sm" id="undo">↶ Letztes löschen</button><button class="btn tan sm" id="share">📤 Teilen</button><button class="btn tan sm" id="print">🖨️ Drucken</button><button class="btn tan sm" id="neu">🆕 Neue Liste</button></div>
+<script>
+const $=s=>document.querySelector(s);const KEY='strandSchreiber';
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const q=new URLSearchParams(location.search);
+D=D||{g:'skat',skat:{n:3,names:['Spieler 1','Spieler 2','Spieler 3','Spieler 4'],rows:[]},doko:{n:4,names:['Spieler 1','Spieler 2','Spieler 3','Spieler 4','Spieler 5'],rows:[]}};
+if(q.get('g')==='doko'||q.get('g')==='skat')D.g=q.get('g');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+/* Papierformat wie im Spiel: Zeitzone in Amerika → Letter, sonst A4 */
+(()=>{let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}const a4=!(/^America\//.test(tz)&&!/(Sao_Paulo|Argentina|Buenos_Aires|Montevideo|Asuncion|La_Paz|Lima|Guayaquil)/.test(tz))&&!/^(Pacific\/Honolulu|Asia\/Manila)$/.test(tz);$('#pg').textContent=`@page{size:${a4?'A4':'letter'};margin:12mm}`})();
+$('#back').onclick=()=>{location.href=D.g==='doko'?'../doko/':'./'};
+const G=()=>D[D.g];const fmt=v=>v>0?'+'+v:String(v);
+/* ---------- Skat ---------- */
+const SK={grund:{0:9,1:10,2:11,3:12,g:24},nul:{n:23,nh:35,no:46,noh:59}};
+let F={};
+function resetF(){F=D.g==='skat'?{decl:null,game:null,sp:1,hand:false,sn:false,sna:false,sw:false,swa:false,ouv:false,kontra:false,re:false,bock:false,won:true,bid:''}:{type:'normal',solo:'',re:[],winner:'re',lose:0,reA:false,koA:false,annR:0,annK:0,extra:0,bock:false}}
+function active(n){const g=G();const k=g.rows.length;const N=g.n;const deal=k%N;const sitOut=(D.g==='skat'&&N===4)||(D.g==='doko'&&N===5);const act=[...Array(N).keys()].filter(i=>!sitOut||i!==deal);return{deal,act}}
+function skatValue(){if(F.game==null)return{v:null,why:'Spiel wählen'};
+ if(F.game==='pass')return{v:0,why:'eingepasst'};
+ let v,why;if(typeof F.game==='string'&&F.game in SK.nul){v=SK.nul[F.game];why='Null'}
+ else{const st=+F.sp+1+(F.hand?1:0)+(F.sn?1:0)+(F.sna?1:0)+(F.sw?1:0)+(F.swa?1:0)+(F.ouv?1:0);v=SK.grund[F.game]*st;why=`${SK.grund[F.game]} × ${st}`;
+  const bid=+F.bid||0;if(!F.won&&bid>v){const g=SK.grund[F.game];v=Math.ceil(bid/g)*g;why+=` → überreizt (${bid}) = ${v}`}}
+ let m=1;if(F.kontra)m*=2;if(F.re)m*=2;if(F.bock)m*=2;if(m>1){why+=` ×${m}`;v*=m}
+ const pts=F.won?v:-2*v;return{v,pts,why:why+(F.won?'':' · verloren doppelt')}}
+function dokoValue(){let p=1,why=['gewonnen 1'];const lose=+F.lose;if(lose>0){p+=lose;why.push(['','unter 90','unter 60','unter 30','schwarz'].slice(1,lose+1).join(', ')+` +${lose}`)}
+ if(F.reA){p+=2;why.push('Re angesagt +2')}if(F.koA){p+=2;why.push('Kontra angesagt +2')}
+ const ann=+F.annR+ +F.annK;if(ann){p+=ann;why.push(`Absagen +${ann}`)}
+ if(F.winner==='ko'&&F.type!=='solo'){p+=1;why.push('gegen die Alten +1')}
+ const ex=+F.extra||0;if(ex&&F.type!=='solo'){p+=(F.winner==='re'?ex:-ex);why.push(`Sonderpunkte ${fmt(ex)}`)}
+ if(p<0)p=0;if(F.bock){p*=2;why.push('Bock ×2')}return{v:p,why:why.join(' · ')}}
+function curVal(){const o=$('#ovr').value.trim();const r=D.g==='skat'?skatValue():dokoValue();if(o!==''&&!isNaN(+o))return Object.assign({},r,{v:Math.abs(+o),pts:D.g==='skat'?(F.won?Math.abs(+o):-2*Math.abs(+o)):undefined,why:'von Hand'});return r}
+function chips(opts,cur,cb,cls=''){return opts.map(([v,l])=>`<button class="chip ${cls}${String(cur)===String(v)?' on':''}" data-v="${v}">${l}</button>`).join('')}
+function ck(k,l){return`<label class="ck"><input type="checkbox" data-k="${k}"${F[k]?' checked':''}> ${l}</label>`}
+function renderForm(){const g=G();const{act,deal}=active();const nm=i=>esc(g.names[i]||('Spieler '+(i+1)));let h='';
+ if(D.g==='skat'){
+  h+=`<div class="row"><b>Allein:</b> ${act.map(i=>`<button class="chip${F.decl===i?' on':''}" data-decl="${i}">${nm(i)}</button>`).join('')}</div>`;
+  h+=`<div class="row" data-grp="game"><b>Spiel:</b> ${chips([[0,'<span class="r">♦</span>'],[1,'<span class="r">♥</span>'],[2,'♠'],[3,'♣'],['g','Grand']],F.game,0,'su')} ${chips([['n','Null'],['nh','Null Hand'],['no','Null ouvert'],['noh','Null ouv. Hand'],['pass','Eingepasst']],F.game)}</div>`;
+  const nul=typeof F.game==='string'&&F.game in SK.nul;
+  if(F.game!=null&&!nul&&F.game!=='pass'){h+=`<div class="row"><b>Spitzen:</b> <select data-k="sp">${[1,2,3,4,5,6,7,8,9,10,11].map(i=>`<option value="${i}"${+F.sp===i?' selected':''}>mit/ohne ${i}</option>`).join('')}</select> ${ck('hand','Hand')} ${ck('sn','Schneider')} ${ck('sna','angesagt')} ${ck('sw','Schwarz')} ${ck('swa','angesagt')} ${ck('ouv','Ouvert')}</div>
+   <div class="row"><b>Gereizt bis</b> <input type="number" class="sm" data-k="bid" value="${F.bid}" placeholder="z.B. 23"> <span class="hint">(für „überreizt“)</span></div>`}
+  if(F.game!=='pass')h+=`<div class="row">${ck('kontra','Kontra')} ${ck('re','Re')} ${ck('bock','🐐 Bock')}</div><div class="row"><b>Ergebnis:</b> <button class="chip${F.won?' on':''}" data-won="1">✓ gewonnen</button><button class="chip${!F.won?' on':''}" data-won="0">✗ verloren</button></div>`;
+ }else{
+  h+=`<div class="row"><b>Spiel:</b> ${chips([['normal','Normal'],['hochzeit','Hochzeit'],['solo','Solo']],F.type)}</div>`;
+  if(F.type==='solo')h+=`<div class="row"><b>Solo:</b> <select data-k="solo">${['','Karo-Solo','Herz-Solo','Pik-Solo','Kreuz-Solo','Buben-Solo','Damen-Solo','Fleischloser'].map(s=>`<option${F.solo===s?' selected':''}>${s}</option>`).join('')}</select></div>`;
+  const need=F.type==='solo'?1:2;h+=`<div class="row"><b>${F.type==='solo'?'Solist':'Re-Partei'} (${need}):</b> ${act.map(i=>`<button class="chip${F.re.includes(i)?' on':''}" data-re="${i}">${nm(i)}</button>`).join('')}</div>`;
+  h+=`<div class="row"><b>Gewinner:</b> <button class="chip${F.winner==='re'?' on':''}" data-win="re">${F.type==='solo'?'Solist':'Re'}</button><button class="chip${F.winner==='ko'?' on':''}" data-win="ko">Kontra</button></div>
+   <div class="row"><b>Verlierer hat:</b> <select data-k="lose"><option value="0">90 oder mehr</option><option value="1"${+F.lose===1?' selected':''}>unter 90</option><option value="2"${+F.lose===2?' selected':''}>unter 60</option><option value="3"${+F.lose===3?' selected':''}>unter 30</option><option value="4"${+F.lose===4?' selected':''}>schwarz</option></select></div>
+   <div class="row">${ck('reA','Re angesagt')} ${ck('koA','Kontra angesagt')} Absagen Re: <select data-k="annR">${[0,1,2,3,4].map(i=>`<option value="${i}"${+F.annR===i?' selected':''}>${['–','k90','k60','k30','schwarz'][i]}</option>`).join('')}</select> Kontra: <select data-k="annK">${[0,1,2,3,4].map(i=>`<option value="${i}"${+F.annK===i?' selected':''}>${['–','k90','k60','k30','schwarz'][i]}</option>`).join('')}</select></div>
+   ${F.type==='solo'?'':`<div class="row"><b>Sonderpunkte</b> (Fuchs, Karlchen, Doppelkopf; Re minus Kontra): <input type="number" class="sm" data-k="extra" value="${F.extra||''}" placeholder="0"></div>`}
+   <div class="row">${ck('bock','🐐 Bock')}</div>`}
+ $('#form').innerHTML=h;
+ $('#form').querySelectorAll('[data-decl]').forEach(b=>b.onclick=()=>{F.decl=+b.dataset.decl;renderForm()});
+ $('#form').querySelectorAll('[data-grp=game] [data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;F.game=/^\d$/.test(v)?+v:v;renderForm()});
+ $('#form').querySelectorAll('[data-won]').forEach(b=>b.onclick=()=>{F.won=b.dataset.won==='1';renderForm()});
+ $('#form').querySelectorAll('.row>[data-v]').forEach(b=>{if(b.closest('[data-grp]'))return;b.onclick=()=>{F.type=b.dataset.v;if(F.type==='solo')F.re=F.re.slice(0,1);renderForm()}});
+ $('#form').querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{const i=+b.dataset.re;const need=F.type==='solo'?1:2;if(F.re.includes(i))F.re=F.re.filter(x=>x!==i);else{F.re.push(i);if(F.re.length>need)F.re.shift()}renderForm()});
+ $('#form').querySelectorAll('[data-win]').forEach(b=>b.onclick=()=>{F.winner=b.dataset.win;renderForm()});
+ $('#form').querySelectorAll('[data-k]').forEach(el=>{el.onchange=el.oninput=()=>{F[el.dataset.k]=el.type==='checkbox'?el.checked:el.value;if(el.type==='checkbox'||el.tagName==='SELECT')renderForm();else updVal()}});
+ $('#entT').textContent=`Spiel ${g.rows.length+1} eintragen · Geber: ${g.names[deal]||'Spieler '+(deal+1)}${(D.g==='skat'&&g.n===4)||(D.g==='doko'&&g.n===5)?' (setzt aus)':''}`;updVal()}
+function updVal(){const r=curVal();$('#val').textContent=r.v==null?'–':(D.g==='skat'&&r.pts!=null&&F.game!=='pass'?fmt(r.pts):r.v);$('#valWhy').textContent=r.why||'';
+ let ok=r.v!=null;if(D.g==='skat'&&F.game!=='pass'&&F.decl==null)ok=false;if(D.g==='doko'&&F.re.length!==(F.type==='solo'?1:2))ok=false;$('#add').disabled=!ok}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function gameLabel(r){if(D.g==='skat'){if(r.game==='pass')return'eingepasst';const n={0:'♦',1:'♥',2:'♠',3:'♣',g:'Grand',n:'Null',nh:'Null Hand',no:'Null ouvert',noh:'Null ouv. Hand'}[r.game];return n+(r.hand?' H':'')+(r.ouv?' O':'')+(r.kontra?' K':'')+(r.re?' R':'')+(r.bock?' 🐐':'')}
+ return(r.type==='solo'?(r.solo||'Solo'):r.type==='hochzeit'?'Hochzeit':'Normal')+(r.bock?' 🐐':'')}
+function deltas(r){const g=G();const d=Array(g.n).fill(0);if(D.g==='skat'){if(r.game!=='pass')d[r.decl]=r.pts;return d}
+ const act=r.act;const re=r.re;const win=r.winner==='re';if(r.type==='solo'){act.forEach(i=>{d[i]=re.includes(i)?(win?3:-3)*r.v:(win?-1:1)*r.v})}else act.forEach(i=>{d[i]=(re.includes(i)===win?1:-1)*r.v});return d}
+$('#add').onclick=()=>{const r=curVal();const{act,deal}=active();const row=Object.assign(JSON.parse(JSON.stringify(F)),{v:r.v,pts:r.pts,act,deal,why:r.why});G().rows.push(row);save();resetF();$('#ovr').value='';render()};
+$('#undo').onclick=()=>{if(!G().rows.length)return;if(!confirm('Letztes Spiel löschen?'))return;G().rows.pop();save();render()};
+$('#neu').onclick=()=>{if(G().rows.length&&!confirm('Neue Liste beginnen? Die jetzige wird gelöscht.'))return;G().rows=[];save();resetF();render()};
+$('#print').onclick=()=>window.print();
+$('#share').onclick=async()=>{const t=summary();try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);alert('Kopiert – in eine Nachricht einfügen')}catch(e){}};
+function standings(){const g=G();const tot=Array(g.n).fill(0),won=Array(g.n).fill(0),lost=Array(g.n).fill(0);g.rows.forEach(r=>{deltas(r).forEach((x,i)=>tot[i]+=x);if(D.g==='skat'&&r.game!=='pass'){if(r.won)won[r.decl]++;else lost[r.decl]++}});
+ let fin=tot.slice();if(D.g==='skat'){const per=g.n===3?40:30;const allLost=lost.reduce((a,b)=>a+b,0);fin=tot.map((t,i)=>t+50*won[i]-50*lost[i]+per*(allLost-lost[i]))}return{tot,won,lost,fin}}
+function summary(){const g=G();const s=standings();const ord=[...Array(g.n).keys()].sort((a,b)=>s.fin[b]-s.fin[a]);return`${D.g==='skat'?'♣ Skat':'♠ Doppelkopf'}-Abend – ${g.rows.length} Spiele\n`+ord.map((i,k)=>`${['🥇','🥈','🥉','4.','5.'][k]} ${g.names[i]}: ${fmt(s.fin[i])}`).join('\n')+(D.g==='skat'?'\n(Seeger-Fabian)':'')}
+function render(){const g=G();$('#tSkat').classList.toggle('on',D.g==='skat');$('#tDoko').classList.toggle('on',D.g==='doko');document.title=`Spielschreiber – ${D.g==='skat'?'Skat':'Doppelkopf'}`;
+ const opts=D.g==='skat'?[3,4]:[4,5];if(!opts.includes(g.n))g.n=opts[0];
+ $('#cnt').innerHTML=`<b>Anzahl:</b> `+opts.map(n=>`<button class="chip${g.n===n?' on':''}" data-n="${n}">${n} Spieler</button>`).join('');
+ $('#cnt').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{if(g.rows.length&&!confirm('Spielerzahl ändern? Die Liste wird neu begonnen.'))return;g.n=+b.dataset.n;g.rows=[];save();resetF();render()});
+ $('#names').innerHTML=[...Array(g.n).keys()].map(i=>`<input type="text" class="nm" data-i="${i}" value="${esc(g.names[i]||'')}" placeholder="Spieler ${i+1}">`).join('');
+ $('#names').querySelectorAll('input').forEach(el=>el.oninput=()=>{g.names[+el.dataset.i]=el.value;save();renderTable();renderForm()});
+ $('#setHint').textContent=(D.g==='skat'&&g.n===4)||(D.g==='doko'&&g.n===5)?'Der Geber setzt jeweils aus – der Schreiber rückt ihn automatisch weiter.':'Reihenfolge = Sitzordnung; der Geber rückt automatisch weiter.';
+ renderForm();renderTable()}
+function renderTable(){const g=G();const N=g.n;const s=standings();const run=Array(N).fill(0);
+ let h=`<tr><th>#</th><th class="l">Spiel</th><th>Wert</th>${[...Array(N).keys()].map(i=>`<th>${esc(g.names[i]||'S'+(i+1))}</th>`).join('')}</tr>`;
+ g.rows.forEach((r,k)=>{const d=deltas(r);d.forEach((x,i)=>run[i]+=x);const who=D.g==='skat'?(r.game==='pass'?'':esc(g.names[r.decl]||'')+': '):'';
+  h+=`<tr title="${esc(r.why||'')}"><td>${k+1}</td><td class="l">${who}${gameLabel(r)}${D.g==='skat'&&r.game!=='pass'?(r.won?' ✓':' ✗'):(D.g==='doko'?(r.winner==='re'?' (Re)':' (Kontra)'):'')}</td><td>${r.v}</td>${run.map((x,i)=>`<td class="p ${d[i]>0?'pos':d[i]<0?'neg':''}" ${r.act&&!r.act.includes(i)?'style="opacity:.35"':''}>${d[i]||r.act&&r.act.includes(i)||D.g==='skat'?x:'·'}</td>`).join('')}</tr>`});
+ h+=`<tr class="sum"><td></td><td class="l">Summe</td><td></td>${s.tot.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+ if(D.g==='skat')h+=`<tr><td></td><td class="l">✓ / ✗</td><td></td>${s.won.map((w,i)=>`<td>${w} / ${s.lost[i]}</td>`).join('')}</tr><tr class="sum"><td></td><td class="l">Endstand (S-F)</td><td></td>${s.fin.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+ $('#tab').innerHTML=h;$('#listInfo').textContent=`· ${g.rows.length} Spiele`;
+ const ord=[...Array(N).keys()].sort((a,b)=>s.fin[b]-s.fin[a]);$('#rank').innerHTML=ord.map((i,k)=>`<div><span>${['🥇','🥈','🥉','4.','5.'][k]} ${esc(g.names[i]||'Spieler '+(i+1))}</span><b>${fmt(s.fin[i])}</b></div>`).join('');
+ $('#rankHint').textContent=D.g==='skat'?`Seeger-Fabian: Spielpunkte + 50 je gewonnenes − 50 je verlorenes Spiel + ${N===3?40:30} für jedes verlorene Spiel der anderen.`:`Kontrolle: Summe aller Spieler = ${s.tot.reduce((a,b)=>a+b,0)} (muss 0 sein).`;
+ $('#printhead').textContent=`${D.g==='skat'?'Skat':'Doppelkopf'} – ${new Date().toLocaleDateString('de-DE')} – ${g.rows.length} Spiele`}
+$('#tSkat').onclick=()=>{D.g='skat';save();resetF();render()};$('#tDoko').onclick=()=>{D.g='doko';save();resetF();render()};
+$('#ovr').oninput=updVal;resetF();render();
+</script></body></html>

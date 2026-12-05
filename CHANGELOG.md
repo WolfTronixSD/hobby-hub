@@ -2,6 +2,25 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.56.1 (2026-12-05): scorekeeper, Doppelkopf house rules, learning mode
+
+- New skat/schreiber.html, linked from both game menus.
+  - Skat: 3 or 4 players (dealer sits out at 4); game value from base value, Spitzen and levels, including overbid, Kontra/Re and Bock; Seeger-Fabian totals.
+  - Doppelkopf: 4 or 5 players; normal game, wedding or solo, points from losers' eyes, announcements, extra points and Bock, solo ×3, sum check.
+  - Undo last entry, new list, print (Letter/A4 by time zone), share; data kept in localStorage.
+- Doppelkopf v1.12.0 house rules:
+  - Schweinchen: both ♦A become the highest trumps.
+  - Armut: three trumps or fewer can be handed to a partner, who returns his weakest cards; single player only.
+  - Bock rounds: triggered by 120:120 or a lost Re/Kontra, 4 games ×2, at most 8 pending.
+  - Pflichtsolo: forced at the end of a list for anyone without a solo.
+  - Plate badges for solo, wedding, poverty and pigs.
+- Learning mode (cfg.lern) in Skat v1.32.0 and Doppelkopf: compares your card with the coach's suggestion and explains the difference (trick lost, overtaking a partner, giving away points, leading trumps or not).
+- Doppelkopf gets Skat's own-voice recording, stored in IndexedDB "doko-voices".
+- Both games:
+  - Home-screen hint (iOS share instructions, Android install prompt) on the hub.
+  - apple-touch-icon; the service worker is registered from the game pages for offline use.
+  - Guests auto-rejoin a room they joined in the last 6 h after a reload.
+
 ## 2.56.0 (2026-12-05): Superlearning daily challenge, focus timer, audit
 
 - superlearn v1.5.0: `bells.js` (daily challenge via `S.daily`, Focus pomodoro timer persisted in `S.focus` with a top-bar pill, XP per local day in `S.days` and a 16-week heatmap, keyboard shortcuts, switch aria-labels via MutationObserver, reduced-motion confetti, stale mistake lists dropped, migration for UTC-dated `lastDay`).

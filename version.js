@@ -1,6 +1,18 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.56.0";
+const APP_VERSION = "2.56.1";
 const CHANGELOG = [
+  {
+    version: "2.56.1",
+    date: "2026-12-05",
+    at: "2026-12-05T21:30:00Z",
+    title: "Skat & Doppelkopf: scorekeeper, house rules, learning mode and more",
+    changes: [
+      "✍️ Scorekeeper for real-card game nights (Skat with Seeger-Fabian, Doppelkopf for 4 or 5 players): enter games, totals are worked out automatically, print or share",
+      "🏠 Doppelkopf v1.12.0: new house rules Schweinchen, Armut, Bock rounds and compulsory solo; badges show solo type, wedding, poverty and pigs",
+      "🎓 Learning mode in both games: after your move the coach explains what would have been better",
+      "🎙️ Doppelkopf: record your own voices; 📲 home-screen hint, app icon and offline play; 🔁 guests rejoin the table automatically after a reload"
+    ]
+  },
   {
     version: "2.56.0",
     date: "2026-12-05",
