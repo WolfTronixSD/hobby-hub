@@ -153,11 +153,12 @@ function surprise() {
   const subs = SUBJECTS.filter((s) => s[0] !== "all");
   sheet(`<div class="center"><h2>🎰 ${T("Spinning…", "Dreht…")}</h2><div class="reel" id="reel">❓</div><div id="reelName" class="mut" style="min-height:24px"></div><div id="reelLoad"></div></div>`, async (s) => {
     let k = 0, delay = 50; const pick = subs[Math.random() * subs.length | 0];
-    while (delay < 360) { const x = subs[k++ % subs.length]; $("#reel", s).textContent = x[1]; $("#reelName", s).textContent = T(x[2], x[3]); Snd.sfx("tick"); await new Promise((r) => setTimeout(r, delay)); delay *= 1.13; }
-    $("#reel", s).textContent = pick[1]; $("#reel", s).classList.add("win"); $("#reelName", s).innerHTML = `<b style="font-size:22px;color:var(--tx)">${T(pick[2], pick[3])}!</b>`;
+    const open = () => !!$("#reel", s) && s.isConnected && !$("#sheetWrap").hidden;
+    while (delay < 360) { if (!open()) return; const x = subs[k++ % subs.length]; $("#reel", s).textContent = x[1]; $("#reelName", s).textContent = T(x[2], x[3]); Snd.sfx("tick"); await new Promise((r) => setTimeout(r, delay)); delay *= 1.13; }
+    if (!open()) return; $("#reel", s).textContent = pick[1]; $("#reel", s).classList.add("win"); $("#reelName", s).innerHTML = `<b style="font-size:22px;color:var(--tx)">${T(pick[2], pick[3])}!</b>`;
     Snd.sfx("win"); buzz(30); badge("lucky"); Voice.say(T(`Today you learn ${pick[2]}!`, `Heute lernst du ${pick[3]}!`), T("en-US", "de-DE"), { force: true });
     const r = await loadMore(pick[0], 25, { host: $("#reelLoad", s) });
-    if (r) { closeSheet(); go("study", { deck: r.deck.id, mode: "learn" }); }
+    if (r && open()) { closeSheet(); go("study", { deck: r.deck.id, mode: "learn" }); }
   });
 }
 

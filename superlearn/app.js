@@ -2,7 +2,8 @@
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const KEY = "superlearn-v1";
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const today = () => new Date().toISOString().slice(0, 10);
+const localDay = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const today = () => localDay(); // local calendar day, so streaks roll over at your midnight, not UTC
 
 const S = Object.assign({
   lang: (navigator.language || "en").startsWith("de") ? "de" : "en", theme: "ocean", xp: 0, streak: 0, lastDay: "", goal: 30, todayXp: 0, todayDay: "",
@@ -11,7 +12,8 @@ const S = Object.assign({
   mix: null, relax: { pattern: "box", mins: 5, wave: "alpha", guide: true, then: "concert" }, flow: { relax: true, concert: true, learn: true, memory: true }, deck: "de-en", swap: {}
 }, (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })());
 S.stats = Object.assign({ cards: 0, right: 0, relaxMin: 0, memWins: 0, listened: 0 }, S.stats);
-const save = () => { try { S.mix = Snd.o; localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+let saveWarned = false;
+const save = () => { try { S.mix = Snd.o; localStorage.setItem(KEY, JSON.stringify(S)); } catch { if (!saveWarned && window.toast) { saveWarned = true; toast(T("⚠️ Storage full: progress not saved. Export a backup in Settings.", "⚠️ Speicher voll: Fortschritt nicht gespeichert. Sicherung in den Einstellungen exportieren."), 5000); } } };
 if (S.mix) Object.assign(Snd.o, S.mix, { beatsOn: false, scapeOn: false, musicOn: false });
 const T = (en, de) => (S.lang === "de" ? de : en);
 const LT = (o) => (S.lang === "de" ? o.de : o.en);
@@ -53,7 +55,7 @@ function badge(id) { if (S.badges.includes(id)) return; S.badges.push(id); const
 function addXp(n) {
   const before = lvlOf(S.xp).l, d = today();
   if (S.todayDay !== d) { S.todayDay = d; S.todayXp = 0; }
-  if (S.lastDay !== d) { const y = new Date(Date.now() - 864e5).toISOString().slice(0, 10); S.streak = S.lastDay === y ? S.streak + 1 : 1; S.lastDay = d; if (S.streak >= 3) badge("streak3"); if (S.streak >= 7) badge("streak7"); }
+  if (S.lastDay !== d) { const y = localDay(Date.now() - 864e5); S.streak = S.lastDay === y ? S.streak + 1 : 1; S.lastDay = d; if (S.streak >= 3) badge("streak3"); if (S.streak >= 7) badge("streak7"); }
   S.xp += n; S.todayXp += n;
   const h = new Date().getHours(); if (h >= 23 || h < 4) badge("owl"); if (h >= 4 && h < 7) badge("bird");
   const after = lvlOf(S.xp).l;
@@ -204,7 +206,7 @@ function openSettings() {
     <div class="card">
       <h3>💾 ${T("Backup", "Sicherung")}</h3>
       <div class="row"><button class="btn sm" id="stExp">⬇️ ${T("Export", "Exportieren")}</button><label class="btn sm">⬆️ ${T("Import", "Importieren")}<input type="file" id="stImp" accept=".json,application/json" hidden></label><button class="btn sm bad" id="stReset">🗑️ ${T("Reset progress", "Fortschritt löschen")}</button></div>
-      <p class="mut small">${T("Everything is stored on this device only.", "Alles wird nur auf diesem Gerät gespeichert.")} · Superlearning Alpha v1.4.0</p>
+      <p class="mut small">${T("Everything is stored on this device only.", "Alles wird nur auf diesem Gerät gespeichert.")} · Superlearning Alpha v1.5.0</p>
     </div>
     <button class="btn wide pri" id="stDone">✓ ${T("Done", "Fertig")}</button>`, (s) => {
     $$("[data-lang]", s).forEach((b) => b.onclick = () => { S.lang = b.dataset.lang; save(); i18nStatic(); closeSheet(); go(current); updateTop(); });
@@ -218,7 +220,10 @@ function openSettings() {
     const rng = (id, k, fn) => { const r = $(id, s); r.oninput = () => { S[k] = +r.value; $(id + "V").textContent = r.value; fn && fn(); save(); }; };
     rng("#stRate", "rate", () => (Voice.rate = S.rate)); rng("#stPitch", "pitch", () => (Voice.pitch = S.pitch)); rng("#stNew", "newPerDay"); rng("#stGoal", "goal");
     $("#stExp", s).onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: "application/json" })); a.download = `superlearning-backup-${today()}.json`; a.click(); };
-    $("#stImp", s).onchange = async (e) => { try { const j = JSON.parse(await e.target.files[0].text()); Object.assign(S, j); save(); toast("✅ " + T("Backup restored", "Sicherung geladen")); location.reload(); } catch { toast("❌ " + T("Not a valid backup", "Keine gültige Sicherung")); } };
+    $("#stImp", s).onchange = async (e) => { try { const f = e.target.files[0]; if (!f) return; const j = JSON.parse(await f.text()); e.target.value = "";
+      if (!j || typeof j !== "object" || Array.isArray(j) || typeof j.xp !== "number" || !Array.isArray(j.decks)) throw 0;
+      if (!confirm(T(`Restore this backup (${j.xp} XP, ${j.decks.length} own decks)? Your current progress on this device is replaced.`, `Diese Sicherung laden (${j.xp} XP, ${j.decks.length} eigene Decks)? Dein aktueller Fortschritt auf diesem Gerät wird ersetzt.`))) return;
+      localStorage.setItem(KEY, JSON.stringify(j)); toast("✅ " + T("Backup restored", "Sicherung geladen")); setTimeout(() => location.reload(), 900); } catch { toast("❌ " + T("Not a valid backup", "Keine gültige Sicherung")); } };
     $("#stReset", s).onclick = () => { if (!confirm(T("Delete all progress, XP and your own decks?", "Gesamten Fortschritt, XP und eigene Decks löschen?"))) return; localStorage.removeItem(KEY); location.reload(); };
     $("#stDone", s).onclick = closeSheet;
   });

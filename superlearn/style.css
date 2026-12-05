@@ -264,3 +264,26 @@ h3.sec { margin: 6px 4px 10px; }
 .sumgrid { display: grid; grid-template-columns: repeat(3, minmax(84px, 1fr)); gap: 8px; flex: 1; min-width: 250px; max-width: 420px; }
 .sumgrid div { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 8px 6px; text-align: center; }
 .sumgrid b { display: block; font-size: 17px; white-space: nowrap; } .sumgrid small { color: var(--mut); font-size: 12px; }
+/* v1.5 audit fixes and bells */
+.backbtn { flex: none; min-width: 42px; }
+:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
+.tog { min-height: 32px; }
+.focuspill { font-variant-numeric: tabular-nums; background: color-mix(in srgb, var(--hot) 22%, var(--card)); border-color: color-mix(in srgb, var(--hot) 55%, transparent); }
+.focuspill.brk { background: color-mix(in srgb, var(--good) 20%, var(--card)); border-color: color-mix(in srgb, var(--good) 50%, transparent); }
+.focuspill[hidden] { display: none; }
+.top { min-width: 0; } .brand { min-width: 0; flex: 1 1 auto; overflow: hidden; } .bt { min-width: 0; overflow: hidden; } .top .pulse { min-width: 0; flex: 0 1 auto; overflow: hidden; } .top .icon { flex: none; }
+@media (max-width: 430px) { body:has(#focusPill:not([hidden])) .bt, body:has(#backBtn:not([hidden])) .bt { display: none; } }
+.dailycard { background: linear-gradient(135deg, color-mix(in srgb, var(--sun) 18%, transparent), var(--card)); border-color: color-mix(in srgb, var(--sun) 45%, var(--line)); }
+.dailycard.done { background: linear-gradient(135deg, color-mix(in srgb, var(--good) 14%, transparent), var(--card)); border-color: color-mix(in srgb, var(--good) 40%, var(--line)); }
+.dailyrow { display: flex; align-items: center; gap: 12px; } .dailyem { font-size: 36px; }
+.dailycard:not(.done) .dailyem { animation: wob 2.4s ease-in-out infinite; }
+@keyframes wob { 0%, 100% { transform: rotate(0); } 10% { transform: rotate(-12deg) scale(1.1); } 20% { transform: rotate(10deg); } 30% { transform: rotate(0); } }
+.stat.click { cursor: pointer; } .stat.click:hover { background: var(--card2); }
+.hm { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 1fr); gap: 3px; overflow-x: auto; padding-bottom: 4px; }
+.hm i, .hmkey i { display: inline-block; width: 100%; min-width: 12px; aspect-ratio: 1; border-radius: 3px; background: var(--card2); }
+.hmkey { display: flex; align-items: center; gap: 4px; justify-content: flex-end; margin-top: 6px; } .hmkey i { width: 12px; }
+.hm .hm1, .hmkey .hm1 { background: color-mix(in srgb, var(--acc) 30%, var(--card)); } .hm .hm2, .hmkey .hm2 { background: color-mix(in srgb, var(--acc) 55%, var(--card)); }
+.hm .hm3, .hmkey .hm3 { background: color-mix(in srgb, var(--acc) 80%, var(--card)); } .hm .hm4, .hmkey .hm4 { background: var(--acc); box-shadow: 0 0 6px var(--acc); }
+.hm i.now { outline: 2px solid var(--sun); }
+kbd { font: 600 13px/1 ui-monospace, Menlo, monospace; padding: 4px 7px; border-radius: 7px; background: var(--card2); border: 1px solid var(--line); border-bottom-width: 2px; }
+@media (hover: none) { .deskonly { display: none; } }
