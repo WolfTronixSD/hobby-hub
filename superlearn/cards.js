@@ -157,19 +157,23 @@ Views.study = (el, a) => {
   const header = (title, extra = "") => `${Flow.bar()}<div class="row sp"><button class="btn sm" id="sBack">‹ ${esc(d0.name)}</button><span class="pill">${title}</span>${extra}</div>`;
   const bindBack = () => { $("#sBack").onclick = () => { if (a.flow) Flow.active = false; go("deck", d0.id); }; Flow.bindSkip(el); };
   const reaction = (ok) => { Snd.sfx(ok ? "good" : "bad"); buzz(ok ? 10 : 40); };
-  let timers = [], keyH = null, alive = true;
+  let timers = [], keyH = null, alive = true; const t0 = Date.now();
   cleanup = () => { alive = false; timers.forEach(clearTimeout); timers.forEach(clearInterval); if (keyH) document.removeEventListener("keydown", keyH); Voice.stop(); };
   const onKey = (fn) => { keyH = (e) => { if (e.target.tagName === "INPUT" && e.key !== "Enter") return; fn(e); }; document.addEventListener("keydown", keyH); };
   const summary = (right, total, wrongs, xp, extra = "") => {
     const pct = total ? Math.round((right / total) * 100) : 0; if (pct === 100 && total >= 5) badge("perfect");
+    const secs = Math.round((Date.now() - t0) / 1000), left = Fails.list(d0).length;
+    Hist.add({ deck: d0.id, name: d0.name, emoji: d0.emoji, mode: a.mode, only: a.only ? (a.fails ? "fails" : "wrong") : "", right, total, wrong: wrongs.length, secs });
     Snd.sfx(pct >= 60 ? "win" : "boing"); if (pct >= 60) Confetti.burst(160);
     el.innerHTML = `${Flow.bar()}<section class="card center fadein">${mascotSVG(pct >= 60 ? "cool" : "sad")}<h1>${pct >= 90 ? T("Legendary!", "Legendär!") : pct >= 60 ? T("Great job!", "Super gemacht!") : T("Good practice!", "Gutes Training!")}</h1>
-      <p style="font-size:20px">✅ ${right} / ${total} · ${pct}% · ⭐ +${xp} XP ${extra}</p>
-      ${wrongs.length ? `<div class="card" style="text-align:left"><h3>🔁 ${T("To repeat", "Zum Wiederholen")}</h3>${wrongs.map((c) => `<div class="li"><span class="f">${esc(c.f)}</span><span class="b">${esc(c.b)}</span></div>`).join("")}</div>` : ""}
-      <div class="row" style="justify-content:center">${wrongs.length ? `<button class="btn pri" id="smWrong">🔁 ${T("Drill the wrong ones", "Fehler üben")}</button>` : ""}<button class="btn" id="smAgain">🔄 ${T("Again", "Nochmal")}</button><button class="btn" id="smDone">${Flow.active ? "➡️ " + T("Next step", "Nächster Schritt") : "✓ " + T("Done", "Fertig")}</button></div></section>`;
+      ${Hist.statsHtml(pct, right, total, wrongs.length, secs, xp, extra)}
+      ${a.fails ? `<p class="mut">${left ? T(`🎯 ${left} mistakes left in this deck. A card leaves the list after you get it right twice.`, `🎯 Noch ${left} Fehler in diesem Deck. Eine Karte verschwindet, wenn du sie zweimal richtig hast.`) : T("🏅 All mistakes in this deck are fixed!", "🏅 Alle Fehler in diesem Deck sind behoben!")}</p>` : ""}
+      ${wrongs.length ? `<div class="card" style="text-align:left"><h3>❌ ${T("Got wrong this time", "Diesmal falsch")} (${wrongs.length})</h3>${wrongs.map((c) => `<div class="li"><span class="f">${esc(c.f)}</span><span class="b">${esc(c.b)}</span></div>`).join("")}</div>` : ""}
+      <div class="row" style="justify-content:center">${wrongs.length ? `<button class="btn pri" id="smWrong">🔁 ${T("Learn only these", "Nur diese lernen")} (${wrongs.length})</button>` : ""}${left ? `<button class="btn ${wrongs.length ? "" : "pri"}" id="smFails">🎯 ${T("All my mistakes", "Alle meine Fehler")} (${left})</button>` : ""}<button class="btn" id="smAgain">🔄 ${T("Again", "Nochmal")}</button><button class="btn" id="smDone">${Flow.active ? "➡️ " + T("Next step", "Nächster Schritt") : "✓ " + T("Done", "Fertig")}</button></div></section>`;
     Flow.bindSkip(el);
-    if (wrongs.length) $("#smWrong").onclick = () => go("study", { ...a, only: wrongs.map((c) => c.f) });
-    $("#smAgain").onclick = () => go("study", { ...a, only: null });
+    if (wrongs.length) $("#smWrong").onclick = () => go("study", { ...a, mode: a.mode === "blitz" || a.mode === "concert" ? "learn" : a.mode, only: wrongs.map((c) => c.f), fails: false });
+    if ($("#smFails")) $("#smFails").onclick = () => go("study", { deck: d0.id, mode: a.mode === "blitz" || a.mode === "concert" ? "learn" : a.mode, only: Fails.list(d0), fails: true });
+    $("#smAgain").onclick = () => go("study", { ...a, only: a.fails ? Fails.list(d0) : null });
     $("#smDone").onclick = exit;
     addXp(xp);
     Voice.say(pct >= 60 ? quip("right") : quip("wrong"), T("en-US", "de-DE"));
@@ -184,7 +188,7 @@ Views.study = (el, a) => {
       if (!alive) return;
       if (!q.length) return summary(right, answered, [...wrongSet.values()], Math.round(right * 3 + answered));
       card = q[0]; flipped = false;
-      el.innerHTML = `${header("🧠 " + T("Learn", "Lernen"), `<span class="pill">📚 ${q.length}</span>`)}
+      el.innerHTML = `${header("🧠 " + T(a.fails ? "Mistakes" : "Learn", a.fails ? "Fehler" : "Lernen"), `${undo.length ? `<button class="btn sm" id="sUndo" title="${T("Previous card", "Vorherige Karte")}">↩ ${T("Previous", "Zurück")}</button>` : ""}<span class="pill">📚 ${q.length}</span>`)}
         <div class="progress" style="margin-top:12px"><div class="bar"><i style="width:${Math.min(100, (seen.size / total0) * 100)}%"></i></div></div>
         <div class="stage"><div class="flash" id="fc">
           <div class="face front"><button class="btn sm spk" data-say="f">🔊</button>${card.e ? `<div class="em">${card.e}</div>` : ""}<div class="txt ${isLong(card.f) ? "long" : ""}">${esc(card.f)}</div><div class="hint">${T("tap to flip · space", "tippen zum Umdrehen · Leertaste")}</div></div>
@@ -193,7 +197,7 @@ Views.study = (el, a) => {
         <div class="rate" id="rate" style="visibility:hidden">
           <button class="btn bad" data-g="0"><span>😵</span>${T("Again", "Nochmal")}</button><button class="btn" data-g="1"><span>😬</span>${T("Hard", "Schwer")}</button>
           <button class="btn good" data-g="2"><span>🙂</span>${T("Good", "Gut")}</button><button class="btn good" data-g="3"><span>😎</span>${T("Easy", "Leicht")}</button></div>`;
-      bindBack();
+      bindBack(); if ($("#sUndo")) $("#sUndo").onclick = back1;
       const fc = $("#fc");
       const flip = () => { flipped = !flipped; fc.classList.toggle("flip", flipped); Snd.sfx("flip"); if (flipped) { $("#rate").style.visibility = "visible"; if (S.autoSpeak) speakSide(d, "b", card); } };
       fc.onclick = (e) => { if (e.target.closest("[data-say]")) return; flip(); };
@@ -205,9 +209,14 @@ Views.study = (el, a) => {
       fc.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; fc.style.transform = ""; sx = null; if (flipped && Math.abs(dx) > 80) rate(dx > 0 ? 2 : 0); });
       if (S.autoSpeak) timers.push(setTimeout(() => speakSide(d, "f", card), 250));
       keyH && document.removeEventListener("keydown", keyH);
-      onKey((e) => { if (e.code === "Space" || e.key === "Enter") { e.preventDefault(); if (!flipped) flip(); else rate(2); } else if (flipped && "1234".includes(e.key)) rate(+e.key - 1); });
+      onKey((e) => { if (e.code === "Space" || e.key === "Enter") { e.preventDefault(); if (!flipped) flip(); else rate(2); } else if (flipped && "1234".includes(e.key)) rate(+e.key - 1); else if (e.key === "Backspace" || (e.key === "z" && (e.ctrlKey || e.metaKey))) { e.preventDefault(); back1(); } });
     };
+    const undo = [];
+    const back1 = () => { const u = undo.pop(); if (!u) return; const P = progOf(d0); if (u.p) P[u.f] = u.p; else delete P[u.f]; Fails.restore(d0, u.f, u.fail);
+      q.splice(0, q.length, ...u.q); right = u.right; answered = u.answered; seen.clear(); u.seen.forEach((x) => seen.add(x)); wrongSet.clear(); u.wrong.forEach(([k, v]) => wrongSet.set(k, v));
+      S.stats.cards = Math.max(0, S.stats.cards - 1); if (u.g > 0) S.stats.right = Math.max(0, S.stats.right - 1); save(); Snd.sfx("flip"); Voice.stop(); draw(); };
     const rate = (g) => {
+      const P0 = progOf(d0)[card.f]; undo.push({ f: card.f, g, p: P0 ? { ...P0 } : null, fail: Fails.get(d0, card.f), q: q.slice(), right, answered, seen: [...seen], wrong: [...wrongSet] }); if (undo.length > 30) undo.shift();
       grade(d0, card, g); seen.add(card.f); answered++; q.shift();
       if (g === 0) { wrongSet.set(card.f, card); q.splice(Math.min(3, q.length), 0, card); toast("🔁 " + quip("wrong"), 1300); reaction(false); }
       else { right++; reaction(true); if (Math.random() < 0.25) toast("✨ " + quip("right"), 1100); }
@@ -315,7 +324,7 @@ Views.study = (el, a) => {
     };
     const ans = (yes) => {
       if (!end || Date.now() > end) return; n++;
-      const ok = yes === cur.truth; if (ok) { streak++; score += 1 + Math.floor(streak / 5); } else { streak = 0; wrongs.set(cur.c.f, cur.c); }
+      const ok = yes === cur.truth; if (ok) { streak++; score += 1 + Math.floor(streak / 5); } else { streak = 0; wrongs.set(cur.c.f, cur.c); } Fails.mark(d0, cur.c.f, ok);
       reaction(ok); $("#bS").textContent = score; $("#bSt").textContent = streak > 2 ? `🔥${streak}` : "";
       const card = $("#bCard"); card.classList.remove("right", "wrong"); void card.offsetWidth; card.classList.add(ok ? "right" : "wrong");
       next();
