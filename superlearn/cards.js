@@ -163,7 +163,7 @@ Views.study = (el, a) => {
   const summary = (right, total, wrongs, xp, extra = "") => {
     const pct = total ? Math.round((right / total) * 100) : 0; if (pct === 100 && total >= 5) badge("perfect");
     const secs = Math.round((Date.now() - t0) / 1000), left = Fails.list(d0).length;
-    Hist.add({ deck: d0.id, name: d0.name, emoji: d0.emoji, mode: a.mode, only: a.only ? (a.fails ? "fails" : "wrong") : "", right, total, wrong: wrongs.length, secs });
+    Hist.add({ deck: d0.id, name: d0.name, emoji: d0.emoji, mode: a.mode, only: a.only ? (a.fails ? "fails" : "wrong") : "", right, total, wrong: wrongs.length, secs, daily: !!a.daily });
     Snd.sfx(pct >= 60 ? "win" : "boing"); if (pct >= 60) Confetti.burst(160);
     el.innerHTML = `${Flow.bar()}<section class="card center fadein">${mascotSVG(pct >= 60 ? "cool" : "sad")}<h1>${pct >= 90 ? T("Legendary!", "Legendär!") : pct >= 60 ? T("Great job!", "Super gemacht!") : T("Good practice!", "Gutes Training!")}</h1>
       ${Hist.statsHtml(pct, right, total, wrongs.length, secs, xp, extra)}

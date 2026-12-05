@@ -1,6 +1,18 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.55.0";
+const APP_VERSION = "2.56.0";
 const CHANGELOG = [
+  {
+    version: "2.56.0",
+    date: "2026-12-05",
+    at: "2026-12-05T20:30:00Z",
+    title: "Superlearning: daily challenge, focus timer, calendar and an audit",
+    changes: [
+      "⚡ Superlearning Alpha v1.5.0: a daily challenge with 10 cards, your mistakes first, bonus XP and its own streak",
+      "🍅 Focus timer (pomodoro): 15 to 45 minutes of learning with baroque music, a singing bowl at the switch and a breathing or rest break; a live countdown in the top bar",
+      "📅 Learning calendar for the last 16 weeks, keyboard shortcuts on the PC (press ?)",
+      "🔍 Audit fixes: the screen no longer zooms out on small iPhones, streaks and daily goals now roll over at your local midnight instead of UTC, a broken streak shows 0, backups are checked before they replace your progress, a warning when storage is full, Surprise me can be cancelled, switches are announced to screen readers, visible keyboard focus and calmer confetti with reduced motion"
+    ]
+  },
   {
     version: "2.55.0",
     date: "2026-12-04",

@@ -2,6 +2,11 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.56.0 (2026-12-05): Superlearning daily challenge, focus timer, audit
+
+- superlearn v1.5.0: `bells.js` (daily challenge via `S.daily`, Focus pomodoro timer persisted in `S.focus` with a top-bar pill, XP per local day in `S.days` and a 16-week heatmap, keyboard shortcuts, switch aria-labels via MutationObserver, reduced-motion confetti, stale mistake lists dropped, migration for UTC-dated `lastDay`).
+- Audit fixes: `today()` uses the local calendar day; top bar shrinks instead of widening the layout viewport on 320–390 px phones; backup import is validated and confirmed; storage-full warning; Surprise me stops when its sheet is closed; `:focus-visible` outline.
+
 ## 2.55.0 (2026-12-04): Superlearning back button, summaries, mistakes
 
 - superlearn v1.4.0: `review.js` wraps `go()` with a navigation stack (top-bar back button, history.pushState for the phone back gesture, Escape), wraps `grade()` to keep `S.fails` per deck (wrong = 2, each right answer −1), session history `S.hist`, mistake drills on Home/deck/car, car drive summary; learn mode undo stack; richer study summary.
