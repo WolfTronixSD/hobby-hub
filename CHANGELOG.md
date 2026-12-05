@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.57.1 (2026-12-05): Superlearning car voice via CarPlay
+
+- superlearn v1.6.1: `carvoice.js`. iOS plays `speechSynthesis` on its own route (often the phone speaker under CarPlay). Car mode now speaks through a media element with an online MP3 voice (chunks of ≤180 chars, playbackRate for speed, unlocked on the start tap, falls back to the device voice and after two failures switches to the CarPlay trick), or the device voice while the AudioContext is suspended, the silent Now Playing loop paused and `navigator.audioSession.type` set to auto.
+
 ## 2.57.0 (2026-12-05): Superlearning Ham Radio Academy
 
 - superlearn v1.6.0: `ham.js` plus `ham/{tech,general,extra}.json` and the pool figures (NCVEC pools, public domain, via russolsen/ham_radio_question_pool; answer keys cross-checked against the official PDFs incl. Feb 2026 errata). Pools load on demand and register as built-in decks `ham-tech`, `ham-general`, `ham-extra`; new views `ham` and `hamq` (practice and exam); quiz and car mode keep the official A–D order (`card.ord`); learn/type on ham decks open the multiple-choice screen; car mode skips internet top-ups for ham decks.

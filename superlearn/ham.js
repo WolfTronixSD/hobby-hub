@@ -22,7 +22,7 @@ const Ham = {
   load(k) {
     if (this.data[k]) return Promise.resolve(this.data[k]);
     if (this.waiting[k]) return this.waiting[k];
-    return (this.waiting[k] = fetch(`ham/${k}.json?v=1.6.0`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+    return (this.waiting[k] = fetch(`ham/${k}.json?v=1.6.1`).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
       this.data[k] = d; const C = HAM_CLASSES[k];
       const deck = { id: this.deckId(k), name: `${C.en} · Ham radio ${d.pool}`, emoji: C.emoji, fl: "en-US", bl: "en-US", ham: k, src: `NCVEC ${d.pool} pool`,
         cards: d.q.map(([id, q, ans, ok, fig, ref]) => ({ f: q, b: ans[ok], c: ans.filter((_, i) => i !== ok), ord: ans, id, fig, ref, sub: id.slice(0, 2), grp: id.slice(0, 3) })) };
