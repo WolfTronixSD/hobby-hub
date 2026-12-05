@@ -442,8 +442,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.11.2';
+const DOKO_VERSION='1.11.3';
 const DOKO_CHANGES=[
+ ['1.11.3','2026-12-04','🎨 Pik und Kreuz nicht mehr verwechseln: größere Farbzeichen in den Kartenecken, und das Vierfarbenblatt ist jetzt eingeschaltet (♠ grün, ♦ orange) – abschaltbar im Menü unter Ansicht'],
  ['1.11.2','2026-12-04','😈 29 neue derbe Sprüche auf Deutsch und in den Dialekten'],
  ['1.11.1','2026-12-03','🃏 Karten viel besser lesbar: große, fette Eckzeichen'],
  ['1.11.0','2026-12-02','😈 Frech-Modus Runde 3: knapp 200 neue Sprüche unter der Gürtellinie – nur auf Deutsch und in allen Dialekten'],
@@ -816,7 +817,7 @@ const PIPS={'7':[[30,22],[70,22],[50,48],[30,75],[70,75],[30,128],[70,128]],
  '10':[[30,22],[70,22],[50,39.5],[30,57.3],[70,57.3],[30,92.7],[70,92.7],[50,110.5],[30,128],[70,128]]};
 const pipG=(s,x,y,sz,rot)=>`<g transform="translate(${x} ${y})${rot?' rotate(180)':''} translate(${-sz/2} ${-sz/2}) scale(${sz/100})">${SUITPATH[s]}</g>`;
 /* Große, fette Eckzeichen – gut lesbar auch im Fächer */
-function idxAt(c,x){const t=c.r==='10';return `<text x="${x}" y="23" font-size="${t?21:24}" text-anchor="middle" font-family="'Arial Black','Helvetica Neue',Arial,system-ui,sans-serif" font-weight="900"${t?' letter-spacing="-2" textLength="19" lengthAdjust="spacingAndGlyphs"':''}>${c.r}</text>${pipG(c.s,x,35,12.5,false)}`}
+function idxAt(c,x){const t=c.r==='10';return `<text x="${x}" y="23" font-size="${t?21:24}" text-anchor="middle" font-family="'Arial Black','Helvetica Neue',Arial,system-ui,sans-serif" font-weight="900"${t?' letter-spacing="-2" textLength="19" lengthAdjust="spacingAndGlyphs"':''}>${c.r}</text>${pipG(c.s,x,40,17,false)}`}
 function idxG(c){return idxAt(c,11.5)+idxAt(c,88.5)}
 function courtHalf(r,s,id){
  const pal=[['#c8102e','#1f4e9e','#2e8b3e'],['#1f4e9e','#c8102e','#e8b923'],['#1d6b38','#c8102e','#1f4e9e'],['#26365a','#c8102e','#2e8b3e']][s];
@@ -1390,6 +1391,8 @@ function openMixer(){let m=$('#mixer');if(m){m.remove();return}const r=$('#btnMu
  bc.onmessage=e=>{const d=e.data;if(d&&d.t==='claim'&&d.id!==me){window.__audioYield=true;try{if(AC)AC.suspend()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}};
  addEventListener('focus',claim);document.addEventListener('pointerdown',claim,{capture:true,passive:true});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.hasFocus())claim()});setTimeout(claim,300)})();
 {const _ac=ac;ac=function(){if(window.__audioYield)return null;return _ac.apply(this,arguments)};const _sy=say;say=function(){if(window.__audioYield)return;return _sy.apply(this,arguments)}}
+/* Einmalig: Vierfarbenblatt einschalten, damit Pik und Kreuz nicht verwechselt werden (abschaltbar unter Ansicht) */
+setTimeout(()=>{try{if(!P.cfg.fourMig){P.cfg.fourMig=1;if(!P.cfg.four){P.cfg.four=true;save();try{renderHand()}catch(e){}toast(EN?'🎨 Four-colour deck on: ♠ green, ♦ orange – easier to tell apart (Settings → View)':'🎨 Vierfarbenblatt an: ♠ grün, ♦ orange – leichter zu unterscheiden (Einstellungen → Ansicht)',3200)}else save()}}catch(e){}},1800);
 /* ---------- Stimmtyp für die KI-Stimmen ---------- */
 const VT={normal:{p:1,t:1,de:'🙂 Normal',en:'🙂 Normal'},
  tief:{p:.8,t:.97,de:'🐻 Tief',en:'🐻 Deep'},

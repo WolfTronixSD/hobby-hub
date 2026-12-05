@@ -2,6 +2,11 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.52.13 (2026-12-04): spades vs clubs
+
+- Corner suit pips are 17 units (was 12,5).
+- A one-time migration (cfg.fourMig) switches on the four-colour deck for every existing player, with a toast pointing to Settings → View to turn it off.
+
 ## 2.52.12 (2026-12-04): guest Schieberamsch, more naughty lines
 
 - Skat multiplayer: a guest who takes the Skat in Schieberamsch is asked with a new 'push' request and chooses 2 non-jack cards in the normal discard bar. If they time out or drop, the AI picks the cards instead.
