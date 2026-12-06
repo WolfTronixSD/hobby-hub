@@ -1,6 +1,7 @@
 // Superlearning Alpha v1.7.0: version badge in the top bar and a "What's new" history sheet.
-const SL_VERSION = "1.7.0";
+const SL_VERSION = "1.8.0";
 const SL_HISTORY = [
+  { v: "1.8.0", d: "2026-12-06", emoji: "📖", en: ["Silent car mode: no voice, no taps. Shows the question, waits, shows the answer, moves on", "Pick a subject with one tap and get a mix of 100+ cards", "New cards load by themselves when all are done", "Choose how long the question and the answer stay"], de: ["Leiser Automodus: ohne Stimme, ohne Tippen. Zeigt die Frage, wartet, zeigt die Antwort, weiter", "Thema mit einem Tipp wählen und 100+ Karten gemischt bekommen", "Neue Karten laden von selbst, wenn alle durch sind", "Einstellbar, wie lange Frage und Antwort stehen"] },
   { v: "1.7.0", d: "2026-12-05", emoji: "🆕", en: ["Version shown at the top of the app", "Tap it to see this history of all updates", "A dot on the badge marks a new update you have not seen yet"], de: ["Version oben in der App", "Antippen zeigt diese Liste aller Updates", "Ein Punkt am Abzeichen zeigt ein neues, noch nicht angesehenes Update"] },
   { v: "1.6.2", d: "2026-12-05", emoji: "🔊", en: ["Fix: car mode speaks again with the phone's own voice by default", "Online voice and CarPlay fix switch to the phone voice right away if they fail"], de: ["Fix: der Automodus spricht wieder standardmäßig mit der Gerätestimme", "Online-Stimme und CarPlay-Trick wechseln sofort zur Gerätestimme, wenn sie scheitern"] },
   { v: "1.6.1", d: "2026-12-05", emoji: "🚘", en: ["Voice output choice in car mode: online voice, CarPlay fix or device voice, to get the voice through CarPlay"], de: ["Wahl der Sprachausgabe im Automodus: Online-Stimme, CarPlay-Trick oder Gerätestimme, damit die Stimme über CarPlay kommt"] },

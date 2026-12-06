@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.59.0";
+const APP_VERSION = "2.60.0";
 const CHANGELOG = [
+  {
+    version: "2.60.0",
+    date: "2026-12-06",
+    at: "2026-12-06T22:50:00Z",
+    title: "Superlearning: silent car mode",
+    changes: [
+      "📖 Superlearning Alpha v1.8.0: silent car mode with no voice and no taps. It shows the question, waits, shows the answer and moves on. Pick a subject with one tap for a mix of 100+ cards; new cards load by themselves when all are done"
+    ]
+  },
   {
     version: "2.59.0",
     date: "2026-12-06",

@@ -349,3 +349,12 @@ kbd { font: 600 13px/1 ui-monospace, Menlo, monospace; padding: 4px 7px; border-
 @media (max-width: 360px) { .ver { padding: 5px 6px; font-size: 10px; } }
 @media (max-width: 430px) { .top .mw { display: none; } .top { gap: 8px; } }
 @media (max-width: 360px) { .bt b { font-size: 15px; } .top { gap: 6px; padding-left: 12px; padding-right: 12px; } .top .pulse { padding-left: 10px; padding-right: 10px; min-width: 0; } .top .icon { width: 40px; } }
+/* v1.8.0 silent car mode */
+.crmode { margin-bottom: 10px; }
+.crsubj { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.subjtile.cur { border-color: var(--acc); box-shadow: 0 0 0 2px color-mix(in srgb, var(--acc) 40%, transparent); }
+.subjtile:disabled { opacity: .6; }
+.ctimer { height: 6px; border-radius: 6px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 14px; width: 100%; }
+.ctimer i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #46e0c8, #7aa7ff); }
+body.carread .cmic, body.carread .cheard { display: none; }
+body.carread .copts span { font-size: clamp(18px, 4.6vw, 28px); }
