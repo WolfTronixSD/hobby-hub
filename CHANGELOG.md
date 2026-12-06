@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.60.0 (2026-12-06): Superlearning silent car mode
+
+- superlearn v1.8.0: `carread.js`. `S.car.read` (on by default) makes car mode silent: `Car.say` is a no-op, the loop shows question and answer for `S.car.qSec`/`S.car.aSec` seconds plus extra for long text, with a countdown bar. One-tap subject tiles build a per-subject "Car mix" deck (`deck.carmix`) from your decks, the library, generators and online top-up to 100+. The queue holds unseen cards (`S.carSeen`); when it empties, 50 new cards are fetched, or the deck restarts shuffled.
+
 ## 2.59.0 (2026-12-06): Skat & Doppelkopf league, review, AI characters
 
 - doko v1.13.0: five-player mode (`cfg.five`, Uschi takes the dealer's seat, `P.s5`/`P.d5`), Armut and Pflichtsolo over MQTT (`rAsk` kinds `armut`, `armutT`, `pflicht`), seeded daily challenge with snapshot/restore, `P.dst` statistics.
