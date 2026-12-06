@@ -44,7 +44,7 @@ td.l{text-align:left}td.neg{color:var(--red)}td.pos{color:var(--ok)}tr.sum td{fo
 <section class="box"><h2>Liste <span class="hint" id="listInfo"></span></h2><div class="tw"><table id="tab"></table></div></section>
 <section class="box"><h2>🏆 Stand</h2><div class="rank" id="rank"></div><p class="hint" id="rankHint"></p></section>
 </main>
-<div class="bar"><button class="btn tan sm" id="undo">↶ Letztes löschen</button><button class="btn tan sm" id="share">📤 Teilen</button><button class="btn tan sm" id="print">🖨️ Drucken</button><button class="btn tan sm" id="neu">🆕 Neue Liste</button></div>
+<div class="bar"><button class="btn tan sm" id="undo">↶ Letztes löschen</button><button class="btn tan sm" id="share">📤 Teilen</button><button class="btn tan sm" id="print">🖨️ Drucken</button><button class="btn tan sm" id="liga">🏆 In die Liga</button><button class="btn tan sm" id="neu">🆕 Neue Liste</button></div>
 <script>
 const $=s=>document.querySelector(s);const KEY='strandSchreiber';
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -112,7 +112,11 @@ function deltas(r){const g=G();const d=Array(g.n).fill(0);if(D.g==='skat'){if(r.
  const act=r.act;const re=r.re;const win=r.winner==='re';if(r.type==='solo'){act.forEach(i=>{d[i]=re.includes(i)?(win?3:-3)*r.v:(win?-1:1)*r.v})}else act.forEach(i=>{d[i]=(re.includes(i)===win?1:-1)*r.v});return d}
 $('#add').onclick=()=>{const r=curVal();const{act,deal}=active();const row=Object.assign(JSON.parse(JSON.stringify(F)),{v:r.v,pts:r.pts,act,deal,why:r.why});G().rows.push(row);save();resetF();$('#ovr').value='';render()};
 $('#undo').onclick=()=>{if(!G().rows.length)return;if(!confirm('Letztes Spiel löschen?'))return;G().rows.pop();save();render()};
-$('#neu').onclick=()=>{if(G().rows.length&&!confirm('Neue Liste beginnen? Die jetzige wird gelöscht.'))return;G().rows=[];save();resetF();render()};
+function ligaPut(){const g=G();if(!g.rows.length)return false;if(!g.lid)g.lid='schr-'+Date.now();const st=standings();let L={};try{L=JSON.parse(localStorage.getItem('strandLiga')||'{}')||{}}catch(e){}
+ const arr=L[D.g]=L[D.g]||[];const e={id:g.lid,t:Date.now(),n:g.rows.length,pl:g.names.slice(0,g.n).map((n,i)=>({n:String(n||'Spieler '+(i+1)).trim(),p:st.fin[i]}))};const i=arr.findIndex(x=>x.id===g.lid);if(i>=0){e.t=arr[i].t;arr[i]=e}else arr.unshift(e);
+ try{localStorage.setItem('strandLiga',JSON.stringify(L))}catch(x){}save();return true}
+$('#liga').onclick=()=>{if(!ligaPut()){alert('Noch keine Spiele eingetragen.');return}alert('🏆 Abend ist in der Liga! Die Tabelle findest du im Spiel unter Menü → Liga.')};
+$('#neu').onclick=()=>{if(G().rows.length&&!confirm('Neue Liste beginnen? Die jetzige kommt in die Liga und wird dann geleert.'))return;ligaPut();G().rows=[];G().lid=null;save();resetF();render()};
 $('#print').onclick=()=>window.print();
 $('#share').onclick=async()=>{const t=summary();try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);alert('Kopiert – in eine Nachricht einfügen')}catch(e){}};
 function standings(){const g=G();const tot=Array(g.n).fill(0),won=Array(g.n).fill(0),lost=Array(g.n).fill(0);g.rows.forEach(r=>{deltas(r).forEach((x,i)=>tot[i]+=x);if(D.g==='skat'&&r.game!=='pass'){if(r.won)won[r.decl]++;else lost[r.decl]++}});

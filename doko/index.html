@@ -448,8 +448,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.12.0';
+const DOKO_VERSION='1.13.0';
 const DOKO_CHANGES=[
+ ['1.13.0','2026-12-06','👥 Zu fünft gegen die KI: der Geber setzt aus, Uschi spielt mit. 🪙 Armut und ⚠️ Pflichtsolo jetzt auch online. 📅 Tagesaufgabe: gleiches Blatt für alle, Ergebnis teilen. 📊 Statistik. 🔍 Rückblick nach jedem Spiel: wo hätte die KI anders gespielt? 🎭 KI-Charaktere (vorsichtig, normal, Zocker). 🏆 Liga über alle Abende mit Spieler des Monats. 🎨 Kartenrückseiten, Tischbelag, Nachtmodus. 😂 Emoji-Reaktionen am Online-Tisch.'],
  ['1.12.0','2026-12-05','🎙️ Eigene Stimmen aufnehmen (Menü → Ton). 🎓 Lernmodus: der Coach erklärt nach deinem Zug, was besser gewesen wäre. 📲 Hinweis zum Home-Bildschirm. 🔁 Mitspieler kommen nach Neuladen automatisch zurück an den Tisch. 🏠 Neue Hausregeln: 🐷 Schweinchen, 🪙 Armut, 🐐 Bockrunden, ⚠️ Pflichtsolo (Menü → Regeln). 🏷️ Abzeichen neben den Namen zeigen Solo-Art, Hochzeit, Armut und Schweinchen. ✍️ Spielschreiber für echte Kartenrunden (4 oder 5 Spieler)'],
  ['1.11.3','2026-12-04','🎨 Pik und Kreuz nicht mehr verwechseln: größere Farbzeichen in den Kartenecken, und das Vierfarbenblatt ist jetzt eingeschaltet (♠ grün, ♦ orange) – abschaltbar im Menü unter Ansicht'],
  ['1.11.2','2026-12-04','😈 29 neue derbe Sprüche auf Deutsch und in den Dialekten'],
@@ -501,7 +502,7 @@ const EN=P.cfg.lang==='en';
 if(!P.cfg._v12){P.cfg._v12=1;P.cfg.soloLead=false}
 P.cfg=Object.assign({listLen:0,theme:'beach',level:1,sfx:true,amb:true,voice:true,music:true,hdVoice:true,fast:false,dulle2:false,soloLead:false,dialect:'mix',four:false,coachLive:false},P.cfg||{});
 function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
-const NM=i=>{if(typeof NET!=='undefined'){if(NET.role==='guest'&&NET.vnames)return NET.vnames[i]||'';if(NET.role==='host'&&NET.conns[i]&&NET.names[i])return (NET.conns[i].away?'💤 ':'')+NET.names[i]}return P.names[i]||['Du','Andy','Kalle','Melli'][i]};
+const NM=i=>{try{if(S.sub===i&&FIVE())return P5N()}catch(e){}if(typeof NET!=='undefined'){if(NET.role==='guest'&&NET.vnames)return NET.vnames[i]||'';if(NET.role==='host'&&NET.conns[i]&&NET.names[i])return (NET.conns[i].away?'💤 ':'')+NET.names[i]}return P.names[i]||['Du','Andy','Kalle','Melli'][i]};
 function bc(html,ms){toast(html,ms);if(typeof mpEv==='function')mpEv('toast',{html,ms})}
 
 /* ---------- game state ---------- */
@@ -587,7 +588,7 @@ function aiSoloChoice(seat){const h=S.hands[seat],lv=P.cfg.level;let best=null;
  for(const s of [3,2,1,0]){const g={type:'solo',solo:s};const i=handInfo(h,g);tryG(g,i.tr*7+i.hi*4+i.dul*3+i.fehlA*3+i.voids*2-8)}
  /* Fleischlos */
  {const a=h.filter(c=>c.r==='A').length,t=h.filter(c=>c.r==='10').length;tryG({type:'solo',solo:'F'},a*12+t*4-10)}
- const thr=lv===0?999:lv===1?95:88;return best&&best.score>=thr?best.g:null}
+ const thr=(lv===0?999:lv===1?95:88)+persAdj(seat,'solo');return best&&best.score>=thr?best.g:null}
 function aiReservation(seat){const sol=aiSoloChoice(seat);if(sol)return{kind:'solo',g:sol};
  const h=S.hands[seat];if(h.filter(isAlte).length===2){const i=handInfo(h);if(i.tr>=10&&i.hi>=4&&P.cfg.level>=1)return null;/* stille Hochzeit */return{kind:'hochzeit'}}
  return null}
@@ -601,7 +602,7 @@ function aiWantsAnnounce(seat){const lvl=nextAnn(seat);if(lvl<0)return false;con
  const need=[party==='ko'&&!solo?90:84,118,134,150,175][lvl]+(P.cfg.level===1&&lvl>=1?10:0);if(P.cfg.level===0)return false;
  if(lvl>=1&&!partnerKnown)return false;if(lvl>=1&&myEyes<oppEyes+15*lvl)return false;
  if(lvl>=1&&myEyes+0<oppEyes)return false;if(lvl>=3&&oppEyes>20)return false;if(lvl===4&&SEATS.some(x=>partyOf(x)!==party&&S.tricks[x]>0))return false;
- return sc>=need}
+ return sc>=need+persAdj(seat,'ann')}
 
 /* ---------- AI: Kartenspiel ---------- */
 function curWin(){if(!S.trick.length)return null;const i=trickWinnerIdx(S.trick,S.game,S.trickNo===11);return S.trick[i]}
@@ -733,14 +734,14 @@ function onHandTap(id){if(S.phase!=='play'||S.turn!==0||!resolver)return;const c
 function shakeCard(id){const el=handEls.get(id);if(!el)return;el.classList.remove('shk');void el.offsetWidth;el.classList.add('shk')}
 
 /* ---------- flow ---------- */
-async function dealNew(){S.dealer=P.dealer;const d=shuffle(DECK.slice());S.hands=SEATS.map(i=>d.slice(i*12,i*12+12));S.trick=[];S.played=[];S.won=[[],[],[],[]];S.tricks=[0,0,0,0];S.trickNo=0;
+async function dealNew(){if(FIVE()){const d=P.d5||0;S.sub=d<4?d:null;P.dealer=d<4?d:3}else S.sub=null;S.dealer=P.dealer;const d=shuffle(DECK.slice());S.hands=SEATS.map(i=>d.slice(i*12,i*12+12));S.trick=[];S.played=[];S.won=[[],[],[],[]];S.tricks=[0,0,0,0];S.trickNo=0;
  S.game=null;S.ann={re:-1,ko:-1};S.annBy={};S.specials=[];S.clarify=-1;S.phase='deal';S.result=null;S.sel=new Set();S.legalSet=null;S.hintId=null;S.lastTrick=null;S.trickLog=[];
  S.hands[0]=sortHand(S.hands[0],NORMAL);clearTable();updatePlates();updateInfo();mpEv('deal',{});mpSync();await dealAnim()}
 function sanRes(seat,r){if(!r||typeof r!=='object')return null;if(r.kind==='hochzeit')return S.hands[seat].filter(isAlte).length===2?{kind:'hochzeit'}:null;
  if(r.kind==='solo'&&r.g&&['D','B','F',0,1,2,3].includes(r.g.solo))return{kind:'solo',g:{type:'solo',solo:r.g.solo}};return null}
 async function reservations(){S.phase='vorbehalt';const vh=(S.dealer+1)%4;const res=[];
  for(let k=0;k<4;k++){const seat=(vh+k)%4;setTurn(seat);let r=null;
-  mpSync();if(seat===0&&!AUTO){r=await humanReservation()}else if(isRem(seat)){r=sanRes(seat,await rAsk(seat,'res',{},()=>aiReservation(seat)))}else{await think(.7);r=aiReservation(seat)}
+  mpSync();if(seat===0&&!AUTO&&!SIT0()){r=await humanReservation()}else if(isRem(seat)){r=sanRes(seat,await rAsk(seat,'res',{},()=>aiReservation(seat)))}else{await think(.7);r=aiReservation(seat)}
   res.push({seat,r});if(seat){bubble(seat,r?T('Vorbehalt!','Reservation!'):T('Gesund','Healthy'),1300);say(seat,r?T('Vorbehalt!','Reservation!'):T('Gesund.','Healthy.'))}}
  setTurn(-1);mpSync();
  const solo=res.find(x=>x.r&&x.r.kind==='solo');const hz=res.find(x=>x.r&&x.r.kind==='hochzeit');
@@ -776,8 +777,8 @@ async function playGame(){if(!P.unfinished)P.gameNo++;P.unfinished=true;save();a
 async function playTrick(resume){if(!resume)S.trick=[];const g=S.game;
  for(let k=S.trick.length;k<4;k++){const seat=(S.leader+k)%4;S.turn=seat;setTurn(seat);renderAnnBtn();
   /* KI-Ansagen vor dem Ausspielen */
-  mpSync();if((seat!==0||AUTO)&&!isRem(seat)){let tries=0;while(tries++<5&&aiWantsAnnounce(seat)){announce(seat,nextAnn(seat));await think(.8);chkU()}}
-  let card;if(seat===0&&!AUTO){S.legalSet=new Set(legalMoves(S.hands[0],S.trick,g).map(c=>c.id));renderHand();if(P.cfg.coachLive)coachTip();chkU();if(!NET.role){UNDO_STACK.push(structuredClone(S));if(UNDO_STACK.length>14)UNDO_STACK.shift()}renderUndo();let __sug=null;try{if(P.cfg.lern)__sug=hintCard()}catch(e){}card=await waitInput();if(card===UNDO_TOK)throw UNDO_TOK;S.legalSet=null;S.hintId=null;if(__sug&&card&&card.id)lernExplain(__sug,card,S.trick.slice(),g)}
+  mpSync();if((seat!==0||AUTO||SIT0())&&!isRem(seat)){let tries=0;while(tries++<5&&aiWantsAnnounce(seat)){announce(seat,nextAnn(seat));await think(.8);chkU()}}
+  let card;if(seat===0&&!AUTO&&!SIT0()){S.legalSet=new Set(legalMoves(S.hands[0],S.trick,g).map(c=>c.id));renderHand();if(P.cfg.coachLive)coachTip();chkU();if(!NET.role){UNDO_STACK.push(structuredClone(S));if(UNDO_STACK.length>14)UNDO_STACK.shift()}renderUndo();let __sug=null;try{if(P.cfg.lern)__sug=hintCard()}catch(e){}card=await waitInput();if(card===UNDO_TOK)throw UNDO_TOK;try{if(card&&card.id){if(!__sug&&P.cfg.review!==false)__sug=hintCard();revRec(__sug,card)}}catch(e){}S.legalSet=null;S.hintId=null;if(__sug&&card&&card.id)lernExplain(__sug,card,S.trick.slice(),g)}
   else if(isRem(seat)){const lg=legalMoves(S.hands[seat],S.trick,g);const id=await rAsk(seat,'play',{legal:lg.map(c=>c.id)},()=>aiPlay(seat).id);card=lg.find(c=>c.id===id)||aiPlay(seat)}
   else{await think(S.trick.length?1:1.15);chkU();card=aiPlay(seat)}
   S.hands[seat]=S.hands[seat].filter(c=>c.id!==card.id);S.trick.push({seat,card});S.played.push(card);
@@ -797,7 +798,7 @@ async function playTrick(resume){if(!resume)S.trick=[];const g=S.game;
  mpEv('collect',{w});await collectTrick(w);S.trickNo++;S.leader=w;S.trick=[];updateInfo();renderPile();renderAnnBtn();mpSync()}
 function revealByAlte(seat){reveal(seat,'re')}
 async function finish(){S.phase='done';P.unfinished=false;renderAnnBtn();updateInfo();setTurn(-1);const r=settle();S.result=r;
- SEATS.forEach(i=>P.scores[i]+=r.delta[i]);P.dealer=(P.dealer+1)%4;
+ SEATS.forEach(i=>{if(FIVE()&&S.sub===i)P.s5=(P.s5||0)+r.delta[i];else P.scores[i]+=r.delta[i]});if(FIVE())P.d5=((P.d5||0)+1)%5;else P.dealer=(P.dealer+1)%4;
  const g=S.game;P.history.push({no:P.gameNo,g:Object.assign({},g),soloist:S.soloist,re:r.re,eyes:r.E,win:r.win,total:r.total,delta:r.delta,totals:P.scores.slice(),lines:r.lines,xl:r.xl.map(x=>x.t),A:r.A,date:Date.now()});
  const st=P.stats;st.games++;if(r.delta[0]>0)st.won++;if(isSoloGame(g)&&S.soloist===0){st.solos++;if(r.delta[0]>0)st.soloWon++}st.best=Math.max(st.best||0,r.delta[0]);
  save();updatePlates(true);mpEv('res',st=>mpRotResult(r,st));mpHistAll();mpSync();
@@ -1457,13 +1458,14 @@ setTimeout(()=>{try{if(!P.cfg.fourMig){P.cfg.fourMig=1;if(!P.cfg.four){P.cfg.fou
 function drAsk(title,txt,yes,no){return new Promise(res=>{openOverlay(`<div class="panel"><h2>${title}</h2><p style="text-align:center">${txt}</p><div class="row"><button class="pill sm" id="drY">${yes}</button><button class="pill sm tan" id="drN">${no}</button></div></div>`);$('#drY').onclick=()=>{closeOverlay();res(true)};$('#drN').onclick=()=>{closeOverlay();res(false)}})}
 const trumpCount=h=>h.filter(c=>isTrump(c,NORMAL)).length;
 /* Armut: höchstens 3 Trümpfe → Trümpfe an einen Partner abgeben, der gleich viele Karten zurückgibt */
-async function armutPhase(){if(!P.cfg.armut||NET.role)return false;const vh=(S.dealer+1)%4;
+async function armutPhase(){if(!P.cfg.armut||NET.role==='guest')return false;const vh=(S.dealer+1)%4;
  const poor=[0,1,2,3].map(k=>(vh+k)%4).find(x=>trumpCount(S.hands[x])<=3&&S.hands[x].filter(isAlte).length<2);if(poor==null)return false;
- let ann;if(poor===0&&!AUTO)ann=await drAsk('🪙 '+T('Armut?','Poverty?'),T(`Du hast nur <b>${trumpCount(S.hands[0])} Trümpfe</b>. Mit „Armut“ gibst du sie einem Mitspieler, der dir gleich viele Karten zurückgibt – ihr spielt dann zusammen Re.`,`You only have <b>${trumpCount(S.hands[0])} trumps</b>. With “poverty” you give them to a partner who gives you the same number of cards back – you then play Re together.`),T('Armut ansagen','Declare poverty'),T('Normal spielen','Play normally'));
- else ann=!AUTO||true;if(!ann)return false;
+ let ann;if(poor===0&&!AUTO&&!SIT0())ann=await drAsk('🪙 '+T('Armut?','Poverty?'),T(`Du hast nur <b>${trumpCount(S.hands[0])} Trümpfe</b>. Mit „Armut“ gibst du sie einem Mitspieler, der dir gleich viele Karten zurückgibt – ihr spielt dann zusammen Re.`,`You only have <b>${trumpCount(S.hands[0])} trumps</b>. With “poverty” you give them to a partner who gives you the same number of cards back – you then play Re together.`),T('Armut ansagen','Declare poverty'),T('Normal spielen','Play normally'));
+ else if(isRem(poor))ann=!!(await rAsk(poor,'armut',{n:trumpCount(S.hands[poor])},()=>true));else ann=true;if(!ann)return false;
  if(poor){bubble(poor,T('Armut!','Poverty!'),1800);say(poor,T('Armut!','Poverty!'))}bc(`🪙 <b>${NM(poor)}</b> ${T('hat Armut','declares poverty')} (${trumpCount(S.hands[poor])} ${T('Trümpfe','trumps')})`,2200);await think(1.2);
  let acc=null;for(let k=1;k<4;k++){const x=(poor+k)%4;let yes;
-  if(x===0&&!AUTO)yes=await drAsk('🪙 '+T('Armut mitnehmen?','Take the poverty?'),T(`<b>${NM(poor)}</b> gibt dir ${trumpCount(S.hands[poor])} Trümpfe, du gibst gleich viele Karten zurück (die schwächsten Fehlkarten) und ihr spielt zusammen Re.`,`<b>${NM(poor)}</b> gives you ${trumpCount(S.hands[poor])} trumps, you give back the same number of cards (your weakest side cards) and you play Re together.`),T('Mitnehmen','Take it'),T('Nein','No'));
+  if(x===0&&!AUTO&&!SIT0())yes=await drAsk('🪙 '+T('Armut mitnehmen?','Take the poverty?'),T(`<b>${NM(poor)}</b> gibt dir ${trumpCount(S.hands[poor])} Trümpfe, du gibst gleich viele Karten zurück (die schwächsten Fehlkarten) und ihr spielt zusammen Re.`,`<b>${NM(poor)}</b> gives you ${trumpCount(S.hands[poor])} trumps, you give back the same number of cards (your weakest side cards) and you play Re together.`),T('Mitnehmen','Take it'),T('Nein','No'));
+  else if(isRem(x))yes=!!(await rAsk(x,'armutT',{n:trumpCount(S.hands[poor]),who:NM(poor)},()=>{const i=handInfo(S.hands[x]);return i.tr>=7&&i.hi>=3}));
   else{await think(.6);const i=handInfo(S.hands[x]);yes=i.tr>=7&&i.hi>=3;if(x)bubble(x,yes?T('Ich nehm sie!','I\'ll take it!'):T('Nee danke','No thanks'),1300)}
   if(yes){acc=x;break}}
  if(acc==null){bc(T('Keiner nimmt die Armut – es wird normal gespielt','Nobody takes the poverty – playing a normal game'),2200);await think(1);return false}
@@ -1471,19 +1473,19 @@ async function armutPhase(){if(!P.cfg.armut||NET.role)return false;const vh=(S.d
  const val=c=>(isTrump(c,NORMAL)?100+tpow(c,NORMAL):0)+PTS[c.r]*2+(c.r==='A'?15:0);const back=S.hands[acc].slice().sort((a,b)=>val(a)-val(b)).slice(0,give.length);
  S.hands[acc]=S.hands[acc].filter(c=>!back.includes(c));S.hands[poor]=S.hands[poor].concat(back);
  const nb=back.filter(c=>isTrump(c,NORMAL)).length;
- S.game={type:'normal',armut:true};S.re=new Set([poor,acc]);S.reCount=2;S.soloist=null;S.armut={poor,acc};
+ S.game={type:'normal',armut:true};S.re=new Set([poor,acc]);try{mpSync()}catch(e){}S.reCount=2;S.soloist=null;S.armut={poor,acc};
  bc(`🤝 <b>${NM(acc)}</b> ${T('nimmt die Armut','takes the poverty')} – ${give.length} ${T('Trümpfe gegen','trumps for')} ${give.length} ${T('Karten','cards')}${nb?` (${nb} ${T('Trumpf zurück','trump back')})`:''}. ${T('Beide spielen Re.','Both play Re.')}`,3000);await think(1.8);return true}
 {const _ik=initKnown;initKnown=function(){const r=_ik.apply(this,arguments);try{if(S.armut){reveal(S.armut.poor,'re');reveal(S.armut.acc,'re')}}catch(e){}return r}}
 /* Pflichtsolo: Wer in der Liste noch kein Solo gespielt hat, muss am Ende eins spielen */
-function pflichtSeat(){if(!P.cfg.pflicht||!(P.cfg.listLen>0)||NET.role)return null;P.pflicht=P.pflicht||{};const owe=SEATS.filter(x=>!P.pflicht[x]);if(!owe.length)return null;
+function pflichtSeat(){if(!P.cfg.pflicht||!(P.cfg.listLen>0)||NET.role==='guest'||FIVE()||S.dailyK)return null;P.pflicht=P.pflicht||{};const owe=SEATS.filter(x=>!P.pflicht[x]);if(!owe.length)return null;
  const left=P.cfg.listLen-((P.gameNo||1)-1);if(left>owe.length)return null;const vh=(S.dealer+1)%4;return[0,1,2,3].map(k=>(vh+k)%4).find(x=>owe.includes(x))}
 function humanForcedSolo(){return new Promise(res=>{const opts=[['D','👑 '+T('Damensolo','Queens solo')],['B','🤵 '+T('Bubensolo','Jacks solo')],['F','🍽️ '+T('Fleischloser','Aces solo')]];[3,2,1,0].forEach(s=>opts.push([String(s),`<span style="color:${suitColor(s)}">${suitSvg(s,'svi')}</span> ${SUITN()[s]}${T('-Solo',' solo')}`]));
- const sug=aiSoloChoice(0);openOverlay(`<div class="panel"><h2>⚠️ ${T('Pflichtsolo','Compulsory solo')}</h2><p style="text-align:center">${T('Die Liste geht zu Ende und du hast noch kein Solo gespielt – jetzt musst du eins spielen. Welches?','The sheet is ending and you have not played a solo yet – you must play one now. Which?')}</p><div class="row" style="flex-wrap:wrap">${opts.map(([k,l])=>`<button class="chip${sug&&String(sug.solo)===k?' sel':''}" data-ps="${k}">${l}</button>`).join('')}</div></div>`);
+ let sug=null;try{sug=aiSoloChoice(0)}catch(e){}openOverlay(`<div class="panel"><h2>⚠️ ${T('Pflichtsolo','Compulsory solo')}</h2><p style="text-align:center">${T('Die Liste geht zu Ende und du hast noch kein Solo gespielt – jetzt musst du eins spielen. Welches?','The sheet is ending and you have not played a solo yet – you must play one now. Which?')}</p><div class="row" style="flex-wrap:wrap">${opts.map(([k,l])=>`<button class="chip${sug&&String(sug.solo)===k?' sel':''}" data-ps="${k}">${l}</button>`).join('')}</div></div>`);
  ov.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>{const k=b.dataset.ps;closeOverlay();res({type:'solo',solo:/^\d$/.test(k)?+k:k})})})}
 {const _r=reservations;reservations=async function(){S.schwein=null;S.armut=null;
- if((P.gameNo||1)===1){P.pflicht={};P.bockLeft=0}
+ if((P.gameNo||1)===1){P.pflicht={};P.bockLeft=0;P.s5=0}
  const ps=pflichtSeat();
- if(ps!=null){const g=ps===0&&!AUTO?await humanForcedSolo():(aiSoloChoice(ps)||{type:'solo',solo:'D'});S.game=g;S.re=new Set([ps]);S.reCount=1;S.soloist=ps;
+ if(ps!=null){const g=ps===0&&!AUTO&&!SIT0()?await humanForcedSolo():isRem(ps)?(sanRes(ps,{kind:'solo',g:await rAsk(ps,'pflicht',{},()=>aiSoloChoice(ps)||{type:'solo',solo:'D'})})||{g:aiSoloChoice(ps)||{type:'solo',solo:'D'}}).g:(aiSoloChoice(ps)||{type:'solo',solo:'D'});S.game=g;S.re=new Set([ps]);S.reCount=1;S.soloist=ps;
   if(ps){bubble(ps,gameName(g)+'!',2200);say(ps,gameName(g)+'!')}bc(`⚠️ ${T('Pflichtsolo','Compulsory solo')}: <b>${NM(ps)}</b> ${T('spielt','plays')} <b>${gameName(g)}</b>`,2600);await think(1.6)}
  else if(!(await armutPhase()))await _r.apply(this,arguments);
  if(P.cfg.schwein){const g=S.game;if(g&&(g.type!=='solo'||g.solo===0)){const h=SEATS.find(x=>S.hands[x].filter(isFuchs).length===2);if(h!=null){S.schwein=h;if(h)bubble(h,T('Schweinchen! 🐷','Pigs! 🐷'),1800);bc(`🐷 <b>${NM(h)}</b> ${T('hat Schweinchen – beide Füchse sind die höchsten Trümpfe!','has the pigs – both foxes are the highest trumps!')}`,2600)}}}
@@ -1525,6 +1527,178 @@ function lernExplain(sug,mine,trick,g){try{if(!P.cfg.lern||AUTO||!sug||!mine||su
   b.innerHTML=`<div style="font-size:28px">📲</div><div style="flex:1">${ios?(EN?'Tip: tap <b>Share ⬆️</b> → <b>“Add to Home Screen”</b> – the game then starts like an app, full screen and offline.':'Tipp: Tippe auf <b>Teilen ⬆️</b> → <b>„Zum Home-Bildschirm“</b> – dann startet das Spiel wie eine App, im Vollbild und auch offline.'):(EN?'Install the game as an app – full screen and offline.':'Spiel als App installieren – Vollbild und auch offline.')}</div>${dp?`<button id="a2Ok" style="border:0;border-radius:999px;padding:8px 14px;font:700 15px system-ui;color:#fff;background:#b42020">${EN?'Install':'Installieren'}</button>`:''}<button id="a2X" style="border:0;background:none;font-size:22px;cursor:pointer;color:#3b2f1e">✕</button>`;
   document.body.appendChild(b);const done=()=>{try{localStorage.setItem('strandA2hs','1')}catch(e){}b.remove()};b.querySelector('#a2X').onclick=done;
   if(dp)b.querySelector('#a2Ok').onclick=async()=>{try{dp.prompt();await dp.userChoice}catch(e){}done()};setTimeout(()=>{if(b.isConnected)b.style.opacity='.95'},100)},25000)}catch(e){}})();
+/* ---------- Extras: Liga, Rückblick, KI-Charaktere, Tisch & Karten, Emoji-Reaktionen ---------- */
+const IS_D=typeof DOKO_VERSION!=='undefined';
+const _t=(de,en)=>(typeof EN!=='undefined'&&EN)?en:de;
+const GSEATS=IS_D?[0,1,2,3]:[0,1,2];
+const GKEY=IS_D?'doko':'skat';
+function xEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function xOv(sel){return document.querySelectorAll('#overlay '+sel)}
+
+/* ---- KI-Charaktere: vorsichtig / normal / Zocker ---- */
+const PERS=[['v','🛡️',_t('Vorsichtig','Careful')],['n','⚖️',_t('Normal','Normal')],['z','🎲',_t('Zocker','Gambler')]];
+function persOf(seat){if(!seat)return'n';try{if(typeof NET!=='undefined'&&NET.role)return'n'}catch(e){}return((P.cfg.pers||{})[seat])||'n'}
+function persAdj(seat,kind){const p=persOf(seat);if(p==='n')return 0;const t={solo:{z:-12,v:10},ann:{z:-14,v:14}}[kind]||{};return t[p]||0}
+function openPers(){const c=P.cfg;c.pers=c.pers||{};const names=GSEATS.slice(1).map(s=>[s,NM0(s)]);if(IS_D&&typeof FIVE==='function'&&P.cfg.five)names.push([4,P5N()]);
+ openOverlay(`<div class="panel"><h2>🎭 ${_t('KI-Charaktere','AI characters')}</h2>
+ <p style="text-align:center">${_t('Wie sollen deine Mitspieler spielen? Zocker reizen höher, sagen öfter Kontra/Re und spielen eher Solo. Vorsichtige lassen lieber mal ein Spiel liegen.','How should your opponents play? Gamblers bid higher, call Kontra/Re more often and play solos more. Careful players rather let a game go.')}</p>
+ ${names.map(([s,n])=>`<p class="mh" style="text-align:center">${xEsc(n)}</p><div class="row">${PERS.map(([k,i,l])=>`<button class="chip${(c.pers[s]||'n')===k?' sel':''}" data-ps="${s}" data-pv="${k}">${i} ${l}</button>`).join('')}</div>`).join('')}
+ <p class="mh" style="text-align:center">${_t('Spielstärke (alle)','Skill (all)')}</p><div class="row">${[[0,'🐣',_t('Anfänger','Beginner')],[1,'😎',_t('Gut','Good')],[2,'🧠',_t('Profi','Pro')]].map(([v,i,l])=>`<button class="chip${c.level===v?' sel':''}" data-lv="${v}">${i} ${l}</button>`).join('')}</div>
+ <p class="hd" style="text-align:center">${_t('Anfänger machen öfter Fehler – gut zum Üben. Profis rechnen mit.','Beginners make more mistakes – good for practice. Pros count cards.')}</p>
+ <div class="row"><button class="pill sm" id="psOk">${_t('Fertig','Done')}</button></div></div>`);
+ xOv('[data-ps]').forEach(b=>b.onclick=()=>{c.pers[b.dataset.ps]=b.dataset.pv;save();openPers()});
+ xOv('[data-lv]').forEach(b=>b.onclick=()=>{c.level=+b.dataset.lv;save();openPers()});
+ document.getElementById('psOk').onclick=openMenu;dismissable(openMenu)}
+if(!IS_D){
+ {const _rf=riskFor;riskFor=function(i){return _rf(i)+({v:-.35,z:.45}[persOf(i)]||0)}}
+ {const _k=aiWantsKontra;aiWantsKontra=function(seat){let r=_k.apply(this,arguments);const p=persOf(seat);if(p==='z'&&!r&&Math.random()<.18)r=true;if(p==='v'&&r&&Math.random()<.5)r=false;return r}}
+ {const _r=aiWantsRe;aiWantsRe=function(d){let r=_r.apply(this,arguments);const p=persOf(d);if(p==='z'&&!r&&Math.random()<.2)r=true;if(p==='v'&&r&&Math.random()<.5)r=false;return r}}
+}
+
+/* ---- Rückblick: Wo hätte die KI anders gespielt? ---- */
+function revRec(sug,card){try{if(!sug||!card||!card.id)return;S.rev=S.rev||{};S.rev[(S.trickLog||[]).length]={s:sug.id,m:card.id}}catch(e){}}
+function revCard(id){const c=DECK.find(x=>x.id===id);if(!c)return'';return IS_D?realCards([c],26):mcards([c])}
+{const _st=showTricks;showTricks=function(back){const out=_st.apply(this,arguments);try{const rv=S.rev||{};const log=S.trickLog||[];const keys=Object.keys(rv).filter(k=>+k<log.length);if(!keys.length)return out;
+ const rows=document.querySelectorAll(IS_D?'#overlay .trow':'#overlay .prow');let same=0,diff=0;
+ log.forEach((t,i)=>{const e=rv[i];const row=rows[i];if(!e||!row)return;const cs=t.cards||t.trick;const j=cs.findIndex(x=>x.seat===0);const cells=IS_D?row.querySelectorAll('.tc'):row.querySelectorAll(':scope>div:not(.who)');const cell=cells[j];
+  if(e.s===e.m){same++;if(cell)cell.classList.add('rvOk');return}diff++;if(cell)cell.classList.add('rvBad');
+  const tip=document.createElement('div');tip.className='rvTip';tip.innerHTML=`💡 ${_t('Die KI hätte hier','The AI would have played')} ${revCard(e.s)} ${_t('gespielt','here')}`;row.after(tip)});
+ const box=document.querySelector(IS_D?'#overlay .tlist':'#overlay .tbody');if(box){const h=document.createElement('div');h.className='rvHead';const n=same+diff;
+  h.innerHTML=`🔍 <b>${_t('Rückblick','Review')}</b>: ${_t(`${same} von ${n} Karten wie die KI gespielt`,`${same} of ${n} cards played like the AI`)}${diff?` · <span class="rvKey"></span> ${_t('= hier hätte die KI anders gespielt','= the AI would have played differently')}`:' 👍'}`;box.prepend(h)}}catch(e){console.error(e)}return out}}
+{const _pg=playGame;playGame=async function(){S.rev={};return _pg.apply(this,arguments)}}
+
+/* ---- Liga: Tabelle über alle Abende ---- */
+function ligaLoad(){try{return JSON.parse(localStorage.getItem('strandLiga')||'{}')||{}}catch(e){return{}}}
+function ligaSave(L){try{localStorage.setItem('strandLiga',JSON.stringify(L))}catch(e){}}
+function ligaAdd(id,pl,n){const L=ligaLoad();const a=L[GKEY]=L[GKEY]||[];const i=a.findIndex(e=>e.id===id);const e={id,t:i>=0?a[i].t:Date.now(),n,pl};if(i>=0)a[i]=e;else a.unshift(e);L[GKEY]=a.slice(0,400);ligaSave(L)}
+function ligaCurId(){if(IS_D){const h=P.history&&P.history[0];return'doko-'+(h&&h.date||'x')}return'skat-'+(P.date||'x')}
+function NM0(i){if(!IS_D)return NM(i);const o=S.sub;S.sub=null;try{return NM(i)}finally{S.sub=o}}
+function ligaCurPlayers(){const ids=GSEATS.slice();const pl=ids.map(i=>({n:String(NM0(i)).replace(/^💤 /,'').trim()||'?',p:P.scores[i]||0}));
+ if(IS_D&&typeof FIVE==='function'&&P.cfg.five)pl.push({n:P5N(),p:P.s5||0});return pl}
+function ligaRecordCurrent(){if(!P.history||!P.history.length)return false;ligaAdd(ligaCurId(),ligaCurPlayers(),P.history.length);return true}
+function ligaTable(entries){const m={};const key=n=>n.toLowerCase();
+ entries.forEach(e=>{const best=Math.max(...e.pl.map(x=>x.p));e.pl.forEach(x=>{const k=key(x.n);const r=m[k]=m[k]||{n:x.n,ev:0,w:0,p:0};r.ev++;r.p+=x.p;if(x.p===best)r.w++})});
+ return Object.values(m).sort((a,b)=>b.w-a.w||b.p-a.p)}
+function openLiga(back){back=back||openMenu;const L=ligaLoad();const all=L[GKEY]||[];const now=new Date();const ym=d=>{const x=new Date(d);return x.getFullYear()*12+x.getMonth()};
+ const tab=ligaTable(all);const mon=ligaTable(all.filter(e=>ym(e.t)===ym(now)));const som=mon.slice().sort((a,b)=>b.p-a.p)[0];
+ const dt=t=>new Date(t).toLocaleDateString('de-DE',{day:'numeric',month:'numeric',year:'2-digit'});const md=['🥇','🥈','🥉'];
+ const rows=tab.map((r,k)=>`<tr><td>${md[k]||k+1}</td><td style="text-align:left">${xEsc(r.n)}</td><td>${r.ev}</td><td>${r.w}</td><td>${r.p}</td><td>${Math.round(r.p/r.ev)}</td></tr>`).join('');
+ const last=all.slice(0,10).map((e,i)=>{const best=Math.max(...e.pl.map(x=>x.p));return`<div class="strow"><span>${dt(e.t)} · ${e.n} ${e.n===1?_t('Spiel','game'):_t('Spiele','games')} <button class="chip" data-ld="${i}" style="padding:0 7px;min-height:0">✕</button></span><b style="font-weight:500">${e.pl.map(x=>x.p===best?`<u><b>${xEsc(x.n)} ${x.p}</b></u>`:`${xEsc(x.n)} ${x.p}`).join(' · ')}</b></div>`}).join('');
+ openOverlay(`<div class="panel"><h2>🏆 ${_t('Liga','League')} · ${IS_D?'Doppelkopf':'Skat'}</h2>
+ <p style="text-align:center">${(typeof ON_HUB!=='undefined'&&ON_HUB)?_t('Jede fertige Liste (auch aus dem Spielschreiber) kommt automatisch in die Liga.','Every finished score sheet (also from the scorekeeper) goes into the league automatically.'):_t('Jede fertige Spielliste kommt automatisch in die Liga.','Every finished score sheet goes into the league automatically.')}</p>
+ ${som?`<p style="text-align:center;font-size:17px">⭐ ${_t('Spieler des Monats','Player of the month')}: <b>${xEsc(som.n)}</b> (${som.p} ${_t('Punkte','points')})</p>`:''}
+ ${rows?`<table class="hsT"><tr><th></th><th style="text-align:left">${_t('Name','Name')}</th><th>${_t('Abende','Nights')}</th><th>🥇</th><th>${_t('Punkte','Points')}</th><th>Ø</th></tr>${rows}</table>`:`<p class="hd" style="text-align:center">${_t('Noch keine Abende eingetragen.','No nights recorded yet.')}</p>`}
+ ${last?`<p class="mh" style="text-align:center;margin-top:12px">${_t('Letzte Abende','Recent nights')}</p>${last}`:''}
+ <div class="row">${P.history&&P.history.length?`<button class="pill sm tan" id="lgCur">➕ ${_t('Laufende Liste eintragen','Add current sheet')}</button>`:''}${rows?`<button class="pill sm tan" id="lgSh">📤 ${_t('Tabelle teilen','Share table')}</button>`:''}<button class="pill sm" id="lgOk">${_t('Fertig','Done')}</button></div></div>`);
+ const cur=document.getElementById('lgCur');if(cur)cur.onclick=()=>{ligaRecordCurrent();toast(_t('Laufende Liste in der Liga','Current sheet added'),1400);openLiga(back)};
+ const sh=document.getElementById('lgSh');if(sh)sh.onclick=()=>{const txt=`🏆 ${IS_D?'Doppelkopf':'Skat'}-${_t('Liga','league')}\n`+(som?`⭐ ${_t('Spieler des Monats','Player of the month')}: ${som.n}\n`:'')+tab.map((r,k)=>`${md[k]||(k+1)+'.'} ${r.n}: ${r.w}× ${_t('Sieger','winner')}, ${r.p} ${_t('Punkte','points')} (${r.ev} ${_t('Abende','nights')})`).join('\n');
+  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(_t('Kopiert','Copied'),1200)).catch(()=>toast(txt,4000))};
+ xOv('[data-ld]').forEach(b=>b.onclick=()=>{if(!confirm(_t('Diesen Abend aus der Liga löschen?','Delete this night from the league?')))return;const L2=ligaLoad();(L2[GKEY]||[]).splice(+b.dataset.ld,1);ligaSave(L2);openLiga(back)});
+ document.getElementById('lgOk').onclick=back;dismissable(back)}
+if(IS_D){const _le=listEnd;listEnd=function(){try{if(!NET.role||NET.role==='host')ligaRecordCurrent()}catch(e){}return _le.apply(this,arguments)}}
+else{const _rl=recordList;recordList=function(){const out=_rl.apply(this,arguments);try{if(!(typeof NET!=='undefined'&&NET.role==='guest'))ligaRecordCurrent()}catch(e){}return out}}
+
+/* ---- Tisch & Karten: Kartenrückseite, Tischbelag, Nachtmodus ---- */
+const BACKS=[['',_t('Wie Thema','Theme')],['blau',_t('Blau','Blue')],['rot',_t('Rot','Red')],['gruen',_t('Grün','Green')],['gold',_t('Schwarz-Gold','Black-gold')],['karo',_t('Karo','Check')],['strand',_t('Strand','Beach')]];
+const FELTS=[['',_t('Holz','Wood')],['gruen',_t('Grüner Filz','Green felt')],['blau',_t('Blauer Filz','Blue felt')],['rot',_t('Roter Filz','Red felt')],['schwarz',_t('Schwarz','Black')]];
+const BACK_CSS={blau:'repeating-linear-gradient(45deg,#1f56a8 0 .05em,#163f80 .05em .1em),#1f56a8',rot:'repeating-linear-gradient(45deg,#b3202a 0 .05em,#86141c .05em .1em),#b3202a',gruen:'repeating-linear-gradient(45deg,#1e7a45 0 .05em,#145a32 .05em .1em),#1e7a45',
+ gold:'radial-gradient(circle at 50% 50%,#f2c94c 0 7%,#111 7.5% 9%,#f2c94c 9.5% 10.5%,transparent 11%),repeating-linear-gradient(45deg,transparent 0 .05em,rgba(242,201,76,.35) .05em .06em),#141414',
+ karo:'repeating-conic-gradient(#c62828 0 25%,#fff3f0 0 50%) 0 0/.16em .16em',strand:'radial-gradient(circle at 50% 30%,#ffe082 0 12%,transparent 13%),linear-gradient(#5bc0eb 0 55%,#2a8fc7 55% 70%,#f3d29b 70%)'};
+const FELT_CSS={gruen:'radial-gradient(ellipse at 50% 28%,#2f9e5c,#0f5130 72%)',blau:'radial-gradient(ellipse at 50% 28%,#3a78c8,#123a6e 72%)',rot:'radial-gradient(ellipse at 50% 28%,#b8333b,#5e1016 72%)',schwarz:'radial-gradient(ellipse at 50% 28%,#3a3a3f,#0e0e10 72%)'};
+(function(){const st=document.createElement('style');st.textContent=Object.entries(BACK_CSS).map(([k,v])=>`body.bk-${k} .card.back::after{background:${v}!important;box-shadow:inset 0 0 0 .035em rgba(255,255,255,.85)}`).join('\n')+'\n'+
+ Object.entries(FELT_CSS).map(([k,v])=>`body.fe-${k} #table{background:${v}!important}`).join('\n')+`
+body.night #scene{filter:brightness(.36) saturate(.7)}body.night #table{filter:brightness(.62)}body.night .avatar,body.night .prop{filter:brightness(.72)}
+.rvBad{outline:3px solid #e0393e;outline-offset:1px;border-radius:6px}.rvOk{outline:2px solid rgba(46,160,90,.6);outline-offset:1px;border-radius:6px}
+.rvTip{font:600 13px system-ui;margin:-2px 0 8px 8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rvTip .card,.rvTip svg{vertical-align:middle}
+.rvHead{text-align:center;font:500 14px system-ui;margin:0 0 10px;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.55)}.rvKey{display:inline-block;width:14px;height:14px;border:3px solid #e0393e;border-radius:4px;vertical-align:middle}
+#reactBar{position:fixed;right:6px;top:calc(env(safe-area-inset-top) + 58px);z-index:40;display:none;flex-direction:column;gap:5px}
+body.mpOn #reactBar{display:flex}body:has(#overlay.show) #reactBar{display:none}
+#reactBar button{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.78);font-size:20px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.25);padding:0}
+#reactBar button:active{transform:scale(.88)}`;document.head.appendChild(st)})();
+function applyLook(){const c=P.cfg,b=document.body;BACKS.forEach(([k])=>k&&b.classList.toggle('bk-'+k,c.back===k));FELTS.forEach(([k])=>k&&b.classList.toggle('fe-'+k,c.felt===k));b.classList.toggle('night',!!c.night)}
+{const _at=applyTheme;applyTheme=function(){const out=_at.apply(this,arguments);try{applyLook()}catch(e){}return out}}
+function openLook(){const c=P.cfg;const row=(arr,key)=>`<div class="row" style="flex-wrap:wrap">${arr.map(([k,l])=>`<button class="chip${(c[key]||'')===k?' sel':''}" data-lk="${key}" data-lv="${k}">${l}</button>`).join('')}</div>`;
+ const prev=k=>k?`<span style="display:inline-block;width:22px;height:32px;border-radius:4px;vertical-align:middle;margin-right:4px;background:${BACK_CSS[k]};box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #999"></span>`:'';
+ openOverlay(`<div class="panel"><h2>🎨 ${_t('Tisch & Karten','Table & cards')}</h2>
+ <p class="mh" style="text-align:center">${_t('Thema','Theme')}</p><div class="row" style="flex-wrap:wrap">${THEMES.map(([k,l])=>`<button class="chip${curTheme()===k?' sel':''}" data-th="${k}">${l}</button>`).join('')}</div>
+ <p class="mh" style="text-align:center">${_t('Kartenrückseite','Card back')}</p><div class="row" style="flex-wrap:wrap">${BACKS.map(([k,l])=>`<button class="chip${(c.back||'')===k?' sel':''}" data-lk="back" data-lv="${k}">${prev(k)}${l}</button>`).join('')}</div>
+ <p class="mh" style="text-align:center">${_t('Tischbelag','Table top')}</p>${row(FELTS,'felt')}
+ <div class="row"><button class="chip${c.night?' sel':''}" id="lkN">🌙 ${_t('Nachtmodus (dunkler Hintergrund, Karten bleiben hell)','Night mode (dark background, cards stay bright)')}</button></div>
+ <div class="row"><button class="pill sm" id="lkOk">${_t('Fertig','Done')}</button></div></div>`);
+ xOv('[data-th]').forEach(b=>b.onclick=()=>{c.theme=b.dataset.th;save();applyTheme(true);openLook()});
+ xOv('[data-lk]').forEach(b=>b.onclick=()=>{c[b.dataset.lk]=b.dataset.lv;save();applyLook();openLook()});
+ document.getElementById('lkN').onclick=()=>{c.night=!c.night;save();applyLook();openLook()};
+ const back=()=>{try{if(typeof NET!=='undefined'&&NET.role==='guest')return openGuestMenu()}catch(e){}openMenu()};document.getElementById('lkOk').onclick=back;dismissable(back)}
+try{applyLook()}catch(e){}
+
+/* ---- Emoji-Reaktionen am Online-Tisch ---- */
+(function(){const bar=document.createElement('div');bar.id='reactBar';['👏','😂','😡','😱','🍀'].forEach(e=>{const b=document.createElement('button');b.textContent=e;b.onclick=()=>sendReact(e);bar.appendChild(b)});document.body.appendChild(bar);
+ setInterval(()=>{let on=false;try{on=NET.role==='guest'||(NET.role==='host'&&Object.keys(NET.conns||{}).length>0)}catch(e){}document.body.classList.toggle('mpOn',on)},1500)})();
+let REACT_T=0;
+function sendReact(e){if(Date.now()-REACT_T<1200)return;REACT_T=Date.now();try{if(NET.role==='guest'){bubble(0,e,1800);NET.lastChat=Date.now();NET.lastChatTx=e;if(IS_D)NET.send({t:'chat',txt:e});else NET.conn.send({t:'chat',txt:e})}else if(NET.role==='host')bubble(0,e,1800)}catch(x){}}
+
+/* ---------- Doppelkopf zu fünft (Geber setzt aus), Tagesaufgabe, Statistik ---------- */
+function FIVE(){try{return !!(P.cfg.five&&!NET.role&&!S.dailyK)}catch(e){return false}}
+function SIT0(){try{return FIVE()&&S.sub===0}catch(e){return false}}
+function P5N(){return P.n5||'Uschi'}
+function OWN(i){return P.names[i]||['Du','Andy','Kalle','Melli'][i]}
+function SC(i){return FIVE()&&S.sub===i?(P.s5||0):P.scores[i]}
+function fiveNote(){if(!FIVE())return;if(S.sub==null)bc(`💤 <b>${P5N()}</b> ${T('gibt und setzt diese Runde aus','deals and sits out this game')}`,2200);
+ else if(S.sub===0)bc(`💤 ${T('Du gibst und setzt aus','You deal and sit out')} – <b>${P5N()}</b> ${T('spielt deine Karten, schau ihr zu','plays your cards – watch her')}`,3200);
+ else bc(`💤 <b>${OWN(S.sub)}</b> ${T('gibt und setzt aus','deals and sits out')} – <b>${P5N()}</b> ${T('spielt an seinem Platz','takes the seat')}`,2600)}
+{const _os=openSheet;openSheet=function(){const out=_os.apply(this,arguments);try{if(P.cfg.five&&!NET.role){const p=document.querySelector('#overlay .panel');if(p&&!p.querySelector('.five5')){const d=document.createElement('p');d.className='five5 hd';d.style.textAlign='center';
+ d.innerHTML=`👥 ${T('5. Spielerin','5th player')} <b>${P5N()}</b>: <b>${P.s5||0}</b> ${T('Punkte','points')} · ${T('der Geber setzt jeweils aus','the dealer sits out each game')}`;const h=p.querySelector('h2');(h||p).after(d)}}}catch(e){}return out}}
+
+/* Tagesaufgabe: gleiches Blatt für alle, zählt nicht für die Liste */
+function dDayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function dSeeded(a,seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}let s=h>>>0;const rnd=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+{const _dn=dealNew;dealNew=async function(){if(S.dailyK){const k=S.dailyK;P.dealer=3;S.sub=null;const _sh=shuffle;shuffle=a=>dSeeded(a.slice().sort((x,y)=>x.id<y.id?-1:x.id>y.id?1:0),'doko-strand-'+k);try{return await _dn.apply(this,arguments)}finally{shuffle=_sh}}
+ const out=await _dn.apply(this,arguments);try{fiveNote()}catch(e){}return out}}
+{const _pg=playGame;playGame=async function(){const k=P.dailyNext;if(!k||NET.role)return _pg.apply(this,arguments);
+ if(!P.dailySnap)P.dailySnap={sc:P.scores.slice(),hl:P.history.length,gn:P.gameNo,dl:P.dealer,bk:P.bockLeft||0,pf:Object.assign({},P.pflicht||{}),s5:P.s5||0,d5:P.d5||0};P.bockLeft=0;save();S.dailyK=k;
+ bc(`📅 <b>${T('Tagesaufgabe','Daily challenge')}</b> – ${T('heute haben alle dieselben Karten','everyone gets the same cards today')}`,2400);
+ let r=null;try{await _pg.apply(this,arguments);r=S.result}finally{const sn=P.dailySnap;S.dailyK=null;delete P.dailyNext;delete P.dailySnap;
+  if(sn){P.scores=sn.sc;P.history.length=Math.min(P.history.length,sn.hl);P.gameNo=sn.gn;P.dealer=sn.dl;P.bockLeft=sn.bk;P.pflicht=sn.pf;P.s5=sn.s5;P.d5=sn.d5}P.unfinished=false;save();try{updatePlates()}catch(e){}}
+ if(r)dDailyResult(k,r)}}
+function dDailyResult(k,r){P.dokoDaily=P.dokoDaily||{};const v=P.dokoDaily[k]||{tries:0,won:false,best:null};v.tries++;const pts=r.delta[0];const won=pts>0;
+ if(v.best==null||pts>v.best){v.best=pts;v.g=gameName(S.game);v.eyes=(r.E&&(S.re&&S.re.has(0)?r.E.re:r.E.ko))||0}if(won)v.won=true;P.dokoDaily[k]=v;save();
+ setTimeout(()=>{if(won){toast(`📅 ${T('Tagesaufgabe geschafft','Daily challenge done')}: ${pts>0?'+':''}${pts} 🎉`,2600);try{confetti()}catch(e){}}else toast(`📅 ${T('Tagesaufgabe nicht geschafft','Daily challenge failed')} (${pts}) – ${T('nochmal im Menü','try again in the menu')}`,2800)},600)}
+function dDailyText(k,v){const d=new Date(k+'T12:00');return `📅 Doppelkopf-${T('Tagesaufgabe','daily')} ${d.toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})}: ${v.won?'✅':'❌'} ${v.best>0?'+':''}${v.best} ${T('Punkte','points')}${v.eyes?` · ${v.eyes} ${T('Augen','eyes')}`:''} · ${v.tries} ${T('Versuch','try')}${v.tries>1?T('e','s'):''}\n${T('Schaffst du mehr? Gleiche Karten für alle:','Can you beat it? Same cards for everyone:')} ${typeof HUB_URL!=='undefined'?HUB_URL+'doko/':location.href.split('?')[0]}`}
+function openDDaily(){const k=dDayKey(),dl=P.dokoDaily||{},v=dl[k];let streak=0;for(let i=(v&&v.won)?0:1;i<400;i++){const dd=new Date();dd.setDate(dd.getDate()-i);const x=dl[dDayKey(dd)];if(x&&x.won)streak++;else break}
+ openOverlay(`<div class="panel"><h2>📅 ${T('Tagesaufgabe','Daily challenge')}</h2><p style="text-align:center">${T('Heute bekommen alle dieselben Karten – auch deine Freunde. Du kommst raus.<br><b>Ziel: so viele Punkte wie möglich.</b> Danach Ergebnis teilen und vergleichen!','Everyone gets the same cards today – your friends too. You lead.<br><b>Goal: as many points as possible.</b> Then share your result and compare!')}</p>
+ <p style="text-align:center;font-size:26px">${v?`${v.won?'✅':'❌'} ${T('Bestes','Best')}: ${v.best>0?'+':''}${v.best}`:'🃏'}</p><p style="text-align:center">🔥 ${T('Serie','Streak')}: ${streak} ${T('Tag','day')}${streak===1?'':T('e','s')}${v?` · ${v.tries} ${T('Versuch','tries')}${v.tries>1&&!EN?'e':''}`:''}</p>
+ <div class="row"><button class="pill sm" id="ddGo">${v?T('Nochmal spielen','Play again'):T('Los geht’s!','Let’s go!')}</button>${v?`<button class="pill sm tan" id="ddSh">📤 ${T('Ergebnis teilen','Share result')}</button>`:''}<button class="pill sm tan" id="ddB">${T('Zurück','Back')}</button></div>
+ <p style="text-align:center;font-size:13px;opacity:.7">${T('Startet mit dem nächsten Spiel und zählt nicht für die Spielliste.','Starts with the next game and does not count for the score sheet.')}</p></div>`);
+ document.getElementById('ddB').onclick=openMenu;document.getElementById('ddGo').onclick=()=>{P.dailyNext=k;save();closeOverlay();toast('📅 '+T('Tagesaufgabe beginnt mit dem nächsten Spiel','Daily challenge starts with the next game'),2200)};
+ const sh=document.getElementById('ddSh');if(sh)sh.onclick=()=>{const txt=dDailyText(k,v);if(navigator.share)navigator.share({text:txt}).catch(()=>{});else (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast(T('Kopiert','Copied'),1200)).catch(()=>toast(txt,4000))};dismissable(openMenu)}
+
+/* Statistik */
+function dStats(){P.dst=Object.assign({games:0,won:0,re:0,reWon:0,ko:0,koWon:0,solo:0,soloWon:0,hz:0,hzWon:0,armut:0,armutWon:0,best:0,worst:0,points:0,streak:0,bestStreak:0,annWon:0,ann:0,foxes:0,doko:0,charlie:0,byType:{},log:[]},P.dst||{});return P.dst}
+function dRecord(r){if(!r||S.dailyK||SIT0()||(typeof NET!=='undefined'&&NET.role==='guest'))return;const s=dStats();const me=0,pts=r.delta[me],re=S.re&&S.re.has(me),g=S.game||{};const won=pts>0;
+ s.games++;s.points+=pts;if(won)s.won++;s.best=Math.max(s.best,pts);s.worst=Math.min(s.worst,pts);if(won){s.streak++;s.bestStreak=Math.max(s.bestStreak,s.streak)}else s.streak=0;
+ if(re){s.re++;if(won)s.reWon++}else{s.ko++;if(won)s.koWon++}
+ const mineSolo=g.type==='solo'&&S.soloist===me;if(mineSolo){s.solo++;if(won)s.soloWon++}if(g.type==='hochzeit'&&S.soloist===me){s.hz++;if(won)s.hzWon++}if(S.armut&&(S.armut.poor===me||S.armut.acc===me)){s.armut++;if(won)s.armutWon++}
+ const myAnn=r.A&&((re&&r.A.re>=0&&S.annBy&&S.annBy.re===me)||(!re&&r.A.ko>=0&&S.annBy&&S.annBy.ko===me));if(myAnn){s.ann++;if(won)s.annWon++}
+ const ty=g.type==='solo'?(mineSolo?gameName(g):T('Gegen Solo','Against solo')):g.type==='hochzeit'?T('Hochzeit','Wedding'):g.armut?T('Armut','Poverty'):T('Normalspiel','Normal game');
+ const b=s.byType[ty]=s.byType[ty]||{n:0,w:0,p:0};b.n++;if(won)b.w++;b.p+=pts;
+
+ s.log.push(pts);if(s.log.length>200)s.log=s.log.slice(-200);save()}
+{const _f=finish;finish=function(){const p=_f.apply(this,arguments);try{dRecord(S.result)}catch(e){console.error(e)}return p}}
+function spark(arr,w=280,h=60){if(arr.length<2)return'';let c=0;const pts=arr.map(v=>c+=v);const mn=Math.min(0,...pts),mx=Math.max(0,...pts),rg=mx-mn||1;const X=i=>(i/(pts.length-1)*w).toFixed(1),Y=v=>(h-4-(v-mn)/rg*(h-8)).toFixed(1);
+ return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;max-width:${w}px;height:${h}px;display:block;margin:4px auto"><line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="#999" stroke-dasharray="3 3"/><polyline fill="none" stroke="${c>=0?'#1e8a4c':'#c62828'}" stroke-width="2.4" points="${pts.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/></svg>`}
+function openDStats(){const s=dStats();const pct=(a,b)=>b?Math.round(a/b*100)+'%':'–';const row=(l,v)=>`<div class="strow"><span>${l}</span><b>${v}</b></div>`;
+ const bt=Object.entries(s.byType).sort((a,b)=>b[1].n-a[1].n).map(([k,v])=>`<tr><td style="text-align:left">${k}</td><td>${v.n}</td><td>${pct(v.w,v.n)}</td><td>${(v.p/v.n).toFixed(1).replace('.',',')}</td></tr>`).join('');
+ openOverlay(`<div class="panel"><h2>📊 ${T('Statistik','Statistics')}</h2>
+ ${s.games?'':`<p class="hd" style="text-align:center">${T('Spiel ein paar Runden – dann siehst du hier deine Zahlen.','Play a few games – then your numbers show up here.')}</p>`}
+ <div class="stgrid">${row(T('Spiele','Games'),s.games)}${row(T('Gewonnen','Won'),`${s.won} (${pct(s.won,s.games)})`)}${row(T('Punkte gesamt','Total points'),s.points)}${row(T('Ø pro Spiel','Avg per game'),s.games?(s.points/s.games).toFixed(2).replace('.',','):'–')}
+ ${row(T('Als Re','As Re'),`${s.reWon}/${s.re} (${pct(s.reWon,s.re)})`)}${row(T('Als Kontra','As Kontra'),`${s.koWon}/${s.ko} (${pct(s.koWon,s.ko)})`)}${row(T('Eigene Soli','Own solos'),`${s.soloWon}/${s.solo} (${pct(s.soloWon,s.solo)})`)}${row(T('Hochzeiten','Weddings'),`${s.hzWon}/${s.hz}`)}
+ ${row(T('Armut','Poverty'),`${s.armutWon}/${s.armut}`)}${row(T('Eigene Ansagen gewonnen','Own announcements won'),`${s.annWon}/${s.ann} (${pct(s.annWon,s.ann)})`)}${row(T('Bestes / schlechtestes Spiel','Best / worst game'),`${s.best>0?'+':''}${s.best} / ${s.worst}`)}${row(T('Serie (beste)','Streak (best)'),`${s.streak} (${s.bestStreak})`)}</div>
+ ${s.log.length>1?`<p class="mh" style="text-align:center;margin-top:12px">${T('Punkteverlauf (letzte','Points trend (last')} ${s.log.length} ${T('Spiele)','games)')}</p>${spark(s.log)}`:''}
+ ${bt?`<p class="mh" style="text-align:center;margin-top:12px">${T('Nach Spielart','By game type')}</p><table class="hsT"><tr><th style="text-align:left">${T('Spiel','Game')}</th><th>${T('Anzahl','Count')}</th><th>${T('Gew.','Won')}</th><th>Ø</th></tr>${bt}</table>`:''}
+ <div class="row"><button class="pill sm tan" id="dsL">🏆 ${T('Liga','League')}</button><button class="pill sm tan" id="dsR">🗑️ ${T('Zurücksetzen','Reset')}</button><button class="pill sm" id="dsOk">${T('Fertig','Done')}</button></div></div>`);
+ document.getElementById('dsOk').onclick=openMenu;document.getElementById('dsL').onclick=()=>openLiga(openDStats);document.getElementById('dsR').onclick=()=>{if(confirm(T('Statistik wirklich löschen?','Really reset statistics?'))){P.dst=null;save();openDStats()}};dismissable(openMenu)}
+
 /* ---------- Stimmtyp für die KI-Stimmen ---------- */
 const VT={normal:{p:1,t:1,de:'🙂 Normal',en:'🙂 Normal'},
  tief:{p:.8,t:.97,de:'🐻 Tief',en:'🐻 Deep'},
@@ -1811,6 +1985,9 @@ function guestResult(d){S.phase='done';S.game=d.game;S.soloist=d.soloist;S.re=ne
  const r=Object.assign({},d);S.result=r;updatePlates(true);updateInfo();renderAnnBtn();if(r.delta[0]>0){sndWin&&sndWin();if(r.delta[0]>=3)confetti()}else if(r.delta[0]<0)sndLose&&sndLose();
  showResult(r);return sleep(300)}
 async function guestAsk(m){if(m.kind==='res'){return await humanReservation()}
+ if(m.kind==='armut'){const n=m.data&&m.data.n;return await drAsk('🪙 '+T('Armut?','Poverty?'),T(`Du hast nur <b>${n} Trümpfe</b>. Mit „Armut“ gibst du sie einem Mitspieler, der dir gleich viele Karten zurückgibt – ihr spielt dann zusammen Re.`,`You only have <b>${n} trumps</b>. With “poverty” you give them to a partner who gives you the same number of cards back – you then play Re together.`),T('Armut ansagen','Declare poverty'),T('Normal spielen','Play normally'))}
+ if(m.kind==='armutT'){const d=m.data||{};return await drAsk('🪙 '+T('Armut mitnehmen?','Take the poverty?'),T(`<b>${xEsc(d.who)}</b> gibt dir ${d.n} Trümpfe, du gibst gleich viele Karten zurück (die schwächsten) und ihr spielt zusammen Re.`,`<b>${xEsc(d.who)}</b> gives you ${d.n} trumps, you give back the same number of cards (your weakest) and you play Re together.`),T('Mitnehmen','Take it'),T('Nein','No'))}
+ if(m.kind==='pflicht'){return await humanForcedSolo()}
  if(m.kind==='play'){S.legalSet=new Set(m.data.legal);S.turn=0;S.phase='play';renderHand();setTurn(0);if(P.cfg.coachLive)coachTip();const c=await waitInput();S.legalSet=null;S.hintId=null;renderHand();return c.id}}
 function openGuestMenu(){const c=P.cfg;const ch=(k,l)=>`<button class="chip${c[k]?' sel':''}" data-k="${k}">${l}</button>`;
  openOverlay(`<div class="panel"><h2>Doppelkopf am Strand <small style="font:500 14px system-ui;opacity:.7">v${DOKO_VERSION}</small></h2><p style="text-align:center">👥 ${T('Du spielst am Tisch von','You are playing at the table of')} <b>${NET.hostName||T('deinem Gastgeber','your host')}</b>.</p>
@@ -1911,10 +2088,10 @@ function partyBadge(viewer,seat){if(!S.known||S.phase==='idle'||S.phase==='deal'
  const solo=S.game&&isSoloGame(S.game)&&S.soloist===seat&&(S.phase==='done'||isOpenSolo(S.game)||seat===viewer);const said=S.ann&&S.ann[p]>=0&&S.annBy[p]===seat;return `<span class="pb ${p}">${solo?'Solo':p==='re'?'Re':'Kontra'}${said?'<span class="mg">📣</span>':''}</span>`}
 function updatePlates(showScores){const lead=Math.max(...P.scores);
  for(const i of SEATS){const pl=$('#pl'+i);if(!pl)continue;const nm=pl.querySelector('.nm'),ps=pl.querySelector('.ps');
-  nm.innerHTML=(showScores&&P.scores[i]===lead&&lead>0?'<span class="badge">1</span>':'')+NM(i)+(S.dealer===i&&S.phase!=='idle'?`<span class="dl">${T('Geber','Dealer')}</span>`:'');
+  nm.innerHTML=(showScores&&SC(i)===lead&&lead>0?'<span class="badge">1</span>':'')+NM(i)+(S.dealer===i&&S.phase!=='idle'&&!(FIVE()&&S.sub===i)?`<span class="dl">${T('Geber','Dealer')}</span>`:'');
   const ann=S.ann&&S.known&&S.phase!=='idle'?(()=>{const p=S.known[0][i]||(S.phase==='done'?partyOf(i):null);if(!p)return'';const l=S.ann[p];return l>=1&&S.annBy[p]===i?`<span class="an">${annLabel(p,l)}</span>`:''})():'';
-  if(showScores){const d=S.result&&S.result.delta[i];ps.innerHTML=(d?`<span class="d${d<0?' neg':''}">${d>0?'+':''}${d}</span>`:'')+`<b>${P.scores[i]}</b>`}
-  else ps.innerHTML=partyBadge(0,i)+ann+`<span class="tot">${P.scores[i]}</span>`}
+  if(showScores){const d=S.result&&S.result.delta[i];ps.innerHTML=(d?`<span class="d${d<0?' neg':''}">${d>0?'+':''}${d}</span>`:'')+`<b>${SC(i)}</b>`}
+  else ps.innerHTML=partyBadge(0,i)+ann+`<span class="tot">${SC(i)}</span>`}
  /* Abzeichen: Solo-Art, Hochzeit, Armut, Schweinchen */
  for(const i of SEATS){const pl=$('#pl'+i);if(!pl)continue;let gb=pl.querySelector('.gb');if(!gb){gb=document.createElement('div');gb.className='gb';pl.appendChild(gb)}
   const g=S.game,live=S.phase==='play'||S.phase==='done';const b=[];
@@ -1923,9 +2100,10 @@ function updatePlates(showScores){const lead=Math.max(...P.scores);
    if(S.armut&&(S.armut.poor===i||S.armut.acc===i))b.push('<i class="gt">🪙</i>');
    if(S.schwein===i)b.push('<i class="gt">🐷</i>')}
   gb.innerHTML=b.join('');gb.style.display=b.length?'flex':'none'}
- try{if(P.cfg.bock&&(P.bockLeft||0)>0&&S.phase!=='idle')$('#tmain').textContent+=' · 🐐'}catch(e){}
  $('#tmain').textContent=T('Spiel ','Game ')+P.gameNo+(P.cfg.listLen?'/'+P.cfg.listLen:'');
- const d0=showScores&&S.result?S.result.delta[0]:0;$('#tsub').innerHTML=`${NM(0)} ${partyBadge(0,0)}${d0?`<span class="d${d0<0?' neg':''}">${d0>0?'+':''}${d0}</span> `:''}<b>${P.scores[0]}</b>`}
+ try{if(P.cfg.bock&&(P.bockLeft||0)>0&&S.phase!=='idle')$('#tmain').textContent+=' · 🐐'}catch(e){}
+ try{if(FIVE()&&S.phase!=='idle')$('#tmain').textContent+=' · 💤 '+(S.sub==null?P5N():S.sub===0?T('Du','You'):OWN(S.sub))}catch(e){}
+ const d0=showScores&&S.result?S.result.delta[0]:0;$('#tsub').innerHTML=`${NM(0)} ${partyBadge(0,0)}${d0?`<span class="d${d0<0?' neg':''}">${d0>0?'+':''}${d0}</span> `:''}<b>${SC(0)}</b>`}
 function placeMyPlate(){const pl=$('#pl0');if(!pl||!L.cw)return;return;if(L.land){pl.style.left=Math.max(110,L.W*.5-L.handSpan/2-10)+'px';pl.style.top=(L.handTop-58)+'px'}else{pl.style.left='50%';pl.style.top=(L.handTop-62)+'px'}}
 function setTurn(seat){SEATS.forEach(i=>{const p=$('#pl'+i);if(p)p.classList.toggle('turn',i===seat)});try{leadTip(seat)}catch(e){}}
 function leadTip(seat){document.querySelectorAll('.leadB').forEach(e=>e.remove());let t=document.getElementById('leadTip');if(!t){t=document.createElement('div');t.id='leadTip';(document.getElementById('stage')||document.body).appendChild(t)}
@@ -1936,7 +2114,7 @@ function leadTip(seat){document.querySelectorAll('.leadB').forEach(e=>e.remove()
 function updateInfo(){const gi=$('#gameInfo');if(S.phase!=='play'||!S.game){gi.style.display='none';return}gi.style.display='flex';
  const a=[];if(S.ann.re>=0)a.push(annLabel('re',S.ann.re));if(S.ann.ko>=0)a.push(annLabel('ko',S.ann.ko));
  gi.innerHTML=`${gameName(S.game.type==='normal'&&S.game.silent&&S.soloist!==0?NORMAL:S.game)}${a.length?' · '+a.join(' · '):''} · ${T('Stich','Trick')} ${Math.min(12,S.trickNo+1)}/12`}
-function renderAnnBtn(){const b=$('#annBtn');if(!b)return;const l=(S.phase==='play'&&!AUTO)?(NET.role==='guest'?(NET.view?NET.view.annNext:-1):nextAnn(0)):-1;if(l<0){b.style.display='none';return}
+function renderAnnBtn(){const b=$('#annBtn');if(!b)return;const l=(S.phase==='play'&&!AUTO&&!SIT0())?(NET.role==='guest'?(NET.view?NET.view.annNext:-1):nextAnn(0)):-1;if(l<0){b.style.display='none';return}
  const p=partyOf(0);const armed=ANN_ARM&&ANN_ARM.l===l;if(!armed)ANN_ARM=null;b.textContent=armed?annLabel(p,l)+'? '+T('Nochmal tippen ✓','Tap again ✓'):annLabel(p,l)+'…';b.style.display='block';b.classList.toggle('abs',l>=1);b.classList.toggle('arm',!!armed);
  if(L.cw){b.style.top=(L.handTop-(L.land?112:205))+'px'}}
 /* Ansage mit zwei Tipps: der erste fragt nach, erst der zweite sagt an. Tipps direkt nach einer Karte zählen nicht. */
@@ -1960,7 +2138,7 @@ function showResult(r){return new Promise(res=>{const g=S.game;const me=r.delta[
   <table class="rt">${rows||`<tr><td>${T('Keine Partei hat ihre Ansage erfüllt','Neither party made its announcement')}</td><td>0</td></tr>`}${xrows?`<tr><td colspan="2" class="sh">${T('Sonderpunkte','Extra points')}</td></tr>`+xrows:''}
   <tr class="sum"><td>${T('Spielwert','Game value')}${r.solo?T(' (Solist ×3)',' (soloist ×3)'):''}</td><td>${Math.abs(r.total)}</td></tr></table>
   <table class="pt"><tr>${who}</tr><tr>${SEATS.map(i=>`<td class="${r.delta[i]>0?'pos':r.delta[i]<0?'neg':''}">${r.delta[i]>0?'+':''}${r.delta[i]}</td>`).join('')}</tr><tr>${SEATS.map(i=>`<td><b>${P.scores[i]}</b></td>`).join('')}</tr></table>
-  <div class="row"><button class="pill sm" id="rNext">${T('Nächstes Spiel','Next game')}</button><button class="pill sm tan" id="rTr">${T('Stiche ansehen','Show tricks')}</button><button class="pill sm tan" id="rList">${T('Spielliste','Score sheet')}</button></div></div>`);
+  <div class="row"><button class="pill sm" id="rNext">${T('Nächstes Spiel','Next game')}</button><button class="pill sm tan" id="rTr">🔍 ${T('Rückblick','Review')}</button><button class="pill sm tan" id="rList">${T('Spielliste','Score sheet')}</button></div></div>`);
  $('#rNext').onclick=()=>{closeOverlay();res()};$('#rTr').onclick=()=>showTricks(()=>showResult(r).then(res));$('#rList').onclick=()=>openSheet(()=>showResult(r).then(res));
  if(AUTO)setTimeout(()=>{closeOverlay();res()},TURBO?5:400);else if(NET.role==='host'&&Object.keys(NET.conns).length)setTimeout(()=>{if($('#rNext')){closeOverlay();res()}},45000)})}
 function showTricks(back){const rows=S.trickLog.map((t,i)=>`<div class="trow"><span class="tn">${i+1}</span>${t.trick.map(x=>`<span class="tc${x.seat===t.w?' w':''}"><small>${NM(x.seat)}</small>${realCards([x.card],30)}</span>`).join('')}<span class="tp">${cardPts(t.trick.map(x=>x.card))}</span></div>`).join('');
@@ -1983,19 +2161,19 @@ function thName(l){return EN?String(l).replace('Strand','Beach').replace('Wilder
 const SKAT_URL='https://wolftronixsd.github.io/hobby-hub/skat/';
 function openMenu(){const c=P.cfg;if(c.bubbles==null)c.bubbles=true;const ch=(k,l)=>`<button class="chip${c[k]?' sel':''}" data-k="${k}">${l}</button>`;
  openOverlay(`<div class="panel"><h2>Doppelkopf am Strand <small style="font:500 14px system-ui;opacity:.7">v${DOKO_VERSION}</small></h2>
- <div class="row"><button class="pill sm tan" id="mMp">👥 ${T('Mehrspieler','Multiplayer')}${NET.role==='host'?' 🟢':''}</button><button class="pill sm tan" id="mShare">📤 ${T('Spiel teilen','Share the game')}</button><a class="pill sm tan" href="${SKAT_URL}" style="text-decoration:none">🃏 ${T('Zu Skat','To Skat')}</a><button class="pill sm tan" id="mCheat">📄 ${T('Spickzettel','Cheat sheet')}</button><button class="pill sm tan" id="mFb">💬 ${T('Feedback','Feedback')}</button><button class="pill sm tan" id="mPrint">🖨️ ${T('Spielliste drucken','Print score sheet')}</button><button class="pill sm tan" id="mSchr">✍️ ${T('Spielschreiber','Scorekeeper')}</button></div>
+ <div class="row"><button class="pill sm tan" id="mMp">👥 ${T('Mehrspieler','Multiplayer')}${NET.role==='host'?' 🟢':''}</button><button class="pill sm tan" id="mShare">📤 ${T('Spiel teilen','Share the game')}</button><a class="pill sm tan" href="${SKAT_URL}" style="text-decoration:none">🃏 ${T('Zu Skat','To Skat')}</a><button class="pill sm tan" id="mCheat">📄 ${T('Spickzettel','Cheat sheet')}</button><button class="pill sm tan" id="mFb">💬 ${T('Feedback','Feedback')}</button><button class="pill sm tan" id="mPrint">🖨️ ${T('Spielliste drucken','Print score sheet')}</button><button class="pill sm tan" id="mSchr">✍️ ${T('Spielschreiber','Scorekeeper')}</button><button class="pill sm tan" id="mDDaily">📅 ${T('Tagesaufgabe','Daily challenge')}</button><button class="pill sm tan" id="mDStats">📊 ${T('Statistik','Statistics')}</button><button class="pill sm tan" id="mLiga">🏆 ${T('Liga','League')}</button><button class="pill sm tan" id="mPers">🎭 ${T('KI-Charaktere','AI characters')}</button><button class="pill sm tan" id="mLook">🎨 ${T('Tisch & Karten','Table & cards')}</button></div>
  <div class="row"><button class="pill sm tan" id="mLang">${EN?'🇩🇪 Auf Deutsch spielen':'🇬🇧 Play in English'}</button></div>
  <p class="mh">${T('Thema','Theme')}</p><div class="row">${THEMES.map(([k,l])=>`<button class="chip${curTheme()===k?' sel':''}" data-th="${k}">${thName(l)}</button>`).join('')}</div>
  ${EN?'':`<p class="mh">Dialekt</p><div class="row">${DIALECTS.map(([k,l])=>`<button class="chip${(c.dialect||'hoch')===k?' sel':''}" data-dia="${k}">${k==='mix'?'🎭 Gemischt (Bayrisch, Kölsch, Badisch)':l}</button>`).join('')}</div>`}
  <p class="mh">${T('Spielstärke','Difficulty')}</p><div class="row">${[T('Leicht','Easy'),T('Gut','Good'),T('Schwer','Hard')].map((l,i)=>`<button class="chip${c.level===i?' sel':''}" data-l="${i}">${['🐣','😎','🧠'][i]} ${l}</button>`).join('')}</div>
- <p class="mh">${T('Regeln','Rules')}</p><div class="row">${ch('dulle2',T('Zweite Dulle sticht die erste','Second Dulle beats the first'))}${ch('soloLead',T('Solist kommt raus (Hausregel)','Soloist leads (house rule)'))}${ch('schwein',T('🐷 Schweinchen','🐷 Pigs'))}${ch('armut',T('🪙 Armut','🪙 Poverty'))}${ch('bock',T('🐐 Bockrunden','🐐 Bock rounds'))}${ch('pflicht',T('⚠️ Pflichtsolo','⚠️ Compulsory solo'))}</div>
+ <p class="mh">${T('Regeln','Rules')}</p><div class="row">${ch('dulle2',T('Zweite Dulle sticht die erste','Second Dulle beats the first'))}${ch('soloLead',T('Solist kommt raus (Hausregel)','Soloist leads (house rule)'))}${ch('schwein',T('🐷 Schweinchen','🐷 Pigs'))}${ch('armut',T('🪙 Armut','🪙 Poverty'))}${ch('bock',T('🐐 Bockrunden','🐐 Bock rounds'))}${ch('pflicht',T('⚠️ Pflichtsolo','⚠️ Compulsory solo'))}${ch('five',T('👥 Zu fünft (Geber setzt aus)','👥 Five players (dealer sits out)'))}</div>
  <div class="row"><span style="align-self:center">${T('Listenlänge','Sheet length')}:</span>${[0,12,24,36].map(n=>`<button class="chip${(c.listLen||0)===n?' sel':''}" data-ll="${n}">${n||'∞'}</button>`).join('')}</div>
  <p class="mh">${T('Ton','Sound')}</p><div class="row">${ch('sfx',T('Kartengeräusche','Card sounds'))}${ch('music',T('Musik','Music'))}${ch('amb',T('Hintergrund','Ambience'))}${ch('voice',T('Stimmen','Voices'))}${ch('hdVoice',T('KI-Stimmen ✨','AI voices ✨'))}${ch('bubbles',T('💬 Sprechblasen','💬 Speech bubbles'))}${ch('naughty',T('😈 Frech-Modus (18+)','😈 Naughty mode (18+)'))}<button class="chip" id="mVT">🗣️ ${T('Stimmtyp','Voice type')}</button><button class="chip" id="mVoices">🎙️ ${T('Eigene Stimmen','Own voices')}</button></div>
  <p class="mh">${T('Ansicht','View')}</p><div class="row">${ch('four',T('Vierfarbenblatt','Four-colour deck'))}${ch('fast',T('Schnelles Tempo','Fast pace'))}${ch('coachLive',T('🧑‍🏫 Tipps beim Spielen','🧑‍🏫 Live tips'))}</div>
  <div class="row"><button class="pill sm tan" id="mRules">${T('Regeln','Rules')}</button><button class="pill sm tan" id="mList">${T('Spielliste','Score sheet')}</button><button class="pill sm tan" id="mNew">${T('Was ist neu','What\'s new')}</button><button class="pill sm tan" id="mName">👤 ${T('Namen','Names')}</button></div>
  <div class="row" style="margin-top:10px;position:sticky;bottom:-14px;z-index:3;padding:14px 0 12px;margin-bottom:-12px;background:linear-gradient(rgba(240,226,196,0),rgba(240,226,196,.95) 35%)"><button class="pill" id="mGo" style="min-width:min(70vw,340px);font-size:22px;padding:.5em 1.4em">▶ ${T('Weiterspielen','Continue')}</button></div>
  <p style="text-align:center;opacity:.7;font-size:13px;margin-top:12px">${T('Alle Einstellungen werden automatisch gespeichert.','All settings are saved automatically.')}<br>${T('Stimmen: Supertonic 3 © Supertone Inc. (OpenRAIL-M)','Voices: Supertonic 3 © Supertone Inc. (OpenRAIL-M)')}</p></div>`);
- $('#mGo').onclick=closeOverlay;$('#mVT').onclick=()=>openVT(openMenu);$('#mVoices').onclick=openVoices;$('#mFb').onclick=()=>openFeedback(openMenu);$('#mPrint').onclick=()=>openPrintSheets(openMenu);$('#mSchr').onclick=openSchreiber;$('#mCheat').onclick=()=>openCheat('rules',openMenu);$('#mMp').onclick=openMp;$('#mShare').onclick=openShare;$('#mRules').onclick=()=>openRules(openMenu);$('#mList').onclick=()=>openSheet(openMenu);$('#mNew').onclick=openNews;$('#mName').onclick=openNames;
+ $('#mGo').onclick=closeOverlay;$('#mVT').onclick=()=>openVT(openMenu);$('#mVoices').onclick=openVoices;$('#mFb').onclick=()=>openFeedback(openMenu);$('#mPrint').onclick=()=>openPrintSheets(openMenu);$('#mSchr').onclick=openSchreiber;$('#mDDaily').onclick=openDDaily;$('#mDStats').onclick=openDStats;$('#mLiga').onclick=()=>openLiga();$('#mPers').onclick=openPers;$('#mLook').onclick=openLook;$('#mCheat').onclick=()=>openCheat('rules',openMenu);$('#mMp').onclick=openMp;$('#mShare').onclick=openShare;$('#mRules').onclick=()=>openRules(openMenu);$('#mList').onclick=()=>openSheet(openMenu);$('#mNew').onclick=openNews;$('#mName').onclick=openNames;
  $('#mLang').onclick=()=>{P.cfg.lang=EN?'de':'en';save();location.reload()};
  ov.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{c.theme=b.dataset.th;save();applyTheme();openMenu()});
  ov.querySelectorAll('[data-dia]').forEach(b=>b.onclick=()=>{c.dialect=b.dataset.dia;save();openMenu();setTimeout(()=>quip(1,'greet',1),300);setTimeout(()=>quip(3,'greet',1),2200)});
@@ -2069,7 +2247,7 @@ async function listEnd(){const best=Math.max(...P.scores);const w=SEATS.filter(i
   <table class="pt"><tr>${SEATS.map(i=>`<td>${NM(i)}</td>`).join('')}</tr><tr>${SEATS.map(i=>`<td><b>${P.scores[i]}</b></td>`).join('')}</tr></table>
   <div class="row"><button class="pill sm" id="leN">${T('Neue Liste','New sheet')}</button></div></div>`);$('#leN').onclick=()=>{P.scores=[0,0,0,0];P.history=[];P.gameNo=0;save();closeOverlay();updatePlates();res()};if(AUTO)setTimeout(()=>$('#leN').click(),TURBO?5:300)})}
 
-function renderUndo(){const b=document.getElementById('bUndo');if(!b)return;const show=S.phase==='play'&&!NET.role&&!AUTO;b.style.display=show?'':'none';b.classList.toggle('off',!undoMode()||!!UNDO_REQ)}
+function renderUndo(){const b=document.getElementById('bUndo');if(!b)return;const show=S.phase==='play'&&!NET.role&&!AUTO&&!SIT0();b.style.display=show?'':'none';b.classList.toggle('off',!undoMode()||!!UNDO_REQ)}
 function undoRedraw(){hideBubbles();clearTable();const tr=S.trick.slice();trickEls=[];for(const x of tr)animatePlay(x.seat,x.card);renderHand();renderPile();updatePlates();updateInfo();renderAnnBtn();setTurn(S.turn);renderUndo()}
 
 </script>

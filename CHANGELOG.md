@@ -2,6 +2,11 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.59.0 (2026-12-06): Skat & Doppelkopf league, review, AI characters
+
+- doko v1.13.0: five-player mode (`cfg.five`, Uschi takes the dealer's seat, `P.s5`/`P.d5`), Armut and Pflichtsolo over MQTT (`rAsk` kinds `armut`, `armutT`, `pflicht`), seeded daily challenge with snapshot/restore, `P.dst` statistics.
+- skat v1.33.0 + doko: review (`S.rev`, marks in `showTricks`), AI characters (`cfg.pers`), league in `localStorage.strandLiga` (also written by `skat/schreiber.html`), card backs/table tops/night mode, emoji reaction bar online; skat stats by game type and daily share text.
+
 ## 2.58.0 (2026-12-05): Superlearning version badge and history
 
 - superlearn v1.7.0: `history.js` adds a version pill (`#verBtn`) next to the brand in the top bar and a bilingual "What's new" sheet built from `SL_HISTORY`; `S.seenVer` drives a dot for unseen updates; settings footer reads `SL_VERSION`; the idle mixer pill shows only 🎛️ on phones so the top bar fits.
