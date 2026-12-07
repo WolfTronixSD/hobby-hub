@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.60.2 (2026-12-07): Superlearning car shuffle
+
+- superlearn v1.8.1: `carMix()` in `carread.js` gives every car queue (silent and voice mode, each start and each new batch) a fresh random order, keeps cards of the same kind (front with digits masked) apart, and never starts with the card just shown.
+
 ## 2.60.1 (2026-12-07): Skat & Doppelkopf card magnifier
 
 - skat v1.34.0, doko v1.14.0: `#zoomOv` magnifier (tap table/result cards, long-press hand cards with click suppression), `realCards` carry `data-cids`, review cards at 40 px.
