@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.60.1";
+const APP_VERSION = "2.60.2";
 const CHANGELOG = [
+  {
+    version: "2.60.2",
+    date: "2026-12-07",
+    at: "2026-12-07T17:00:00Z",
+    title: "Superlearning: car mode shuffles every time",
+    changes: [
+      "🔀 Superlearning Alpha v1.8.1: car mode shuffles the cards every time, so the order never repeats, and similar cards no longer come right after each other"
+    ]
+  },
   {
     version: "2.60.1",
     date: "2026-12-07",

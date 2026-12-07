@@ -206,7 +206,7 @@ function openSettings() {
     <div class="card">
       <h3>💾 ${T("Backup", "Sicherung")}</h3>
       <div class="row"><button class="btn sm" id="stExp">⬇️ ${T("Export", "Exportieren")}</button><label class="btn sm">⬆️ ${T("Import", "Importieren")}<input type="file" id="stImp" accept=".json,application/json" hidden></label><button class="btn sm bad" id="stReset">🗑️ ${T("Reset progress", "Fortschritt löschen")}</button></div>
-      <p class="mut small">${T("Everything is stored on this device only.", "Alles wird nur auf diesem Gerät gespeichert.")} · Superlearning Alpha v${window.SL_VERSION || "1.8.0"}</p>
+      <p class="mut small">${T("Everything is stored on this device only.", "Alles wird nur auf diesem Gerät gespeichert.")} · Superlearning Alpha v${window.SL_VERSION || "1.8.1"}</p>
     </div>
     <button class="btn wide pri" id="stDone">✓ ${T("Done", "Fertig")}</button>`, (s) => {
     $$("[data-lang]", s).forEach((b) => b.onclick = () => { S.lang = b.dataset.lang; save(); i18nStatic(); closeSheet(); go(current); updateTop(); });

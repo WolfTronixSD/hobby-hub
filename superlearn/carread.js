@@ -1,4 +1,4 @@
-// Superlearning Alpha v1.8.0: silent car mode. No voice, no taps: show the question, wait, show the answer, move on.
+// Superlearning Alpha v1.8.0 (v1.8.1 shuffle): silent car mode. No voice, no taps: show the question, wait, show the answer, move on.
 // Pick a subject with one tap and get a big mixed deck (100+ cards from your decks, the library, generators and the internet).
 // When every card has been shown, new cards are fetched automatically; if none can be found, the deck starts over shuffled.
 if (!S.car.readV) { S.car.readV = 1; S.car.read = true; }
@@ -44,11 +44,26 @@ const readMs = (s, base, per) => base * 1000 + Math.max(0, String(s || "").lengt
 
 const _carSayR = Car.say;
 Car.say = function (text, lang, opts) { if (S.car.read) return Promise.resolve(); return _carSayR.call(this, text, lang, opts); };
+// v1.8.1: a fresh random order every time, without two cards of the same kind (like "2^15" then "2^17") in a row
+// and without starting with the card that was just shown
+const cardKind = (c) => String(c.f).replace(/\d+/g, "#").replace(/\s+/g, " ").trim().slice(0, 12);
+function carMix(list, last) {
+  const pool = Loaders.shuffle(list.slice()), out = [];
+  let prev = last ? cardKind(last) : null;
+  while (pool.length) {
+    let k = pool.findIndex((c) => cardKind(c) !== prev && (!last || out.length || c.f !== last.f));
+    if (k < 0) k = 0;
+    const [c] = pool.splice(k, 1); out.push(c); prev = cardKind(c);
+  }
+  return out;
+}
+window.carMix = carMix;
 const _carQueueR = Car.queue;
 Car.queue = function () {
-  if (!S.car.read) return _carQueueR.call(this);
+  const last = this.q && this.q[this.i - 1];
+  if (!S.car.read) return carMix(_carQueueR.call(this), last);
   const seen = new Set(CarMix.seen(this.d0));
-  return Loaders.shuffle(this.v.cards.filter((c) => !seen.has(c.f)));
+  return carMix(this.v.cards.filter((c) => !seen.has(c.f)), last);
 };
 const _carAdvR = Car.advance;
 Car.advance = function (c, how) {
