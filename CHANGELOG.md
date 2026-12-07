@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.60.1 (2026-12-07): Skat & Doppelkopf card magnifier
+
+- skat v1.34.0, doko v1.14.0: `#zoomOv` magnifier (tap table/result cards, long-press hand cards with click suppression), `realCards` carry `data-cids`, review cards at 40 px.
+
 ## 2.60.0 (2026-12-06): Superlearning silent car mode
 
 - superlearn v1.8.0: `carread.js`. `S.car.read` (on by default) makes car mode silent: `Car.say` is a no-op, the loop shows question and answer for `S.car.qSec`/`S.car.aSec` seconds plus extra for long text, with a countdown bar. One-tap subject tiles build a per-subject "Car mix" deck (`deck.carmix`) from your decks, the library, generators and online top-up to 100+. The queue holds unseen cards (`S.carSeen`); when it empties, 50 new cards are fetched, or the deck restarts shuffled.

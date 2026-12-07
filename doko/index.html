@@ -448,8 +448,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.13.0';
+const DOKO_VERSION='1.14.0';
 const DOKO_CHANGES=[
+ ['1.14.0','2026-12-07','🔎 Lupe: Karte antippen zeigt sie groß – Handkarten lange drücken. Größere Karten im Rückblick.'],
  ['1.13.0','2026-12-06','👥 Zu fünft gegen die KI: der Geber setzt aus, Uschi spielt mit. 🪙 Armut und ⚠️ Pflichtsolo jetzt auch online. 📅 Tagesaufgabe: gleiches Blatt für alle, Ergebnis teilen. 📊 Statistik. 🔍 Rückblick nach jedem Spiel: wo hätte die KI anders gespielt? 🎭 KI-Charaktere (vorsichtig, normal, Zocker). 🏆 Liga über alle Abende mit Spieler des Monats. 🎨 Kartenrückseiten, Tischbelag, Nachtmodus. 😂 Emoji-Reaktionen am Online-Tisch.'],
  ['1.12.0','2026-12-05','🎙️ Eigene Stimmen aufnehmen (Menü → Ton). 🎓 Lernmodus: der Coach erklärt nach deinem Zug, was besser gewesen wäre. 📲 Hinweis zum Home-Bildschirm. 🔁 Mitspieler kommen nach Neuladen automatisch zurück an den Tisch. 🏠 Neue Hausregeln: 🐷 Schweinchen, 🪙 Armut, 🐐 Bockrunden, ⚠️ Pflichtsolo (Menü → Regeln). 🏷️ Abzeichen neben den Namen zeigen Solo-Art, Hochzeit, Armut und Schweinchen. ✍️ Spielschreiber für echte Kartenrunden (4 oder 5 Spieler)'],
  ['1.11.3','2026-12-04','🎨 Pik und Kreuz nicht mehr verwechseln: größere Farbzeichen in den Kartenecken, und das Vierfarbenblatt ist jetzt eingeschaltet (♠ grün, ♦ orange) – abschaltbar im Menü unter Ansicht'],
@@ -1557,7 +1558,7 @@ if(!IS_D){
 
 /* ---- Rückblick: Wo hätte die KI anders gespielt? ---- */
 function revRec(sug,card){try{if(!sug||!card||!card.id)return;S.rev=S.rev||{};S.rev[(S.trickLog||[]).length]={s:sug.id,m:card.id}}catch(e){}}
-function revCard(id){const c=DECK.find(x=>x.id===id);if(!c)return'';return IS_D?realCards([c],26):mcards([c])}
+function revCard(id){const c=DECK.find(x=>x.id===id);if(!c)return'';return realCards([c],34)}
 {const _st=showTricks;showTricks=function(back){const out=_st.apply(this,arguments);try{const rv=S.rev||{};const log=S.trickLog||[];const keys=Object.keys(rv).filter(k=>+k<log.length);if(!keys.length)return out;
  const rows=document.querySelectorAll(IS_D?'#overlay .trow':'#overlay .prow');let same=0,diff=0;
  log.forEach((t,i)=>{const e=rv[i];const row=rows[i];if(!e||!row)return;const cs=t.cards||t.trick;const j=cs.findIndex(x=>x.seat===0);const cells=IS_D?row.querySelectorAll('.tc'):row.querySelectorAll(':scope>div:not(.who)');const cell=cells[j];
@@ -1698,6 +1699,38 @@ function openDStats(){const s=dStats();const pct=(a,b)=>b?Math.round(a/b*100)+'%
  ${bt?`<p class="mh" style="text-align:center;margin-top:12px">${T('Nach Spielart','By game type')}</p><table class="hsT"><tr><th style="text-align:left">${T('Spiel','Game')}</th><th>${T('Anzahl','Count')}</th><th>${T('Gew.','Won')}</th><th>Ø</th></tr>${bt}</table>`:''}
  <div class="row"><button class="pill sm tan" id="dsL">🏆 ${T('Liga','League')}</button><button class="pill sm tan" id="dsR">🗑️ ${T('Zurücksetzen','Reset')}</button><button class="pill sm" id="dsOk">${T('Fertig','Done')}</button></div></div>`);
  document.getElementById('dsOk').onclick=openMenu;document.getElementById('dsL').onclick=()=>openLiga(openDStats);document.getElementById('dsR').onclick=()=>{if(confirm(T('Statistik wirklich löschen?','Really reset statistics?'))){P.dst=null;save();openDStats()}};dismissable(openMenu)}
+
+/* ---------- Lupe: Karte antippen = groß anzeigen (Handkarten: lange drücken) ---------- */
+(function(){const st=document.createElement('style');st.textContent=`#zoomOv{position:fixed;inset:0;z-index:9999;background:rgba(10,14,24,.72);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#zoomOv.show{display:flex;animation:zIn .14s ease-out}@keyframes zIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+#zoomOv .zrow{display:flex;gap:2vw;justify-content:center;flex-wrap:wrap;max-width:96vw}
+#zoomOv .card{position:relative!important;left:auto!important;top:auto!important;transform:none!important;transition:none!important;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#zoomOv .zhint{color:#fff;font:500 14px system-ui;opacity:.8}
+.rcs[data-cids],.mcs[data-cids]{cursor:zoom-in}
+.card{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}`;document.head.appendChild(st);
+ const ov=document.createElement('div');ov.id='zoomOv';document.body.appendChild(ov);
+ let held=false;
+ function show(ids,hold){const cs=ids.map(id=>DECK.find(c=>c.id===id)).filter(Boolean);if(!cs.length)return;const n=cs.length;
+  const w=Math.min(innerWidth*(n===1?.62:Math.min(.44,.9/n)),innerHeight*(n<=2?.55:.4)/1.5,320);
+  ov.innerHTML=`<div class="zrow">${cs.map(c=>`<div class="card" style="font-size:${w}px;color:${suitColor(c.s)}">${cardSvg(c)}</div>`).join('')}</div><div class="zhint">${hold?_t('Loslassen zum Schließen','Release to close'):_t('Tippen zum Schließen','Tap to close')}</div>`;
+  ov.classList.add('show');held=!!hold}
+ function hide(){ov.classList.remove('show');held=false}
+ ov.addEventListener('click',e=>{e.stopPropagation();hide()});
+ window.zoomCards=show;
+ const isHand=el=>{try{for(const v of handEls.values())if(v===el)return true}catch(e){}return false};
+ let lp=null,sx=0,sy=0,eat=false;
+ document.addEventListener('pointerdown',e=>{if(ov.classList.contains('show'))return;const el=e.target.closest&&e.target.closest('.card[data-id]');if(!el||!isHand(el))return;
+  sx=e.clientX;sy=e.clientY;clearTimeout(lp);lp=setTimeout(()=>{lp=null;eat=true;try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}show([el.dataset.id],true)},420)},true);
+ document.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-sx,e.clientY-sy)>12){clearTimeout(lp);lp=null}},true);
+ const up=()=>{if(lp){clearTimeout(lp);lp=null}if(held)setTimeout(hide,60)};
+ document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
+ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('.card'))e.preventDefault()},true);
+ document.addEventListener('click',e=>{if(eat){eat=false;e.stopPropagation();e.preventDefault();return}
+  if(ov.classList.contains('show'))return;const t=e.target;if(!t.closest)return;
+  const grp=t.closest('.rcs[data-cids],.mcs[data-cids]');if(grp&&!grp.closest('button,a,label,.chip,[data-g],[data-res]')){e.stopPropagation();e.preventDefault();show(grp.dataset.cids.split(','));return}
+  const el=t.closest('.card[data-id]');if(el&&!isHand(el)&&!t.closest('#overlay')){show([el.dataset.id]);return}
+  if(t.closest('#overlay,button,.pill,.chip,#hud,.plate'))return;try{const hit=trickEls.slice().reverse().find(o=>{if(!o.el||!o.el.dataset.id||!o.el.isConnected)return false;const r=o.el.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});if(hit)show([hit.el.dataset.id])}catch(x){}},true);
+})();
 
 /* ---------- Stimmtyp für die KI-Stimmen ---------- */
 const VT={normal:{p:1,t:1,de:'🙂 Normal',en:'🙂 Normal'},
@@ -2124,7 +2157,7 @@ function dismissable(onClose){ov.onclick=e=>{if(e.target===ov){ov.onclick=null;i
 function openOverlay(html){{const mx=document.getElementById('mixer');if(mx)mx.remove()}ov.onclick=null;const _oh=ov.classList.contains('show')&&ov.querySelector('.panel h2'),_ht=_oh&&_oh.textContent,_pp=ov.querySelector('.panel'),_ps=_pp?_pp.scrollTop:0,_os=ov.scrollTop;ov.innerHTML=html;ov.classList.add('show');{const h=ov.querySelector('.panel h2');if(_ht&&h&&h.textContent===_ht){const p=ov.querySelector('.panel');if(p)p.scrollTop=_ps;ov.scrollTop=_os}}return ov}
 let ON_CLOSE=null;function closeOverlay(){ov.classList.remove('show');ov.innerHTML='';if(ON_CLOSE){const f=ON_CLOSE;ON_CLOSE=null;f()}}
 function realCards(cards,w=40,step=.42){const n=cards.length;if(!n)return'';const W=w*(1+step*(n-1))+6,H=w*1.5+6;
- return `<span class="rcs" style="font-size:${w}px;width:${W}px;height:${H}px">${cards.map((c,i)=>`<div class="card" style="color:${suitColor(c.s)};transform:translate(${(i*step).toFixed(2)}em,0);transition:none;pointer-events:none;z-index:${i}">${cardSvg(c)}</div>`).join('')}</span>`}
+ return `<span class="rcs" data-cids="${cards.map(c=>c.id).join(',')}" style="font-size:${w}px;width:${W}px;height:${H}px">${cards.map((c,i)=>`<div class="card" style="color:${suitColor(c.s)};transform:translate(${(i*step).toFixed(2)}em,0);transition:none;pointer-events:none;z-index:${i}">${cardSvg(c)}</div>`).join('')}</span>`}
 function emoPop(seat,kind){const el=$('#av'+seat);if(!el)return;const e=document.createElement('div');e.className='emop';e.textContent=pick({happy:['😄','🥳','😎','👍'],sad:['😩','🙈','😤','😢'],wow:['😮','🔥','😲','💪']}[kind]||['🙂']);const r=el.getBoundingClientRect();e.style.left=(r.left+r.width*.5)+'px';e.style.top=(r.top+r.height*.15)+'px';document.body.appendChild(e);setTimeout(()=>e.remove(),1600)}
 
 /* ---------- Ergebnis ---------- */
@@ -2141,7 +2174,7 @@ function showResult(r){return new Promise(res=>{const g=S.game;const me=r.delta[
   <div class="row"><button class="pill sm" id="rNext">${T('Nächstes Spiel','Next game')}</button><button class="pill sm tan" id="rTr">🔍 ${T('Rückblick','Review')}</button><button class="pill sm tan" id="rList">${T('Spielliste','Score sheet')}</button></div></div>`);
  $('#rNext').onclick=()=>{closeOverlay();res()};$('#rTr').onclick=()=>showTricks(()=>showResult(r).then(res));$('#rList').onclick=()=>openSheet(()=>showResult(r).then(res));
  if(AUTO)setTimeout(()=>{closeOverlay();res()},TURBO?5:400);else if(NET.role==='host'&&Object.keys(NET.conns).length)setTimeout(()=>{if($('#rNext')){closeOverlay();res()}},45000)})}
-function showTricks(back){const rows=S.trickLog.map((t,i)=>`<div class="trow"><span class="tn">${i+1}</span>${t.trick.map(x=>`<span class="tc${x.seat===t.w?' w':''}"><small>${NM(x.seat)}</small>${realCards([x.card],30)}</span>`).join('')}<span class="tp">${cardPts(t.trick.map(x=>x.card))}</span></div>`).join('');
+function showTricks(back){const rows=S.trickLog.map((t,i)=>`<div class="trow"><span class="tn">${i+1}</span>${t.trick.map(x=>`<span class="tc${x.seat===t.w?' w':''}"><small>${NM(x.seat)}</small>${realCards([x.card],40)}</span>`).join('')}<span class="tp">${cardPts(t.trick.map(x=>x.card))}</span></div>`).join('');
  openOverlay(`<div class="panel"><h2>${T('Alle Stiche','All tricks')}</h2><div class="tlist">${rows||'–'}</div><div class="row"><button class="pill sm" id="tBack">${T('Zurück','Back')}</button></div></div>`);$('#tBack').onclick=()=>{closeOverlay();back&&back()}}
 function showLast(){const lt=S.lastTrick;if(!lt){toast(T('Noch kein Stich','No trick yet'),1000);return}
  openOverlay(`<div class="panel"><h2>${T('Letzter Stich','Last trick')}</h2><div class="trow big">${lt.trick.map(x=>`<span class="tc${x.seat===lt.w?' w':''}"><small>${NM(x.seat)}</small>${realCards([x.card],46)}</span>`).join('')}</div><p style="text-align:center">${NM(lt.w)} ${T('hat den Stich','took it')} · ${cardPts(lt.trick.map(x=>x.card))} ${T('Augen','points')}</p><div class="row"><button class="pill sm" id="lOk">OK</button></div></div>`);$('#lOk').onclick=closeOverlay;dismissable()}
