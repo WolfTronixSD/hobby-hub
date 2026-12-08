@@ -1,6 +1,20 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.63.2";
+const APP_VERSION = "2.64.0";
 const CHANGELOG = [
+  {
+    version: "2.64.0",
+    date: "2026-12-08",
+    at: "2026-12-08T18:45:00Z",
+    title: "Check-up, safety fixes and encrypted kitchens",
+    changes: [
+      "🔐 CookingMaster 1.9.5: friend kitchens are end-to-end encrypted. Only people with your kitchen code can read photos, names, chat and recipes; the servers just see scrambled data",
+      "🧽 The old unencrypted kitchen data is wiped from the servers the first time someone opens the new version",
+      "🔑 New kitchens get longer codes (WULF-XXXXX-XXXXX); old codes keep working",
+      "🛡️ CookingMaster 1.9.4: messages from friend kitchens are cleaned before they are shown, so nobody can sneak code into your album, chat or recipes",
+      "📴 Offline copy: opening another page inside the hub (like the old Morse link) can no longer replace the hub's saved offline page",
+      "🧹 Headlines only open real web links; the site check now also tests the app buttons; a stray Python cache file is gone"
+    ]
+  },
   {
     version: "2.63.2",
     date: "2026-12-08",
