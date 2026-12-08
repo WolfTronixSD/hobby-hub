@@ -1,6 +1,19 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.2";
+const APP_VERSION = "2.61.3";
 const CHANGELOG = [
+  {
+    version: "2.61.3",
+    date: "2026-12-08",
+    at: "2026-12-08T07:45:00Z",
+    title: "CookingMaster: Helga, friends' recipes & cooking together",
+    changes: [
+      "👵 CookingMaster v1.2.0: new section Helgas Leckereien – ready for Helga's cookbook",
+      "➕ Upload your own recipes (with photo); friends in your kitchen see them and can save them",
+      "🗳️ Propose what to cook next and vote with 👍",
+      "🎡 Rezept-Roulette, 🧺 Mystery-Korb challenge and 📸 Koch-Duell with photo voting",
+      "👨‍🍳 Live cook-along shows each cook's step, emoji reactions fly across all phones, and the host's timers run everywhere"
+    ]
+  },
   {
     version: "2.61.2",
     date: "2026-12-07",

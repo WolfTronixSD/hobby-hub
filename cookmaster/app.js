@@ -43,6 +43,7 @@ const FR8 = [[0, ""], [0.125, "⅛"], [0.25, "¼"], [0.333, "⅓"], [0.5, "½"],
 function frac(v) { const w = Math.floor(v), r = v - w; let best = FR8[0]; FR8.forEach((f) => { if (Math.abs(f[0] - r) < Math.abs(best[0] - r)) best = f; }); const W = best[0] === 1 ? w + 1 : w; return ((W ? W : "") + (best[1] && best[0] !== 1 ? (W ? " " : "") + best[1] : "")) || (v > 0 ? "⅛" : "0"); }
 function nice(v) { if (v >= 100) return String(Math.round(v / 5) * 5); if (v >= 10) return String(Math.round(v)); return String(Math.round(v * 10) / 10).replace(".", ","); }
 function qty(q, u, sc = 1) {
+  if (!q) return "n. B.";
   const v = q * sc;
   if (units === "metric") {
     if (u === "g" && v >= 1000) return nice(v / 1000) + " kg";
@@ -75,6 +76,7 @@ function addTimers(html) {
 // ---------- illustrations ----------
 const ART_COL = { roast: ["#9c4a1a", "#c9733a"], soup: ["#e9a23b", "#f6d365"], noodle: ["#f7d154", "#ffe9a0"], dumpling: ["#e8c48a", "#f7e1b5"], sausage: ["#f1e6d8", "#d98c6a"], cake: ["#5b2a1f", "#f8f1f1"], sheet: ["#f4d29c", "#fff3d6"], bread: ["#a8551d", "#d9853b"], salad: ["#55a630", "#aacc00"], fish: ["#c0c7d1", "#f2b880"], pancake: ["#f2b544", "#ffd98a"], potato: ["#e7b04a", "#f8d57e"], stew: ["#7a3315", "#b5562b"], veg: ["#f2ead3", "#9bc53d"], taco: ["#f1c27d", "#d62828"], rice: ["#f4b400", "#e76f51"], bake: ["#f4a259", "#5b8e7d"], drink: ["#ff6fb5", "#ffd6e8"], cookie: ["#c08552", "#e4b07a"] };
 function art(r, opts = {}) {
+  if (r.photoL || r.thumb) return `<img src="${esc(r.photoL || r.thumb)}" alt="${esc(r.n)}" style="width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:4/3">`;
   const rnd = rng(hash(r.id)), reg = RG[r.r] || RG.b, [c1, c2] = ART_COL[r.a] || ART_COL.roast, col = r.c || c1;
   const bg = opts.bg || reg.col2 === "#ffffff" ? "#cfe3ff" : reg.col2;
   const hue = ["#fff3e0", "#e8f5e9", "#e3f2fd", "#fce4ec", "#f3e5f5", "#fffde7"][hash(r.id) % 6];
@@ -120,14 +122,14 @@ const cookedSet = () => new Set(log.map((l) => l.rid));
 function friendStars(rid) { const v = Object.values(FR.members).filter((m) => m.uid !== FR.uid && m.stars && m.stars[rid]).map((m) => m.stars[rid]); return v.length ? { avg: v.reduce((a, b) => a + b, 0) / v.length, n: v.length } : null; }
 function card(r) {
   const done = cookedSet().has(r.id);
-  return `<a class="card" href="#/r/${r.id}"><span class="pic">${art(r)}</span><span class="tag">${RG[r.r].emoji} ${RG[r.r].name}</span>${done ? `<span class="tag done">✓ gekocht</span>` : favs.has(r.id) ? `<span class="fav">❤️</span>` : ""}<span class="body"><h3>${esc(r.n)}</h3><span class="en">${esc(r.en)}</span><span>${stars(r.st)} <b style="font-size:.85rem">${r.st.toFixed(1)}</b>${myStars[r.id] ? ` <span class="mute">· du: ${"★".repeat(myStars[r.id])}</span>` : ""}</span><span class="meta"><span>⏱️ ${timeStr(r.t)}</span><span>${lvlStr(r.l)}</span></span></span></a>`;
+  return `<a class="card" href="#/r/${r.id}"><span class="pic">${art(r)}</span><span class="tag">${(RG[r.r] || RG.helga).emoji} ${(RG[r.r] || RG.helga).name}</span>${done ? `<span class="tag done">✓ gekocht</span>` : favs.has(r.id) ? `<span class="fav">❤️</span>` : ""}<span class="body"><h3>${esc(r.n)}</h3><span class="en">${esc(r.en)}</span><span>${r.st ? `${stars(r.st)} <b style="font-size:.85rem">${r.st.toFixed(1)}</b>` : `<b class="mute">👤 von ${esc(r.by || "Freund")}</b>`}${myStars[r.id] ? ` <span class="mute">· du: ${"★".repeat(myStars[r.id])}</span>` : ""}</span><span class="meta"><span>⏱️ ${timeStr(r.t)}</span><span>${lvlStr(r.l)}</span></span></span></a>`;
 }
 
 // ---------- router ----------
 const routes = {};
 function go(h) { location.hash = h; }
 function render() {
-  SND.shutUp(); $$(".modal").forEach((m) => m.remove());
+  SND.shutUp(); $$(".modal").forEach((m) => m.remove()); if (window._cookClose) window._cookClose();
   const h = location.hash.slice(1) || "/";
   const [, a, b] = h.split("/");
   $$("nav.tabs a").forEach((x) => x.classList.toggle("act", ("#/" + (a || "")).startsWith(x.getAttribute("href")) && (x.getAttribute("href") !== "#/" || !a)));
@@ -145,9 +147,9 @@ routes[""] = () => {
   return `<div class="hero"><div class="content"><h1>Wolfs CookingMaster</h1><p>Badisch, Schwäbisch, Bayrisch und mehr – mit Chef Wulf 🐺. Rezepte mit Cups & Gramm, US-Ersatz aus San Diego, Vorlesen, Musik und Wuff!</p>
   <form class="search" onsubmit="return false"><span>🔎</span><input id="q" placeholder="Spätzle, Haxe, Tacos, Smoothie…" value="${esc(filt.q)}" autocomplete="off"><button class="btn sm pink" id="wuffbtn" type="button">Wuff!</button></form></div>
   <div class="bubble">Grüß Gott & Howdy! Was kochen wir heute? 🦴</div>${WULF("wulf-big")}<a href="#/halberstung" title="Halberstung – das Fröschedorf" id="herofrog" style="position:absolute;right:14px;top:10px;width:62px;z-index:3;animation:bob 2.4s .5s ease-in-out infinite">${window.FROG("", 1)}</a></div>
-  <div class="regions">${Object.entries(RG).map(([k, g]) => `<a class="region pat-${k}" href="#/region/${k}"><b>${g.name}</b><small>${R.filter((r) => r.r === k).length} Rezepte</small><span class="em">${k === "hb" ? `<img src="frog-halberstung-192.png" alt="" style="width:64px;display:block">` : g.emoji}</span></a>`).join("")}</div>
+  <div class="regions">${Object.entries(RG).map(([k, g]) => `<a class="region pat-${k}" href="#/region/${k}"><b>${g.name}</b><small>${R.filter((r) => r.r === k).length || "bald!"} ${R.filter((r) => r.r === k).length ? "Rezepte" : ""}</small><span class="em">${k === "hb" ? `<img src="frog-halberstung-192.png" alt="" style="width:64px;display:block">` : g.emoji}</span></a>`).join("")}</div>
   <section class="box" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><a href="#/r/${day.id}" style="width:160px;flex:none;border-radius:16px;overflow:hidden;display:block">${art(day)}</a><div style="flex:1;min-width:200px"><div class="mute">🌟 Rezept des Tages</div><h2>${esc(day.n)}</h2><p style="margin:.2em 0">${esc(day.d)}</p><a class="btn" href="#/r/${day.id}">Los geht's 👨‍🍳</a></div></section>
-  <div class="menu-grid" style="margin:16px 0">${[["#/fridge", "🧊", "Kühlschrank-Check"], ["#/plan", "🗓️", "Wochenplan & Einkauf"], ["#/party", "🎉", "Party-Planer"], ["#/learn", "🎓", "Kochschule"], ["#/season", "🍓", "Saison in SD"], ["#/news", "📰", "Food-News"]].map(([h, e, t]) => `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>
+  <div class="menu-grid" style="margin:16px 0">${[["#/region/helga", "👵", "Helgas Leckereien"], ["#/roulette", "🎡", "Rezept-Roulette"], ["#/new", "➕", "Eigenes Rezept"], ["#/fridge", "🧊", "Kühlschrank-Check"], ["#/plan", "🗓️", "Wochenplan & Einkauf"], ["#/party", "🎉", "Party-Planer"], ["#/mystery", "🧺", "Mystery-Korb"], ["#/learn", "🎓", "Kochschule"], ["#/season", "🍓", "Saison in SD"], ["#/news", "📰", "Food-News"]].map(([h, e, t]) => `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>
   <div class="sec-title"><h2>Alle Rezepte</h2><span class="mute" id="cnt"></span></div>
   <div class="chips" id="rf">${[["", "Alle"], ...Object.entries(RG).map(([k, g]) => [k, g.emoji + " " + g.name])].map(([k, n]) => `<button class="chip${filt.r === k ? " on" : ""}" data-r="${k}">${n}</button>`).join("")}</div>
   <div class="chips" id="tf">${[["", "Jede Zeit"], ["30", "⚡ ≤ 30 Min"], ["60", "≤ 1 Std"], ["easy", "🟢 leicht"], ["fav", "❤️ Favoriten"], ["new", "🆕 noch nie gekocht"], ["veg", "🥕 ohne Fleisch"]].map(([k, n]) => `<button class="chip${filt.t === k ? " on" : ""}" data-t="${k}">${n}</button>`).join("")}</div>
@@ -180,15 +182,21 @@ routes.after_halberstung = () => { const q = () => { SND.quak(); const f = $("#b
 routes.region = (k) => {
   if (k === "hb") return routes.halberstung();
   const g = RG[k]; if (!g) return routes[""]();
+  const fr = friendRecs().filter((r) => r.r === k && !R.some((x) => x.id === r.id)).map((r) => byId[r.id]);
+  const mineList = R.filter((r) => r.r === k);
+  if (k === "helga") return `<div class="hero pat-helga"><div class="content"><h1>👵 Helgas Leckereien</h1><p>${esc(window.HELGA.intro)}</p><div class="row"><a class="btn pink" href="#/new/helga">➕ Helga-Rezept eintragen</a></div></div>${WULF("wulf-big")}</div>
+  ${mineList.length || fr.length ? `<div class="grid">${mineList.concat(fr).map(card).join("")}</div>` : `<div class="empty">${WULF()}<p>Helgas Kochbuch wird gerade abgetippt – bald stehen hier ihre Leckereien! 💕<br>Du kannst schon jetzt selbst ein Rezept eintragen.</p></div>`}`;
   const hist = (window.HISTORY || []).find((h) => h.r === k);
   return `<div class="hero pat-${k}" style="color:#fff"><div class="content"><h1 style="text-shadow:0 3px 0 rgba(0,0,0,.3)">${g.emoji} ${g.name}</h1><p style="text-shadow:0 2px 0 rgba(0,0,0,.35)">„${esc(g.motto)}“ · ${R.filter((r) => r.r === k).length} Rezepte</p>${hist ? `<a class="btn alt sm" href="#/history">📜 Geschichte</a>` : ""}</div>${WULF("wulf-big")}</div>
-  <div class="grid">${R.filter((r) => r.r === k).sort((a, b) => b.st - a.st).map(card).join("")}</div>`;
+  <div class="grid">${R.filter((r) => r.r === k).sort((a, b) => b.st - a.st).map(card).join("")}</div>
+  ${fr.length ? `<div class="sec-title"><h2>👥 Von Freunden</h2></div><div class="grid">${fr.map(card).join("")}</div>` : ""}
+  <p style="text-align:center;margin-top:18px"><a class="btn alt" href="#/new/${k}">➕ Eigenes ${esc(g.name)}-Rezept eintragen</a></p>`;
 };
 
 // ---------- recipe ----------
 routes.r = (id) => {
   const r = byId[id]; if (!r) return `<div class="empty">Rezept nicht gefunden.</div>`;
-  const sv = servings[id] || r.s, sc = sv / r.s, g = RG[r.r], fs = friendStars(id);
+  const sv = servings[id] || r.s, sc = sv / r.s, g = RG[r.r] || RG.helga, fs = friendStars(id);
   const mine = log.filter((l) => l.rid === id);
   const cmts = [];
   Object.values(FR.members).forEach((m) => (m.cmt || []).filter((c) => c.rid === id).forEach((c) => cmts.push({ ...c, name: m.name, av: m.av })));
@@ -196,20 +204,20 @@ routes.r = (id) => {
   const pair = (window.PAIR[r.r] || []), sdp = window.SD_PAIR[r.r];
   return `<div class="rhero"><div class="pic">${art(r)}</div><div class="info">
   <div class="row"><a class="pill" href="#/region/${r.r}">${g.emoji} ${g.name}</a><span class="pill">⏱️ ${timeStr(r.t)}</span><span class="pill">${lvlStr(r.l)}</span><span class="pill">🍽️ ${r.s} Portionen</span></div>
-  <h1>${esc(r.n)}</h1><div class="mute" style="font-size:1rem">🇺🇸 ${esc(r.en)}</div><p style="font-weight:700">${esc(r.d)}</p>
-  <div class="row" style="gap:14px"><div>${stars(r.st)} <b>${r.st.toFixed(1)}</b> <span class="mute">CookMaster</span></div>${fs ? `<div>${stars(fs.avg)} <b>${fs.avg.toFixed(1)}</b> <span class="mute">${fs.n} Freund${fs.n > 1 ? "e" : ""}</span></div>` : ""}</div>
+  <h1>${esc(r.n)}</h1>${r.en ? `<div class="mute" style="font-size:1rem">🇺🇸 ${esc(r.en)}</div>` : ""}<p style="font-weight:700">${esc(r.d)}</p>
+  <div class="row" style="gap:14px">${r.st ? `<div>${stars(r.st)} <b>${r.st.toFixed(1)}</b> <span class="mute">CookMaster</span></div>` : `<div class="pill">👤 Rezept von ${esc(r.by || "Freund")}</div>`}${fs ? `<div>${stars(fs.avg)} <b>${fs.avg.toFixed(1)}</b> <span class="mute">${fs.n} Freund${fs.n > 1 ? "e" : ""}</span></div>` : ""}</div>
   <div style="margin-top:8px"><span class="mute">Deine Bewertung:</span> ${stars(myStars[id] || 0, true, id)}</div>
-  <div class="row noprint" style="margin-top:12px"><button class="btn pink" id="cookbtn">👨‍🍳 Kochmodus</button><button class="btn blue" id="readbtn">🔊 Vorlesen</button><button class="btn green" id="donebtn">✅ Hab's gekocht!</button><button class="btn alt" id="favbtn">${favs.has(id) ? "❤️" : "🤍"} Favorit</button><button class="btn alt" id="sharebtn">📤 Teilen</button><button class="btn alt" id="dlbtn">⬇️ Download</button><button class="btn alt" id="planbtn">🗓️ In Wochenplan</button></div>
+  <div class="row noprint" style="margin-top:12px"><button class="btn pink" id="cookbtn">👨‍🍳 Kochmodus</button><button class="btn blue" id="readbtn">🔊 Vorlesen</button><button class="btn green" id="donebtn">✅ Hab's gekocht!</button><button class="btn alt" id="favbtn">${favs.has(id) ? "❤️" : "🤍"} Favorit</button><button class="btn alt" id="sharebtn">📤 Teilen</button><button class="btn alt" id="dlbtn">⬇️ Download</button><button class="btn alt" id="planbtn">🗓️ In Wochenplan</button>${FR.room() ? `<button class="btn alt" id="propbtn">🗳️ Vorschlagen</button><button class="btn alt" id="duelbtn">📸 Koch-Duell</button>` : ""}${r.mine ? `<a class="btn alt" href="#/edit/${r.id}">✏️ Bearbeiten</a><button class="btn alt" id="delbtn">🗑️</button>` : ""}${r.friend ? `<button class="btn purple" id="savefr">💾 In mein Kochbuch</button>` : ""}</div>
   </div></div>
   <div class="two"><section class="box"><div class="sec-title" style="margin-top:0"><h2>🧺 Zutaten</h2><div class="serv noprint"><button data-sv="-1">−</button><b>${sv} Port.</b><button data-sv="1">+</button></div></div>
   <div class="row noprint" style="margin-bottom:6px"><button class="chip${units === "metric" ? " on" : ""}" data-u="metric">g / ml / °C</button><button class="chip${units === "imperial" ? " on" : ""}" data-u="imperial">cups / oz / °F</button></div>
   <ul class="ing">${r.i.map((x, i) => `<li data-i="${i}"><span class="ck">✓</span><span class="q">${qty(x[0], x[1], sc)}</span><span class="n">${esc(x[2])}<span class="en">${esc(x[3])}</span></span></li>`).join("")}</ul>
   <button class="btn alt sm noprint" id="toshop" style="margin-top:10px">🛒 Auf die Einkaufsliste</button>
-  <div class="ustip"><b>🇺🇸 San-Diego-Tipp:</b> ${esc(r.us)}</div>
-  ${pair.length ? `<div class="ustip" style="background:linear-gradient(135deg,#fff1e6,#fde2e4)"><b>🍻 Dazu passt:</b> ${pair.map(esc).join(" · ")}${sdp ? `<br><span class="mute">${esc(sdp)}</span>` : ""}</div>` : ""}
+  ${r.us ? `<div class="ustip"><b>🇺🇸 San-Diego-Tipp:</b> ${esc(r.us)}</div>` : ""}
+  ${r.us ? "" : ""}${pair.length ? `<div class="ustip" style="background:linear-gradient(135deg,#fff1e6,#fde2e4)"><b>🍻 Dazu passt:</b> ${pair.map(esc).join(" · ")}${sdp ? `<br><span class="mute">${esc(sdp)}</span>` : ""}</div>` : ""}
   </section>
   <section class="box"><h2>📝 Schritt für Schritt</h2><ol class="steps">${r.p.map((s, i) => `<li data-s="${i}"><div>${addTimers(convText(s))}</div><div class="acts noprint"><button class="tbtn" data-say="${i}">🔊 vorlesen</button><button class="tbtn" data-done="${i}">✓ erledigt</button></div></li>`).join("")}</ol>
-  <div class="say">${WULF()}<div class="b">${esc(r.fun)}</div></div></section></div>
+  ${r.fun ? `<div class="say">${WULF()}<div class="b">${esc(r.fun)}</div></div>` : ""}</section></div>
   <section class="box"><div class="sec-title" style="margin-top:0"><h2>📖 Mein Logbuch & Freunde</h2></div>
   ${mine.length ? mine.map((l) => `<div class="feed"><div class="it">${l.photo ? `<img class="thumb" data-photo="${l.k}" alt="">` : `<div class="av">🍳</div>`}<div><b>${fmtDate(l.date)}</b> ${"★".repeat(l.stars || 0)}<div>${esc(l.note || "")}</div></div></div></div>`).join("") : `<p class="mute">Noch nicht gekocht. Drück „✅ Hab's gekocht!“ wenn du fertig bist – mit Foto, Sternen und Notizen.</p>`}
   ${cmts.length ? `<h3>💬 Kommentare aus deiner Küche</h3><div class="feed">${cmts.sort((a, b) => b.ts - a.ts).map((c) => `<div class="it"><div class="av">${esc(c.av)}</div><div><b>${esc(c.name)}</b> <span class="mute">${fmtDate(new Date(c.ts).toISOString())}</span><div>${esc(c.txt)}</div></div></div>`).join("")}</div>` : ""}
@@ -232,6 +240,10 @@ routes.after_r = (id) => {
   $("#sharebtn").onclick = () => shareRecipe(r);
   $("#dlbtn").onclick = () => dlDialog(r);
   $("#planbtn").onclick = () => planDialog(r);
+  const pb = $("#propbtn"); if (pb) pb.onclick = () => proposeDialog(r);
+  const db = $("#duelbtn"); if (db) db.onclick = () => startDuel(r.id);
+  const dl = $("#delbtn"); if (dl) dl.onclick = () => deleteMine(r.id);
+  const sf = $("#savefr"); if (sf) sf.onclick = () => saveFriendRec(r);
   $("#toshop").onclick = () => { const sc = (servings[id] || r.s) / r.s; r.i.forEach((x) => extraShop.push({ n: x[2], q: x[0] * sc, u: x[1], en: x[3], from: r.n })); saveAll(); toast("🛒 " + r.i.length + " Zutaten auf der Einkaufsliste"); };
   const cb = $("#cmtbtn"); if (cb) cb.onclick = () => { const v = $("#cmt").value.trim(); if (!v) return; const c = ls("cmt", []); c.push({ rid: id, txt: v.slice(0, 280), ts: Date.now() }); ss("cmt", c.slice(-40)); FR.publishMe(); FR.sendChat("💬 " + r.n + ": " + v.slice(0, 280)); toast("Gesendet 🐾"); setTimeout(render, 400); };
   const lb = $("#livebtn"); if (lb) lb.onclick = () => { FR.setLive({ rid: id, step: 0, host: FR.myName(), uid: FR.uid, ts: Date.now() }); FR.sendChat("🔴 startet live: " + r.n + " – komm in den Kochmodus!"); cookMode(r, true); };
@@ -250,22 +262,32 @@ function readAll(r) {
 
 // ---------- cook mode ----------
 function cookMode(r, live) {
-  let i = (live && FR.live && FR.live.rid === r.id && FR.live.step) || 0, wake = null, recog = null, done = false;
+  const host = live && (!FR.live || FR.live.uid === FR.uid || FR.live.rid !== r.id);
+  let i = (live && FR.live && FR.live.rid === r.id && FR.live.step) || 0, wake = null, recog = null, done = false, ready = false;
   const el = document.createElement("div"); el.className = "cook";
+  const crew = () => FR.list("p").map(([, p]) => p).filter((p) => p.rid === r.id && Date.now() - p.ts < 3 * 3600e3);
+  const pubMe = () => { if (live) FR.pub("p/" + FR.uid, { uid: FR.uid, name: FR.myName(), av: FR.myAv(), rid: r.id, step: i, ready, ts: Date.now() }, true); };
+  const crewHTML = () => live ? `<div class="crew">${crew().map((p) => `<span class="cm${p.ready ? " rd" : ""}" title="${esc(p.name)}">${esc(p.av)} <small>${esc(p.name.slice(0, 10))} · ${p.step + 1}${p.ready ? " ✓" : ""}</small></span>`).join("") || `<span class="mute" style="color:#ccc">Warte auf Mitköche… Lade sie im Chat ein!</span>`}</div>
+    <div class="reacts">${["😋", "🔥", "👏", "😂", "🐶", "🐸", "🍺", "❤️"].map((e) => `<button data-re="${e}">${e}</button>`).join("")}</div>` : "";
   const draw = () => {
-    el.innerHTML = `<div class="prog"><i style="width:${((i + 1) / r.p.length) * 100}%"></i></div><div class="top"><div><div class="num">Schritt ${i + 1} von ${r.p.length}${live ? " · 🔴 LIVE" : ""}</div><b class="fun-font" style="font-size:1.2rem">${esc(r.n)}</b></div><div class="row"><button class="btn sm alt" data-a="ing">🧺</button><button class="btn sm alt" data-a="mic">${recog ? "🎙️ an" : "🎙️"}</button><button class="btn sm pink" data-a="x">✕</button></div></div>
+    el.innerHTML = `<div class="prog"><i style="width:${((i + 1) / r.p.length) * 100}%"></i></div><div class="top"><div><div class="num">Schritt ${i + 1} von ${r.p.length}${live ? (host ? " · 🔴 LIVE (du leitest)" : " · 🔴 LIVE mit " + esc(FR.live ? FR.live.host : "")) : ""}</div><b class="fun-font" style="font-size:1.2rem">${esc(r.n)}</b></div><div class="row"><button class="btn sm alt" data-a="ing">🧺</button><button class="btn sm alt" data-a="mic">${recog ? "🎙️ an" : "🎙️"}</button><button class="btn sm pink" data-a="x">✕</button></div></div>
+    <div id="crewbox">${crewHTML()}</div>
     <div class="stage"><p>${addTimers(convText(r.p[i]))}</p></div>
-    <div class="nav"><button class="btn alt" data-a="prev">⬅️ Zurück</button><button class="btn blue" data-a="say">🔊 Nochmal</button>${i < r.p.length - 1 ? `<button class="btn pink" data-a="next">Weiter ➡️</button>` : `<button class="btn green" data-a="fin">🎉 Fertig!</button>`}</div>`;
+    <div class="nav"><button class="btn alt" data-a="prev">⬅️ Zurück</button><button class="btn blue" data-a="say">🔊 Nochmal</button>${live ? `<button class="btn ${ready ? "green" : "alt"}" data-a="ready">${ready ? "✓ Fertig!" : "✋ Bin fertig"}</button>` : ""}${i < r.p.length - 1 ? `<button class="btn pink" data-a="next">Weiter ➡️</button>` : `<button class="btn green" data-a="fin">🎉 Fertig!</button>`}</div>`;
     SND.say("Schritt " + (i + 1) + ". " + stepSpeech(r.p[i]));
-    if (live && FR.room()) FR.setLive({ rid: r.id, step: i, host: FR.myName(), uid: FR.uid, ts: Date.now() });
+    if (live && host) FR.setLive({ rid: r.id, step: i, host: FR.myName(), uid: FR.uid, ts: Date.now() });
+    pubMe();
   };
-  const go2 = (d) => { const n = Math.max(0, Math.min(r.p.length - 1, i + d)); if (n !== i) { i = n; SND.pop(); draw(); } };
-  const close = () => { done = true; SND.shutUp(); el.remove(); if (wake) wake.release().catch(() => {}); if (recog) { recog.onend = null; recog.stop(); } if (live && FR.live && FR.live.uid === FR.uid) FR.setLive(null); };
+  const go2 = (d) => { const n = Math.max(0, Math.min(r.p.length - 1, i + d)); if (n !== i) { i = n; ready = false; SND.pop(); draw(); } };
+  const close = () => { if (done) return; done = true; window._cookClose = null; SND.shutUp(); el.remove(); if (wake) wake.release().catch(() => {}); if (recog) { recog.onend = null; recog.stop(); } if (live) { FR.pub("p/" + FR.uid, null, true); if (host) FR.setLive(null); } };
+  window._cookClose = close;
   el.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-timer]"); if (t) return startTimer(+t.dataset.timer, r.n);
+    const t = e.target.closest("[data-timer]"); if (t) { startTimer(+t.dataset.timer, r.n); if (live) FR.pub("timer", { sec: +t.dataset.timer, label: r.n, by: FR.myName(), uid: FR.uid, ts: Date.now() }); return; }
+    const re = e.target.closest("[data-re]"); if (re) { sendReact(re.dataset.re); return; }
     const a = e.target.closest("[data-a]"); if (!a) return;
     const k = a.dataset.a;
     if (k === "next") go2(1); else if (k === "prev") go2(-1); else if (k === "say") SND.say(stepSpeech(r.p[i])); else if (k === "x") close();
+    else if (k === "ready") { ready = !ready; pubMe(); if (ready) { SND.ding(); FR.pub("react", { e: "✅", name: FR.myName(), uid: FR.uid, ts: Date.now(), txt: "fertig mit Schritt " + (i + 1) }); } draw(); }
     else if (k === "fin") { close(); confetti(); SND.bark(2); logDialog(r); }
     else if (k === "ing") { const sc = (servings[r.id] || r.s) / r.s; modal(`<h2>🧺 Zutaten</h2><ul class="ing">${r.i.map((x) => `<li><span class="q">${qty(x[0], x[1], sc)}</span><span>${esc(x[2])}<span class="en">${esc(x[3])}</span></span></li>`).join("")}</ul>`); }
     else if (k === "mic") toggleMic();
@@ -275,15 +297,23 @@ function cookMode(r, live) {
     if (!SR) return toast("Sprachsteuerung geht in diesem Browser nicht (Chrome/Safari probieren)");
     if (recog) { recog.onend = null; recog.stop(); recog = null; draw(); return; }
     recog = new SR(); recog.lang = "de-DE"; recog.continuous = true; recog.interimResults = false;
-    recog.onresult = (e) => { const t = e.results[e.results.length - 1][0].transcript.toLowerCase(); if (/weiter|next|nächst/.test(t)) go2(1); else if (/zurück|back/.test(t)) go2(-1); else if (/nochmal|wiederhol|repeat/.test(t)) SND.say(stepSpeech(r.p[i])); else if (/wuff|bell/.test(t)) SND.bark(2); else if (/stopp|ende|fertig/.test(t)) close(); };
+    recog.onresult = (e) => { const t = e.results[e.results.length - 1][0].transcript.toLowerCase(); if (/weiter|next|nächst/.test(t)) go2(1); else if (/zurück|back/.test(t)) go2(-1); else if (/nochmal|wiederhol|repeat/.test(t)) SND.say(stepSpeech(r.p[i])); else if (/wuff|bell/.test(t)) { SND.bark(2); if (live) sendReact("🐶"); } else if (/quak|frosch/.test(t)) { SND.quak(); if (live) sendReact("🐸"); } else if (/stopp|ende/.test(t)) close(); };
     recog.onend = () => { if (!done && recog) try { recog.start(); } catch (e) {} };
-    try { recog.start(); toast("🎙️ Sag „weiter“, „zurück“, „nochmal“ oder „Wuff“"); } catch (e) {}
+    try { recog.start(); toast("🎙️ Sag „weiter“, „zurück“, „nochmal“, „Wuff“ oder „Quak“"); } catch (e) {}
     draw();
   }
   document.body.appendChild(el); draw();
   if (navigator.wakeLock) navigator.wakeLock.request("screen").then((w) => (wake = w)).catch(() => {});
-  if (live) { const un = () => { if (done) return; const L = FR.live; if (L && L.rid === r.id && L.uid !== FR.uid && L.step !== i) { i = L.step; draw(); } }; FR.on(un); }
+  if (live) FR.on(() => { if (done) return; const L = FR.live; if (!host && L && L.rid === r.id && L.step !== i) { i = L.step; ready = false; draw(); return; } const cb = $("#crewbox", el); if (cb) cb.innerHTML = crewHTML(); });
 }
+function sendReact(e) { if (!FR.pub("react", { e, name: FR.myName(), uid: FR.uid, ts: Date.now() })) floatEmoji(e); }
+function floatEmoji(e, label) {
+  for (let k = 0; k < 7; k++) { const s = document.createElement("div"); s.className = "floatemo"; s.textContent = e; s.style.left = 10 + Math.random() * 80 + "vw"; s.style.animationDelay = k * 0.12 + "s"; s.style.fontSize = 28 + Math.random() * 30 + "px"; document.body.appendChild(s); setTimeout(() => s.remove(), 3200); }
+  if (label) toast(label, 2200);
+  if (e === "🐶") SND.bark(2); else if (e === "🐸") SND.quak(); else SND.pop();
+}
+FR.hooks.react = (d) => { if (!d || Date.now() - d.ts > 20000) return; floatEmoji(d.e, d.uid !== FR.uid ? d.name + (d.txt ? " ist " + d.txt : " " + d.e) : ""); };
+FR.hooks.timer = (d) => { if (!d || d.uid === FR.uid || Date.now() - d.ts > 20000) return; startTimer(d.sec, d.label + " (" + d.by + ")"); };
 
 // ---------- timers ----------
 const timers = [];
@@ -366,7 +396,7 @@ FR.buildMe = () => {
   let photos = 0;
   return { uid: FR.uid, name: FR.myName(), av: FR.myAv(), ts: Date.now(), stars: myStars, fav: [...favs].slice(0, 60), wish: Object.values(plan).filter(Boolean),
     log: L.map((l) => ({ rid: l.rid, date: l.date, stars: l.stars, note: (l.note || "").slice(0, 200), thumb: l.thumb && photos++ < 8 ? l.thumb : undefined })).reverse(),
-    cmt: ls("cmt", []).slice(-30) };
+    cmt: ls("cmt", []).slice(-30), prop: props, votes: [...votes], dvote: dvotes };
 };
 routes.friends = () => {
   const code = FR.room();
@@ -384,7 +414,12 @@ routes.friends = () => {
   return `<div class="hero" style="background:linear-gradient(135deg,#c4b5fd,#f0abfc)"><div class="content"><h1>👥 Küche ${esc(code)}</h1><p>${FR.status === "on" ? "🟢 verbunden" : FR.status === "connecting" ? "🟡 verbinde…" : FR.status === "error" ? "🔴 keine Verbindung – später nochmal" : ""} · ${mem.length} Köch${mem.length === 1 ? "" : "e"}</p>
   <div class="row"><button class="btn pink" id="inv">📨 Freunde einladen</button><button class="btn alt sm" id="qr">QR-Code</button><button class="btn alt sm" id="lv">Verlassen</button></div></div>${WULF("wulf-big")}</div>
   ${L && byId[L.rid] ? `<div class="live"><b>🔴 LIVE:</b> ${esc(L.host)} kocht <b>${esc(byId[L.rid].n)}</b> – Schritt ${L.step + 1}. <button class="btn sm pink" id="joinlive">Mitkochen</button></div>` : ""}
-  <section class="box"><h2>🧑‍🍳 Wer ist dabei</h2><div class="feed">${mem.map((m, i) => `<div class="it"><div class="av">${esc(m.av || "🐺")}</div><div style="flex:1"><b>${esc(m.name)}</b>${m.uid === FR.uid ? " (du)" : ""}${i === 0 && (m.log || []).length ? " 👑" : ""}<div class="mute">${(m.log || []).length} Mal gekocht · ${new Set((m.log || []).map((l) => l.rid)).size} Rezepte · ${(m.fav || []).length} Favoriten</div></div></div>`).join("") || "<p class='mute'>Lädt…</p>"}</div></section>
+  <div class="menu-grid" style="margin:12px 0">${[["#/roulette", "🎡", "Rezept-Roulette"], ["#/mystery", "🧺", "Mystery-Korb"], ["#/new", "➕", "Rezept hochladen"], ["#duel", "📸", "Koch-Duell"]].map(([h, e, t]) => `<a href="${h}"${h === "#duel" ? ' id="duelgo"' : ""}><span>${e}</span>${t}</a>`).join("")}</div>
+  ${(() => { const m = (FR.data.mystery || {})._; return m && m.items ? `<div class="live"><b>🧺 Mystery-Challenge von ${esc(m.by)}:</b> ${m.items.map(esc).join(" · ")} <a class="btn sm alt" href="#/mystery">Mitmachen</a></div>` : ""; })()}
+  ${duelHTML()}
+  <section class="box"><div class="sec-title" style="margin-top:0"><h2>🗳️ Was kochen wir als Nächstes?</h2><button class="btn sm" id="propnew">➕ Vorschlagen</button></div>${proposalList().length ? `<div class="feed">${proposalList().map((p) => { const r = byId[p.rid]; return `<div class="it"><a href="#/r/${r.id}" style="width:74px;flex:none;border-radius:12px;overflow:hidden">${art(r)}</a><div style="flex:1"><a href="#/r/${r.id}"><b>${esc(r.n)}</b></a><div class="mute">von ${p.by.map(esc).join(", ")}</div>${p.notes.map((n) => `<div>💬 ${esc(n)}</div>`).join("")}</div><button class="btn sm ${votes.has(p.rid) ? "green" : "alt"}" data-vote="${p.rid}">👍 ${p.votes}</button></div>`; }).join("")}</div>` : `<p class="mute">Noch keine Vorschläge. Schlag was vor – oder lass das 🎡 Roulette entscheiden!</p>`}</section>
+  ${(() => { const fr = friendRecs(); return fr.length ? `<section class="box"><h2>📗 Rezepte aus unserer Küche</h2><div class="grid">${fr.map((r) => card(byId[r.id] || r)).join("")}</div></section>` : ""; })()}
+  <section class="box"><h2>🧑‍🍳 Wer ist dabei</h2><div class="feed">${mem.map((m, i) => `<div class="it"><div class="av">${esc(m.av || "🐺")}</div><div style="flex:1"><b>${esc(m.name)}</b>${m.uid === FR.uid ? " (du)" : ""}${i === 0 && (m.log || []).length ? " 👑" : ""}${capWins()[m.uid] ? ` <span title="Goldene Kochmütze">🏆×${capWins()[m.uid]}</span>` : ""}<div class="mute">${(m.log || []).length} Mal gekocht · ${new Set((m.log || []).map((l) => l.rid)).size} Rezepte · ${(m.fav || []).length} Favoriten</div></div></div>`).join("") || "<p class='mute'>Lädt…</p>"}</div></section>
   <section class="box"><h2>💬 Küchen-Chat</h2><div class="chat" id="chat">${FR.chat.map((c) => `<div><b>${esc(c.av)} ${esc(c.name)}:</b> ${esc(c.txt)}</div>`).join("") || "<span class='mute'>Noch still. Sag Hallo! (Chat-Nachrichten sieht nur, wer gerade online ist.)</span>"}</div><div class="row"><input class="t" id="ct" placeholder="Nachricht… (Wuff erlaubt)" style="flex:1"><button class="btn sm" id="cs">Senden</button><button class="btn sm alt" id="cw">🐶 Wuff!</button></div></section>
   ${topList.length ? `<section class="box"><h2>⭐ Unsere Top-Rezepte</h2><div class="grid">${topList.map(([k]) => card(byId[k])).join("")}</div></section>` : ""}
   ${Object.keys(wish).length ? `<section class="box"><h2>🗓️ Steht auf den Wochenplänen</h2><div class="row">${Object.entries(wish).sort((a, b) => b[1] - a[1]).filter(([k]) => byId[k]).map(([k, n]) => `<a class="chip" href="#/r/${k}">${esc(byId[k].n)}${n > 1 ? " ×" + n : ""}</a>`).join("")}</div></section>` : ""}
@@ -398,9 +433,15 @@ routes.after_friends = () => {
   $("#cs").onclick = send; $("#ct").onkeydown = (e) => e.key === "Enter" && send();
   $("#cw").onclick = () => { FR.sendChat("🐶 WUFF WUFF!", { bark: 1 }); SND.bark(2); };
   const jl = $("#joinlive"); if (jl) jl.onclick = () => cookMode(byId[FR.live.rid], true);
+  const pn = $("#propnew"); if (pn) pn.onclick = () => pickRecipeDialog("🗳️ Was schlägst du vor?", (rid) => proposeDialog(byId[rid]));
+  $$("[data-vote]").forEach((b) => (b.onclick = () => toggleVote(b.dataset.vote)));
+  const dg = $("#duelgo"); if (dg) dg.onclick = (e) => { e.preventDefault(); if (duel()) { $("#duelbox").scrollIntoView({ behavior: "smooth" }); return; } pickRecipeDialog("📸 Welches Gericht im Duell?", startDuel); };
+  const du = $("#duelup"); if (du) du.onchange = (e) => e.target.files[0] && duelUpload(e.target.files[0]);
+  $$("[data-dv]").forEach((b) => (b.onclick = () => duelVote(b.dataset.dv)));
+  const de = $("#duelend"); if (de) de.onclick = () => { if (confirm("Duell beenden und Sieger küren?")) endDuel(); };
   const ch = $("#chat"); if (ch) ch.scrollTop = 1e6;
 };
-FR.on(() => { if ((location.hash || "").startsWith("#/friends") && !document.activeElement.matches("input,textarea") && !$(".modal")) render(); });
+FR.on(() => { if ((location.hash || "").startsWith("#/friends") && !document.activeElement.matches("input,textarea") && !$(".modal") && !$(".cook")) render(); });
 FR.onChat = (d) => { if (d.bark) SND.bark(2); else SND.pop(); if (!(location.hash || "").startsWith("#/friends")) toast(d.av + " " + d.name + ": " + d.txt.slice(0, 80), 3500); };
 function inviteDialog() {
   const url = FR.inviteUrl(), txt = `🐺 Komm in meine Küche bei Wolfs CookingMaster! Wir teilen, was wir kochen. Code: ${FR.room()}`;
@@ -587,7 +628,147 @@ routes.after_news = async () => {
 };
 routes.help = () => `<div class="hero" style="background:linear-gradient(135deg,#fde68a,#e9d5ff)"><div class="content"><h1>❓ Hilfe</h1><p>Chef Wulf erklärt alles. Und wenn nicht: bellen hilft.</p></div>${WULF("wulf-big")}</div><section class="box"><ul class="list">${window.HELP.map(([q, a]) => `<li><b>${esc(q)}</b><div>${esc(a)}</div></li>`).join("")}</ul></section>`;
 routes.more = () => `<div class="hero" style="background:linear-gradient(135deg,#fecaca,#fde68a)"><div class="content"><h1>✨ Mehr</h1><p>Alles, was Chef Wulf sonst noch kann.</p></div>${WULF("wulf-big")}</div>
-  <div class="menu-grid">${[["#/halberstung", "🐸", "Halberstung"], ["#/fridge", "🧊", "Kühlschrank-Check"], ["#/plan", "🗓️", "Wochenplan & Einkauf"], ["#/party", "🎉", "Party-Planer"], ["#/health", "🌱", "Bio & Gesund"], ["#/region/sm", "🥤", "Smoothies"], ["#/region/dog", "🦴", "Hundeleckerli"], ["#/shop", "🛒", "SD-Einkaufsführer & Labels"], ["#/save", "💰", "Spartipps"], ["#/herbs", "🌿", "Kräutergarten"], ["#/preserve", "🫙", "Haltbar machen"], ["#/season", "🍓", "Saisonkalender"], ["#/history", "📜", "Geschichte"], ["#/news", "📰", "Food-News"], ["#/downloads", "📚", "Downloads & PDF"], ["#/quiz", "🎮", "Regionen-Quiz"], ["#/help", "❓", "Hilfe"], ["../", "🏠", "Zurück zum Hobby Hub"]].map(([h, e, t]) => `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>`;
+  <div class="menu-grid">${[["#/halberstung", "🐸", "Halberstung"], ["#/region/helga", "👵", "Helgas Leckereien"], ["#/new", "➕", "Eigenes Rezept"], ["#/roulette", "🎡", "Rezept-Roulette"], ["#/mystery", "🧺", "Mystery-Korb"], ["#/fridge", "🧊", "Kühlschrank-Check"], ["#/plan", "🗓️", "Wochenplan & Einkauf"], ["#/party", "🎉", "Party-Planer"], ["#/health", "🌱", "Bio & Gesund"], ["#/region/sm", "🥤", "Smoothies"], ["#/region/dog", "🦴", "Hundeleckerli"], ["#/shop", "🛒", "SD-Einkaufsführer & Labels"], ["#/save", "💰", "Spartipps"], ["#/herbs", "🌿", "Kräutergarten"], ["#/preserve", "🫙", "Haltbar machen"], ["#/season", "🍓", "Saisonkalender"], ["#/history", "📜", "Geschichte"], ["#/news", "📰", "Food-News"], ["#/downloads", "📚", "Downloads & PDF"], ["#/quiz", "🎮", "Regionen-Quiz"], ["#/help", "❓", "Hilfe"], ["../", "🏠", "Zurück zum Hobby Hub"]].map(([h, e, t]) => `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>`;
+
+// ---------- own & friends' recipes ----------
+let myRec = ls("myRec", []);
+const CATS = ["helga", "b", "s", "y", "hb", "mx", "es", "fr", "sm", "dog"];
+const ARTS = [["roast", "🍖 Braten"], ["soup", "🍲 Suppe"], ["stew", "🥘 Eintopf/Soße"], ["noodle", "🍝 Spätzle/Nudeln"], ["dumpling", "🥟 Knödel/Maultaschen"], ["sausage", "🌭 Wurst"], ["cake", "🍰 Torte/Kuchen"], ["sheet", "🥧 Blechkuchen/Flammkuchen"], ["bread", "🥨 Brot/Brezel"], ["salad", "🥗 Salat"], ["fish", "🐟 Fisch"], ["pancake", "🥞 Pfannkuchen"], ["potato", "🥔 Kartoffeln"], ["veg", "🥦 Gemüse"], ["taco", "🌮 Taco"], ["rice", "🍚 Reis"], ["bake", "🧀 Auflauf"], ["drink", "🥤 Getränk"], ["cookie", "🍪 Plätzchen"]];
+function injectRec(r, list) { byId[r.id] = r; if (list) { const k = R.findIndex((x) => x.id === r.id); if (k >= 0) R[k] = r; else R.push(r); } }
+function dropRec(id) { delete byId[id]; const k = R.findIndex((x) => x.id === id); if (k >= 0) R.splice(k, 1); }
+myRec.forEach((r) => injectRec(r, true));
+const friendRecs = () => FR.list("rec").map(([, r]) => r).filter((r) => r && r.byUid !== FR.uid && r.n && Array.isArray(r.i) && Array.isArray(r.p));
+FR.on(() => friendRecs().forEach((r) => { if (!byId[r.id] || !byId[r.id].mine) byId[r.id] = Object.assign({ st: 0, s: 4, t: 30, l: 1, a: "roast", en: "", d: "", us: "", fun: "" }, r, { friend: true }); }));
+const pubCache = {};
+function publishRecs(force) {
+  if (!FR.room()) return;
+  myRec.forEach((r) => { const slim = Object.assign({}, r, { photoL: undefined, mine: undefined }); const j = r.share ? JSON.stringify(slim) : ""; if (force || pubCache[r.id] !== j) { if (FR.pub("rec/" + r.id, r.share ? slim : null, true)) pubCache[r.id] = j; } });
+}
+FR.afterPublish = () => publishRecs(false);
+function parseQty(s) { if (!s) return 0; s = s.replace(",", ".").replace("½", ".5").replace("¼", ".25").replace("¾", ".75").replace("⅓", ".333"); if (s.includes("/")) { const [a, b] = s.split("/"); return (+a || 0) / (+b || 1); } const v = parseFloat(s); return isNaN(v) ? 0 : v; }
+function parseIng(line) {
+  const m = line.trim().match(/^([\d.,/½¼¾⅓ ]*\d[\d.,/½¼¾⅓]*|[½¼¾⅓])?\s*(kg|g|ml|l|TL|EL|Stk\.?|Stück|Prise|Bund|Zehe[n]?|Tasse[n]?|cups?|tbsp|tsp|oz|lbs?|Dose[n]?|Pck\.?|Päckchen|Scheibe[n]?|Zweig[e]?|Blatt|Becher)?\.?\s+(.+)$/i);
+  if (!m) return [0, "", line.trim(), ""];
+  let q = parseQty((m[1] || "").trim()), u = (m[2] || "").replace(/\.$/, ""), n = m[3].trim(); const U = u.toLowerCase();
+  if (/^tasse|^cup/.test(U)) { q *= 240; u = "ml"; } else if (U === "tbsp") u = "EL"; else if (U === "tsp") u = "TL"; else if (U === "oz") { q *= 28.35; u = "g"; } else if (/^lb/.test(U)) { q *= 454; u = "g"; }
+  else if (/^stk|^stück/.test(U)) u = "Stk"; else if (/^zehe/.test(U)) u = "Zehe"; else if (/^dose/.test(U)) u = "Dose"; else if (/^pck|^päck/.test(U)) u = "Pck"; else if (/^scheibe/.test(U)) u = "Scheibe"; else if (/^zweig/.test(U)) u = "Zweig"; else if (U === "becher") { q *= 200; u = "g"; } else if (U === "kg") u = "kg"; else if (U === "g") u = "g"; else if (U === "ml") u = "ml"; else if (U === "l") u = "l"; else if (U === "tl") u = "TL"; else if (U === "el") u = "EL";
+  if (q && !u) u = "Stk";
+  return [Math.round(q * 100) / 100, u, n, ""];
+}
+const ingLine = (x) => (x[0] ? (String(x[0]).replace(".", ",") + " " + (x[1] && x[1] !== "Stk" ? x[1] + " " : "")) : "") + x[2];
+routes.new = (cat) => recForm(null, cat);
+routes.edit = (id) => recForm(byId[id]);
+function recForm(r, cat) {
+  const e = r || { r: CATS.includes(cat) ? cat : "helga", n: "", en: "", d: "", s: 4, t: 45, l: 1, a: "cake", i: [], p: [], fun: "", share: true };
+  return `<div class="hero pat-${e.r === "helga" ? "helga" : "sm"}"><div class="content"><h1>${r ? "✏️ Rezept bearbeiten" : "➕ Eigenes Rezept"}</h1><p>${e.r === "helga" ? "Für Helgas Leckereien – tipp ihr Rezept ab oder fotografier die Seite." : "Dein Familienrezept, dein Geheimtipp – teile es mit deiner Küche!"}</p></div>${WULF("wulf-big")}</div>
+  <section class="box"><label class="f">Name *</label><input class="t" id="fN" value="${esc(e.n)}" placeholder="z. B. Helgas Apfelkuchen">
+  <div class="cols" style="gap:10px"><div><label class="f">Kategorie</label><select class="t" id="fR">${CATS.map((k) => `<option value="${k}"${k === e.r ? " selected" : ""}>${RG[k].emoji} ${RG[k].name}</option>`).join("")}</select></div>
+  <div><label class="f">Bild-Stil (falls kein Foto)</label><select class="t" id="fA">${ARTS.map(([k, n]) => `<option value="${k}"${k === e.a ? " selected" : ""}>${n}</option>`).join("")}</select></div></div>
+  <label class="f">Englischer Name (optional)</label><input class="t" id="fE" value="${esc(e.en)}" placeholder="e.g. Helga's apple cake">
+  <label class="f">Kurzbeschreibung</label><textarea class="t" id="fD" rows="2" placeholder="Warum ist es so lecker? Wann gab's das?">${esc(e.d)}</textarea>
+  <div class="row"><div style="flex:1;min-width:110px"><label class="f">Portionen</label><input class="t" id="fS" type="number" min="1" value="${e.s}"></div><div style="flex:1;min-width:110px"><label class="f">Zeit (Min.)</label><input class="t" id="fT" type="number" min="1" value="${e.t}"></div><div style="flex:1;min-width:110px"><label class="f">Schwierigkeit</label><select class="t" id="fL">${[1, 2, 3].map((l) => `<option value="${l}"${l === e.l ? " selected" : ""}>${lvlStr(l)}</option>`).join("")}</select></div></div>
+  <label class="f">🧺 Zutaten – eine pro Zeile (z. B. „500 g Mehl“, „2 Eier“, „1 cup Zucker“)</label><textarea class="t" id="fI" rows="7" placeholder="500 g Mehl&#10;3 Eier&#10;1 Prise Salz&#10;2 EL Butter">${esc(e.i.map(ingLine).join("\n"))}</textarea>
+  <label class="f">📝 Schritte – eine pro Zeile</label><textarea class="t" id="fP" rows="7" placeholder="Ofen auf 180 °C vorheizen.&#10;Butter und Zucker schaumig rühren.&#10;…">${esc(e.p.join("\n"))}</textarea>
+  <label class="f">💡 Geheimtipp / Geschichte</label><input class="t" id="fF" value="${esc(e.fun)}" placeholder="z. B. Helga nimmt immer einen Schuss Rum!">
+  <label class="f">📸 Foto vom Gericht</label><input class="t" type="file" accept="image/*" id="fPh">${e.photoL || e.thumb ? `<img src="${e.photoL || e.thumb}" style="width:140px;border-radius:14px;margin-top:6px" alt="">` : ""}
+  <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:800"><input type="checkbox" id="fSh" ${e.share !== false ? "checked" : ""}> Mit meiner Küche teilen ${FR.room() ? "(" + esc(FR.room()) + ")" : "(sobald du in einer Küche bist)"}</label>
+  <div class="row" style="margin-top:14px"><button class="btn green" id="fSave">💾 Speichern</button><a class="btn alt" href="${r ? "#/r/" + r.id : "#/"}">Abbrechen</a></div></section>`;
+}
+routes.after_new = () => bindForm(null);
+routes.after_edit = (id) => bindForm(byId[id]);
+function bindForm(old) {
+  $("#fSave").onclick = async () => {
+    const n = $("#fN").value.trim(); if (!n) return toast("Bitte einen Namen eingeben");
+    const ing = $("#fI").value.split("\n").map((l) => l.trim()).filter(Boolean).map(parseIng), steps = $("#fP").value.split("\n").map((l) => l.trim()).filter(Boolean);
+    if (!ing.length || !steps.length) return toast("Mindestens eine Zutat und einen Schritt, bitte 🐾");
+    const r = Object.assign({}, old || {}, { id: old ? old.id : "u_" + FR.uid + "_" + Date.now().toString(36), r: $("#fR").value, n: n.slice(0, 80), en: $("#fE").value.trim().slice(0, 80), d: $("#fD").value.trim().slice(0, 400), s: Math.max(1, +$("#fS").value || 4), t: Math.max(1, +$("#fT").value || 30), l: +$("#fL").value, a: $("#fA").value, i: ing.slice(0, 40), p: steps.slice(0, 30).map((s) => s.slice(0, 500)), fun: $("#fF").value.trim().slice(0, 300), us: (old && old.us) || "", st: 0, by: (old && old.by) || FR.myName(), byUid: (old && old.byUid) || FR.uid, mine: true, share: $("#fSh").checked, ts: Date.now() });
+    const f = $("#fPh").files[0];
+    if (f) { try { const big = await thumbOf(f, 480); r.photoL = await blobToData(big.blob); r.thumb = (await thumbOf(f, 200)).small || null; } catch (e) { toast("Foto ging nicht"); } }
+    myRec = myRec.filter((x) => x.id !== r.id); myRec.push(r); ss("myRec", myRec); injectRec(r, true); publishRecs(true);
+    if (FR.room() && r.share && !old) FR.sendChat("📗 hat ein neues Rezept geteilt: " + r.n);
+    confetti(); SND.bark(2); toast("Gespeichert! 🎉"); go("/r/" + r.id);
+  };
+}
+const blobToData = (b) => new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(b); });
+function deleteMine(id) { if (!confirm("Rezept wirklich löschen?")) return; myRec = myRec.filter((x) => x.id !== id); ss("myRec", myRec); if (FR.room()) FR.pub("rec/" + id, null, true); dropRec(id); toast("Gelöscht"); go("/"); }
+function saveFriendRec(r) { const c = Object.assign({}, r, { id: "c_" + r.id, mine: true, share: false, friend: undefined }); myRec = myRec.filter((x) => x.id !== c.id); myRec.push(c); ss("myRec", myRec); injectRec(c, true); toast("💾 In deinem Kochbuch gespeichert"); SND.bark(1); go("/r/" + c.id); }
+
+// ---------- proposals & votes ----------
+let props = ls("props", []), votes = new Set(ls("votes", []));
+function propose(rid, note) { props = props.filter((p) => p.rid !== rid); props.push({ rid, note: (note || "").slice(0, 120), ts: Date.now() }); props = props.slice(-10); votes.add(rid); ss("props", props); ss("votes", [...votes]); saveAll(); if (byId[rid]) FR.sendChat("🗳️ schlägt vor: " + byId[rid].n + (note ? " – " + note : "")); toast("🗳️ Vorgeschlagen!"); }
+function toggleVote(rid) { votes.has(rid) ? votes.delete(rid) : votes.add(rid); ss("votes", [...votes]); saveAll(); SND.pop(); }
+function proposalList() { const m = {}; Object.values(FR.members).forEach((mem) => { (mem.prop || []).forEach((p) => { if (!byId[p.rid]) return; m[p.rid] = m[p.rid] || { rid: p.rid, by: [], notes: [], votes: 0, ts: p.ts }; m[p.rid].by.push(mem.name); if (p.note) m[p.rid].notes.push(mem.name + ": " + p.note); }); }); Object.values(FR.members).forEach((mem) => (mem.votes || []).forEach((v) => { if (m[v]) m[v].votes++; })); return Object.values(m).sort((a, b) => b.votes - a.votes || b.ts - a.ts); }
+function proposeDialog(r) { modal(`<h2>🗳️ ${esc(r.n)} vorschlagen</h2><p>Deine Küche sieht den Vorschlag und kann abstimmen.</p><label class="f">Wann / Notiz (optional)</label><input class="t" id="pn" placeholder="z. B. Samstag 18 Uhr bei mir 🏠"><div class="row" style="margin-top:12px"><button class="btn pink" id="pgo">Vorschlagen</button></div>`, (m) => ($("#pgo", m).onclick = () => { propose(r.id, $("#pn", m).value.trim()); m.remove(); })); }
+
+// ---------- Koch-Duell ----------
+let dvotes = ls("dvotes", {});
+const duel = () => (FR.data.duel || {})._;
+const duelEntries = () => { const d = duel(); return d ? FR.list("duelE").map(([, e]) => e).filter((e) => e && e.did === d.id) : []; };
+const duelVotes = (uid) => { const d = duel(); return d ? Object.values(FR.members).filter((m) => m.dvote && m.dvote[d.id] === uid).length : 0; };
+const capWins = () => { const w = {}; FR.list("duelW").forEach(([, x]) => { if (x) w[x.uid] = (w[x.uid] || 0) + 1; }); return w; };
+function startDuel(rid) { if (!FR.room()) return go("/friends"); const d = { id: Date.now().toString(36), rid, by: FR.myName(), uid: FR.uid, ts: Date.now() }; FR.pub("duel", d, true); FR.data.duel = { _: d }; FR.sendChat("📸 startet ein Koch-Duell: " + byId[rid].n + "! Kochen, Foto hochladen, abstimmen!"); SND.bark(2); toast("📸 Koch-Duell gestartet!"); go("/friends"); }
+async function duelUpload(file) { const d = duel(); if (!d) return; const t = await thumbOf(file, 240); const img = t.blob ? await blobToData(t.blob) : null; if (!img || img.length > 120000) return toast("Foto zu groß – nimm ein anderes"); FR.pub("duelE/" + FR.uid, { did: d.id, uid: FR.uid, name: FR.myName(), av: FR.myAv(), img, ts: Date.now() }, true); FR.sendChat("📸 hat ein Duell-Foto hochgeladen!"); toast("Foto ist im Duell! 🏁"); }
+function duelVote(uid) { const d = duel(); if (!d) return; if (uid === FR.uid) return toast("Für dich selbst stimmen gilt nicht 😉"); dvotes[d.id] = uid; ss("dvotes", dvotes); saveAll(); SND.ding(); toast("Stimme abgegeben 🗳️"); }
+function endDuel() { const d = duel(); if (!d) return; const es = duelEntries().map((e) => ({ e, v: duelVotes(e.uid) })).sort((a, b) => b.v - a.v); if (es.length) { const w = es[0]; FR.pub("duelW/" + d.id, { uid: w.e.uid, name: w.e.name, av: w.e.av, rid: d.rid, votes: w.v, ts: Date.now() }, true); FR.sendChat("🏆 " + w.e.name + " gewinnt das Duell „" + (byId[d.rid] ? byId[d.rid].n : "") + "“ mit " + w.v + " Stimmen und bekommt die Goldene Kochmütze!"); } FR.list("duelE").forEach(([k]) => FR.pub("duelE/" + k, null, true)); FR.pub("duel", null, true); FR.data.duel = {}; confetti(); SND.bark(3); }
+function pickRecipeDialog(title, cb) { modal(`<h2>${title}</h2><input class="t" id="prq" placeholder="🔎 Suchen…"><ul class="list" id="prl" style="max-height:50vh;overflow:auto"></ul><button class="btn sm alt" id="prr">🎲 Zufall</button>`, (m) => { const draw = () => { const q = $("#prq", m).value.toLowerCase(); $("#prl", m).innerHTML = Object.values(byId).filter((r) => r.n.toLowerCase().includes(q)).slice(0, 60).map((r) => `<li><a href="#" data-pr="${r.id}">${RG[r.r] ? RG[r.r].emoji : "🍽️"} ${esc(r.n)}</a></li>`).join(""); }; $("#prq", m).oninput = draw; draw(); m.addEventListener("click", (e) => { const a = e.target.closest("[data-pr]"); if (a) { e.preventDefault(); m.remove(); cb(a.dataset.pr); } }); $("#prr", m).onclick = () => { const all = R.filter((r) => !"sm dog".includes(r.r)); m.remove(); cb(all[Math.floor(Math.random() * all.length)].id); }; }); }
+
+function duelHTML() {
+  const d = duel(); if (!d || !byId[d.rid]) return "";
+  const es = duelEntries().map((e) => ({ e, v: duelVotes(e.uid) })).sort((a, b) => b.v - a.v), my = dvotes[d.id];
+  return `<section class="box" id="duelbox" style="background:linear-gradient(135deg,#fff7ed,#fdf2f8)"><h2>📸 Koch-Duell: ${esc(byId[d.rid].n)}</h2><p class="mute">Gestartet von ${esc(d.by)}. Alle kochen, laden ein Foto hoch und stimmen für den schönsten Teller. Der Sieger bekommt die 🏆 Goldene Kochmütze!</p>
+  <div class="row"><a class="btn sm alt" href="#/r/${d.rid}">📖 Rezept</a><label class="btn sm pink">📸 Mein Foto hochladen<input type="file" accept="image/*" id="duelup" hidden></label>${d.uid === FR.uid ? `<button class="btn sm green" id="duelend">🏁 Duell beenden</button>` : ""}</div>
+  <div class="duel">${es.map(({ e, v }, k) => `<div class="de${k === 0 && v ? " lead" : ""}"><img src="${esc(e.img)}" alt=""><div><b>${esc(e.av)} ${esc(e.name)}</b>${k === 0 && v ? " 👑" : ""}</div><button class="btn sm ${my === e.uid ? "green" : "alt"}" data-dv="${esc(e.uid)}">👍 ${v}</button></div>`).join("") || `<p class="mute">Noch keine Fotos – wer ist zuerst fertig?</p>`}</div></section>`;
+}
+// ---------- Rezept-Roulette ----------
+let rouFilter = "all", rouSet = [], rouSpin = 0;
+function rouPool() { const done = cookedSet(); return R.filter((r) => rouFilter === "all" ? !"sm dog".includes(r.r) : rouFilter === "de" ? "b s y hb".split(" ").includes(r.r) : rouFilter === "world" ? ["mx", "es", "fr"].includes(r.r) : rouFilter === "fav" ? favs.has(r.id) : rouFilter === "new" ? !done.has(r.id) && !"sm dog".includes(r.r) : rouFilter === "quick" ? r.t <= 45 && !"sm dog".includes(r.r) : rouFilter === "prop" ? proposalList().some((p) => p.rid === r.id) : rouFilter === "helga" ? r.r === "helga" : true); }
+function rouShuffle() { const p = rouPool().slice(); for (let k = p.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [p[k], p[j]] = [p[j], p[k]]; } rouSet = p.slice(0, 8); }
+routes.roulette = () => {
+  if (!rouSet.length || rouSet.some((r) => !byId[r.id])) rouShuffle();
+  const n = rouSet.length, cols = ["#ff7a1a", "#ff3d7f", "#8b5cf6", "#3a86ff", "#16a34a", "#ffb703", "#e63946", "#06a77d"];
+  const seg = n ? rouSet.map((r, k) => { const a0 = (k / n) * 2 * Math.PI - Math.PI / 2, a1 = ((k + 1) / n) * 2 * Math.PI - Math.PI / 2, am = (a0 + a1) / 2; const p = (a) => `${150 + 140 * Math.cos(a)} ${150 + 140 * Math.sin(a)}`; return `<path d="M150 150 L${p(a0)} A140 140 0 ${n === 1 ? 1 : 0} 1 ${p(a1)}Z" fill="${cols[k % 8]}" stroke="#fff" stroke-width="3"/><text x="${150 + 92 * Math.cos(am)}" y="${150 + 92 * Math.sin(am)}" text-anchor="middle" dominant-baseline="middle" font-size="13" font-weight="900" fill="#fff" transform="rotate(${(am * 180) / Math.PI + 0} ${150 + 92 * Math.cos(am)} ${150 + 92 * Math.sin(am)})">${esc((RG[r.r] ? RG[r.r].emoji : "") + " " + r.n.split(" ")[0].slice(0, 12))}</text>`; }).join("") : "";
+  return `<div class="hero" style="background:linear-gradient(135deg,#fbcfe8,#c4b5fd)"><div class="content"><h1>🎡 Rezept-Roulette</h1><p>Keine Ahnung, was es geben soll? Dreh das Rad – Chef Wulf entscheidet!</p></div>${WULF("wulf-big")}</div>
+  <div class="chips">${[["all", "Alles"], ["de", "🇩🇪 Deutsch"], ["world", "🌎 Welt"], ["quick", "⚡ ≤ 45 Min"], ["new", "🆕 Noch nie gekocht"], ["fav", "❤️ Favoriten"], ["prop", "🗳️ Vorschläge"], ["helga", "👵 Helga"]].map(([k, t]) => `<button class="chip${k === rouFilter ? " on" : ""}" data-rf="${k}">${t}</button>`).join("")}</div>
+  <section class="box" style="text-align:center">${n ? `<div class="wheelwrap"><div class="pointer">▼</div><svg id="wheel" viewBox="0 0 300 300" style="transform:rotate(${rouSpin}deg)">${seg}<circle cx="150" cy="150" r="26" fill="#fff" stroke="#2b2118" stroke-width="4"/><text x="150" y="152" text-anchor="middle" dominant-baseline="middle" font-size="26">🐺</text></svg></div>
+  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn pink" id="spin" style="font-size:1.2rem">🎡 Drehen!</button><button class="btn alt" id="reshuf">🔀 Neue Auswahl</button></div><div id="rres"></div>` : `<p class="mute">Keine Rezepte in dieser Auswahl.</p>`}</section>`;
+};
+routes.after_roulette = () => {
+  $$("[data-rf]").forEach((b) => (b.onclick = () => { rouFilter = b.dataset.rf; rouSet = []; render(); }));
+  const sp = $("#spin"); if (!sp) return;
+  $("#reshuf").onclick = () => { rouShuffle(); render(); };
+  sp.onclick = () => {
+    const n = rouSet.length, k = Math.floor(Math.random() * n), segDeg = 360 / n;
+    const target = 360 - (k * segDeg + segDeg / 2); rouSpin = rouSpin - (rouSpin % 360) + 360 * 6 + target;
+    const w = $("#wheel"); w.style.transition = "transform 4.2s cubic-bezier(.17,.67,.2,1)"; w.style.transform = `rotate(${rouSpin}deg)`; sp.disabled = true;
+    let tk = 0; const tick = setInterval(() => { SND.pop(); if (++tk > 18) clearInterval(tick); }, 200);
+    setTimeout(() => { const r = rouSet[k]; SND.bark(2); confetti(); sp.disabled = false;
+      $("#rres").innerHTML = `<h2 style="margin-top:16px">🎉 ${esc(r.n)}!</h2><div style="max-width:300px;margin:0 auto">${card(r)}</div><div class="row" style="justify-content:center;margin-top:10px">${FR.room() ? `<button class="btn" data-ra="prop">🗳️ Vorschlagen</button><button class="btn purple" data-ra="live">🔴 Live kochen</button><button class="btn pink" data-ra="duel">📸 Koch-Duell</button>` : ""}<button class="btn alt" data-ra="plan">🗓️ Einplanen</button></div>`;
+      $$("[data-ra]").forEach((b) => (b.onclick = () => { const a = b.dataset.ra; if (a === "prop") proposeDialog(r); if (a === "live") { FR.setLive({ rid: r.id, step: 0, host: FR.myName(), uid: FR.uid, ts: Date.now() }); FR.sendChat("🔴 startet live: " + r.n + " – komm in den Kochmodus!"); cookMode(r, true); } if (a === "duel") startDuel(r.id); if (a === "plan") planDialog(r); }));
+      if (FR.room()) FR.sendChat("🎡 Das Rezept-Roulette sagt: " + r.n + "!");
+      SND.say("Das Rad hat entschieden: " + r.n + "! Wuff!");
+    }, 4300);
+  };
+};
+
+// ---------- Mystery-Korb ----------
+const MYST = ["Kartoffeln", "Speck", "Äpfel", "Sauerkraut", "Käse", "Avocado", "Chili", "Zimt", "Bier", "Senf", "Quark", "Linsen", "Spinat", "Kirschen", "Eier", "Tortillas", "Lauch", "Honig", "Zitrone", "Pilze", "Kohl", "Brezeln", "Mais", "Kürbis", "Reis", "Zwiebeln", "Joghurt", "Nüsse", "Schokolade", "Tomaten", "Paprika", "Garnelen", "Hähnchen", "Hackfleisch", "Rote Bete", "Kokos", "Datteln", "Ingwer", "Dill", "Wurst", "Zwetschgen", "Mango", "Rosmarin", "Feta", "Erdnussbutter"];
+let myst = ls("myst", null);
+routes.mystery = () => {
+  const cur = (FR.data.mystery || {})._;
+  const items = myst ? myst.items : null;
+  const sugg = items ? R.map((r) => ({ r, n: items.filter((it) => r.i.some((x) => (x[2] + " " + x[3]).toLowerCase().includes(it.toLowerCase().slice(0, 5)))).length })).filter((x) => x.n).sort((a, b) => b.n - a.n).slice(0, 9) : [];
+  return `<div class="hero" style="background:linear-gradient(135deg,#fde68a,#fdba74)"><div class="content"><h1>🧺 Mystery-Korb</h1><p>Wie im TV: Wulf packt 3 Überraschungs-Zutaten in den Korb. Wer zaubert das kreativste Gericht daraus?</p></div>${WULF("wulf-big")}</div>
+  ${cur && cur.items ? `<div class="live"><b>🧺 Aktuelle Küchen-Challenge von ${esc(cur.by)}:</b> ${cur.items.map(esc).join(" · ")}</div>` : ""}
+  <section class="box" style="text-align:center"><div class="basket">${items ? items.map((it, k) => `<div class="mi" style="animation-delay:${k * 0.25}s">${esc(it)}</div>`).join("") : `<div class="mute">Noch leer – pack den Korb!</div>`}</div>
+  <div class="row" style="justify-content:center;margin-top:12px"><button class="btn pink" id="mpack">🧺 Korb packen!</button>${items && FR.room() ? `<button class="btn purple" id="msend">📣 Als Küchen-Challenge senden</button>` : ""}${items ? `<button class="btn alt" id="mnew">➕ Mein Gericht als Rezept eintragen</button>` : ""}</div>
+  <p class="mute">Regeln: Alle 3 Zutaten müssen rein. Salz, Öl, Mehl, Gewürze sind immer erlaubt. Foto ins Logbuch oder ins Koch-Duell!</p></section>
+  ${sugg.length ? `<section class="box"><h2>💡 Inspiration aus dem Kochbuch</h2><div class="grid">${sugg.map((x) => card(x.r)).join("")}</div></section>` : ""}`;
+};
+routes.after_mystery = () => {
+  $("#mpack").onclick = () => { const p = MYST.slice(); const it = []; while (it.length < 3) it.push(p.splice(Math.floor(Math.random() * p.length), 1)[0]); myst = { items: it, ts: Date.now() }; ss("myst", myst); SND.bark(1); render(); };
+  const ms = $("#msend"); if (ms) ms.onclick = () => { FR.pub("mystery", { items: myst.items, by: FR.myName(), ts: Date.now() }, true); FR.sendChat("🧺 Mystery-Challenge: " + myst.items.join(", ") + " – wer kocht was Kreatives?"); toast("📣 An deine Küche gesendet!"); };
+  const mn = $("#mnew"); if (mn) mn.onclick = () => { go("/new/b"); setTimeout(() => { const f = $("#fN"); if (f) { f.value = "Mystery: " + myst.items.join(", "); $("#fI").value = myst.items.map((x) => "1 Stk " + x).join("\n"); } }, 80); };
+};
 
 // ---------- Chef Wulf mascot ----------
 const JOKES = ["Wuff! Ich bin Chef Wulf – halb Wolf, halb Koch, ganz hungrig.", "Was macht ein Hund in der Küche? Er wartet, bis was runterfällt. 🦴", "Spätzle sind wie Hunde: Am besten frisch und ein bisschen wild.", "Weißwurst nach 12 Uhr? Da bell ich aber!", "Mein Lieblingsgericht? Alles, was du gerade isst.", "Tipp: Hunde dürfen keine Zwiebeln, Avocado oder Schokolade. Leckerli-Rezepte findest du unter 🦴!", "In San Diego wachsen Zitronen am Baum. In Schwaben wachsen Spätzle am Brett.", "Kässpätzle ohne Käsefäden sind wie ein Hund ohne Schwanz.", "Ich hab gehört, du kochst heute? Ich räum dann auf. Mit der Zunge.", "Obazda, Obazda, das ist kein Witz – der ist einfach lecker!", "¡Guau guau! So bellen Hunde in Mexiko.", "Ouaf ouaf! So bellen Hunde in Frankreich. Sehr elegant."];

@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.3 (2026-12-08): CookingMaster Helga, friends' recipes, cooking together
+
+- cookmaster v1.2.0: `helga.js` adds region `helga`; own recipes (`#/new`, `#/edit`, shared as retained `rec/<id>`), proposals + votes, `#/roulette`, `#/mystery`, Koch-Duell (`duel`, `duelE`, `duelW`), live cook-along crew (`p/<uid>`), `react` and `timer` topics.
+
 ## 2.61.2 (2026-12-07): CookingMaster Halberstung frog logo
 
 - cookmaster v1.1.1: `frog-halberstung.webp` / `-192.png` (background cut out) replace the SVG frog; CSS `hop` / `bigjump` animations.
