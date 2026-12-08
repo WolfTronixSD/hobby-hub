@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.63.1";
+const APP_VERSION = "2.63.2";
 const CHANGELOG = [
+  {
+    version: "2.63.2",
+    date: "2026-12-08",
+    at: "2026-12-08T18:00:00Z",
+    title: "Skat: no doubled game label",
+    changes: [
+      "🏷️ Skat v1.35.2: once a game is announced, it's shown only in the middle pill and the declarer's chip, not again top-left; the top-left label (bidding, Ramsch, Bock) no longer runs into Andy's name plate"
+    ]
+  },
   {
     version: "2.63.1",
     date: "2026-12-08",
