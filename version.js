@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.19";
+const APP_VERSION = "2.62.0";
 const CHANGELOG = [
+  {
+    version: "2.62.0",
+    date: "2026-12-08",
+    at: "2026-12-08T17:40:00Z",
+    title: "Superlearning: stats, quick quiz, own decks, sleep & focus sounds",
+    changes: [
+      "🚀 Superlearning Alpha v1.9.0: due cards come first in quiz, type and car mode; a progress page with streaks, reviews per day and accuracy per subject; offline car mode that saves 150 new cards before a drive; a 10-card quick quiz; make your own deck by pasting a list or CSV; one-tap sleep, nap, unwind, focus and deep-work sounds"
+    ]
+  },
   {
     version: "2.61.19",
     date: "2026-12-08",

@@ -358,3 +358,15 @@ kbd { font: 600 13px/1 ui-monospace, Menlo, monospace; padding: 4px 7px; border-
 .ctimer i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, #46e0c8, #7aa7ff); }
 body.carread .cmic, body.carread .cheard { display: none; }
 body.carread .copts span { font-size: clamp(18px, 4.6vw, 28px); }
+/* v1.9.0 plus: stats, presets, offline, quick bar */
+.plusbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pstats { grid-template-columns: repeat(3, 1fr); }
+.weekbars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; height: 130px; margin-top: 8px; }
+.weekbars div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 3px; }
+.weekbars i { display: block; width: 70%; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, var(--acc), #7aa7ff); min-height: 4px; }
+.weekbars b { font-size: 12px; } .weekbars small { font-size: 11px; color: var(--mut); }
+.subjstats { display: grid; gap: 10px; } .ss { display: flex; gap: 10px; align-items: flex-start; } .ss .em { font-size: 28px; } .ss > div { flex: 1; min-width: 0; } .ss small { display: block; color: var(--mut); font-size: 12px; }
+.ssbar { height: 6px; border-radius: 6px; background: var(--line); overflow: hidden; margin: 5px 0 3px; } .ssbar i { display: block; height: 100%; background: var(--acc); }
+.offbox { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 14px; } .offbox small { display: block; font-size: 12px; }
+.presets .tile.cur { border-color: var(--acc); }
+@media (max-width: 380px) { .pstats { grid-template-columns: repeat(2, 1fr); } }
