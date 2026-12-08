@@ -204,3 +204,20 @@ input.t,textarea.t,select.t{width:100%;border:2px solid var(--line);border-radiu
 @keyframes wiggle{0%,92%,100%{transform:rotate(0)}95%{transform:rotate(-6deg)}98%{transform:rotate(6deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{header.top,nav.tabs,#wulf,#wulfbub,#timers,.noprint{display:none!important}body{background:#fff}.wrap{padding:0}section.box,.rhero{box-shadow:none;border:1px solid #ddd}}
+
+/* weather & clocks */
+.wxgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wxc{border-radius:18px;padding:10px 8px;text-align:center;background:linear-gradient(160deg,#e0f2fe,#fef9c3);box-shadow:0 3px 0 rgba(0,0,0,.08)}
+.wx-hb{background:linear-gradient(160deg,#dcfce7,#bbf7d0)}.wx-ka{background:linear-gradient(160deg,#fee2e2,#fef3c7)}
+.wxn{font-weight:900;font-size:.95rem}.wxt{font-family:inherit;font-weight:900;font-size:1.7rem;line-height:1.1}.wxd{font-size:.8rem;opacity:.75}
+.wxi{font-size:2.2rem;line-height:1.2;animation:bob 3s ease-in-out infinite}.wxtemp{font-weight:900;font-size:1.3rem}.wxs{font-size:.8rem;opacity:.8}.wxm{font-size:.75rem;font-weight:800;margin-top:4px}
+@media(max-width:420px){.wxt{font-size:1.35rem}.wxi{font-size:1.8rem}.wxc{padding:8px 4px}}
+
+/* Helga photo */
+.helga-ico{width:1.35em;height:1.35em;border-radius:50%;object-fit:cover;vertical-align:-0.3em;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.helga-ico.big{width:1.15em;height:1.15em;border-width:3px}
+.helga-tile{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.15);display:block}
+.helga-frame{position:absolute;right:18px;bottom:16px;width:min(34vw,190px);transform:rotate(4deg);background:#fff;padding:8px 8px 6px;border-radius:14px;box-shadow:0 6px 0 rgba(0,0,0,.12);animation:bob 3.4s ease-in-out infinite;text-align:center}
+.helga-frame img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
+.helga-frame span{font-weight:900;font-size:.95rem;color:#e11d74}
+@media(max-width:600px){.helga-frame{width:120px;right:10px;bottom:12px}}

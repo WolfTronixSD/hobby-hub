@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.7 (2026-12-08): CookingMaster weather, quiz, links, Helga photo
+
+- cookmaster v1.4.0: `weather.js` (Open-Meteo, 30 min cache), `quiz.js` (`#/bigquiz`, `#/links`), YouTube search button, `helga.jpg` / `helga-mini.jpg` with `ico()` helper.
+
 ## 2.61.6 (2026-12-08): CookingMaster Helga's cookbook
 
 - cookmaster v1.3.0: `r-helga.js` (35 recipes, groups `HELGA_GROUPS`, `HELGA_LEXIKON`), grouped Helga page, Leiberstung in `SINZ_SHOP`, units Tasse/Becher/Beutel.

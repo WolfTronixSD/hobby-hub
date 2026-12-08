@@ -1,6 +1,18 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.6";
+const APP_VERSION = "2.61.7";
 const CHANGELOG = [
+  {
+    version: "2.61.7",
+    date: "2026-12-08",
+    at: "2026-12-08T09:04:00Z",
+    title: "CookingMaster: weather, quiz, links & Helga's photo",
+    changes: [
+      "🌍 CookingMaster v1.4.0: live weather and clocks for San Diego, Kartung and Halberstung on the start page – with what everyone is eating right now",
+      "🧠 Big family quiz: 36 questions about Halberstung, Helga's kitchen, Baden, Schwaben, Bayern, San Diego and cooking",
+      "🔗 Links & videos page, plus a ▶️ YouTube button on every recipe",
+      "👵 Helga's photo on her page, tile and icons"
+    ]
+  },
   {
     version: "2.61.6",
     date: "2026-12-08",
