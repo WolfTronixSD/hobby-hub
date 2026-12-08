@@ -178,7 +178,7 @@ Views.study = (el, a) => {
     addXp(xp);
     Voice.say(pct >= 60 ? quip("right") : quip("wrong"), T("en-US", "de-DE"));
   };
-  const pool = () => { let c = a.only ? d.cards.filter((x) => a.only.includes(x.f)) : a.mode === "learn" ? sessionCards(d0) : Loaders.shuffle(d.cards.slice()); return a.mode === "learn" && !a.only ? c.map((x) => d.cards.find((y) => y.f === x.f) || x) : c; };
+  const pool = () => { let c = a.only ? d.cards.filter((x) => a.only.includes(x.f)) : a.mode === "learn" ? sessionCards(d0) : (a.mode === "quiz" || a.mode === "type") && window.dueFirst ? dueFirst(d0, d.cards) : Loaders.shuffle(d.cards.slice()); return a.mode === "learn" && !a.only ? c.map((x) => d.cards.find((y) => y.f === x.f) || x) : c; };
 
   /* --- learn: flip and rate; wrong cards are put back 3 cards later --- */
   if (a.mode === "learn") {

@@ -2,13 +2,21 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
-## 2.62.0 (2026-12-08): Check-up and safety fixes
+## 2.63.2 (2026-12-08): Skat game label not doubled
 
-- sw.js: navigations are cached as the hub's offline page ("./") only when they are the hub's own page; other pages in the folder (morse/ redirect, future apps) go to the network. `/morse/` added to the skip list.
-- app.js: headlines and the quiet reader only use http(s) links; removed the dead `#tabsHintBtn` handler.
-- cookmaster 1.9.4: `friends.js` cleans every incoming MQTT record (no `<`/`>` in text, ids limited to letters/digits/`_.~-`, pictures must be `data:image/…;base64`, numbers clamped, no `__proto__` keys); album and recipe-edit `<img src>` now escaped; MQTT library pinned to mqtt@5.10.1 like Skat/Doko.
-- scripts/check_site.mjs: validates `apps.js` (unique ids, colors, https or an existing repo folder). CI also runs `node --check apps.js`.
-- Removed committed `scripts/__pycache__`, added `.gitignore`.
+- skat v1.35.2: `gmodeText()` returns only Bock once a declarer has a game (the game is already in `#gameInfo` and the plate); `fitGmode()` shortens the label (drops the last `·` part) or caps its width before the opponent plates/`#gameInfo`.
+
+## 2.63.1 (2026-12-08): game mode label, result fit
+
+- skat v1.35.1, doko v1.15.1: `#gmode` label under/next to the game number (polled from `S`), `fitResultOv()` zooms result panels to fit short landscape screens.
+
+## 2.63.0 (2026-12-08): Skat & Doppelkopf readability
+
+- skat v1.35.0, doko v1.15.0: `cfg.bigc` (cw ×1,15), `cfg.rows2` (two-row `handPos` in portrait), `cfg.hic` (darker `suitColor`, stroked indices), `cfg.lastBig` (`#lastBig` before `collectTrick`), `cfg.annCard` (new `voices/cards-de-{m,f,k}.json`, 32 Supertonic clips each); larger landscape trick scale.
+
+## 2.62.0 (2026-12-08): Superlearning stats, quick quiz, own decks, sounds
+
+- superlearn v1.9.0: `plus.js`. `dueFirst()` orders quiz/type pools and puts due cards ahead in silent car queues (cards shown silently get a 12 h first interval); `grade()` wrapper records `S.subjStats` and `S.revDays`; new `stats` view (streak, best streak, today, total, accuracy, due, 7-day bars, per-subject mastery/accuracy); car setup shows unseen offline stock with "Save 150" and tops up in the background below 60; `quickQuiz()` (10 cards, due first) on home and deck pages; `openPaste()` paste-or-CSV deck maker, also in the loader sheet; `PRESETS` sleep/nap/unwind/focus/deep-work on Relax and Meditate.
 
 ## 2.61.19 (2026-12-08): Wetter in °C und °F
 

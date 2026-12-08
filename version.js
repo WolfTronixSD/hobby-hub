@@ -1,16 +1,42 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.62.0";
+const APP_VERSION = "2.63.2";
 const CHANGELOG = [
+  {
+    version: "2.63.2",
+    date: "2026-12-08",
+    at: "2026-12-08T18:00:00Z",
+    title: "Skat: no doubled game label",
+    changes: [
+      "🏷️ Skat v1.35.2: once a game is announced, it's shown only in the middle pill and the declarer's chip, not again top-left; the top-left label (bidding, Ramsch, Bock) no longer runs into Andy's name plate"
+    ]
+  },
+  {
+    version: "2.63.1",
+    date: "2026-12-08",
+    at: "2026-12-08T17:55:00Z",
+    title: "Skat & Doppelkopf: game mode always visible",
+    changes: [
+      "🏷️ Skat v1.35.1 and Doppelkopf v1.15.1: the top-left label always shows what is being played (bidding, Ramsch, game and declarer, solo, Bock)",
+      "📐 Result window scales to fit completely in landscape"
+    ]
+  },
+  {
+    version: "2.63.0",
+    date: "2026-12-08",
+    at: "2026-12-08T17:45:00Z",
+    title: "Skat & Doppelkopf: easier to read on phones",
+    changes: [
+      "👓 Skat v1.35.0 and Doppelkopf v1.15.0: big cards, hand in two rows, high contrast, last trick shown big, AI voices announce played cards",
+      "📱 Landscape: bigger trick cards"
+    ]
+  },
   {
     version: "2.62.0",
     date: "2026-12-08",
-    at: "2026-12-08T10:40:00Z",
-    title: "Check-up and safety fixes",
+    at: "2026-12-08T17:40:00Z",
+    title: "Superlearning: stats, quick quiz, own decks, sleep & focus sounds",
     changes: [
-      "📴 Offline copy: opening another page inside the hub (like the old Morse link) can no longer replace the hub's saved offline page",
-      "🛡️ Headlines only open real web links",
-      "🐺 CookingMaster 1.9.4: messages from friend kitchens are cleaned before they are shown, so nobody can sneak code into your album, chat or recipes",
-      "🧹 Housekeeping: the site check now also tests the app buttons, and a stray Python cache file is gone"
+      "🚀 Superlearning Alpha v1.9.0: due cards come first in quiz, type and car mode; a progress page with streaks, reviews per day and accuracy per subject; offline car mode that saves 150 new cards before a drive; a 10-card quick quiz; make your own deck by pasting a list or CSV; one-tap sleep, nap, unwind, focus and deep-work sounds"
     ]
   },
   {
