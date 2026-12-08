@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.18 (2026-12-08): Demo-Video mit Ton
+
+- Demo video now plays with music and voice
+
 ## 2.61.17 (2026-12-08): Des Erbse-Bohne-Linse-Lied
 
 - Erbse-Bohne-Linse song with karaoke and videos

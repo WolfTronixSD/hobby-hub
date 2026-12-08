@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.17";
+const APP_VERSION = "2.61.18";
 const CHANGELOG = [
+  {
+    version: "2.61.18",
+    date: "2026-12-08",
+    at: "2026-12-08T10:07:00Z",
+    title: "CookingMaster 1.9.2: Demo-Video mit Ton",
+    changes: [
+      "🔊 Das Demo-Video spielt jetzt Polka, und Chef Wulf sagt jede Folie an"
+    ]
+  },
   {
     version: "2.61.17",
     date: "2026-12-08",

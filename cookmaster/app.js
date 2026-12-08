@@ -252,9 +252,21 @@ routes.tour = () => { const T = window.TOUR, [img, title, txt, e] = T[TS.i];
   <section class="box tour"><div class="tbar">${T.map((_, k) => `<i class="${k < TS.i ? "done" : k === TS.i ? "cur" : ""}"></i>`).join("")}</div>
   <div class="tslide"><div class="tphone"><img src="img/tour/${img}.jpg" alt="${esc(title)}"></div><div class="ttext"><div class="temo">${e}</div><h2>${esc(title)}</h2><p>${esc(txt)}</p><div class="tspeak">${WULF()}<span>„${esc(txt.split(/[.!]/)[0])}!“</span></div></div></div>
   <div class="row" style="justify-content:space-between;margin-top:10px"><button class="btn alt" id="tprev" ${TS.i ? "" : "disabled"}>⬅️ Zrück</button><span class="pill">${TS.i + 1} / ${T.length}</span><button class="btn pink" id="tnext">${TS.i + 1 < T.length ? "Weiter ➡️" : "Nochmol 🔄"}</button></div></section>
-  <section class="box" id="tvid"><h2>📺 Demo-Video</h2><video src="img/tour/demo.mp4" controls playsinline preload="metadata" poster="img/tour/home.jpg" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:18px;background:#000"></video><p class="mute" style="text-align:center">Ohne Ton – für die Stimm uff „▶️ Film ab!“ drücke.</p></section>`;
+  <section class="box" id="tvid"><h2>📺 Demo-Video</h2><video src="img/tour/demo.mp4" controls playsinline preload="metadata" poster="img/tour/home.jpg" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:18px;background:#000"></video><p class="mute" style="text-align:center">🔊 Beim Abspielen spielt Chef Wulf Polka un sagt jede Folie an. Lauter mache net vergesse!</p></section>`;
 };
 routes.after_tour = () => {
+  const v = $("#tvid video");
+  if (v) {
+    let last = -1; const SEG = 4.1;
+    v.onplay = () => { last = -1; if (SND.muted) SND.setMute(false); if (!SND.playing()) { try { SND.startMusic("polka"); } catch (e) {} } updMusicBtn && updMusicBtn(); };
+    v.onpause = v.onended = () => { try { SND.shutUp(); SND.stopMusic(); } catch (e) {} updMusicBtn && updMusicBtn(); };
+    v.ontimeupdate = () => {
+      if (v.paused) return; const k = Math.min(window.TOUR.length - 1, Math.floor((v.currentTime + 0.3) / SEG));
+      if (k === last) return; last = k; const [, title, txt] = window.TOUR[k];
+      const first = (txt.match(/^[^.!?]+[.!?]/) || [txt])[0];
+      try { SND.shutUp(); SND.say(title.replace(/[.!?…]+$/, "") + ". " + first, "de"); } catch (e) {}
+    };
+  }
   const go2 = (d) => { TS.i = (TS.i + d + window.TOUR.length) % window.TOUR.length; SND.pop(); const a = TS.auto; clearTimeout(TS.t); render(); TS.auto = a; if (a) tourPlay(); };
   $("#tnext").onclick = () => go2(1); $("#tprev").onclick = () => go2(-1);
   $("#tauto").onclick = () => { if (TS.auto) { tourStop(); render(); } else { TS.auto = true; if (window.SND && SND.startMusic && !SND.playing()) { try { SND.startMusic("polka"); } catch (e) {} } render(); TS.auto = true; tourPlay(); } };
