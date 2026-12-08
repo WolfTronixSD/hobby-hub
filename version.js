@@ -1,6 +1,20 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.64.0";
+const APP_VERSION = "2.65.0";
 const CHANGELOG = [
+  {
+    version: "2.65.0",
+    date: "2026-12-08",
+    at: "2026-12-08T19:30:00Z",
+    title: "Deep check-up: offline that really works",
+    changes: [
+      "📴 The hub now works offline right after the first visit (it used to need a second visit first)",
+      "🧠 Updating the hub no longer wipes the offline copies of Superlearning, WRadio, Dit Dah Dojo and the other apps",
+      "🌤️ Weather refreshes every 30 minutes when the hub stays open on the dashboard",
+      "🔗 Opening a shared hub link while the hub is already open jumps to that page",
+      "📰 Headlines load faster and more reliably: news sources are fetched in parallel, and items dated in the future no longer stick to the top",
+      "♿ Better with screen readers and keyboards: tabs are announced as tabs, dialogs move focus in and back, Stepper Lab and Plane Pointer sliders have names"
+    ]
+  },
   {
     version: "2.64.0",
     date: "2026-12-08",

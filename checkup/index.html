@@ -666,7 +666,8 @@ const ENTER = {};
 function route() {
   stoppers.forEach((f) => { try { f(); } catch {} });
   const id = location.hash.slice(1) || "home";
-  const st = $("#st-" + id) ? id : "home";
+  // Only plain station names: a hash like "#a b" or "#x,y" would make querySelector throw and leave a blank page
+  const st = /^[\w-]+$/.test(id) && $("#st-" + id) ? id : "home";
   $$(".station").forEach((s) => s.classList.toggle("on", s.id === "st-" + st));
   if (st === "home") { renderCards(); renderShelf(); }
   if (ENTER[st]) ENTER[st]();

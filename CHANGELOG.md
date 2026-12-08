@@ -2,6 +2,15 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.65.0 (2026-12-08): Deep check-up, offline that really works
+
+- sw.js: the activate step deleted every cache on wolftronixsd.github.io except its own, which wiped Superlearning's (and WRadio's, Dit Dah Dojo's …) offline copies on each hub release. It now deletes only old `hobby-hub-*` caches. PRECACHE now includes `news.json` and the versioned `styles.css`, `version.js`, `data.js`, `apps.js` and `app.js`, so the hub opens offline right after the first visit.
+- scripts/check_site.mjs: every PRECACHE file must exist, and the versioned files must match the `<script>` tags in `index.html`.
+- app.js: `hashchange` follows shared links in an open tab; home weather refreshes every 30 min and on return; share/settings dialogs move focus in and restore it on close. index.html: `role="tablist"`/`role="tab"` on the section tabs.
+- scripts/fetch_news.py: feeds are fetched in parallel (12 workers), so one slow site no longer stretches the run; dates more than 6 h in the future are ignored; duplicates are also dropped by link.
+- check.yml: `permissions: contents: read`, plus `py_compile` for `fetch_news.py`.
+- checkup: only plain station names are routed from the hash. stepper-lab and plane-pointer: sliders and selects have accessible names.
+
 ## 2.64.0 (2026-12-08): Check-up, safety fixes and encrypted kitchens
 
 - cookmaster 1.9.5: friend kitchens are end-to-end encrypted. The kitchen code goes through PBKDF2-SHA256 (200k rounds) to give an AES-GCM key and a topic id; topics are `wolfscookmaster/v2/<id>/…`, and payloads are IV + ciphertext with the sub-topic as authenticated data. Anything that doesn't decrypt is ignored. Sends and receives are queued so order is kept. On join, the old `wolfscookmaster/v1/<code>/#` retained records are cleared on all three brokers (once per device and kitchen). New codes are `WULF-XXXXX-XXXXX` from `crypto.getRandomValues`; `FR.codeOk` accepts old and new codes.

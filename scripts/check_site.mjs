@@ -45,6 +45,15 @@ for (const h of HOBBIES) {
   else checkLeaf(h, h.id);
 }
 
+// Offline: every file the service worker saves at install must exist, or the install fails and the hub never works offline
+const swSrc = read("sw.js");
+const swFiles = [...(swSrc.match(/const PRECACHE = \[([^\]]*)\]/) || ["", ""])[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+const swVersioned = [...((swSrc.match(/\.\.\.\[([^\]]*)\]\.map/) || ["", ""])[1].matchAll(/"([^"]+)"/g))].map((m) => m[1]);
+if (!swFiles.length) fail("sw.js: PRECACHE list not found");
+for (const f of [...swFiles, ...swVersioned]) if (f !== "./" && !existsSync(new URL("../" + f, import.meta.url))) fail(`sw.js PRECACHE: ${f} is not in the repo`);
+for (const f of swVersioned) if (!html.includes(`${f}?v=`)) fail(`sw.js precaches ${f}, but index.html doesn't load it`);
+for (const m of html.matchAll(/<script src="([^"?]+)\?v=/g)) if (!swVersioned.includes(m[1])) fail(`index.html loads ${m[1]}, but sw.js doesn't precache it`);
+
 // My apps: unique ids, colors, and links that are https or a folder in this repo
 const { APPS } = load("apps.js", "APPS");
 const appIds = new Set();

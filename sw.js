@@ -1,8 +1,11 @@
 // Wolfie's Hobby Hub service worker: keeps the site usable with a weak signal.
 // Pages and news.json: network first, fall back to the saved copy.
 // Versioned files (?v=) and icons: saved copy first.
-const CACHE = "hobby-hub-2.64.0";
-const PRECACHE = ["./", "manifest.webmanifest", "logo.svg", "icons/icon-192.png"];
+const CACHE = "hobby-hub-2.65.0";
+// Everything the hub needs to open with no signal, saved at install time (not only after a second visit)
+const V = CACHE.slice("hobby-hub-".length);
+const PRECACHE = ["./", "manifest.webmanifest", "logo.svg", "icons/icon-192.png", "news.json",
+  ...["styles.css", "version.js", "data.js", "apps.js", "app.js"].map((f) => `${f}?v=${V}`)];
 const HUB_PATH = new URL("./", self.registration.scope).pathname;
 
 self.addEventListener("install", (e) => {
@@ -12,7 +15,9 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // Only the hub's own old caches: WRadio, Superlearning, Dit Dah Dojo and the other apps on this
+      // github.io site share the same cache storage, and deleting theirs broke their offline mode.
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("hobby-hub-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
