@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.10 (2026-12-08): CookingMaster Helga soup & photos
+
+- cookmaster v1.4.3: `h-tessiner-lauchsuppe`, `img/h-lasagne*.jpg`, recipe `gal` gallery field.
+
 ## 2.61.9 (2026-12-08): CookingMaster Helga's lasagne
 
 - cookmaster v1.4.2: `h-lasagne` in `r-helga.js`.
