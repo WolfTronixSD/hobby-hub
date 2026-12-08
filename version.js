@@ -1,6 +1,19 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.60.2";
+const APP_VERSION = "2.61.0";
 const CHANGELOG = [
+  {
+    version: "2.61.0",
+    date: "2026-12-07",
+    at: "2026-12-08T07:30:00Z",
+    title: "New: Wolfs CookingMaster cookbook",
+    changes: [
+      "🐺 Wolfs CookingMaster: 25 badische, 25 schwäbische and 25 bayrische recipes plus Mexican, Spanish, French, smoothies and dog treats, with Chef Wulf the cooking dog",
+      "🇺🇸 Cups/oz/°F or grams/°C, San Diego shopping tips and US substitutes for every recipe, scalable servings",
+      "🔊 Read-aloud cook mode with voice control and timers, background music, and your own dog's recorded bark",
+      "👥 Cooking log with photos, ratings and badges; friend kitchens with chat, shared ratings and live cook-along; downloads (PDF, text, calendar, whole cookbook)",
+      "🎓 Kochschule with quizzes, history, organic & health, label decoder, money saver, herb garden, season calendar, fridge check, week planner, party planner, food news"
+    ]
+  },
   {
     version: "2.60.2",
     date: "2026-12-07",

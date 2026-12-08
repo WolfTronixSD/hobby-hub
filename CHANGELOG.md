@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.0 (2026-12-07): Wolfs CookingMaster
+
+- New `cookmaster/` app (own folder, skipped by `sw.js`): recipes in `r-*.js`, guides in `guides.js`, WebAudio bark/music + speechSynthesis in `sound.js`, MQTT friend kitchens in `friends.js`, hash-routed UI in `app.js`. Button added to `apps.js`, German food feed `cookmaster` added to `fetch_news.py`.
+
 ## 2.60.2 (2026-12-07): Superlearning car shuffle
 
 - superlearn v1.8.1: `carMix()` in `carread.js` gives every car queue (silent and voice mode, each start and each new batch) a fresh random order, keeps cards of the same kind (front with digits masked) apart, and never starts with the card just shown.

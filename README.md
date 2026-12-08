@@ -16,6 +16,7 @@ A car-friendly hobby dashboard with big buttons: top 10 podcasts, top 10 YouTube
 - Version: `version.js` holds the version number and history shown on the site; `CHANGELOG.md` mirrors it.
 - `apps.js` lists my own apps (the big buttons under the clocks). Each opens in its own tab (`target="hub-<id>"`) so they can run side by side. ✏️ Edit (or long press) hides buttons per phone (localStorage `hiddenApps`); removed ones can be brought back.
 - `superlearn/` is Superlearning Alpha: relaxation (breathing orb, binaural beats, nature sounds), then flashcards with spaced repetition, memory, a Lozanov concert mode, own audio files and news read aloud. Own `sw.js` and manifest; the hub's `sw.js` skips it.
+- `cookmaster/` is Wolfs CookingMaster, a cookbook (Badisch/Schwäbisch/Bayrisch + Mexican/Spanish/French/smoothies) with Chef Wulf, unit toggle, read-aloud cook mode, cooking log and MQTT friend kitchens. Recipes are plain data in `cookmaster/r-*.js`; `sw.js` skips it.
 - `checkup/` is Super Checkup, a self-contained goofy doctor's-office page (eyes, ears, reaction time, eye gym). `sw.js` skips it.
 - Lab Rodeo (cowboy lab-marker flash cards) lives in its own repo `lab-rodeo` at https://wolftronixsd.github.io/lab-rodeo/.
 - `morse/` redirects to Dit Dah Dojo, the Morse trainer, which now lives at https://wolftronixsd.github.io/morse-trainer/ (repo `morse-trainer`).

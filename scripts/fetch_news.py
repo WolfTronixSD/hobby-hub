@@ -56,6 +56,10 @@ FEEDS = {
         ("Eater", "https://www.eater.com/rss/index.xml"),
         ("Google News", "https://news.google.com/rss/search?q=recipes+OR+%22food+science%22+OR+cooking&hl=en-US&gl=US&ceid=US:en"),
     ],
+    "cookmaster": [
+        ("Google News", "https://news.google.com/rss/search?q=Sp%C3%A4tzle+OR+Maultaschen+OR+%22schw%C3%A4bische+K%C3%BCche%22+OR+%22badische+K%C3%BCche%22+OR+%22bayerische+K%C3%BCche%22+OR+Oktoberfest+Rezept&hl=de&gl=DE&ceid=DE:de"),
+        ("Google News", "https://news.google.com/rss/search?q=%22German+food%22+OR+%22German+restaurant%22+%22San+Diego%22&hl=en-US&gl=US&ceid=US:en"),
+    ],
     "longevity": [
         ("Fight Aging!", "https://www.fightaging.org/feed/"),
         ("Lifespan.io", "https://www.lifespan.io/feed/"),

@@ -24,6 +24,8 @@ const APPS = [
     url: "https://github.com/WolfTronixSD/SeasonHouse" },
   { id: "karaoke", name: "Karaoke Wolf", sub: "Sing & score", color: "#ec4899", emoji: "🎤",
     url: "https://wolftronixsd.github.io/karaoke-wolf/" },
+  { id: "cookmaster", name: "CookingMaster", sub: "Wolfs cookbook", color: "#ff7a1a", emoji: "🐺",
+    url: "cookmaster/" },
   { id: "skat", name: "Skat am Strand", sub: "Skat card game", color: "#16a34a", emoji: "🃏",
     url: "skat/" },
   { id: "doko", name: "Doppelkopf am Strand", sub: "Doppelkopf for 4", color: "#0e7490", emoji: "👑",
