@@ -37,8 +37,15 @@ window.SINZ_SHOP = [
   { icon: "🛒", t: "Supermarkt", items: [
     ["EDEKA Scheck-in Center", "Industriestraße 22", "Seit 2024: großer Markt mit Fokus auf Regionales und Bio – z. B. Gemüse aus Durlach, Eier vom Schnurrenhof (Seebach), Wurst von der Schwarzwälder Metzgerei Winterhalter, Marke „Unsere Heimat“.", "Scheck-in Center Sinzheim Industriestraße 22"]
   ]},
-  { icon: "🍷", t: "Wein", items: [
-    ["Weingut Kopp", "Ebenung, Ebenunger Str. 23", "Bio-Weingut, bekannt für Spätburgunder, Weißburgunder und Riesling (Lage Feigenwäldchen). Probierstube und Restaurant „ebanat“.", "Weingut Kopp Ebenunger Straße 23 Sinzheim"]
+  { icon: "🍷", t: "Winzer in Sinzheim", items: [
+    ["Weingut Kopp", "Ebenung, Ebenunger Straße", "Familie Kopp lebt seit 1928 in Ebenung und bewirtschaftet rund 30 ha Bio-Reben. Bekannt für Spätburgunder, Weißburgunder und Riesling (Lage Feigenwäldchen). Neues Weingut mit Blick übers Rheintal, Probierstube und Restaurant „ebanat“.", "Weingut Kopp Ebenung Sinzheim"],
+    ["Weingut Liebich", "Ebenung, Im Breitenacker 1", "Kleines Bio-Weingut (seit 2015 zertifiziert) am Fuß des Fremersbergs, ca. 1 ha: pilzwiderstandsfähige Sorten wie Souvignier Gris und Cabernet Cortis, dazu Weiß- und Spätburgunder. Verkauf samstags 11–14 Uhr oder nach Absprache. Mit Ferienwohnung!", "Weingut Liebich Im Breitenacker 1 Sinzheim"],
+    ["Weingut Angelika Vogel", "Sinzheim", "Ein weiteres Weingut im Ort – am besten vorher anrufen.", "Weingut Angelika Vogel Sinzheim"]
+  ]},
+  { icon: "🍇", t: "Winzer gleich nebenan", items: [
+    ["Weingut Schloss Neuweier", "Baden-Baden-Neuweier", "Traditionsweingut im Rebland, bekannt für Riesling aus der Bocksbeutel-Lage Mauerberg.", "Weingut Schloss Neuweier"],
+    ["Baden-Badener Weinhaus am Mauerberg", "Baden-Baden-Neuweier", "Die Winzergenossenschaft im Rebland – Weine von vielen Winzern der Gegend.", "Baden-Badener Weinhaus am Mauerberg"],
+    ["Weingut Jakob Duijn", "Bühl-Kappelwindeck", "Spätburgunder-Spezialist gleich hinter der Gemeindegrenze.", "Weingut Jakob Duijn Bühl"]
   ]},
   { icon: "🎪", t: "Märkte im Jahr", items: [
     ["Frühjahrsmarkt", "Sinzheim", "Am 2. Sonntag nach Ostern.", ""],

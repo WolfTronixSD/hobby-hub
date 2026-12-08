@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.7";
+const APP_VERSION = "2.61.8";
 const CHANGELOG = [
+  {
+    version: "2.61.8",
+    date: "2026-12-08",
+    at: "2026-12-08T09:07:00Z",
+    title: "CookingMaster: Winzer in Sinzheim",
+    changes: [
+      "🍷 CookingMaster v1.4.1: Winzer in Sinzheim – Weingut Kopp, Weingut Liebich and Weingut Angelika Vogel, plus neighbours in Neuweier and Bühl; Helga's recipes now suggest her Lieblingswein from Ebenung"
+    ]
+  },
   {
     version: "2.61.7",
     date: "2026-12-08",

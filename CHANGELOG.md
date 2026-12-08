@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.8 (2026-12-08): CookingMaster Sinzheim winemakers
+
+- cookmaster v1.4.1: wine groups in `SINZ_SHOP`, pairing link to `#/shop/sinzheim` for helga/hb/b recipes.
+
 ## 2.61.7 (2026-12-08): CookingMaster weather, quiz, links, Helga photo
 
 - cookmaster v1.4.0: `weather.js` (Open-Meteo, 30 min cache), `quiz.js` (`#/bigquiz`, `#/links`), YouTube search button, `helga.jpg` / `helga-mini.jpg` with `ico()` helper.

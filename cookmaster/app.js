@@ -246,7 +246,7 @@ routes.r = (id) => {
   <ul class="ing">${r.i.map((x, i) => `<li data-i="${i}"><span class="ck">✓</span><span class="q">${qty(x[0], x[1], sc)}</span><span class="n">${esc(x[2])}<span class="en">${esc(x[3])}</span></span></li>`).join("")}</ul>
   <button class="btn alt sm noprint" id="toshop" style="margin-top:10px">🛒 Auf die Einkaufsliste</button>
   ${r.us ? `<div class="ustip"><b>🇺🇸 San-Diego-Tipp:</b> ${esc(r.us)}</div>` : ""}
-  ${r.us ? "" : ""}${pair.length ? `<div class="ustip" style="background:linear-gradient(135deg,#fff1e6,#fde2e4)"><b>🍻 Dazu passt:</b> ${pair.map(esc).join(" · ")}${sdp ? `<br><span class="mute">${esc(sdp)}</span>` : ""}</div>` : ""}
+  ${r.us ? "" : ""}${pair.length ? `<div class="ustip" style="background:linear-gradient(135deg,#fff1e6,#fde2e4)"><b>🍻 Dazu passt:</b> ${pair.map(esc).join(" · ")}${sdp ? `<br><span class="mute">${esc(sdp)}</span>` : ""}${["helga", "hb", "b"].includes(r.r) ? ` <a href="#/shop/sinzheim">🍷 Winzer in Sinzheim →</a>` : ""}</div>` : ""}
   </section>
   <section class="box"><h2>📝 Schritt für Schritt</h2><ol class="steps">${r.p.map((s, i) => `<li data-s="${i}"><div>${addTimers(convText(s))}</div><div class="acts noprint"><button class="tbtn" data-say="${i}">🔊 vorlesen</button><button class="tbtn" data-done="${i}">✓ erledigt</button></div></li>`).join("")}</ol>
   ${r.fun ? `<div class="say">${WULF()}<div class="b">${esc(r.fun)}</div></div>` : ""}</section></div>
