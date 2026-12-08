@@ -1,6 +1,7 @@
 // Version, Verlauf und Feedback-Box.
-window.CM_VERSION = "1.8.0";
+window.CM_VERSION = "1.8.1";
 window.CM_HISTORY = [
+  ["1.8.1", "2026-12-08", "👋 Einladungslink landet jetzt auf der Startseite – mit Willkommensgruß, wer eingeladen hat, und Namensfeld"],
   ["1.8.0", "2026-12-08", "ℹ️ Versionsnummer, Verlauf und Feedback-Box für Verbesserungsvorschläge"],
   ["1.7.0", "2026-12-08", "📸 Privates Familien-Fotoalbum (nur eure Küche, Standbilder aus Videos)"],
   ["1.6.0", "2026-12-08", "🎶 Koch-Musik mit SWR1, SWR3, Radio Regenbogen, Rock Antenne, 80s Hi-NRG und eigenen Sendern · 🟨🟥 Badisch-Modus für Text und Stimme"],

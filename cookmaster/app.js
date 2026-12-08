@@ -147,6 +147,7 @@ routes[""] = () => {
   return `<div class="hero"><div class="content"><h1>Wolfs CookingMaster</h1><p>Badisch, Schwäbisch, Bayrisch und mehr – mit Chef Wulf 🐺. Rezepte mit Cups & Gramm, US-Ersatz aus San Diego, Vorlesen, Musik und Wuff!</p>
   <form class="search" onsubmit="return false"><span>🔎</span><input id="q" placeholder="Spätzle, Haxe, Tacos, Smoothie…" value="${esc(filt.q)}" autocomplete="off"><button class="btn sm pink" id="wuffbtn" type="button">Wuff!</button></form></div>
   <div class="bubble">Grüß Gott & Howdy! Was kochen wir heute? 🦴</div>${WULF("wulf-big")}<a href="#/halberstung" title="Halberstung – das Fröschedorf" id="herofrog" style="position:absolute;right:14px;top:10px;width:62px;z-index:3;animation:bob 2.4s .5s ease-in-out infinite">${window.FROG("", 1)}</a></div>
+  ${welcomeBox()}
   ${window.WX ? WX.html() : ""}
   <div class="regions">${Object.entries(RG).map(([k, g]) => `<a class="region pat-${k}" href="#/region/${k}"><b>${g.name}</b><small>${R.filter((r) => r.r === k).length || "bald!"} ${R.filter((r) => r.r === k).length ? "Rezepte" : ""}</small><span class="em">${k === "hb" ? `<img src="frog-halberstung-192.png" alt="" style="width:64px;display:block">` : k === "helga" ? `<img src="helga.jpg" alt="Helga" class="helga-tile">` : g.emoji}</span></a>`).join("")}</div>
   <section class="box" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><a href="#/r/${day.id}" style="width:160px;flex:none;border-radius:16px;overflow:hidden;display:block">${art(day)}</a><div style="flex:1;min-width:200px"><div class="mute">🌟 Rezept des Tages</div><h2>${esc(day.n)}</h2><p style="margin:.2em 0">${esc(day.d)}</p><a class="btn" href="#/r/${day.id}">Los geht's 👨‍🍳</a></div></section>
@@ -166,6 +167,8 @@ function filtered() {
 function drawGrid() { const list = filtered(); $("#grid").innerHTML = list.length ? list.map(card).join("") : `<div class="empty">${WULF()}<p>Wuff? Nichts gefunden. Probier was anderes!</p></div>`; $("#cnt").textContent = list.length + " Rezepte"; }
 const _home = routes[""]; routes[""] = (...a) => _home(...a) + verLine();
 routes.after_ = () => {
+  const wc = $("#wclose"); if (wc) wc.onclick = () => { try { sessionStorage.removeItem("cm.welcome"); } catch (e) {} $("#welcomebox").remove(); };
+  const ws = $("#wsave"); if (ws) ws.onclick = () => { const n = $("#wname").value.trim(); if (!n) return toast("Bitte deinen Namen eingeben 🐾"); localStorage.setItem("cm.name", n.slice(0, 24)); try { FR.publishMe(); FR.sendChat("👋 ist jetzt in der Küche!"); } catch (e) {} SND.bark(2); confetti(); toast("Hallo " + n + "! 🎉"); try { sessionStorage.removeItem("cm.welcome"); } catch (e) {} render(); };
   if (window.WX) WX.bind();
   drawGrid();
   $("#q").addEventListener("input", (e) => { filt.q = e.target.value; drawGrid(); });
@@ -567,7 +570,13 @@ function qrDialog() {
   if (window.qrcode) return show();
   const s = document.createElement("script"); s.src = "../skat/qrcode.js"; s.onload = show; s.onerror = () => toast("QR-Code konnte nicht laden"); document.head.appendChild(s);
 }
-routes.join = (code) => { if (/^WULF-[A-Z0-9]{5}$/i.test(code)) { if (FR.room() !== code.toUpperCase()) FR.join(code); setTimeout(() => go("/friends"), 50); toast("Willkommen in Küche " + code.toUpperCase() + "! 🐾"); } return ""; };
+routes.join = (arg) => { const [code, from] = String(arg || "").split("~"); if (/^WULF-[A-Z0-9]{5}$/i.test(code)) { const C = code.toUpperCase(); if (FR.room() !== C) FR.join(C); try { sessionStorage.setItem("cm.welcome", JSON.stringify({ code: C, from: (from || "").slice(0, 24) })); } catch (e) {} setTimeout(() => go("/"), 30); } else setTimeout(() => go("/"), 30); return ""; };
+function welcomeBox() { let w = null; try { w = JSON.parse(sessionStorage.getItem("cm.welcome") || "null"); } catch (e) {} if (!w) return "";
+  const named = localStorage.getItem("cm.name");
+  return `<section class="box welcome" id="welcomebox" style="border:4px solid #ff7a1a;background:linear-gradient(135deg,#fff7ed,#fde68a)"><div style="display:flex;gap:12px;align-items:center"><div style="font-size:3rem">👋</div><div><h2 style="margin:0">Willkommen${w.from && w.from !== "Koch" ? " – " + esc(w.from) + " hat dich eingeladen" : ""}!</h2><p style="margin:4px 0 0">Du bist jetzt in der Familien-Küche <b>${esc(w.code)}</b>. Hier seht ihr, was jeder kocht, teilt Rezepte, Fotos und Ideen – und könnt zusammen live kochen. 🐺</p></div></div>
+  ${named ? "" : `<label class="f">Wie heißt du? (sehen die anderen)</label><div class="row"><input class="t" id="wname" placeholder="z. B. Sabine" maxlength="24" style="flex:1;max-width:260px"><button class="btn pink" id="wsave">Los geht's!</button></div>`}
+  <div class="menu-grid" style="margin-top:12px">${[["#/region/helga", "👵", "Helgas Rezepte"], ["#/friends", "👥", "Unsere Küche"], ["#/album", "📸", "Fotoalbum"], ["#/music", "🎶", "Koch-Musik"]].map(([h, e, t]) => `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>
+  <div style="text-align:right"><button class="btn sm alt" id="wclose">Alles klar, danke! ✕</button></div></section>`; }
 
 // ---------- share & downloads ----------
 function recipeText(r) {

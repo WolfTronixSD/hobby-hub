@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.15 (2026-12-08): CookingMaster invite landing
+
+- cookmaster v1.8.1: `#/join/CODE~Name` redirects to `#/` with `welcomeBox()`.
+
 ## 2.61.14 (2026-12-08): CookingMaster version & feedback
 
 - cookmaster v1.8.0: `about.js` (`CM_VERSION`, `CM_HISTORY`), `#/about` with feedback shared as retained `fb/<id>` and votes in the member record.

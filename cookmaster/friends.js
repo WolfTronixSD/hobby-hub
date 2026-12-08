@@ -47,6 +47,6 @@
   F.setLive = (obj) => { if (!client || !room) return; client.publish(BASE + room + "/live", obj ? JSON.stringify(obj) : "", { retain: true }); F.live = obj; emit(); };
   F.myName = () => localStorage.getItem("cm.name") || "Koch";
   F.myAv = () => localStorage.getItem("cm.av") || "🐺";
-  F.inviteUrl = () => location.href.split("#")[0] + "#/join/" + (room || F.room());
+  F.inviteUrl = () => location.href.split("#")[0] + "#/join/" + (room || F.room()) + "~" + encodeURIComponent((F.myName() || "").slice(0, 24));
   F.autoJoin = () => { const r = F.room(); if (r) F.join(r); };
 })();

@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.14";
+const APP_VERSION = "2.61.15";
 const CHANGELOG = [
+  {
+    version: "2.61.15",
+    date: "2026-12-08",
+    at: "2026-12-08T09:52:00Z",
+    title: "CookingMaster: friendlier invite link",
+    changes: [
+      "👋 CookingMaster v1.8.1: invite links now open the start page with a welcome – who invited you, a name field and the best places to start"
+    ]
+  },
   {
     version: "2.61.14",
     date: "2026-12-08",
