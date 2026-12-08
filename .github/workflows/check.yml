@@ -14,5 +14,5 @@ jobs:
         with:
           node-version: "20"
       - run: node scripts/check_site.mjs
-      - run: node --check app.js && node --check data.js && node --check version.js && node --check sw.js
+      - run: node --check app.js && node --check apps.js && node --check data.js && node --check version.js && node --check sw.js
       - run: python -c "import json; json.load(open('news.json')); json.load(open('manifest.webmanifest'))"

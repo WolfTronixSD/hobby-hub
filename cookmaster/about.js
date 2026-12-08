@@ -1,6 +1,8 @@
 // Version, Verlauf und Feedback-Box.
-window.CM_VERSION = "1.9.3";
+window.CM_VERSION = "1.9.5";
 window.CM_HISTORY = [
+  ["1.9.5", "2026-12-08", "🔐 Freundesküchen sind jetzt Ende-zu-Ende verschlüsselt: Fotos, Namen, Chat und Rezepte kann nur lesen, wer euren Küchencode hat. Neue Küchen kriegen längere Codes. Alte unverschlüsselte Daten werden von den Servern gelöscht"],
+  ["1.9.4", "2026-12-08", "🛡️ Sicherer: Nachrichten aus Freundesküchen werden geprüft, bevor sie angezeigt werden"],
   ["1.9.3", "2026-12-08", "🌡️ Wetter zeigt jetzt immer °C und °F"],
   ["1.9.2", "2026-12-08", "🔊 Demo-Video mit Ton: Polka un Chef Wulf sagt jede Folie an"],
   ["1.9.1", "2026-12-08", "🫘 Des Erbse-Bohne-Linse-Lied in der Koch-Musik: Chef Wulf singt vor, Karaoke zum Mitlesen, 2 YouTube-Videos"],

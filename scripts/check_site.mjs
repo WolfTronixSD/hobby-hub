@@ -1,6 +1,6 @@
 // Sanity checks for Wolfie's Hobby Hub. Run: node scripts/check_site.mjs
 // Fails (exit 1) on broken data so a bad edit never reaches the live site.
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const read = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const errors = [];
@@ -45,6 +45,23 @@ for (const h of HOBBIES) {
   else checkLeaf(h, h.id);
 }
 
+// My apps: unique ids, colors, and links that are https or a folder in this repo
+const { APPS } = load("apps.js", "APPS");
+const appIds = new Set();
+APPS.forEach((a, i) => {
+  const where = `apps.js[${i}] ${a.id || "?"}`;
+  for (const k of ["id", "name", "sub", "color", "emoji", "url"]) if (!a[k]) fail(`${where}: missing ${k}`);
+  if (appIds.has(a.id)) fail(`${where}: duplicate id`);
+  appIds.add(a.id);
+  if (!/^#[0-9a-f]{3,8}$/i.test(a.color || "")) fail(`${where}: bad color ${a.color}`);
+  for (const k of ["url", "img"]) {
+    const u = a[k];
+    if (!u || /^https:\/\/\S+$/.test(u)) continue;
+    if (/^[a-z]+:/i.test(u) || u.startsWith("/")) fail(`${where}: ${k} must be https or a relative path, got ${u}`);
+    else if (!existsSync(new URL("../" + u.replace(/[?#].*$/, "") + (u.endsWith("/") ? "index.html" : ""), import.meta.url))) fail(`${where}: ${k} ${u} is not in the repo`);
+  }
+});
+
 // Every page has a news feed configured
 const feeds = read("scripts/fetch_news.py");
 for (const id of leaves) if (!feeds.includes(`"${id}":`)) fail(`scripts/fetch_news.py has no feeds for "${id}"`);
@@ -53,4 +70,4 @@ if (errors.length) {
   console.error(`✗ ${errors.length} problem(s):\n  ` + errors.join("\n  "));
   process.exit(1);
 }
-console.log(`✓ v${APP_VERSION}: ${HOBBIES.length} hobbies, ${leaves.length} pages, all checks passed`);
+console.log(`✓ v${APP_VERSION}: ${HOBBIES.length} hobbies, ${leaves.length} pages, ${APPS.length} apps, all checks passed`);

@@ -2,6 +2,15 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.64.0 (2026-12-08): Check-up, safety fixes and encrypted kitchens
+
+- cookmaster 1.9.5: friend kitchens are end-to-end encrypted. The kitchen code goes through PBKDF2-SHA256 (200k rounds) to give an AES-GCM key and a topic id; topics are `wolfscookmaster/v2/<id>/…`, and payloads are IV + ciphertext with the sub-topic as authenticated data. Anything that doesn't decrypt is ignored. Sends and receives are queued so order is kept. On join, the old `wolfscookmaster/v1/<code>/#` retained records are cleared on all three brokers (once per device and kitchen). New codes are `WULF-XXXXX-XXXXX` from `crypto.getRandomValues`; `FR.codeOk` accepts old and new codes.
+- cookmaster 1.9.4: `friends.js` cleans every incoming record (no `<`/`>` in text, ids limited to letters/digits/`_.~-`, pictures must be `data:image/…;base64`, numbers clamped, no `__proto__` keys); album, album viewer and recipe-edit `<img src>` are escaped; MQTT library pinned to mqtt@5.10.1 like Skat/Doko.
+- sw.js: navigations are cached as the hub's offline page ("./") only when they are the hub's own page; other pages in the folder (morse/ redirect, future apps) go to the network. `/morse/` added to the skip list.
+- app.js: headlines and the quiet reader only use http(s) links; removed the dead `#tabsHintBtn` handler.
+- scripts/check_site.mjs: validates `apps.js` (unique ids, colors, https or an existing repo folder). CI also runs `node --check apps.js`.
+- Removed committed `scripts/__pycache__`, added `.gitignore`.
+
 ## 2.63.2 (2026-12-08): Skat game label not doubled
 
 - skat v1.35.2: `gmodeText()` returns only Bock once a declarer has a game (the game is already in `#gameInfo` and the plate); `fitGmode()` shortens the label (drops the last `·` part) or caps its width before the opponent plates/`#gameInfo`.
