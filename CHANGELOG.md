@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.5 (2026-12-08): CookingMaster Sinzheim season calendar
+
+- cookmaster v1.2.2: `#/season/sinzheim` (data `SEASON_SINZ`, `SEASON_SINZ_NOTE` in `halberstung.js`), month picker on both season pages.
+
 ## 2.61.4 (2026-12-08): CookingMaster Sinzheim shopping & family places
 
 - cookmaster v1.2.1: `#/shop/sinzheim` (data `SINZ_SHOP`, `SINZ_TIPS` in `halberstung.js`), `#/shop/family`; own places shared as retained `place/<id>`; backup now includes own recipes and places; cook mode closes on navigation.

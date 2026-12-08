@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.4";
+const APP_VERSION = "2.61.5";
 const CHANGELOG = [
+  {
+    version: "2.61.5",
+    date: "2026-12-08",
+    at: "2026-12-08T08:52:00Z",
+    title: "CookingMaster: season calendar for Sinzheim",
+    changes: [
+      "🍓 CookingMaster v1.2.2: Saison in Sinzheim – what's fresh each month around Sinzheim, Bühl and the Rhine plain (Spargel, Bühler Zwetschgen, Keschde …), with local tips and matching recipes; browse any month in both calendars"
+    ]
+  },
   {
     version: "2.61.4",
     date: "2026-12-08",

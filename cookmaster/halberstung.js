@@ -49,3 +49,31 @@ window.SINZ_TIPS = [
   ["🚫", "Achtung US-Zoll", "Wurst, Schinken, Speck und alles mit Fleisch darf NICHT in die USA – auch nicht vakuumiert. Frisches Obst, Gemüse und Samen auch nicht. Lieber in Sinzheim genießen und in San Diego bei Tip Top Meats nachkaufen 🐺."],
   ["🐸", "Halberstung-Tipp", "Wenn du in Halberstung bist: frisch vom Markt in Sinzheim holen und daheim Fröschle-Spätzle kochen!"]
 ];
+// Saisonkalender Sinzheim / Bühl / Rheinebene (Mittelbaden).
+window.SEASON_SINZ = {
+  1: ["Feldsalat (Ackersalat)", "Grünkohl", "Rosenkohl", "Wirsing", "Schwarzwurzeln", "Lageräpfel"],
+  2: ["Feldsalat", "Lauch", "Rotkohl", "Sauerkraut", "Pastinaken", "Lageräpfel"],
+  3: ["Bärlauch", "Spinat", "Feldsalat", "Lauch", "Radieschen", "Pastinaken"],
+  4: ["Spargel", "Bärlauch", "Rhabarber", "Spinat", "Radieschen", "Frühlingszwiebeln"],
+  5: ["Spargel", "Erdbeeren", "Rhabarber", "Kohlrabi", "Kopfsalat", "Kräuter"],
+  6: ["Spargel", "Erdbeeren", "Kirschen", "Kohlrabi", "Erbsen", "Johannisbeeren"],
+  7: ["Kirschen", "Himbeeren", "Heidelbeeren", "Bohnen", "Zucchini", "Gurken"],
+  8: ["Zwetschgen (Bühler Frühzwetschge)", "Mirabellen", "Tomaten", "Mais", "Bohnen", "Brombeeren"],
+  9: ["Zwetschgen", "Trauben & Federweißer", "Äpfel", "Birnen", "Zwiebeln", "Kürbis"],
+  10: ["Esskastanien (Keschde)", "Walnüsse", "Äpfel", "Kürbis", "Pilze", "Neuer Wein"],
+  11: ["Kraut & Sauerkraut", "Rosenkohl", "Feldsalat", "Quitten", "Topinambur", "Lageräpfel"],
+  12: ["Feldsalat", "Grünkohl", "Rosenkohl", "Rotkohl", "Nüsse", "Lageräpfel"]
+};
+window.SEASON_SINZ_NOTE = {
+  1: "Feldsalat mit Speck und Kartoffeldressing – der badische Winterklassiker.",
+  3: "Bärlauch wächst wild in den Wäldern am Fremersberg – nur sammeln, was du sicher kennst (Verwechslung mit Maiglöckchen!).",
+  4: "Spargelzeit! Der Spargel aus der Rheinebene kommt frisch vom Feld auf den Wochenmarkt.",
+  5: "Maifest in Halberstung – und die ersten Erdbeeren vom Feld.",
+  6: "Spargel gibt's traditionell nur bis Johanni (24. Juni). Kirschen aus Bühl und der Ortenau.",
+  7: "Heidelbeeren aus dem Schwarzwald – perfekt für Heidelbeerpfannkuchen.",
+  8: "Die Bühler Frühzwetschge aus dem Nachbarort ist berühmt – Zeit für Zwetschgenkuchen!",
+  9: "Federweißer und Zwiebelkuchen – die schönste Zeit im Rebland.",
+  10: "Kirchweihmarkt am 3. Oktobersonntag. Keschde (Esskastanien) sammeln und rösten.",
+  11: "Frisches Sauerkraut vom Fass – zu Schäufele und Bratwurst.",
+  12: "Weihnachtsmarkt am 2. Advent – Bredle backen mit Nüssen aus der Gegend."
+};
