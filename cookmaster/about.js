@@ -1,6 +1,7 @@
 // Version, Verlauf und Feedback-Box.
-window.CM_VERSION = "1.9.2";
+window.CM_VERSION = "1.9.3";
 window.CM_HISTORY = [
+  ["1.9.3", "2026-12-08", "🌡️ Wetter zeigt jetzt immer °C und °F"],
   ["1.9.2", "2026-12-08", "🔊 Demo-Video mit Ton: Polka un Chef Wulf sagt jede Folie an"],
   ["1.9.1", "2026-12-08", "🫘 Des Erbse-Bohne-Linse-Lied in der Koch-Musik: Chef Wulf singt vor, Karaoke zum Mitlesen, 2 YouTube-Videos"],
   ["1.9.0", "2026-12-08", "🎬 Chef Wulfs Vorführung uff Badisch: Diashow mit Stimm un Polka-Musik + Demo-Video"],

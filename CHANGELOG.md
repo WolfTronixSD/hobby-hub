@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.19 (2026-12-08): Wetter in °C und °F
+
+- Weather shows both Celsius and Fahrenheit
+
 ## 2.61.18 (2026-12-08): Demo-Video mit Ton
 
 - Demo video now plays with music and voice

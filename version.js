@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.18";
+const APP_VERSION = "2.61.19";
 const CHANGELOG = [
+  {
+    version: "2.61.19",
+    date: "2026-12-08",
+    at: "2026-12-08T10:21:00Z",
+    title: "CookingMaster 1.9.3: Wetter in °C und °F",
+    changes: [
+      "🌡️ Das Wetter auf der Startseite zeigt jetzt immer Celsius und Fahrenheit"
+    ]
+  },
   {
     version: "2.61.18",
     date: "2026-12-08",

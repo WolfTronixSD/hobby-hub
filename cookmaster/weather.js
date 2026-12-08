@@ -13,12 +13,14 @@
   const hourIn = (tz) => +new Intl.DateTimeFormat("en-US", { timeZone: tz, hour: "numeric", hourCycle: "h23" }).format(new Date());
   const diffH = () => { const d = new Date(), o = (tz) => { const p = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "shortOffset" }).formatToParts(d).find((x) => x.type === "timeZoneName").value; const m = p.match(/GMT([+-]\d+)?(?::(\d+))?/); return m && m[1] ? +m[1] : 0; }; return o("Europe/Berlin") - o("America/Los_Angeles"); };
   const meal = (h) => h < 6 ? "alle schlafen 😴" : h < 9 ? "Frühstück ☕🥨" : h < 11 ? "zweites Frühstück 🥨" : h < 14 ? "Mittagessen 🍽️" : h < 17 ? "Kaffee & Kuchen 🍰" : h < 20 ? "Abendessen / Vesper 🥖" : h < 23 ? "ein Viertele 🍷" : "Mitternachtssnack 🌙";
-  const temp = (c) => (window.cmUnits && window.cmUnits() === "imperial") ? Math.round(c * 9 / 5 + 32) + "°F" : Math.round(c) + "°C";
+  const F = (c) => Math.round(c * 9 / 5 + 32);
+  const temp = (c) => Math.round(c) + "°C <small class=\"wxf\">" + F(c) + "°F</small>";
+  const tmm = (c) => Math.round(c) + "°C/" + F(c) + "°F";
   window.WX = {
     html() {
       return `<section class="box wx" id="wxbox"><h2 style="margin-bottom:6px">🌍 Wetter & Uhrzeit</h2><div class="wxgrid">${PLACES.map((p, i) => {
         const w = data && data[i], cur = w && w.current, dl = w && w.daily, h = hourIn(p.tz); const [ic, txt] = cur ? WMO(cur.weather_code, cur.is_day) : ["⏳", "lädt …"];
-        return `<div class="wxc wx-${p.k}"><div class="wxn">${p.e} ${p.n}</div><div class="wxt" data-tz="${p.tz}">${timeIn(p.tz)}</div><div class="wxd">${timeIn(p.tz, { hour: undefined, minute: undefined, weekday: "short", day: "numeric", month: "short" })}</div><div class="wxi">${ic}</div><div class="wxtemp">${cur ? temp(cur.temperature_2m) : "–"}</div><div class="wxs">${txt}${dl ? `<br>↑ ${temp(dl.temperature_2m_max[0])} ↓ ${temp(dl.temperature_2m_min[0])}` : ""}</div><div class="wxm">Jetzt: ${meal(h)}</div></div>`;
+        return `<div class="wxc wx-${p.k}"><div class="wxn">${p.e} ${p.n}</div><div class="wxt" data-tz="${p.tz}">${timeIn(p.tz)}</div><div class="wxd">${timeIn(p.tz, { hour: undefined, minute: undefined, weekday: "short", day: "numeric", month: "short" })}</div><div class="wxi">${ic}</div><div class="wxtemp">${cur ? temp(cur.temperature_2m) : "–"}</div><div class="wxs">${txt}${dl ? `<br>↑ ${tmm(dl.temperature_2m_max[0])} ↓ ${tmm(dl.temperature_2m_min[0])}` : ""}</div><div class="wxm">Jetzt: ${meal(h)}</div></div>`;
       }).join("")}</div><p class="mute" style="margin:8px 0 0">🕘 Kartung & Halberstung sind San Diego <b>${diffH()} Stunden</b> voraus. Wetter: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>.</p></section>`;
     },
     bind() {
