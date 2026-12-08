@@ -448,8 +448,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.14.0';
+const DOKO_VERSION='1.15.0';
 const DOKO_CHANGES=[
+ ['1.15.0','2026-12-08','👓 Gut lesbar (Menü → Tisch & Karten): große Karten, Hand in zwei Reihen, starker Kontrast, letzten Stich groß zeigen, Karten ansagen. Im Querformat größere Stichkarten.'],
  ['1.14.0','2026-12-07','🔎 Lupe: Karte antippen zeigt sie groß – Handkarten lange drücken. Größere Karten im Rückblick.'],
  ['1.13.0','2026-12-06','👥 Zu fünft gegen die KI: der Geber setzt aus, Uschi spielt mit. 🪙 Armut und ⚠️ Pflichtsolo jetzt auch online. 📅 Tagesaufgabe: gleiches Blatt für alle, Ergebnis teilen. 📊 Statistik. 🔍 Rückblick nach jedem Spiel: wo hätte die KI anders gespielt? 🎭 KI-Charaktere (vorsichtig, normal, Zocker). 🏆 Liga über alle Abende mit Spieler des Monats. 🎨 Kartenrückseiten, Tischbelag, Nachtmodus. 😂 Emoji-Reaktionen am Online-Tisch.'],
  ['1.12.0','2026-12-05','🎙️ Eigene Stimmen aufnehmen (Menü → Ton). 🎓 Lernmodus: der Coach erklärt nach deinem Zug, was besser gewesen wäre. 📲 Hinweis zum Home-Bildschirm. 🔁 Mitspieler kommen nach Neuladen automatisch zurück an den Tisch. 🏠 Neue Hausregeln: 🐷 Schweinchen, 🪙 Armut, 🐐 Bockrunden, ⚠️ Pflichtsolo (Menü → Regeln). 🏷️ Abzeichen neben den Namen zeigen Solo-Art, Hochzeit, Armut und Schweinchen. ✍️ Spielschreiber für echte Kartenrunden (4 oder 5 Spieler)'],
@@ -1732,6 +1733,42 @@ function openDStats(){const s=dStats();const pct=(a,b)=>b?Math.round(a/b*100)+'%
   if(t.closest('#overlay,button,.pill,.chip,#hud,.plate'))return;try{const hit=trickEls.slice().reverse().find(o=>{if(!o.el||!o.el.dataset.id||!o.el.isConnected)return false;const r=o.el.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom});if(hit)show([hit.el.dataset.id])}catch(x){}},true);
 })();
 
+/* ---------- Lesbarkeit: große Karten, zwei Reihen, Kontrast, letzter Stich groß, Karten ansagen ---------- */
+function CWF(){return P.cfg.bigc?1.15:1}
+function rows2On(n){return !!(P.cfg.rows2&&L&&!L.land&&n>6)}
+{const _hp=handPos;handPos=function(i,n){if(!rows2On(n))return _hp(i,n);const top=Math.ceil(n/2),row=i<top?0:1,m=row?n-top:top,j=row?i-top:i;
+ const step=Math.min(L.cw*.98,(L.handSpan-L.cw)/Math.max(1,m-1));const tot=step*(m-1);return{x:L.handCx-tot/2+j*step,y:L.handTop+L.ch/2+(row?L.ch*.43:-L.ch*.02),rot:0}}}
+{const _sc=suitColor;suitColor=function(s){if(!P.cfg.hic)return _sc(s);return P.cfg.four?['#c25e00','#b5000e','#0a6a2a','#000'][s]:(s<2?'#b0000c':'#000')}}
+function restyleAll(){const re=(el,id)=>{const c=DECK.find(x=>x.id===id);if(!c)return;el.style.color=suitColor(c.s);el.innerHTML=cardSvg(c)};try{for(const[id,el]of handEls)re(el,id)}catch(e){}try{trickEls.forEach(t=>t.el.dataset.id&&re(t.el,t.el.dataset.id))}catch(e){}}
+function applyRead(){document.body.classList.toggle('hic',!!P.cfg.hic);try{layout()}catch(e){}}
+(function(){const st=document.createElement('style');st.textContent=`body.hic .card svg text{paint-order:stroke;stroke:currentColor;stroke-width:1.3px}
+#lastBig{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:60;background:rgba(255,250,238,.96);border-radius:18px;padding:10px 12px 8px;box-shadow:0 10px 40px rgba(0,0,0,.45);display:flex;gap:8px;align-items:flex-end;animation:zIn .15s ease-out;max-width:96vw}
+#lastBig .lb{display:flex;flex-direction:column;align-items:center;font:600 12px system-ui;color:#3a2a14;gap:3px}#lastBig .lb.w{color:#0b7a3b}#lastBig .lb.w .rcs{outline:3px solid #19a35a;outline-offset:2px;border-radius:7px}
+#lastBig{flex-wrap:wrap;justify-content:center}#lastBig .lp{flex-basis:100%;text-align:center;font:700 14px system-ui;color:#3a2a14;margin-bottom:2px}`;document.head.appendChild(st)})();
+try{document.body.classList.toggle('hic',!!P.cfg.hic)}catch(e){}
+
+/* letzter Stich groß */
+{const _ct=collectTrick;collectTrick=async function(w){try{if(P.cfg.lastBig&&!AUTO&&!TURBO&&trickEls.length){const items=trickEls.map(t=>({seat:t.seat,c:DECK.find(x=>x.id===t.el.dataset.id)})).filter(x=>x.c);
+  if(items.length){const cw=Math.min(innerWidth*(items.length>3?.19:.24),110);const d=document.createElement('div');d.id='lastBig';
+   d.innerHTML=`<div class="lp">${xEsc(NM(w))} ${_t('nimmt den Stich','takes the trick')} · ${cardPts(items.map(x=>x.c))} ${_t('Augen','pts')}</div>`+items.map(x=>`<div class="lb${x.seat===w?' w':''}">${realCards([x.c],cw)}<span>${xEsc(NM(x.seat))}</span></div>`).join('');
+   document.body.appendChild(d);let done;const p=new Promise(r=>done=r);d.onclick=()=>done();setTimeout(done,P.cfg.fast?750:1150);await p;d.remove()}}}catch(e){const x=document.getElementById('lastBig');if(x)x.remove()}
+ return _ct.apply(this,arguments)}}
+
+/* Karten ansagen (KI-Stimmen) */
+const CARD_SN=['Karo','Herz','Pik','Kreuz'],CARD_RN={'7':'Sieben','8':'Acht','9':'Neun','10':'Zehn','B':'Bube','D':'Dame','K':'König','A':'Ass'};
+function cardSpeech(c){return CARD_SN[c.s]+' '+(CARD_RN[c.r]||c.r)}
+{const _ap=animatePlay;animatePlay=function(seat,card){const out=_ap.apply(this,arguments);try{if(P.cfg.annCard&&seat!==0&&!(typeof EN!=='undefined'&&EN)&&P.cfg.voice&&!P.cfg.muted&&!AUTO&&!TURBO&&card)hdSay(seat,cardSpeech(card))}catch(e){}return out}}
+{const _hl=hdLoad;hdLoad=function(k){const had=HDV.pk[k]||HDV.ld[k];_hl.apply(this,arguments);if(had||!P.cfg.annCard||/^en/.test(k))return;const pr=HDV.ld[k];if(!pr)return;
+ HDV.ld[k]=pr.then(()=>fetch('voices/cards-'+k+'.json?r=1',{cache:'force-cache'}).then(r=>r.ok?r.json():null).catch(()=>null)).then(c=>{if(c&&c.t&&HDV.pk[k])Object.assign(HDV.pk[k],c.t)}).catch(()=>{})}}
+function readReloadVoices(){try{HDV.pk={};HDV.ld={};hdPreload()}catch(e){}}
+
+/* Einstellungen im Fenster „Tisch & Karten“ */
+{const _ol=openLook;openLook=function(){const out=_ol.apply(this,arguments);try{const p=document.querySelector('#overlay .panel');const last=p&&p.querySelector('.row:last-of-type');if(!last)return out;const c=P.cfg;
+ const chip=(k,l)=>`<button class="chip${c[k]?' sel':''}" data-rd="${k}">${l}</button>`;const box=document.createElement('div');
+ box.innerHTML=`<p class="mh" style="text-align:center">${_t('Gut lesbar','Readability')}</p><div class="row" style="flex-wrap:wrap">${chip('bigc','🔎 '+_t('Große Karten','Big cards'))}${chip('rows2','🃏 '+_t('Hand in zwei Reihen','Hand in two rows'))}${chip('hic','🌗 '+_t('Starker Kontrast','High contrast'))}${chip('lastBig','🖐️ '+_t('Letzten Stich groß zeigen','Show last trick big'))}${(typeof EN!=='undefined'&&EN)?'':chip('annCard','🗣️ '+_t('Karten ansagen','Announce cards'))}</div>
+ <p class="hd" style="text-align:center">${_t('Tipp: Karte antippen = groß · Handkarte lange drücken = groß · Handy quer halten = größere Stichkarten.','Tip: tap a card = big · long-press a hand card = big · turn the phone sideways = bigger trick cards.')}</p>`;last.before(box);
+ box.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{const k=b.dataset.rd;c[k]=!c[k];if(k==='annCard'&&c[k]&&!c.voice)c.voice=true;save();if(k==='hic'){applyRead();restyleAll()}else if(k==='annCard')readReloadVoices();else applyRead();openLook()})}catch(e){console.error(e)}return out}}
+
 /* ---------- Stimmtyp für die KI-Stimmen ---------- */
 const VT={normal:{p:1,t:1,de:'🙂 Normal',en:'🙂 Normal'},
  tief:{p:.8,t:.97,de:'🐻 Tief',en:'🐻 Deep'},
@@ -2076,10 +2113,10 @@ let L={};const handEls=new Map();let trickEls=[];const layer=$('#cards');
 function safeSide(){const d=document.createElement('div');d.style.cssText='position:absolute;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)';document.body.appendChild(d);const cs=getComputedStyle(d);const v=Math.max(parseFloat(cs.paddingLeft)||0,parseFloat(cs.paddingRight)||0);d.remove();return v}
 function safeBottom(){const d=document.createElement('div');d.style.cssText='position:absolute;padding-bottom:env(safe-area-inset-bottom)';document.body.appendChild(d);const v=parseFloat(getComputedStyle(d).paddingBottom)||0;d.remove();return v}
 function layout(){const W=innerWidth,H=innerHeight,land=W>=H;document.body.classList.toggle('landscape',land);document.body.classList.toggle('portrait',!land);const sb=safeBottom();
- if(land){const cw=Math.min(H*.34,W*.13);const cx=W*.5,cy=H*.52;
-  L={W,H,land,cw,ch:cw*1.5,handCx:W*.5,handTop:H-cw*1.5*.6,handSpan:Math.min(W*.78,W-2*(safeSide()+W*.015+Math.min(62,Math.max(40,H*.082))+10)),ts:.56,
+ if(land){const cw=Math.min(H*.34,W*.13)*CWF();const cx=W*.5,cy=H*.52;
+  L={W,H,land,cw,ch:cw*1.5,handCx:W*.5,handTop:H-cw*1.5*.6,handSpan:Math.min(W*.78,W-2*(safeSide()+W*.015+Math.min(62,Math.max(40,H*.082))+10)),ts:.64,
    slots:[[cx,cy+cw*.46,3],[cx-cw*.86,cy,-80],[cx,cy-cw*.46,176],[cx+cw*.86,cy-cw*.04,84]],origin:[[W*.5,H+cw],[W*.2,H*.5],[W*.5,H*.22],[W*.8,H*.5]]};
- }else{const cw=Math.min(W*.23,H*.14);const cx=W*.5,cy=H*.47;
+ }else{const cw=Math.min(W*.23,H*.14)*CWF();const cx=W*.5,cy=H*.47;
   L={W,H,land,cw,ch:cw*1.5,handCx:W*.5,handTop:H-cw*1.5*.86-sb,handSpan:W-10,ts:.82,
    slots:[[cx,cy+cw*.62,3],[cx-cw*.8,cy+cw*.05,-80],[cx,cy-cw*.55,176],[cx+cw*.8,cy,84]],origin:[[W*.5,H+cw],[W*.12,H*.26],[W*.5,H*.2],[W*.88,H*.26]]};}
  {const lim=L.handTop-L.ts*L.ch/2-6;if(L.slots[0][1]>lim){const d=L.slots[0][1]-lim;L.slots.forEach(sl=>sl[1]-=d)}}

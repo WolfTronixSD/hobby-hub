@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.62.0";
+const APP_VERSION = "2.63.0";
 const CHANGELOG = [
+  {
+    version: "2.63.0",
+    date: "2026-12-08",
+    at: "2026-12-08T17:45:00Z",
+    title: "Skat & Doppelkopf: easier to read on phones",
+    changes: [
+      "👓 Skat v1.35.0 and Doppelkopf v1.15.0: big cards, hand in two rows, high contrast, last trick shown big, AI voices announce played cards",
+      "📱 Landscape: bigger trick cards"
+    ]
+  },
   {
     version: "2.62.0",
     date: "2026-12-08",

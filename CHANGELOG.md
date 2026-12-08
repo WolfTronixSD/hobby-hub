@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.63.0 (2026-12-08): Skat & Doppelkopf readability
+
+- skat v1.35.0, doko v1.15.0: `cfg.bigc` (cw ×1,15), `cfg.rows2` (two-row `handPos` in portrait), `cfg.hic` (darker `suitColor`, stroked indices), `cfg.lastBig` (`#lastBig` before `collectTrick`), `cfg.annCard` (new `voices/cards-de-{m,f,k}.json`, 32 Supertonic clips each); larger landscape trick scale.
+
 ## 2.62.0 (2026-12-08): Superlearning stats, quick quiz, own decks, sounds
 
 - superlearn v1.9.0: `plus.js`. `dueFirst()` orders quiz/type pools and puts due cards ahead in silent car queues (cards shown silently get a 12 h first interval); `grade()` wrapper records `S.subjStats` and `S.revDays`; new `stats` view (streak, best streak, today, total, accuracy, due, 7-day bars, per-subject mastery/accuracy); car setup shows unseen offline stock with "Save 150" and tops up in the background below 60; `quickQuiz()` (10 cards, due first) on home and deck pages; `openPaste()` paste-or-CSV deck maker, also in the loader sheet; `PRESETS` sleep/nap/unwind/focus/deep-work on Relax and Meditate.
