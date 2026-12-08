@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.15";
+const APP_VERSION = "2.61.16";
 const CHANGELOG = [
+  {
+    version: "2.61.16",
+    date: "2026-12-08",
+    at: "2026-12-08T10:00:00Z",
+    title: "CookingMaster 1.9.0: Badische Vorführung",
+    changes: [
+      "🎬 Neue Diashow #/tour: 13 Folien uff Badisch, Chef Wulf liest vor, mit Polka-Musik",
+      "📹 Kurzes Demo-Video der wichtigsten Funktionen",
+      "🏠 Link auf der Startseite: Neu hier?"
+    ]
+  },
   {
     version: "2.61.15",
     date: "2026-12-08",

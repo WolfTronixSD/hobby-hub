@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.16 (2026-12-08): Chef Wulfs Vorführung uff Badisch
+
+- Badisch demo slideshow and video for CookingMaster
+
 ## 2.61.15 (2026-12-08): CookingMaster invite landing
 
 - cookmaster v1.8.1: `#/join/CODE~Name` redirects to `#/` with `welcomeBox()`.

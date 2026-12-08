@@ -244,3 +244,14 @@ input.t,textarea.t,select.t{width:100%;border:2px solid var(--line);border-radiu
 .album .ap:nth-child(odd){transform:rotate(-1.2deg)}.album .ap:nth-child(even){transform:rotate(1deg)}.album .ap:hover{transform:scale(1.03)}
 .album img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;display:block;background:#f0e2d0}
 .album figcaption{font-weight:800;font-size:.85rem;margin-top:4px}.album figcaption small{display:block;font-weight:600;opacity:.65;font-size:.72rem}
+
+/* Vorführung */
+.tour .tbar{display:flex;gap:4px;margin-bottom:12px}.tour .tbar i{flex:1;height:6px;border-radius:4px;background:#f0e2d0}.tour .tbar i.done{background:#ff7a1a}.tour .tbar i.cur{background:linear-gradient(90deg,#ff7a1a,#ffd23f);animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{from{opacity:.6}to{opacity:1}}
+.tslide{display:flex;gap:18px;align-items:center;animation:slidein .45s ease-out}
+@keyframes slidein{from{opacity:0;transform:translateX(40px) rotate(2deg)}to{opacity:1;transform:none}}
+.tphone{flex:none;width:min(46vw,250px);border:8px solid #2b2118;border-radius:28px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.25);transform:rotate(-3deg);background:#000}
+.tphone img{width:100%;display:block}
+.ttext h2{margin:4px 0}.ttext p{font-size:1.1rem;font-weight:700;line-height:1.45}.temo{font-size:3rem;animation:hop 1.6s ease-in-out infinite;display:inline-block}
+.tspeak{display:flex;align-items:center;gap:8px;margin-top:8px}.tspeak svg{width:56px;height:56px;flex:none}.tspeak span{background:#fff7ed;border:2px solid #fed7aa;border-radius:16px;padding:6px 10px;font-weight:800;font-size:.9rem}
+@media(max-width:600px){.tslide{flex-direction:column;align-items:stretch}.tphone{width:62vw;margin:0 auto}}
