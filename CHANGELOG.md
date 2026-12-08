@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.4 (2026-12-08): CookingMaster Sinzheim shopping & family places
+
+- cookmaster v1.2.1: `#/shop/sinzheim` (data `SINZ_SHOP`, `SINZ_TIPS` in `halberstung.js`), `#/shop/family`; own places shared as retained `place/<id>`; backup now includes own recipes and places; cook mode closes on navigation.
+
 ## 2.61.3 (2026-12-08): CookingMaster Helga, friends' recipes, cooking together
 
 - cookmaster v1.2.0: `helga.js` adds region `helga`; own recipes (`#/new`, `#/edit`, shared as retained `rec/<id>`), proposals + votes, `#/roulette`, `#/mystery`, Koch-Duell (`duel`, `duelE`, `duelW`), live cook-along crew (`p/<uid>`), `react` and `timer` topics.

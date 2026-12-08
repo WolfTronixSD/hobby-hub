@@ -177,6 +177,7 @@ routes.halberstung = () => { const H = window.HB, FROG = window.FROG;
   return `<div class="hero pat-hb"><div class="content"><h1 style="text-shadow:0 3px 0 rgba(255,255,255,.5)">🐸 Halberstung – das Fröschedorf</h1><p>Ortsteil von Sinzheim bei Baden-Baden. Badische Küche, Musik, Maifest und ganz viele Frösche. Quak!</p><div class="row"><a class="btn green" target="_blank" rel="noopener" href="${H.url}">🌐 Halberstung auf sinzheim.de</a><button class="btn alt" id="quak">🐸 Quak!</button></div></div><div class="wulf-big" id="bigfrog" style="cursor:pointer">${FROG()}</div></div>
   <div class="cols">${H.facts.map(([e, t, d]) => `<div class="tile"><div class="e">${e}</div><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join("")}</div>
   <section class="box"><h2>🍽️ Was man in Halberstung isst</h2><p class="mute">Badische Klassiker aus der Gegend Baden-Baden, Rastatt und Ortenau – plus die Fröschle-Spätzle, extra fürs Fröschedorf erfunden.</p><div class="grid">${H.menu.map((i) => byId[i]).filter(Boolean).map(card).join("")}</div></section>
+  <section class="box"><h2>🛒 Einkaufen in Sinzheim</h2><p>Wochenmarkt am Freitag, Hofladen, Weingut, Märkte im Jahr – plus Tipps, was du nach San Diego mitnehmen darfst. Und die Familie kann eigene Orte eintragen!</p><a class="btn green" href="#/shop/sinzheim">🐸 Zum Sinzheim-Einkaufsführer</a></section>
   <section class="box"><h2>🌴 Von San Diego nach Halberstung</h2><ul><li>Flug SAN → Frankfurt, dann mit dem Zug nach Baden-Baden (ca. 1 Std. 20) – oder Flughafen Karlsruhe/Baden-Baden (FKB) direkt um die Ecke.</li><li>Zeitunterschied: Halberstung ist San Diego 9 Stunden voraus.</li><li>Heimweh-Tipp in SD: Badisches gibt's bei Tip Top Meats in Carlsbad – und ab sofort hier im Kochbuch.</li></ul><p class="mute">Infos zu Halberstung: Gemeinde Sinzheim (<a target="_blank" rel="noopener" href="${H.url}">sinzheim.de</a>). Das Frosch-Logo mit der Goldkette ist Wolfgangs Halberstung-Frosch.</p></section>`; };
 routes.after_halberstung = () => { const q = () => { SND.quak(); const f = $("#bigfrog img"); f.classList.remove("jump"); void f.offsetWidth; f.classList.add("jump"); setTimeout(() => f.classList.remove("jump"), 750); }; $("#quak").onclick = q; $("#bigfrog").onclick = q; };
 routes.region = (k) => {
@@ -385,8 +386,8 @@ routes.after_log = () => {
   $("#myname").onchange = (e) => { localStorage.setItem("cm.name", e.target.value.trim().slice(0, 24) || "Koch"); FR.publishMe(); toast("Hallo " + FR.myName() + "! 🐾"); };
   $("#myav").onchange = (e) => { localStorage.setItem("cm.av", e.target.value); FR.publishMe(); };
   $$("[data-del]").forEach((b) => (b.onclick = () => { if (!confirm("Eintrag löschen?")) return; log = log.filter((l) => l.k !== b.dataset.del); SND.del("photo_" + b.dataset.del); saveAll(); render(); }));
-  $("#bk").onclick = () => download("cookmaster-backup-" + today() + ".json", JSON.stringify({ v: 1, log, favs: [...favs], stars: myStars, plan, extraShop, cmt: ls("cmt", []), name: FR.myName(), av: FR.myAv() }, null, 1), "application/json");
-  $("#rs").onchange = async (e) => { try { const d = JSON.parse(await e.target.files[0].text()); log = d.log || []; favs = new Set(d.favs || []); myStars = d.stars || {}; plan = d.plan || {}; extraShop = d.extraShop || []; ss("cmt", d.cmt || []); if (d.name) localStorage.setItem("cm.name", d.name); saveAll(); toast("Backup geladen 🐾"); render(); } catch (err) { toast("Datei passt nicht"); } };
+  $("#bk").onclick = () => download("cookmaster-backup-" + today() + ".json", JSON.stringify({ v: 1, log, favs: [...favs], stars: myStars, plan, extraShop, cmt: ls("cmt", []), myRec, places: myPlaces, name: FR.myName(), av: FR.myAv() }, null, 1), "application/json");
+  $("#rs").onchange = async (e) => { try { const d = JSON.parse(await e.target.files[0].text()); log = d.log || []; favs = new Set(d.favs || []); myStars = d.stars || {}; plan = d.plan || {}; extraShop = d.extraShop || []; ss("cmt", d.cmt || []); if (d.myRec) { myRec = d.myRec; ss("myRec", myRec); myRec.forEach((r) => injectRec(r, true)); } if (d.places) { myPlaces = d.places; ss("places", myPlaces); } if (d.name) localStorage.setItem("cm.name", d.name); saveAll(); toast("Backup geladen 🐾"); render(); } catch (err) { toast("Datei passt nicht"); } };
   $("#logdl").onclick = () => download("mein-kochlog.txt", log.map((l) => `${l.date}  ${byId[l.rid] ? byId[l.rid].n : l.rid}  ${"★".repeat(l.stars || 0)}  ${l.note || ""}`).join("\n"));
 };
 
@@ -517,7 +518,7 @@ routes.plan = () => {
   <section class="box"><div class="sec-title" style="margin-top:0"><h2>🛒 Einkaufsliste (${items.length})</h2><div class="row"><button class="btn sm alt" id="shdl">⬇️</button><button class="btn sm alt" id="shpr">🖨️</button><button class="btn sm alt" id="shsh">📤</button><button class="btn sm alt" id="shclr">🧹 Leeren</button></div></div>
   ${items.length ? `<ul class="list shop">${items.map((x) => { const k = x.n.toLowerCase() + "|" + x.u; return `<li class="${shopGot.has(k) ? "got" : ""}" data-sk="${esc(k)}"><span class="ck" style="width:22px;height:22px;border:3px solid #f0e2d0;border-radius:7px;display:inline-grid;place-items:center">${shopGot.has(k) ? "✓" : ""}</span><b style="min-width:80px;color:var(--pri)">${qty(x.q, x.u)}</b><span style="flex:1">${esc(x.n)} <span class="mute">${esc(x.en)}</span></span></li>`; }).join("")}</ul>` : `<p class="mute">Leer. Plane Rezepte oder tippe im Rezept auf „🛒 Auf die Einkaufsliste“.</p>`}
   <div class="row" style="margin-top:8px"><input class="t" id="addi" placeholder="Eigenes hinzufügen, z. B. Kaffee" style="flex:1"><button class="btn sm" id="addb">+</button></div>
-  <p class="mute">💡 Wo kaufen? Siehe <a href="#/shop">San-Diego-Einkaufsführer</a>.</p></section>`;
+  <p class="mute">💡 Wo kaufen? Siehe <a href="#/shop">San-Diego-Einkaufsführer</a> oder <a href="#/shop/sinzheim">🐸 Einkaufen in Sinzheim</a>.</p></section>`;
 };
 routes.after_plan = () => {
   $$("[data-pick]").forEach((s) => (s.onchange = () => { if (s.value) { plan[s.dataset.pick] = s.value; saveAll(); render(); } }));
@@ -600,7 +601,12 @@ routes.health = () => `<div class="hero" style="background:linear-gradient(135de
   <div class="cols">${window.HEALTH.map((h) => `<div class="tile"><div class="e">${h.icon}</div><h3>${esc(h.t)}</h3><p>${esc(h.body)}</p></div>`).join("")}</div>
   <section class="box"><h2>🥕 Leichte Rezepte aus dem Kochbuch</h2><div class="grid">${R.filter((r) => isVeg(r) && !["cake", "cookie"].includes(r.a) && r.r !== "dog").slice(0, 12).map(card).join("")}</div></section>
   <p class="mute">Hinweis: Allgemeine Tipps, keine Ernährungsberatung. Bei Allergien und Krankheiten bitte Arzt fragen.</p>`;
-routes.shop = () => `<div class="hero" style="background:linear-gradient(135deg,#fde68a,#bae6fd)"><div class="content"><h1>🛒 San-Diego-Einkaufsführer</h1><p>Wo bekomme ich Weißwurst, Quark und gute Tortillas? Und was bedeuten die Labels?</p></div>${WULF("wulf-big")}</div>
+const shopSwitch = (w) => `<div class="row" style="margin:0 0 6px">${[["#/shop", "🇺🇸 San Diego", !w], ["#/shop/sinzheim", "🐸 Sinzheim", w === "sinzheim"], ["#/shop/family", "👨‍👩‍👧 Familien-Orte", w === "family"]].map(([h, n, on]) => `<a class="chip${on ? " on" : ""}" href="${h}">${n}</a>`).join("")}</div>`;
+const mapLink = (q) => `<a class="mute" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(q)}">Karte öffnen ↗</a>`;
+routes.shop = (w) => w === "family" ? familyPlacesPage() : shopBase(w).replace("<!--PLACES-->", placesBox(w === "sinzheim" ? "sinz" : "sd"));
+const shopBase = (w) => w === "sinzheim" ? `<div class="hero pat-hb"><div class="content"><h1>🛒 Einkaufen in Sinzheim</h1><p>Markt, Hofladen, Weingut – frisch einkaufen rund um Halberstung, das Fröschedorf.</p></div><div class="wulf-big" style="width:min(34vw,140px);right:8px;bottom:6px">${window.FROG("", 1)}</div></div>${shopSwitch(w)}<!--PLACES-->
+  ${window.SINZ_SHOP.map((b) => `<section class="box"><h2>${b.icon} ${esc(b.t)}</h2><ul class="list">${b.items.map(([n, wo, d, q]) => `<li><b>${esc(n)}</b>${wo ? ` <span class="pill">📍 ${esc(wo)}</span>` : ""}<div>${esc(d)}</div>${q ? mapLink(q) : ""}</li>`).join("")}</ul></section>`).join("")}
+  <section class="box"><h2>💡 Tipps</h2><ul class="list">${window.SINZ_TIPS.map(([e, t, d]) => `<li><b>${e} ${esc(t)}</b><div>${esc(d)}</div></li>`).join("")}</ul><p class="mute">Stand Dezember 2026 – Zeiten bitte vor dem Besuch prüfen, z. B. auf <a href="https://www.sinzheim.de" target="_blank" rel="noopener">sinzheim.de</a>.</p></section>` : `<div class="hero" style="background:linear-gradient(135deg,#fde68a,#bae6fd)"><div class="content"><h1>🛒 San-Diego-Einkaufsführer</h1><p>Wo bekomme ich Weißwurst, Quark und gute Tortillas? Und was bedeuten die Labels?</p></div>${WULF("wulf-big")}</div>${shopSwitch(w)}<!--PLACES-->
   ${window.BUYING.map((b) => `<section class="box"><h2>${b.icon} ${esc(b.t)}</h2><ul class="list">${b.items.map(([n, w, d]) => `<li><b>${esc(n)}</b>${w ? ` <span class="pill">📍 ${esc(w)}</span>` : ""}<div>${esc(d)}</div><a class="mute" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent(n + " San Diego")}">Karte öffnen ↗</a></li>`).join("")}</ul></section>`).join("")}
   <section class="box"><h2>🏷️ Label-Check: was steht drauf, was steckt drin?</h2>${window.LABELS.map(([n, d, k]) => `<div class="lab"><i class="${k}">${k === "good" ? "👍 gut" : k === "ok" ? "🤔 okay" : "👎 Trick"}</i><div><b>${esc(n)}</b><div>${esc(d)}</div></div></div>`).join("")}</section>
   <section class="box"><h2>🥩 Fleisch-Übersetzer Deutsch → US-Theke</h2><ul class="list"><li><b>Schweinshaxe</b> → pork shank / hock (Northgate: chamorro)</li><li><b>Schweineschulter mit Schwarte</b> → skin-on pork shoulder / picnic</li><li><b>Rinderbrust</b> → brisket (flat)</li><li><b>Tafelspitz</b> → top round cap / picanha (oft als tri-tip ersetzbar)</li><li><b>Rumpsteak</b> → New York strip</li><li><b>Rindergulasch</b> → chuck roast, gewürfelt</li><li><b>Kalbsbrät</b> → veal sausage meat (beim Metzger fragen)</li><li><b>Speck</b> → slab bacon / German speck</li></ul></section>`;
@@ -639,12 +645,41 @@ function dropRec(id) { delete byId[id]; const k = R.findIndex((x) => x.id === id
 myRec.forEach((r) => injectRec(r, true));
 const friendRecs = () => FR.list("rec").map(([, r]) => r).filter((r) => r && r.byUid !== FR.uid && r.n && Array.isArray(r.i) && Array.isArray(r.p));
 FR.on(() => friendRecs().forEach((r) => { if (!byId[r.id] || !byId[r.id].mine) byId[r.id] = Object.assign({ st: 0, s: 4, t: 30, l: 1, a: "roast", en: "", d: "", us: "", fun: "" }, r, { friend: true }); }));
+
+// ---------- family places (own shopping spots, shared in the kitchen) ----------
+let myPlaces = ls("places", []);
+const AREAS = { sd: "🇺🇸 San Diego", sinz: "🐸 Sinzheim / Baden-Baden", other: "🌍 Anderswo" };
+const PLACE_TAGS = ["🥩 Metzger", "🥖 Bäcker", "🧺 Markt / Hofladen", "🛒 Supermarkt", "🍷 Wein / Bier", "🧀 Feinkost", "🌮 Restaurant", "🌿 Garten / Kräuter", "💡 Sonstiges"];
+function allPlaces() { const m = {}; FR.list("place").forEach(([k, v]) => { if (v && v.id) m[v.id] = v; }); myPlaces.forEach((p) => (m[p.id] = Object.assign({}, p, { mine: true }))); return Object.values(m).sort((a, b) => b.ts - a.ts); }
+const placeQ = (p) => p.n + " " + (p.wo || "") + (p.area === "sd" ? " San Diego" : p.area === "sinz" ? " Sinzheim" : "");
+const placeLi = (p) => `<li><b>${esc(p.n)}</b> <span class="pill">${esc(p.tag || "📍")}</span>${p.wo ? ` <span class="pill">📍 ${esc(p.wo)}</span>` : ""}${p.d ? `<div>${esc(p.d)}</div>` : ""}<div class="mute" style="font-size:.85rem">👤 ${esc(p.by || "?")}${p.mine ? " (du)" : ""}</div><div class="row" style="gap:6px;margin-top:4px">${mapLink(placeQ(p))}${p.mine ? `<button class="btn sm alt" data-pe="${p.id}">✏️</button><button class="btn sm alt" data-pd="${p.id}">🗑️</button>` : ""}</div></li>`;
+function placesBox(area) { const L = allPlaces().filter((p) => p.area === area); return `<section class="box" style="border:3px dashed #f9a8d4"><h2>👨‍👩‍👧 Tipps von Familie & Freunden</h2>${L.length ? `<ul class="list">${L.map(placeLi).join("")}</ul>` : `<p class="mute">Noch keine eigenen Orte. Kennt ihr einen tollen Metzger, Bäcker oder Hofladen? Tragt ihn ein!</p>`}<div class="row"><button class="btn pink" data-padd="${area}">➕ Eigenen Ort eintragen</button></div>${FR.room() ? `<p class="mute">Wird mit deiner Küche <b>${esc(FR.room())}</b> geteilt.</p>` : `<p class="mute">Tipp: In einer <a href="#/friends">Freunde-Küche</a> sieht die ganze Familie eure Orte.</p>`}</section>`; }
+function familyPlacesPage() { const L = allPlaces(); return `<div class="hero" style="background:linear-gradient(135deg,#fbcfe8,#fde68a)"><div class="content"><h1>👨‍👩‍👧 Familien-Orte</h1><p>Eure Lieblings-Läden, Märkte und Geheimtipps – von der ganzen Familie eingetragen.</p></div>${WULF("wulf-big")}</div>${shopSwitch("family")}
+  ${Object.entries(AREAS).map(([k, n]) => { const A = L.filter((p) => p.area === k); return `<section class="box"><h2>${n} <span class="pill">${A.length}</span></h2>${A.length ? `<ul class="list">${A.map(placeLi).join("")}</ul>` : `<p class="mute">Noch nichts hier.</p>`}<button class="btn sm pink" data-padd="${k}">➕ Ort eintragen</button></section>`; }).join("")}`; }
+function placeDialog(area, old) {
+  const e = old || { area, n: "", wo: "", d: "", tag: PLACE_TAGS[0] };
+  modal(`<h2>${old ? "✏️ Ort bearbeiten" : "➕ Eigener Ort"}</h2><label class="f">Name *</label><input class="t" id="plN" value="${esc(e.n)}" placeholder="z. B. Bäckerei Müller"><label class="f">Wo?</label><select class="t" id="plA">${Object.entries(AREAS).map(([k, n]) => `<option value="${k}"${k === e.area ? " selected" : ""}>${n}</option>`).join("")}</select><label class="f">Adresse / Ortsteil</label><input class="t" id="plW" value="${esc(e.wo)}" placeholder="z. B. Halberstung, Hauptstraße / Encinitas"><label class="f">Art</label><select class="t" id="plT">${PLACE_TAGS.map((t) => `<option${t === e.tag ? " selected" : ""}>${t}</option>`).join("")}</select><label class="f">Was gibt's da? Geheimtipp?</label><textarea class="t" id="plD" rows="3" placeholder="z. B. Beste Brezeln, samstags früh hin!">${esc(e.d)}</textarea><div class="row" style="margin-top:12px"><button class="btn green" id="plS">💾 Speichern</button></div>`, (m) => ($("#plS", m).onclick = () => {
+    const n = $("#plN", m).value.trim(); if (!n) return toast("Bitte einen Namen eingeben");
+    const p = { id: old ? old.id : "pl_" + FR.uid + "_" + Date.now().toString(36), area: $("#plA", m).value, n: n.slice(0, 60), wo: $("#plW", m).value.trim().slice(0, 80), tag: $("#plT", m).value, d: $("#plD", m).value.trim().slice(0, 300), by: FR.myName(), byUid: FR.uid, ts: Date.now() };
+    myPlaces = myPlaces.filter((x) => x.id !== p.id); myPlaces.push(p); ss("places", myPlaces); publishPlaces();
+    if (FR.room() && !old) FR.sendChat("📍 hat einen Ort eingetragen: " + p.n);
+    m.remove(); SND.bark(1); toast("📍 Gespeichert!"); render();
+  }));
+}
+const placePub = {};
+function publishPlaces() { if (!FR.room()) return; const ids = new Set(myPlaces.map((p) => p.id)); myPlaces.forEach((p) => { const j = JSON.stringify(p); if (placePub[p.id] !== j && FR.pub("place/" + p.id, p, true)) placePub[p.id] = j; }); Object.keys(placePub).forEach((id) => { if (!ids.has(id)) { FR.pub("place/" + id, null, true); delete placePub[id]; } }); }
+routes.after_shop = () => {
+  $$("[data-padd]").forEach((b) => (b.onclick = () => placeDialog(b.dataset.padd)));
+  $$("[data-pe]").forEach((b) => (b.onclick = () => placeDialog(null, myPlaces.find((p) => p.id === b.dataset.pe))));
+  $$("[data-pd]").forEach((b) => (b.onclick = () => { if (!confirm("Ort löschen?")) return; myPlaces = myPlaces.filter((p) => p.id !== b.dataset.pd); ss("places", myPlaces); publishPlaces(); render(); }));
+};
+FR.on(() => { if ((location.hash || "").startsWith("#/shop") && !$(".modal") && !document.activeElement.matches("input,textarea")) render(); });
 const pubCache = {};
 function publishRecs(force) {
   if (!FR.room()) return;
   myRec.forEach((r) => { const slim = Object.assign({}, r, { photoL: undefined, mine: undefined }); const j = r.share ? JSON.stringify(slim) : ""; if (force || pubCache[r.id] !== j) { if (FR.pub("rec/" + r.id, r.share ? slim : null, true)) pubCache[r.id] = j; } });
 }
-FR.afterPublish = () => publishRecs(false);
+FR.afterPublish = () => { publishRecs(false); publishPlaces(); };
 function parseQty(s) { if (!s) return 0; s = s.replace(",", ".").replace("½", ".5").replace("¼", ".25").replace("¾", ".75").replace("⅓", ".333"); if (s.includes("/")) { const [a, b] = s.split("/"); return (+a || 0) / (+b || 1); } const v = parseFloat(s); return isNaN(v) ? 0 : v; }
 function parseIng(line) {
   const m = line.trim().match(/^([\d.,/½¼¾⅓ ]*\d[\d.,/½¼¾⅓]*|[½¼¾⅓])?\s*(kg|g|ml|l|TL|EL|Stk\.?|Stück|Prise|Bund|Zehe[n]?|Tasse[n]?|cups?|tbsp|tsp|oz|lbs?|Dose[n]?|Pck\.?|Päckchen|Scheibe[n]?|Zweig[e]?|Blatt|Becher)?\.?\s+(.+)$/i);

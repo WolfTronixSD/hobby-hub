@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.3";
+const APP_VERSION = "2.61.4";
 const CHANGELOG = [
+  {
+    version: "2.61.4",
+    date: "2026-12-08",
+    at: "2026-12-08T08:22:00Z",
+    title: "CookingMaster: shopping in Sinzheim & family places",
+    changes: [
+      "🐸 CookingMaster v1.2.1: new shopping guide for Sinzheim – Friday market, farm shop, EDEKA with regional goods, Weingut Kopp, yearly markets, and what you may take home to San Diego",
+      "👨‍👩‍👧 Family and friends can add their own favourite shops and markets – shared in your kitchen, with a map link"
+    ]
+  },
   {
     version: "2.61.3",
     date: "2026-12-08",

@@ -24,3 +24,28 @@ window.HB = {
   menu: ["froeschle-spaetzle", "schaeufele", "flammkuchen", "zwiebelkuchen", "spargel-kratzete", "braegele", "bibbeleskaes", "schwarzwaelder", "zwetschgenwaehe", "saure-kutteln", "weinsuppe", "wein-haehnchen"]
 };
 window.FROG = (cls = "", small) => `<img class="frog-hop ${cls}" src="frog-halberstung${small ? "-192.png" : ".webp"}" alt="Halberstung Frosch" draggable="false">`;
+// Wo einkaufen in Sinzheim (Stand Dez. 2026 – Öffnungszeiten vor dem Besuch prüfen).
+window.SINZ_SHOP = [
+  { icon: "🧺", t: "Markt & Hofladen", items: [
+    ["Sinzheimer Wochenmarkt", "Marktplatz am Rathaus", "Jeden Freitag ca. 7:30–13:00 Uhr: Fleisch & Wurst, Obst & Gemüse aus der Region, Schnaps vom Brenner – und eine Bratwurst auf die Hand.", "Marktplatz Sinzheim"],
+    ["Sinzheimer Hofladen – Familie Zoller", "Sinzheim", "Frisches Obst und Gemüse und regionale Produkte direkt vom Hof. Öffnungszeiten vorher checken.", "Sinzheimer Hofladen Zoller"]
+  ]},
+  { icon: "🛒", t: "Supermarkt", items: [
+    ["EDEKA Scheck-in Center", "Industriestraße 22", "Seit 2024: großer Markt mit Fokus auf Regionales und Bio – z. B. Gemüse aus Durlach, Eier vom Schnurrenhof (Seebach), Wurst von der Schwarzwälder Metzgerei Winterhalter, Marke „Unsere Heimat“.", "Scheck-in Center Sinzheim Industriestraße 22"]
+  ]},
+  { icon: "🍷", t: "Wein", items: [
+    ["Weingut Kopp", "Ebenung, Ebenunger Str. 23", "Bio-Weingut, bekannt für Spätburgunder, Weißburgunder und Riesling (Lage Feigenwäldchen). Probierstube und Restaurant „ebanat“.", "Weingut Kopp Ebenunger Straße 23 Sinzheim"]
+  ]},
+  { icon: "🎪", t: "Märkte im Jahr", items: [
+    ["Frühjahrsmarkt", "Sinzheim", "Am 2. Sonntag nach Ostern.", ""],
+    ["Wendelinusfest", "Leiberstung", "2. Sonntag im Oktober.", ""],
+    ["Kirchweihmarkt", "Sinzheim", "3. Sonntag im Oktober – Zeit für Zwiebelkuchen und neuen Wein.", ""],
+    ["Weihnachtsmarkt", "Sinzheim", "Am 2. Adventswochenende: Glühwein, Bredle, Flammkuchen.", ""]
+  ]}
+];
+window.SINZ_TIPS = [
+  ["🌱", "Saison", "April–Juni Spargel und Erdbeeren aus der Rheinebene, Sommer Kirschen und Zwetschgen, Herbst Nüsse, Kastanien, Federweißer und Zwiebelkuchen."],
+  ["🧳", "Mitbringsel nach San Diego", "Gut einzupacken: Wein, Kirschwasser & Obstbrände, Senf, Gewürze, Bredle, harter Käse (angeben!). Alkohol im Koffer: in den USA zollfrei meist nur 1 Liter pro Person, darüber wird Zoll fällig."],
+  ["🚫", "Achtung US-Zoll", "Wurst, Schinken, Speck und alles mit Fleisch darf NICHT in die USA – auch nicht vakuumiert. Frisches Obst, Gemüse und Samen auch nicht. Lieber in Sinzheim genießen und in San Diego bei Tip Top Meats nachkaufen 🐺."],
+  ["🐸", "Halberstung-Tipp", "Wenn du in Halberstung bist: frisch vom Markt in Sinzheim holen und daheim Fröschle-Spätzle kochen!"]
+];
