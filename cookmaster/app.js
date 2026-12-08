@@ -38,7 +38,7 @@ function confetti() {
 }
 
 // ---------- units ----------
-const UNIT_EN = { g: "g", kg: "kg", ml: "ml", l: "l", TL: "tsp", EL: "Tbsp", Stk: "", Prise: "pinch", Bund: "bunch", Zehe: "clove", Blatt: "sheet", Zweig: "sprig", Scheibe: "slice", Pck: "pkg", Rolle: "roll", Flasche: "bottle", "Messlöffel": "scoop", Portion: "portion", Dose: "can", Tasse: "cup", Becher: "tub", Beutel: "packet" };
+const UNIT_EN = { g: "g", kg: "kg", ml: "ml", l: "l", TL: "tsp", EL: "Tbsp", Stk: "", Prise: "pinch", Bund: "bunch", Zehe: "clove", Blatt: "sheet", Zweig: "sprig", Scheibe: "slice", Pck: "pkg", Rolle: "roll", Flasche: "bottle", "Messlöffel": "scoop", Portion: "portion", Dose: "can", Tasse: "cup", Becher: "tub", Beutel: "packet", Glas: "jar" };
 const FR8 = [[0, ""], [0.125, "⅛"], [0.25, "¼"], [0.333, "⅓"], [0.5, "½"], [0.667, "⅔"], [0.75, "¾"], [1, ""]];
 function frac(v) { const w = Math.floor(v), r = v - w; let best = FR8[0]; FR8.forEach((f) => { if (Math.abs(f[0] - r) < Math.abs(best[0] - r)) best = f; }); const W = best[0] === 1 ? w + 1 : w; return ((W ? W : "") + (best[1] && best[0] !== 1 ? (W ? " " : "") + best[1] : "")) || (v > 0 ? "⅛" : "0"); }
 function nice(v) { if (v >= 100) return String(Math.round(v / 5) * 5); if (v >= 10) return String(Math.round(v)); return String(Math.round(v * 10) / 10).replace(".", ","); }
@@ -50,7 +50,7 @@ function qty(q, u, sc = 1) {
     if (u === "kg" && v < 1) return nice(v * 1000) + " g";
     if (u === "ml" && v >= 1000) return nice(v / 1000) + " l";
     if (u === "l" && v < 1) return nice(v * 1000) + " ml";
-    if (["Stk", "Zehe", "Bund", "Scheibe", "Zweig", "Blatt", "Pck", "Dose", "Rolle", "Flasche", "Portion", "Messlöffel", "Tasse", "Becher", "Beutel"].includes(u)) return frac(v) + (u === "Stk" ? "" : " " + u);
+    if (["Stk", "Zehe", "Bund", "Scheibe", "Zweig", "Blatt", "Pck", "Dose", "Rolle", "Flasche", "Portion", "Messlöffel", "Tasse", "Becher", "Beutel", "Glas"].includes(u)) return frac(v) + (u === "Stk" ? "" : " " + u);
     return (["TL", "EL", "Prise"].includes(u) ? frac(v) : nice(v)) + " " + u;
   }
   if (u === "g" || u === "kg") { const g = u === "kg" ? v * 1000 : v, oz = g / 28.35; if (oz >= 16) return nice(Math.round((oz / 16) * 4) / 4) + " lb"; if (oz < 0.4) return frac(g / 4.2) + " tsp"; return frac(Math.round(oz * 2) / 2) + " oz"; }
@@ -150,7 +150,7 @@ routes[""] = () => {
   ${window.WX ? WX.html() : ""}
   <div class="regions">${Object.entries(RG).map(([k, g]) => `<a class="region pat-${k}" href="#/region/${k}"><b>${g.name}</b><small>${R.filter((r) => r.r === k).length || "bald!"} ${R.filter((r) => r.r === k).length ? "Rezepte" : ""}</small><span class="em">${k === "hb" ? `<img src="frog-halberstung-192.png" alt="" style="width:64px;display:block">` : k === "helga" ? `<img src="helga.jpg" alt="Helga" class="helga-tile">` : g.emoji}</span></a>`).join("")}</div>
   <section class="box" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><a href="#/r/${day.id}" style="width:160px;flex:none;border-radius:16px;overflow:hidden;display:block">${art(day)}</a><div style="flex:1;min-width:200px"><div class="mute">🌟 Rezept des Tages</div><h2>${esc(day.n)}</h2><p style="margin:.2em 0">${esc(day.d)}</p><a class="btn" href="#/r/${day.id}">Los geht's 👨‍🍳</a></div></section>
-  <div class="menu-grid" style="margin:16px 0">${[["#/region/helga", "👵", "Helgas Leckereien"], ["#/roulette", "🎡", "Rezept-Roulette"], ["#/new", "➕", "Eigenes Rezept"], ["#/fridge", "🧊", "Kühlschrank-Check"], ["#/plan", "🗓️", "Wochenplan & Einkauf"], ["#/party", "🎉", "Party-Planer"], ["#/mystery", "🧺", "Mystery-Korb"], ["#/learn", "🎓", "Kochschule"], ["#/season", "🍓", "Saison in SD"], ["#/season/sinzheim", "🐸", "Saison in Sinzheim"], ["#/bigquiz", "🧠", "Familien-Quiz"], ["#/links", "🔗", "Links & Videos"], ["#/news", "📰", "Food-News"]].map(([h, e, t]) => `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>
+  <div class="menu-grid" style="margin:16px 0">${[["#/region/helga", "👵", "Helgas Leckereien"], ["#/region/bk", "🍞", "Backen & Brot"], ["#/region/ds", "🍰", "Süße Leckerli"], ["#/roulette", "🎡", "Rezept-Roulette"], ["#/new", "➕", "Eigenes Rezept"], ["#/fridge", "🧊", "Kühlschrank-Check"], ["#/plan", "🗓️", "Wochenplan & Einkauf"], ["#/party", "🎉", "Party-Planer"], ["#/mystery", "🧺", "Mystery-Korb"], ["#/learn", "🎓", "Kochschule"], ["#/season", "🍓", "Saison in SD"], ["#/season/sinzheim", "🐸", "Saison in Sinzheim"], ["#/bigquiz", "🧠", "Familien-Quiz"], ["#/links", "🔗", "Links & Videos"], ["#/news", "📰", "Food-News"]].map(([h, e, t]) => `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>
   <div class="sec-title"><h2>Alle Rezepte</h2><span class="mute" id="cnt"></span></div>
   <div class="chips" id="rf">${[["", "Alle"], ...Object.entries(RG).map(([k, g]) => [k, ico(k) + " " + g.name])].map(([k, n]) => `<button class="chip${filt.r === k ? " on" : ""}" data-r="${k}">${n}</button>`).join("")}</div>
   <div class="chips" id="tf">${[["", "Jede Zeit"], ["30", "⚡ ≤ 30 Min"], ["60", "≤ 1 Std"], ["easy", "🟢 leicht"], ["fav", "❤️ Favoriten"], ["new", "🆕 noch nie gekocht"], ["veg", "🥕 ohne Fleisch"]].map(([k, n]) => `<button class="chip${filt.t === k ? " on" : ""}" data-t="${k}">${n}</button>`).join("")}</div>
@@ -220,7 +220,7 @@ routes.region = (k) => {
   <section class="box" id="helgalex"><h2>📖 Helgas Lexikon – für San Diego übersetzt</h2><ul class="list">${window.HELGA_LEXIKON.map(([w, d]) => `<li><b>${esc(w)}</b><div>${esc(d)}</div></li>`).join("")}</ul></section>`; }
   const hist = (window.HISTORY || []).find((h) => h.r === k);
   return `<div class="hero pat-${k}" style="color:#fff"><div class="content"><h1 style="text-shadow:0 3px 0 rgba(0,0,0,.3)">${g.emoji} ${g.name}</h1><p style="text-shadow:0 2px 0 rgba(0,0,0,.35)">„${esc(g.motto)}“ · ${R.filter((r) => r.r === k).length} Rezepte</p>${hist ? `<a class="btn alt sm" href="#/history">📜 Geschichte</a>` : ""}</div>${WULF("wulf-big")}</div>
-  <div class="grid">${R.filter((r) => r.r === k).sort((a, b) => b.st - a.st).map(card).join("")}</div>
+  <div class="grid">${R.filter((r) => r.r === k).sort((a, b) => (b.st || 6) - (a.st || 6)).map(card).join("")}</div>${(window.CROSS || {})[k] ? `<section class="box"><h2>${k === "ds" ? "🍰 Noch mehr Süßes aus den anderen Küchen" : "🥨 Noch mehr Gebackenes aus den anderen Küchen"}</h2><div class="grid">${window.CROSS[k].map((i) => byId[i]).filter(Boolean).map(card).join("")}</div></section>` : ""}
   ${fr.length ? `<div class="sec-title"><h2>👥 Von Freunden</h2></div><div class="grid">${fr.map(card).join("")}</div>` : ""}
   <p style="text-align:center;margin-top:18px"><a class="btn alt" href="#/new/${k}">➕ Eigenes ${esc(g.name)}-Rezept eintragen</a></p>`;
 };
@@ -675,7 +675,7 @@ routes.more = () => `<div class="hero" style="background:linear-gradient(135deg,
 
 // ---------- own & friends' recipes ----------
 let myRec = ls("myRec", []);
-const CATS = ["helga", "b", "s", "y", "hb", "mx", "es", "fr", "sm", "dog"];
+const CATS = ["helga", "b", "s", "y", "hb", "bk", "ds", "mx", "es", "fr", "sm", "dog"];
 const ARTS = [["roast", "🍖 Braten"], ["soup", "🍲 Suppe"], ["stew", "🥘 Eintopf/Soße"], ["noodle", "🍝 Spätzle/Nudeln"], ["dumpling", "🥟 Knödel/Maultaschen"], ["sausage", "🌭 Wurst"], ["cake", "🍰 Torte/Kuchen"], ["sheet", "🥧 Blechkuchen/Flammkuchen"], ["bread", "🥨 Brot/Brezel"], ["salad", "🥗 Salat"], ["fish", "🐟 Fisch"], ["pancake", "🥞 Pfannkuchen"], ["potato", "🥔 Kartoffeln"], ["veg", "🥦 Gemüse"], ["taco", "🌮 Taco"], ["rice", "🍚 Reis"], ["bake", "🧀 Auflauf"], ["drink", "🥤 Getränk"], ["cookie", "🍪 Plätzchen"]];
 function injectRec(r, list) { byId[r.id] = r; if (list) { const k = R.findIndex((x) => x.id === r.id); if (k >= 0) R[k] = r; else R.push(r); } }
 function dropRec(id) { delete byId[id]; const k = R.findIndex((x) => x.id === id); if (k >= 0) R.splice(k, 1); }

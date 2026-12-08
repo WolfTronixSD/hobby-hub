@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.11 (2026-12-08): CookingMaster baking & desserts
+
+- cookmaster v1.5.0: `r-backen.js` (regions `bk`, `ds`, 20 recipes, `CROSS` links), unit Glas.
+
 ## 2.61.10 (2026-12-08): CookingMaster Helga soup & photos
 
 - cookmaster v1.4.3: `h-tessiner-lauchsuppe`, `img/h-lasagne*.jpg`, recipe `gal` gallery field.

@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.10";
+const APP_VERSION = "2.61.11";
 const CHANGELOG = [
+  {
+    version: "2.61.11",
+    date: "2026-12-08",
+    at: "2026-12-08T09:25:00Z",
+    title: "CookingMaster: Backen & Süße Leckerli",
+    changes: [
+      "🍞 CookingMaster v1.5.0: new section Backen – our family Vollkornbrot (6 loaves, 2 weeks in the fridge), Sonntagsbrötchen, Roggenmischbrot, homemade sourdough, Dinkel, Körner, Zwiebel and Kartoffelbrot, quick Quarkbrötchen",
+      "🍰 New section Süße Leckerli – Badische Herrencreme, Rote Grütze, Käsekuchen, Bienenstich, versunkener Apfelkuchen, Bratäpfel, Vanillekipferl, Zimtsterne, Donauwelle, Eierlikörkuchen, Schokopudding – plus all sweets from the other kitchens"
+    ]
+  },
   {
     version: "2.61.10",
     date: "2026-12-08",
