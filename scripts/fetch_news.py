@@ -6,6 +6,8 @@ import json
 import re
 import urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from html import unescape
@@ -362,7 +364,11 @@ def parse_date(text):
             return None
     if d.tzinfo is None:
         d = d.replace(tzinfo=timezone.utc)
-    return d.astimezone(timezone.utc)
+    d = d.astimezone(timezone.utc)
+    # Some feeds stamp items days in the future, which would pin them to the top for days
+    if d > datetime.now(timezone.utc) + timedelta(hours=6):
+        return None
+    return d
 
 
 def clean(text):
@@ -406,18 +412,27 @@ def main():
     if out_path.exists():
         previous = json.loads(out_path.read_text()).get("topics", {})
     topics = {}
+
+    def safe_fetch(job):
+        topic, source, url = job
+        try:
+            return fetch(source, url)
+        except Exception as exc:  # one bad feed must not break the rest
+            print(f"WARN {topic}/{source}: {exc}")
+            return []
+
+    # ~250 feeds: fetch them in parallel so one slow site doesn't stretch the run to many minutes
+    jobs = [(topic, source, url) for topic, feeds in FEEDS.items() for source, url in feeds]
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        results = dict(zip(jobs, pool.map(safe_fetch, jobs)))
     for topic, feeds in FEEDS.items():
-        items = []
-        for source, url in feeds:
-            try:
-                items += fetch(source, url)
-            except Exception as exc:  # one bad feed must not break the rest
-                print(f"WARN {topic}/{source}: {exc}")
+        items = [it for source, url in feeds for it in results[(topic, source, url)]]
         seen, unique = set(), []
         for it in sorted(items, key=lambda x: x["date"] or "", reverse=True):
             key = it["title"].lower()[:80]
-            if key not in seen:
+            if key not in seen and it["link"] not in seen:
                 seen.add(key)
+                seen.add(it["link"])
                 unique.append(it)
         topics[topic] = unique[:PER_TOPIC] or previous.get(topic, [])
         print(f"{topic}: {len(topics[topic])} items")

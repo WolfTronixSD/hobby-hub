@@ -82,8 +82,8 @@ footer{color:var(--dim);font-size:12.5px;padding:40px 0}
  <div id="v3d"><div id="hud">loading model…</div><div id="tip"></div></div>
  <div class="side">
   <div class="btns"><button id="bDemo" class="on">✈ Live demo</button><button id="bExpl">Exploded</button><button id="bSay">🔇 Voice</button></div>
-  <label>Azimuth <b id="lAz">0°</b></label><input id="sAz" type="range" min="0" max="360" step="1" value="0">
-  <label>Elevation <b id="lEl">20°</b></label><input id="sEl" type="range" min="-5" max="92" step="1" value="20">
+  <label>Azimuth <b id="lAz">0°</b></label><input id="sAz" aria-label="Azimuth" type="range" min="0" max="360" step="1" value="0">
+  <label>Elevation <b id="lEl">20°</b></label><input id="sEl" aria-label="Elevation" type="range" min="-5" max="92" step="1" value="20">
   <div class="btns"><button id="bTop">Top</button><button id="bSide">Side</button><button id="bIso">Iso</button><button id="bXray">X-ray base</button></div>
   <div class="legend" id="legend"></div>
   <p style="color:var(--dim);font-size:12px;margin-top:12px">Drag to orbit · scroll to zoom · hover a part for its name · click a legend entry to hide it. The model is the real CAD output (STL), not a mock-up.</p>

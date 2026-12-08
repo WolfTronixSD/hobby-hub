@@ -703,11 +703,15 @@
     $("#shareMail").href = "mailto:?subject=" + encodeURIComponent("Wolfie's Hobby Hub") + "&body=" + encodeURIComponent(text);
   }
   $("#shareNative").hidden = !navigator.share;
-  $("#shareBtn").addEventListener("click", () => { updateShare(); shareBackdrop.hidden = false; });
+  // Dialogs: focus moves into the panel when it opens and back to the button that opened it when it closes
+  let dialogOpener = null;
+  const openDialog = (bd) => { dialogOpener = document.activeElement; bd.hidden = false; (bd.querySelector("button, input, a[href]") || bd).focus({ preventScroll: true }); };
+  const closeDialog = (bd) => { if (bd.hidden) return; bd.hidden = true; if (dialogOpener && dialogOpener.focus) dialogOpener.focus({ preventScroll: true }); dialogOpener = null; };
+  $("#shareBtn").addEventListener("click", () => { updateShare(); openDialog(shareBackdrop); });
   $("#shareHere").addEventListener("change", updateShare);
-  $("#shareClose").addEventListener("click", () => { shareBackdrop.hidden = true; });
-  shareBackdrop.addEventListener("click", (e) => { if (e.target === shareBackdrop) shareBackdrop.hidden = true; });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { shareBackdrop.hidden = true; settingsBackdrop.hidden = true; } });
+  $("#shareClose").addEventListener("click", () => closeDialog(shareBackdrop));
+  shareBackdrop.addEventListener("click", (e) => { if (e.target === shareBackdrop) closeDialog(shareBackdrop); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeDialog(shareBackdrop); closeDialog(settingsBackdrop); } });
 
   // ⚙️ Settings
   const settingsBackdrop = $("#settingsBackdrop");
@@ -728,10 +732,10 @@
     const c = ironCode();
     $("#setIronNote").textContent = !c ? "" : /^[A-Z2-9]{16}$/.test(c) ? "✅ Saved. Tap 💪 Wolf Ironman to open your synced workouts." : "That doesn't look like a sync code (16 letters and numbers).";
   };
-  $("#settingsBtn").addEventListener("click", () => { fillSettings(); const c = ironCode(); $("#setIronSync").value = c ? c.match(/.{1,4}/g).join("-") : ""; ironNote(); settingsBackdrop.hidden = false; });
+  $("#settingsBtn").addEventListener("click", () => { fillSettings(); const c = ironCode(); $("#setIronSync").value = c ? c.match(/.{1,4}/g).join("-") : ""; ironNote(); openDialog(settingsBackdrop); });
   $("#setIronSync").addEventListener("input", (e) => { store.set("ironSync", e.target.value.trim()); ironNote(); renderApps(); });
-  $("#settingsClose").addEventListener("click", () => { settingsBackdrop.hidden = true; });
-  settingsBackdrop.addEventListener("click", (e) => { if (e.target === settingsBackdrop) settingsBackdrop.hidden = true; });
+  $("#settingsClose").addEventListener("click", () => closeDialog(settingsBackdrop));
+  settingsBackdrop.addEventListener("click", (e) => { if (e.target === settingsBackdrop) closeDialog(settingsBackdrop); });
   $("#setVoice").addEventListener("change", (e) => {
     store.set("voice", e.target.checked ? "1" : "0");
     $("#micBtn").hidden = !e.target.checked;
@@ -898,6 +902,18 @@
 
   render();
   homeWeather();
+  // A shared link opened in a tab where the hub is already running only changes the #hash: follow it
+  addEventListener("hashchange", () => {
+    const q = new URLSearchParams(location.hash.slice(1));
+    if (!q.get("h")) return;
+    hobbyId = q.get("h"); tab = q.get("t") || tab; subId = q.get("s") || "";
+    render();
+  });
+  // Left open on the dashboard for hours: refresh the weather every 30 minutes and when the app comes back
+  let wxAt = Date.now();
+  const wxRefresh = () => { if (document.hidden || Date.now() - wxAt < 30 * 60e3) return; wxAt = Date.now(); homeWeather(); };
+  setInterval(wxRefresh, 5 * 60e3);
+  document.addEventListener("visibilitychange", wxRefresh);
 
   // Headlines: load now, then re-check every 15 minutes while the page is open
   // and whenever the app comes back to the foreground.
