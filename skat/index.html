@@ -367,8 +367,9 @@ const CANDS0=[{type:'suit',trump:3},{type:'suit',trump:2},{type:'suit',trump:1},
 const cands=()=>P.cfg.saxon?CANDS0.concat([{type:'saxon'}]):CANDS0;
 
 /* ---------- version ---------- */
-const SKAT_VERSION='1.35.0';
+const SKAT_VERSION='1.35.1';
 const SKAT_CHANGES=[
+['1.35.1','2026-12-08','🏷️ Oben links steht immer, was gespielt wird: Reizen, Ramsch (mit Schieben/Bock) oder Spiel mit Alleinspieler. 📐 Ergebnisfenster passt im Querformat komplett auf den Schirm.'],
 ['1.35.0','2026-12-08','👓 Gut lesbar (Menü → Tisch & Karten): große Karten, Hand in zwei Reihen, starker Kontrast, letzten Stich groß zeigen, Karten ansagen. Im Querformat größere Stichkarten.'],
 ['1.34.0','2026-12-07','🔎 Lupe: Karte antippen zeigt sie groß – Handkarten lange drücken. Größere Karten im Rückblick.'],
 ['1.33.0','2026-12-06','🔍 Rückblick nach jedem Spiel: wo hätte die KI anders gespielt? 🎭 KI-Charaktere (vorsichtig, normal, Zocker). 🏆 Liga über alle Abende mit Spieler des Monats. 📊 Statistik nach Spielart, Überreizt-Quote und Punkteverlauf. 📅 Tagesaufgabe: Ergebnis teilen und mit Freunden vergleichen. 🎨 Kartenrückseiten, Tischbelag, Nachtmodus. 😂 Emoji-Reaktionen am Online-Tisch.'],
@@ -1899,6 +1900,22 @@ function readReloadVoices(){try{HDV.pk={};HDV.ld={};hdPreload()}catch(e){}}
  box.innerHTML=`<p class="mh" style="text-align:center">${_t('Gut lesbar','Readability')}</p><div class="row" style="flex-wrap:wrap">${chip('bigc','🔎 '+_t('Große Karten','Big cards'))}${chip('rows2','🃏 '+_t('Hand in zwei Reihen','Hand in two rows'))}${chip('hic','🌗 '+_t('Starker Kontrast','High contrast'))}${chip('lastBig','🖐️ '+_t('Letzten Stich groß zeigen','Show last trick big'))}${(typeof EN!=='undefined'&&EN)?'':chip('annCard','🗣️ '+_t('Karten ansagen','Announce cards'))}</div>
  <p class="hd" style="text-align:center">${_t('Tipp: Karte antippen = groß · Handkarte lange drücken = groß · Handy quer halten = größere Stichkarten.','Tip: tap a card = big · long-press a hand card = big · turn the phone sideways = bigger trick cards.')}</p>`;last.before(box);
  box.querySelectorAll('[data-rd]').forEach(b=>b.onclick=()=>{const k=b.dataset.rd;c[k]=!c[k];if(k==='annCard'&&c[k]&&!c.voice)c.voice=true;save();if(k==='hic'){applyRead();restyleAll()}else if(k==='annCard')readReloadVoices();else applyRead();openLook()})}catch(e){console.error(e)}return out}}
+
+/* ---------- Spielart immer oben anzeigen + Ergebnisfenster passend skalieren ---------- */
+(function(){const st=document.createElement('style');st.textContent=`#gmode{font:600 12.5px system-ui;background:rgba(0,0,0,.42);color:#fff;border-radius:999px;padding:2px 9px;margin-top:3px;white-space:nowrap;text-shadow:none;display:none;align-items:center;gap:4px;max-width:62vw;overflow:hidden;text-overflow:ellipsis}
+body.landscape #gmode{margin:0 0 0 10px;font-size:14px}#gmode .si{width:1.05em;height:1.05em;display:inline-block}`;document.head.appendChild(st);
+ const t=document.getElementById('title');if(!t)return;const g=document.createElement('div');g.id='gmode';t.appendChild(g);if(!IS_D){t.style.flexDirection=''}})();
+function gmodeText(){if(!S||S.phase==='idle')return'';const bk=(S.bock||(IS_D&&P.cfg.bock&&(P.bockLeft||0)>0))?'🐐 Bock · ':'';
+ if(!IS_D){const g=S.game;if(g&&g.ramsch)return `${bk}🐷 ${_t('Ramsch','Ramsch')}${S.schiebCount?` · ${S.schiebCount}× ${_t('geschoben','pushed')}`:''}`;
+  if(g&&S.declarer>=0){const si=g.type==='suit'?`<span class="si" style="color:${g.trump<2?'#ff8a8a':'#fff'}">${suitSvg(g.trump)}</span>`:'';return `${bk}${si}${gameName(g,false)} · ${NM(S.declarer)}${S.bid?' ('+S.bid+')':''}`}
+  if(S.ramschRound)return `${bk}🐷 ${_t('Ramschrunde','Ramsch round')}`;
+  if(S.phase==='bid')return `${bk}🗣️ ${_t('Reizen','Bidding')}${S.bid?' · '+S.bid:''}${S.declarer>=0?' · '+NM(S.declarer)+' '+_t('wählt','chooses'):''}`;return ''}
+ const g=S.game;if(g&&g.type)return `${bk}${g.type==='solo'&&S.soloist!=null?gameName(g)+' · '+NM(S.soloist):gameName(g)}${g.armut?' · 🪙':''}`;if(S.phase==='vorbehalt')return `${bk}🤔 ${_t('Vorbehalte','Reservations')}`;return bk?bk.replace(/ · $/,''):''}
+setInterval(()=>{const el=document.getElementById('gmode');if(!el)return;let h='';try{h=gmodeText()}catch(e){}if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;el.style.display=h?'inline-flex':'none'}},500);
+function fitResultOv(){const ov=document.getElementById('overlay');if(!ov||!ov.classList.contains('show'))return;
+ const res=ov.querySelector('.result .l');const tgt=res||[...ov.children].find(p=>p.querySelector&&p.querySelector('#rNext,#rTr,#rGo,#rHist'));if(!tgt)return;
+ tgt.style.zoom='';for(let k=0;k<4;k++){const ch=tgt.clientHeight,sh=tgt.scrollHeight;if(!ch||sh<=ch+2)break;const z=Math.max(.58,(parseFloat(tgt.style.zoom)||1)*ch/sh*.985);tgt.style.zoom=z}}
+(function(){const ov=document.getElementById('overlay');if(!ov)return;new MutationObserver(()=>requestAnimationFrame(()=>requestAnimationFrame(fitResultOv))).observe(ov,{childList:true});addEventListener('resize',()=>setTimeout(fitResultOv,250))})();
 
 /* ---------- Stimmtyp für die KI-Stimmen ---------- */
 const VT={normal:{p:1,t:1,de:'🙂 Normal',en:'🙂 Normal'},

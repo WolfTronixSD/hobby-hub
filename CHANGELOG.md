@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.63.1 (2026-12-08): game mode label, result fit
+
+- skat v1.35.1, doko v1.15.1: `#gmode` label under/next to the game number (polled from `S`), `fitResultOv()` zooms result panels to fit short landscape screens.
+
 ## 2.63.0 (2026-12-08): Skat & Doppelkopf readability
 
 - skat v1.35.0, doko v1.15.0: `cfg.bigc` (cw ×1,15), `cfg.rows2` (two-row `handPos` in portrait), `cfg.hic` (darker `suitColor`, stroked indices), `cfg.lastBig` (`#lastBig` before `collectTrick`), `cfg.annCard` (new `voices/cards-de-{m,f,k}.json`, 32 Supertonic clips each); larger landscape trick scale.

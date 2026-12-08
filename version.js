@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.63.0";
+const APP_VERSION = "2.63.1";
 const CHANGELOG = [
+  {
+    version: "2.63.1",
+    date: "2026-12-08",
+    at: "2026-12-08T17:55:00Z",
+    title: "Skat & Doppelkopf: game mode always visible",
+    changes: [
+      "🏷️ Skat v1.35.1 and Doppelkopf v1.15.1: the top-left label always shows what is being played (bidding, Ramsch, game and declarer, solo, Bock)",
+      "📐 Result window scales to fit completely in landscape"
+    ]
+  },
   {
     version: "2.63.0",
     date: "2026-12-08",
