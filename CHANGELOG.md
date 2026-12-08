@@ -2,6 +2,14 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.62.0 (2026-12-08): Check-up and safety fixes
+
+- sw.js: navigations are cached as the hub's offline page ("./") only when they are the hub's own page; other pages in the folder (morse/ redirect, future apps) go to the network. `/morse/` added to the skip list.
+- app.js: headlines and the quiet reader only use http(s) links; removed the dead `#tabsHintBtn` handler.
+- cookmaster 1.9.4: `friends.js` cleans every incoming MQTT record (no `<`/`>` in text, ids limited to letters/digits/`_.~-`, pictures must be `data:image/…;base64`, numbers clamped, no `__proto__` keys); album and recipe-edit `<img src>` now escaped; MQTT library pinned to mqtt@5.10.1 like Skat/Doko.
+- scripts/check_site.mjs: validates `apps.js` (unique ids, colors, https or an existing repo folder). CI also runs `node --check apps.js`.
+- Removed committed `scripts/__pycache__`, added `.gitignore`.
+
 ## 2.61.19 (2026-12-08): Wetter in °C und °F
 
 - Weather shows both Celsius and Fahrenheit

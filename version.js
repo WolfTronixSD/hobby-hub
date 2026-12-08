@@ -1,6 +1,18 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.19";
+const APP_VERSION = "2.62.0";
 const CHANGELOG = [
+  {
+    version: "2.62.0",
+    date: "2026-12-08",
+    at: "2026-12-08T10:40:00Z",
+    title: "Check-up and safety fixes",
+    changes: [
+      "📴 Offline copy: opening another page inside the hub (like the old Morse link) can no longer replace the hub's saved offline page",
+      "🛡️ Headlines only open real web links",
+      "🐺 CookingMaster 1.9.4: messages from friend kitchens are cleaned before they are shown, so nobody can sneak code into your album, chat or recipes",
+      "🧹 Housekeeping: the site check now also tests the app buttons, and a stray Python cache file is gone"
+    ]
+  },
   {
     version: "2.61.19",
     date: "2026-12-08",

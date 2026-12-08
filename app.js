@@ -217,7 +217,8 @@
 
   const newsView = (h) => {
     const stale = !!(news && news.updated && Date.now() - new Date(news.updated) > 12 * 3600 * 1000);
-    const items = news && news.topics && news.topics[h.id] ? news.topics[h.id] : [];
+    // Only web links: a feed can never slip a javascript: link into a headline
+    const items = (news && news.topics && news.topics[h.id] ? news.topics[h.id] : []).filter((n) => /^https?:\/\//i.test(n.link || ""));
     const list = items.length
       ? `<div class="grid">${items.slice(0, 20).map((n, i) => `
           <a class="card news-item" href="${esc(n.link)}" target="_blank" rel="noopener" data-topic="${esc(h.id)}" data-i="${i}">
@@ -309,7 +310,7 @@
     }
     const a = e.target.closest("a.news-item");
     if (!a || !quietOn()) return;
-    const n = news && news.topics && (news.topics[a.dataset.topic] || [])[+a.dataset.i];
+    const n = news && news.topics && (news.topics[a.dataset.topic] || []).filter((x) => /^https?:\/\//i.test(x.link || ""))[+a.dataset.i];
     if (!n) return;
     e.preventDefault();
     openReader(n);
@@ -735,7 +736,6 @@
     store.set("voice", e.target.checked ? "1" : "0");
     $("#micBtn").hidden = !e.target.checked;
   });
-  document.addEventListener("click", (e) => { if (e.target.id === "tabsHintBtn") { fillSettings(); settingsBackdrop.hidden = false; } });
   $("#shareNative").addEventListener("click", () => {
     navigator.share({ title: "Wolfie's Hobby Hub", text: "Podcasts, YouTube and news for my hobbies", url: shareLink() }).catch(() => {});
   });

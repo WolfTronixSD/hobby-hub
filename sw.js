@@ -1,8 +1,9 @@
 // Wolfie's Hobby Hub service worker: keeps the site usable with a weak signal.
 // Pages and news.json: network first, fall back to the saved copy.
 // Versioned files (?v=) and icons: saved copy first.
-const CACHE = "hobby-hub-2.61.19";
+const CACHE = "hobby-hub-2.62.0";
 const PRECACHE = ["./", "manifest.webmanifest", "logo.svg", "icons/icon-192.png"];
+const HUB_PATH = new URL("./", self.registration.scope).pathname;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -42,8 +43,13 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
   // Super Checkup, Skat, Doppelkopf, Superlearning, Stepper Lab and Plane Pointer are their own pages; leave them to the network so it never replaces the hub's saved copy
-  if (["/checkup/", "/skat/", "/doko/", "/stepper-lab/", "/plane-pointer/", "/esp32-audio-lab/", "/superlearn/", "/cookmaster/"].some((p) => url.pathname.includes(p))) return;
-  if (req.mode === "navigate") e.respondWith(networkFirst(req, "./"));
+  if (["/checkup/", "/skat/", "/doko/", "/stepper-lab/", "/plane-pointer/", "/esp32-audio-lab/", "/superlearn/", "/cookmaster/", "/morse/"].some((p) => url.pathname.includes(p))) return;
+  if (req.mode === "navigate") {
+    // Only the hub's own page is saved as "./". Any other page in this folder (a new app, a redirect)
+    // goes straight to the network, so it can never overwrite the hub's offline copy.
+    if (url.pathname !== HUB_PATH && url.pathname !== HUB_PATH + "index.html") return;
+    e.respondWith(networkFirst(req, "./"));
+  }
   else if (url.pathname.endsWith("/news.json")) e.respondWith(networkFirst(req));
   else e.respondWith(cacheFirst(req));
 });
