@@ -150,7 +150,7 @@ routes[""] = () => {
   ${window.WX ? WX.html() : ""}
   <div class="regions">${Object.entries(RG).map(([k, g]) => `<a class="region pat-${k}" href="#/region/${k}"><b>${g.name}</b><small>${R.filter((r) => r.r === k).length || "bald!"} ${R.filter((r) => r.r === k).length ? "Rezepte" : ""}</small><span class="em">${k === "hb" ? `<img src="frog-halberstung-192.png" alt="" style="width:64px;display:block">` : k === "helga" ? `<img src="helga.jpg" alt="Helga" class="helga-tile">` : g.emoji}</span></a>`).join("")}</div>
   <section class="box" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><a href="#/r/${day.id}" style="width:160px;flex:none;border-radius:16px;overflow:hidden;display:block">${art(day)}</a><div style="flex:1;min-width:200px"><div class="mute">🌟 Rezept des Tages</div><h2>${esc(day.n)}</h2><p style="margin:.2em 0">${esc(day.d)}</p><a class="btn" href="#/r/${day.id}">Los geht's 👨‍🍳</a></div></section>
-  <div class="menu-grid" style="margin:16px 0">${[["#/region/helga", "👵", "Helgas Leckereien"], ["#/region/bk", "🍞", "Backen & Brot"], ["#/region/ds", "🍰", "Süße Leckerli"], ["#/roulette", "🎡", "Rezept-Roulette"], ["#/new", "➕", "Eigenes Rezept"], ["#/fridge", "🧊", "Kühlschrank-Check"], ["#/plan", "🗓️", "Wochenplan & Einkauf"], ["#/party", "🎉", "Party-Planer"], ["#/mystery", "🧺", "Mystery-Korb"], ["#/learn", "🎓", "Kochschule"], ["#/season", "🍓", "Saison in SD"], ["#/season/sinzheim", "🐸", "Saison in Sinzheim"], ["#/bigquiz", "🧠", "Familien-Quiz"], ["#/links", "🔗", "Links & Videos"], ["#/music", "🎶", "Koch-Musik"], ["#/news", "📰", "Food-News"]].map(([h, e, t]) => `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>
+  <div class="menu-grid" style="margin:16px 0">${[["#/region/helga", "👵", "Helgas Leckereien"], ["#/region/bk", "🍞", "Backen & Brot"], ["#/region/ds", "🍰", "Süße Leckerli"], ["#/roulette", "🎡", "Rezept-Roulette"], ["#/new", "➕", "Eigenes Rezept"], ["#/fridge", "🧊", "Kühlschrank-Check"], ["#/plan", "🗓️", "Wochenplan & Einkauf"], ["#/party", "🎉", "Party-Planer"], ["#/mystery", "🧺", "Mystery-Korb"], ["#/learn", "🎓", "Kochschule"], ["#/season", "🍓", "Saison in SD"], ["#/season/sinzheim", "🐸", "Saison in Sinzheim"], ["#/bigquiz", "🧠", "Familien-Quiz"], ["#/links", "🔗", "Links & Videos"], ["#/music", "🎶", "Koch-Musik"], ["#/album", "📸", "Fotoalbum"], ["#/news", "📰", "Food-News"]].map(([h, e, t]) => `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>
   <div class="sec-title"><h2>Alle Rezepte</h2><span class="mute" id="cnt"></span></div>
   <div class="chips" id="rf">${[["", "Alle"], ...Object.entries(RG).map(([k, g]) => [k, ico(k) + " " + g.name])].map(([k, n]) => `<button class="chip${filt.r === k ? " on" : ""}" data-r="${k}">${n}</button>`).join("")}</div>
   <div class="chips" id="tf">${[["", "Jede Zeit"], ["30", "⚡ ≤ 30 Min"], ["60", "≤ 1 Std"], ["easy", "🟢 leicht"], ["fav", "❤️ Favoriten"], ["new", "🆕 noch nie gekocht"], ["veg", "🥕 ohne Fleisch"]].map(([k, n]) => `<button class="chip${filt.t === k ? " on" : ""}" data-t="${k}">${n}</button>`).join("")}</div>
@@ -175,6 +175,47 @@ routes.after_ = () => {
 };
 
 // ---------- region ----------
+// ---------- Familien-Fotoalbum (privat: Gerät + eigene Küche) ----------
+let album = ls("album", []);
+const ALB_OCC = ["🍽️ Essen", "🎄 Weihnachten", "🎂 Geburtstag", "🐣 Ostern", "🌞 Sommer", "🐸 Halberstung", "🌴 San Diego", "👵 Bei Helga", "🐶 Hund", "💡 Sonstiges"];
+async function imgToData(file, max) {
+  let src;
+  if (/^video\//.test(file.type)) {
+    src = await new Promise((res, rej) => { const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = URL.createObjectURL(file); v.onloadeddata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 2); }; v.onseeked = () => res(v); v.onerror = rej; });
+  } else src = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+  const w = src.videoWidth || src.width, h = src.videoHeight || src.height, s = Math.min(1, max / Math.max(w, h)), c = document.createElement("canvas");
+  c.width = Math.round(w * s); c.height = Math.round(h * s); c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.68);
+}
+function albumAll() { const m = {}; FR.list("alb").forEach(([k, v]) => { if (v && v.id) m[v.id] = Object.assign({}, v, { friend: v.byUid !== FR.uid }); }); album.forEach((a) => (m[a.id] = Object.assign({}, m[a.id] || {}, a, { mine: true, friend: false }))); return Object.values(m).sort((a, b) => b.ts - a.ts); }
+const albPub = {};
+async function publishAlbum() { if (!FR.room()) return; const ids = new Set(album.filter((a) => a.share).map((a) => a.id)); for (const a of album) { if (!a.share || albPub[a.id]) continue; const img = await SND.get("alb_" + a.id); if (img && FR.pub("alb/" + a.id, Object.assign({}, a, { img }), true)) albPub[a.id] = 1; } Object.keys(albPub).forEach((id) => { if (!ids.has(id)) { FR.pub("alb/" + id, null, true); delete albPub[id]; } }); }
+let albFilter = "";
+routes.album = () => { const L = albumAll().filter((a) => !albFilter || a.occ === albFilter);
+  return `<div class="hero" style="background:linear-gradient(135deg,#fde68a,#fbcfe8,#bfdbfe)"><div class="content"><h1>📸 Familien-Fotoalbum</h1><p>Eure Bilder vom Kochen, Feiern und Zusammensein. Bilder werden klein gerechnet; aus Videos nimmt Chef Wulf ein Standbild.</p><div class="row"><label class="btn pink" style="cursor:pointer">➕ Bilder hochladen<input type="file" id="albup" accept="image/*,video/*" multiple hidden></label></div></div>${WULF("wulf-big")}</div>
+  <section class="box" style="border:3px dashed #93c5fd"><b>🔒 Wer sieht die Bilder?</b> Sie bleiben auf deinem Gerät. ${FR.room() ? `Mit „teilen“ sieht sie deine Küche <b>${esc(FR.room())}</b> – nur wer den Küchencode hat. Sie kommen <u>nicht</u> auf die öffentliche Website.` : `Willst du sie mit der Familie teilen? Erst in eine <a href="#/friends">Freunde-Küche</a> gehen – dann sieht sie nur, wer euren Küchencode hat. Nicht auf der öffentlichen Website.`}</section>
+  <div class="row" style="margin:0 0 6px;gap:6px"><button class="chip${!albFilter ? " on" : ""}" data-af="">Alle (${albumAll().length})</button>${ALB_OCC.filter((o) => albumAll().some((a) => a.occ === o)).map((o) => `<button class="chip${albFilter === o ? " on" : ""}" data-af="${esc(o)}">${o}</button>`).join("")}</div>
+  ${L.length ? `<div class="album">${L.map((a) => `<figure class="ap" data-ap="${esc(a.id)}"><img ${a.img ? `src="${a.img}"` : `data-alb="${esc(a.id)}"`} alt="${esc(a.cap || "Foto")}" loading="lazy"><figcaption>${esc(a.cap || "")}<small>${esc(a.occ || "")} · ${a.mine ? "du" : esc(a.by || "?")}${a.mine && a.share && FR.room() ? " · 👥" : ""}</small></figcaption></figure>`).join("")}</div>` : `<div class="empty">${WULF()}<p>Noch keine Bilder. Lade eure schönsten Koch- und Familienmomente hoch! 📷</p></div>`}`;
+};
+routes.after_album = () => {
+  $$("img[data-alb]").forEach(async (im) => { const d = await SND.get("alb_" + im.dataset.alb); if (d) im.src = d; });
+  $$("[data-af]").forEach((b) => (b.onclick = () => { albFilter = b.dataset.af; render(); }));
+  $("#albup").onchange = (e) => { const files = [...e.target.files].slice(0, 30); if (!files.length) return;
+    modal(`<h2>📸 ${files.length} ${files.length === 1 ? "Bild" : "Bilder"} hochladen</h2><label class="f">Beschriftung (für alle)</label><input class="t" id="acap" placeholder="z. B. Helgas Lasagne, Weihnachten 2025"><label class="f">Anlass</label><select class="t" id="aocc">${ALB_OCC.map((o) => `<option>${o}</option>`).join("")}</select><label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:800"><input type="checkbox" id="ash" ${FR.room() ? "checked" : "disabled"}> Mit meiner Küche teilen ${FR.room() ? "(" + esc(FR.room()) + ")" : "(erst Küche beitreten)"}</label><p class="mute" id="aprog"></p><div class="row" style="margin-top:12px"><button class="btn green" id="ago">💾 Hochladen</button></div>`, (m) => ($("#ago", m).onclick = async () => {
+      const cap = $("#acap", m).value.trim().slice(0, 80), occ = $("#aocc", m).value, share = $("#ash", m).checked; $("#ago", m).disabled = true; let ok = 0;
+      for (const [n, f] of files.entries()) { $("#aprog", m).textContent = `Verkleinere ${n + 1} von ${files.length} …`; try { const img = await imgToData(f, 480), id = "a" + Date.now().toString(36) + n; await SND.put("alb_" + id, img); album.push({ id, cap, occ, share, ts: Date.now() + n, by: FR.myName(), byUid: FR.uid, vid: /^video\//.test(f.type) }); ok++; } catch (err) { console.log("album", err); } }
+      ss("album", album); publishAlbum(); if (FR.room() && share && ok) FR.sendChat("📸 hat " + ok + " Bild" + (ok > 1 ? "er" : "") + " ins Fotoalbum gelegt" + (cap ? ": " + cap : ""));
+      m.remove(); SND.bark(1); toast(`📸 ${ok} Bild${ok === 1 ? "" : "er"} gespeichert!`); render();
+    }));
+  };
+  $$("[data-ap]").forEach((f) => (f.onclick = () => { const a = albumAll().find((x) => x.id === f.dataset.ap); if (!a) return; const src = f.querySelector("img").src;
+    modal(`<img src="${src}" alt="" style="width:100%;border-radius:14px"><h3 style="margin:8px 0 0">${esc(a.cap || "")}</h3><p class="mute">${esc(a.occ || "")} · ${a.mine ? "von dir" : "von " + esc(a.by || "?")} · ${new Date(a.ts).toLocaleDateString("de-DE")}${a.vid ? " · 🎬 Standbild aus Video" : ""}</p>${a.mine ? `<div class="row">${FR.room() ? `<button class="btn alt" id="ashare">${a.share ? "🔒 Nicht mehr teilen" : "👥 Mit Küche teilen"}</button>` : ""}<button class="btn alt" id="adel">🗑️ Löschen</button></div>` : ""}`, (m) => {
+      const d = $("#adel", m); if (d) d.onclick = async () => { if (!confirm("Bild löschen?")) return; album = album.filter((x) => x.id !== a.id); ss("album", album); await SND.del("alb_" + a.id); publishAlbum(); m.remove(); render(); };
+      const s = $("#ashare", m); if (s) s.onclick = () => { const x = album.find((y) => y.id === a.id); x.share = !x.share; ss("album", album); publishAlbum(); m.remove(); render(); };
+    }); }));
+};
+FR.on(() => { if ((location.hash || "").startsWith("#/album") && !$(".modal")) render(); });
+
 // ---------- Koch-Musik ----------
 routes.music = () => `<div class="hero" style="background:linear-gradient(135deg,#ff3cac,#784ba0,#2b86c5);color:#fff"><div class="content"><h1 style="text-shadow:0 3px 0 rgba(0,0,0,.3)">🎶 Koch-Musik</h1><p style="text-shadow:0 2px 0 rgba(0,0,0,.35)">SWR1, SWR3, Radio Regenbogen, Rock Antenne, 80s Hi-NRG – oder Chef Wulfs eigene Melodien. Kochlöffel als Mikro erlaubt! 🎤</p></div>${WULF("wulf-big")}</div>
   ${RADIO.html()}
@@ -681,7 +722,7 @@ routes.after_news = async () => {
 };
 routes.help = () => `<div class="hero" style="background:linear-gradient(135deg,#fde68a,#e9d5ff)"><div class="content"><h1>❓ Hilfe</h1><p>Chef Wulf erklärt alles. Und wenn nicht: bellen hilft.</p></div>${WULF("wulf-big")}</div><section class="box"><ul class="list">${window.HELP.map(([q, a]) => `<li><b>${esc(q)}</b><div>${esc(a)}</div></li>`).join("")}</ul></section>`;
 routes.more = () => `<div class="hero" style="background:linear-gradient(135deg,#fecaca,#fde68a)"><div class="content"><h1>✨ Mehr</h1><p>Alles, was Chef Wulf sonst noch kann.</p></div>${WULF("wulf-big")}</div>
-  <div class="menu-grid">${[["#/halberstung", "🐸", "Halberstung"], ["#/region/helga", "👵", "Helgas Leckereien"], ["#/new", "➕", "Eigenes Rezept"], ["#/roulette", "🎡", "Rezept-Roulette"], ["#/mystery", "🧺", "Mystery-Korb"], ["#/fridge", "🧊", "Kühlschrank-Check"], ["#/plan", "🗓️", "Wochenplan & Einkauf"], ["#/party", "🎉", "Party-Planer"], ["#/health", "🌱", "Bio & Gesund"], ["#/region/sm", "🥤", "Smoothies"], ["#/region/dog", "🦴", "Hundeleckerli"], ["#/shop", "🛒", "SD-Einkaufsführer & Labels"], ["#/save", "💰", "Spartipps"], ["#/herbs", "🌿", "Kräutergarten"], ["#/preserve", "🫙", "Haltbar machen"], ["#/season", "🍓", "Saisonkalender"], ["#/season/sinzheim", "🐸", "Saison Sinzheim"], ["#/bigquiz", "🧠", "Familien-Quiz"], ["#/links", "🔗", "Links & Videos"], ["#/music", "🎶", "Koch-Musik"], ["#/history", "📜", "Geschichte"], ["#/news", "📰", "Food-News"], ["#/downloads", "📚", "Downloads & PDF"], ["#/quiz", "🎮", "Regionen-Quiz"], ["#/help", "❓", "Hilfe"], ["../", "🏠", "Zurück zum Hobby Hub"]].map(([h, e, t]) => `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>`;
+  <div class="menu-grid">${[["#/halberstung", "🐸", "Halberstung"], ["#/region/helga", "👵", "Helgas Leckereien"], ["#/new", "➕", "Eigenes Rezept"], ["#/roulette", "🎡", "Rezept-Roulette"], ["#/mystery", "🧺", "Mystery-Korb"], ["#/fridge", "🧊", "Kühlschrank-Check"], ["#/plan", "🗓️", "Wochenplan & Einkauf"], ["#/party", "🎉", "Party-Planer"], ["#/health", "🌱", "Bio & Gesund"], ["#/region/sm", "🥤", "Smoothies"], ["#/region/dog", "🦴", "Hundeleckerli"], ["#/shop", "🛒", "SD-Einkaufsführer & Labels"], ["#/save", "💰", "Spartipps"], ["#/herbs", "🌿", "Kräutergarten"], ["#/preserve", "🫙", "Haltbar machen"], ["#/season", "🍓", "Saisonkalender"], ["#/season/sinzheim", "🐸", "Saison Sinzheim"], ["#/bigquiz", "🧠", "Familien-Quiz"], ["#/links", "🔗", "Links & Videos"], ["#/music", "🎶", "Koch-Musik"], ["#/album", "📸", "Fotoalbum"], ["#/history", "📜", "Geschichte"], ["#/news", "📰", "Food-News"], ["#/downloads", "📚", "Downloads & PDF"], ["#/quiz", "🎮", "Regionen-Quiz"], ["#/help", "❓", "Hilfe"], ["../", "🏠", "Zurück zum Hobby Hub"]].map(([h, e, t]) => `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>`;
 
 // ---------- own & friends' recipes ----------
 let myRec = ls("myRec", []);
@@ -726,7 +767,7 @@ function publishRecs(force) {
   if (!FR.room()) return;
   myRec.forEach((r) => { const slim = Object.assign({}, r, { photoL: undefined, mine: undefined }); const j = r.share ? JSON.stringify(slim) : ""; if (force || pubCache[r.id] !== j) { if (FR.pub("rec/" + r.id, r.share ? slim : null, true)) pubCache[r.id] = j; } });
 }
-FR.afterPublish = () => { publishRecs(false); publishPlaces(); };
+FR.afterPublish = () => { publishRecs(false); publishPlaces(); publishAlbum(); };
 function parseQty(s) { if (!s) return 0; s = s.replace(",", ".").replace("½", ".5").replace("¼", ".25").replace("¾", ".75").replace("⅓", ".333"); if (s.includes("/")) { const [a, b] = s.split("/"); return (+a || 0) / (+b || 1); } const v = parseFloat(s); return isNaN(v) ? 0 : v; }
 function parseIng(line) {
   const m = line.trim().match(/^([\d.,/½¼¾⅓ ]*\d[\d.,/½¼¾⅓]*|[½¼¾⅓])?\s*(kg|g|ml|l|TL|EL|Stk\.?|Stück|Prise|Bund|Zehe[n]?|Tasse[n]?|cups?|tbsp|tsp|oz|lbs?|Dose[n]?|Pck\.?|Päckchen|Scheibe[n]?|Zweig[e]?|Blatt|Becher)?\.?\s+(.+)$/i);

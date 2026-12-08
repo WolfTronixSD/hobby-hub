@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.13 (2026-12-08): CookingMaster family photo album
+
+- cookmaster v1.7.0: `#/album` (images in IndexedDB, shared as retained `alb/<id>` 480px JPEG in the kitchen room, video still frames).
+
 ## 2.61.12 (2026-12-08): CookingMaster radio & Badisch mode
 
 - cookmaster v1.6.0: `radio.js` (`#/music`, radio bar, own stations in localStorage), `dialect.js` (Badisch word map via MutationObserver, wraps `SND.say`).

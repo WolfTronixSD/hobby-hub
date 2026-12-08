@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.12";
+const APP_VERSION = "2.61.13";
 const CHANGELOG = [
+  {
+    version: "2.61.13",
+    date: "2026-12-08",
+    at: "2026-12-08T09:38:00Z",
+    title: "CookingMaster: private family photo album",
+    changes: [
+      "📸 CookingMaster v1.7.0: private Familien-Fotoalbum – upload many pictures at once (shrunk to low-res, still frame from videos), sort by occasion, share only with your kitchen – never on the public site"
+    ]
+  },
   {
     version: "2.61.12",
     date: "2026-12-08",
