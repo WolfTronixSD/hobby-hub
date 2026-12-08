@@ -1,6 +1,6 @@
 // Superlearning Alpha service worker: works offline once opened (online decks and news still need a connection).
-const CACHE = "superlearn-1.8.1";
-const FILES = ["./", "index.html", "style.css?v=1.8.1", "decks.js?v=1.8.1", "audio.js?v=1.8.1", "speech.js?v=1.8.1", "loaders.js?v=1.8.1", "app.js?v=1.8.1", "cards.js?v=1.8.1", "library.js?v=1.8.1", "library-ui.js?v=1.8.1", "more.js?v=1.8.1", "car.js?v=1.8.1", "voices.js?v=1.8.1", "meditate.js?v=1.8.1", "review.js?v=1.8.1", "bells.js?v=1.8.1", "ham.js?v=1.8.1", "carvoice.js?v=1.8.1", "carread.js?v=1.8.1", "history.js?v=1.8.1", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png"];
+const CACHE = "superlearn-1.9.0";
+const FILES = ["./", "index.html", "style.css?v=1.9.0", "decks.js?v=1.9.0", "audio.js?v=1.9.0", "speech.js?v=1.9.0", "loaders.js?v=1.9.0", "app.js?v=1.9.0", "cards.js?v=1.9.0", "library.js?v=1.9.0", "library-ui.js?v=1.9.0", "more.js?v=1.9.0", "car.js?v=1.9.0", "voices.js?v=1.9.0", "meditate.js?v=1.9.0", "review.js?v=1.9.0", "bells.js?v=1.9.0", "ham.js?v=1.9.0", "carvoice.js?v=1.9.0", "carread.js?v=1.9.0", "plus.js?v=1.9.0", "history.js?v=1.9.0", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png"];
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x.startsWith("superlearn-") && x !== CACHE).map((x) => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", (e) => {
