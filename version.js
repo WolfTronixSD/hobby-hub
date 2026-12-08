@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.0";
+const APP_VERSION = "2.61.1";
 const CHANGELOG = [
+  {
+    version: "2.61.1",
+    date: "2026-12-07",
+    at: "2026-12-08T07:50:00Z",
+    title: "CookingMaster: Halberstung & preserving",
+    changes: [
+      "🐸 CookingMaster v1.1: Halberstung page (the Fröschedorf near Baden-Baden) with a frog chef, local facts, link to sinzheim.de and new Fröschle-Spätzle",
+      "🫙 New Haltbar machen section: canning (USDA-safe), fermenting, freezing, drying and pickling"
+    ]
+  },
   {
     version: "2.61.0",
     date: "2026-12-07",

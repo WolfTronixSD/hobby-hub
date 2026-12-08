@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.1 (2026-12-07): CookingMaster Halberstung & preserving
+
+- cookmaster v1.1.0: `halberstung.js` adds region `hb` (route `#/halberstung`, frog SVG, `SND.quak()`), `preserve.js` adds `#/preserve`.
+
 ## 2.61.0 (2026-12-07): Wolfs CookingMaster
 
 - New `cookmaster/` app (own folder, skipped by `sw.js`): recipes in `r-*.js`, guides in `guides.js`, WebAudio bark/music + speechSynthesis in `sound.js`, MQTT friend kitchens in `friends.js`, hash-routed UI in `app.js`. Button added to `apps.js`, German food feed `cookmaster` added to `fetch_news.py`.

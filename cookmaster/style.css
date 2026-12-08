@@ -50,6 +50,7 @@ nav.tabs a.act span{transform:translateY(-3px) scale(1.15)}
 .pat-fr{background:linear-gradient(90deg,#1d3557 0 33%,#f1f1f1 33% 66%,#e63946 66%)}
 .pat-sm{background:linear-gradient(135deg,#ff6fb5,#7bdff2)}
 .pat-dog{background:radial-gradient(circle at 10px 10px,#ffd6a5 5px,transparent 6px) 0 0/28px 28px,#8d5524}
+.pat-hb{background:radial-gradient(circle at 18px 18px,#81c784 8px,transparent 9px) 0 0/44px 44px,linear-gradient(135deg,#c5e1a5,#4caf50)}
 .pat-mx b,.pat-fr b{color:#fff}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none}
 .chip{flex:none;background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-size:.85rem}

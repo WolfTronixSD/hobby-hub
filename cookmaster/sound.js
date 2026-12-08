@@ -38,6 +38,15 @@
     const p = 0.9 + Math.random() * 0.25;
     for (let i = 0; i < times; i++) synthBark(c.currentTime + 0.05 + i * 0.28, p);
   };
+  S.quak = () => {
+    if (S.muted) return; const c = ac(); if (c.state === "suspended") c.resume();
+    [0, 0.32].forEach((d) => { const t = c.currentTime + 0.05 + d, o = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(), f = c.createBiquadFilter(), g = c.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(180, t); o.frequency.linearRampToValueAtTime(140, t + 0.22);
+      l.frequency.value = 38; lg.gain.value = 60; l.connect(lg); lg.connect(o.frequency);
+      f.type = "bandpass"; f.frequency.setValueAtTime(700, t); f.frequency.linearRampToValueAtTime(1100, t + 0.2); f.Q.value = 4;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.5, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+      o.connect(f); f.connect(g); g.connect(c.destination); o.start(t); l.start(t); o.stop(t + 0.27); l.stop(t + 0.27); });
+  };
   S.ding = () => {
     if (S.muted) return; const c = ac(), t = c.currentTime;
     [880, 1320, 1760].forEach((fr, i) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = fr; o.type = "sine"; g.gain.setValueAtTime(0.0001, t + i * 0.12); g.gain.exponentialRampToValueAtTime(0.3, t + i * 0.12 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.12 + 0.5); o.connect(g); g.connect(c.destination); o.start(t + i * 0.12); o.stop(t + i * 0.12 + 0.6); });
