@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.9 (2026-12-08): CookingMaster Helga's lasagne
+
+- cookmaster v1.4.2: `h-lasagne` in `r-helga.js`.
+
 ## 2.61.8 (2026-12-08): CookingMaster Sinzheim winemakers
 
 - cookmaster v1.4.1: wine groups in `SINZ_SHOP`, pairing link to `#/shop/sinzheim` for helga/hb/b recipes.
