@@ -1,0 +1,233 @@
+// Helgas Leckereien – abgetippt aus Helgas Kochbuch (Dez. 2026). Schritte in Helgas Worten, nur leicht geglättet.
+// Extra-Feld g = Gruppe auf der Helga-Seite. by = Helga.
+window.HELGA_GROUPS = [
+  ["haupt", "🍖 Hauptgerichte"], ["spargel", "🌱 Helgas Spargel-Spezial"], ["beilage", "🥔 Beilagen"], ["gemuese", "🥦 Gemüse"],
+  ["salat", "🥗 Salate & Vesper"], ["sosse", "🥣 Soßen"], ["suess", "🍮 Süßes"], ["basis", "🫙 Grundrezepte"]
+];
+window.HELGA_LEXIKON = [
+  ["Wella", "Helgas Lieblingswürze (Würzmittel wie Maggi). In San Diego: Maggi Würze bei Tip Top Meats oder im Asia-Markt, sonst Better Than Bouillon + ein Spritzer Sojasauce."],
+  ["Sicomatic", "Schnellkochtopf von Silit. In den USA: pressure cooker oder Instant Pot (Stufe 2 ≈ High Pressure)."],
+  ["Jena-Schüssel", "Feuerfeste Glasschüssel (Jenaer Glas). In den USA: Pyrex oder Anchor Hocking glass baking dish."],
+  ["Micro", "Mikrowelle. 600 Watt = bei 1000-Watt-Geräten etwa Stufe 6 (60 %)."],
+  ["Sprudel", "Mineralwasser mit Kohlensäure – macht Teig schön locker. In SD: Topo Chico oder Mineragua."],
+  ["Buttaris", "Butterschmalz. In SD: ghee (Trader Joe's, Sprouts)."],
+  ["Dosenmilch", "Kondensmilch ungezuckert = evaporated milk (Carnation)."],
+  ["Flotte Lotte", "Passiermühle mit Kurbel = food mill."],
+  ["Rucker", "Badische Sauerkraut-Marke (auch saure Rüben). In SD: Hengstenberg oder Kühne Sauerkraut, saure Rüben gibt's bei Tip Top Meats oder online."],
+  ["Hausmacher", "Hausmacher Wurst – Leberwurst & Blutwurst vom Metzger. In SD: Tip Top Meats."],
+  ["Schmand", "Saure Sahne mit 20–24 % Fett. In SD: crème fraîche oder Mexican crema."],
+  ["Knobi", "Knoblauch – bei Helga nie zu knapp!"],
+  ["Gelberüben", "Badisch für Karotten 🥕."],
+  ["Weichgrieß", "Weichweizengrieß. In SD: Cream of Wheat oder farina."]
+];
+window.R = (window.R || []).concat([
+{id:"h-rahmblaettle",r:"helga",g:"beilage",by:"Helga",n:"Rahmblättle",en:"Potato slices in creamy bay-leaf sauce",a:"potato",t:45,l:1,s:4,st:0,
+d:"Kartoffelscheiben in cremiger Mehlschwitze mit Lorbeer und Nelke – das ultimative Wohlfühlessen aus Helgas Küche.",
+i:[[1,"EL","Fett (Butter oder Schmalz)","butter or lard"],[2.5,"EL","Mehl","flour"],[500,"ml","kaltes Wasser","cold water"],[0.5,"Stk","Zwiebel","onion"],[2,"Blatt","Lorbeerblätter","bay leaves"],[2,"Stk","Nelken","cloves"],[750,"g","rohe Kartoffeln in Scheiben","raw potatoes, sliced"],[0,"","Salz und etwas Wella","salt and a dash of Maggi seasoning"],[100,"ml","Sahne","heavy cream"]],
+p:["Etwas Fett heiß machen und ca. 2–3 EL Mehl darin anschwitzen.","Mit kaltem Wasser ablöschen und glatt rühren.","Die halbe Zwiebel teilen, jedes Stück mit einem Lorbeerblatt und einer Nelke bestecken und in die Soße geben. Einige Minuten köcheln lassen.","Mit Salz und etwas Wella abschmecken.","Rohe Kartoffelscheiben dazugeben und ca. 30 Min. kochen lassen.","Mit Sahne abschmecken – fertig!"],
+us:"Russet oder Yukon Gold; Wella-Ersatz siehe Helgas Lexikon.",fun:"Chef Wulf: Die Zwiebel mit Lorbeer-Nelken-Spickung sieht aus wie ein kleiner Igel. Wuff, den nicht mitessen! 🦔"},
+
+{id:"h-kartoffelgratin",r:"helga",g:"beilage",by:"Helga",n:"Kartoffelgratin aus der Micro",en:"Microwave potato gratin",a:"bake",t:35,l:1,s:4,st:0,
+d:"Helgas Turbo-Gratin: Kartoffeln, Speck, Käse und Sahne – in der Mikrowelle in 25 Minuten!",
+i:[[750,"g","rohe Kartoffelscheiben","raw potatoes, thinly sliced"],[100,"g","Speckwürfel","diced bacon"],[2,"Zehe","Knoblauch","garlic"],[100,"g","geriebener Käse","grated cheese"],[2,"EL","Butterflocken","butter flakes"],[200,"ml","Sahne","heavy cream"],[0,"","Salz und Gewürze","salt and spices"],[1,"TL","Fett für die Form","fat for the dish"]],
+p:["Eine Jena-Schüssel mit Fett ausreiben.","Rohe Kartoffelscheiben mit Salz, Gewürzen, Speckwürfeln, Knoblauch, Käse, einigen Butterflocken sowie Sahne einschichten und abschmecken.","In der Mikrowelle bei 600 Watt 10–12 Min. gratinieren.","Dann ein zweites Mal 10–12 Min. bei 600 Watt – und schon ist es fertig."],
+us:"Jena-Schüssel = Pyrex. Bei 1000-Watt-Mikrowelle Stufe 6 nehmen.",fun:"Helgas Geheimwaffe: die Mikrowelle. Ofen vorheizen? Pfff, keine Zeit, die Enkel haben Hunger! ⚡"},
+
+{id:"h-reis",r:"helga",g:"beilage",by:"Helga",n:"Reis aus der Micro",en:"Microwave rice",a:"rice",t:22,l:1,s:2,st:0,
+d:"Kein Anbrennen, kein Kleben: Helgas Reis-Methode mit der Mikrowelle.",
+i:[[1,"Tasse","Reis","rice"],[2,"Tasse","Wasser (in 2 Portionen)","water (in 2 portions)"],[0,"","etwas Wella-Gewürz","a little Maggi seasoning"]],
+p:["Ca. 1 Tasse Reis und 1 Tasse Wasser in die Mikrowellen-Schüssel geben, dazu etwas Wella-Gewürz.","10 Min. auf 600 Watt garen.","Umrühren und nochmals 1 Tasse Wasser dazugeben.","Dann nochmals 10 Min. auf 600 Watt."],
+us:"Langkornreis (Jasmin geht auch). Schüssel nicht abdecken, sonst kocht's über.",fun:"Tasse rein, Tasse rein, Ding! Mathe bei Helga: 1 + 1 = lecker. 🍚"},
+
+{id:"h-griessbrei",r:"helga",g:"suess",by:"Helga",n:"Grießbrei",en:"Semolina pudding",a:"cake",t:15,l:1,s:2,st:0,
+d:"Cremiger Grießbrei wie bei Oma – mit Kirschen, Birnen oder Apfelmus.",
+i:[[500,"ml","Milch","milk"],[1,"Prise","Salz","salt"],[1,"EL","Zucker","sugar"],[1,"TL","Butterflocke","butter"],[1,"Tasse","Weichgrieß","farina / Cream of Wheat"],[1,"Stk","Eigelb","egg yolk"],[0,"","Kirschen, Birnen oder Apfelmus","cherries, pears or applesauce"]],
+p:["Ca. ½ Liter Milch zum Kochen bringen.","Eine Prise Salz, ca. 1 EL Zucker, eine Butterflocke und 1 Tasse Weichgrieß dazugeben – und immer fest rühren!","Ca. 5–10 Min. kochen lassen.","Zum Schluss 1 Eigelb unterrühren.","Dazu passen Kirschen, Birnen, Apfelmus usw."],
+us:"Weichgrieß = Cream of Wheat (original, nicht instant). Sauerkirschen im Glas: Trader Joe's Dark Morello Cherries.",fun:"Wer nicht rührt, kriegt Klumpen. Helgas Regel Nr. 1 – Chef Wulf rührt mit dem Schwanz mit. 🐕"},
+
+{id:"h-milchreis",r:"helga",g:"suess",by:"Helga",n:"Milchreis",en:"Rice pudding",a:"rice",t:50,l:1,s:2,st:0,
+d:"Wie Grießbrei, nur mit Reis und viel Geduld – sanft geköchelt, bis er schön cremig ist.",
+i:[[500,"ml","Milch","milk"],[1,"Prise","Salz","salt"],[1,"EL","Zucker","sugar"],[1,"TL","Butterflocke","butter"],[1,"Tasse","Milchreis (Rundkornreis)","short-grain pudding rice"],[0,"","Zimt & Zucker oder Apfelmus","cinnamon sugar or applesauce"]],
+p:["Genauso wie Grießbrei: ca. ½ Liter Milch mit Salz, Zucker und Butterflocke aufkochen.","1 Tasse Milchreis einrühren (diesmal ohne Eigelb).","Ca. 45 Min. leicht köcheln lassen, ab und zu umrühren.","Mit Zimt & Zucker oder Apfelmus servieren."],
+us:"Rundkornreis: Arborio oder Calrose aus dem Supermarkt.",fun:"45 Minuten köcheln – perfekte Zeit für einen Kaffeeklatsch mit Helga. ☕"},
+
+{id:"h-omelette",r:"helga",g:"haupt",by:"Helga",n:"Helgas Omelette",en:"Helga's herb crêpes",a:"pancake",t:50,l:1,s:3,st:0,
+d:"Bei Helga heißt der dünne Pfannkuchen Omelette – mit Sprudel und frischen Kräutern. Passt zu Spargel, Pilzsoße und Lauchgemüse.",
+i:[[150,"g","Mehl (weiß oder Dinkel)","flour (all-purpose or spelt)"],[2,"Stk","Eier","eggs"],[250,"ml","Milch","milk"],[1,"Prise","Salz","salt"],[50,"ml","Sprudel","sparkling water"],[2,"EL","gehackte Kräuter","chopped herbs"],[0,"","Fett zum Ausbacken","fat for frying"]],
+p:["Mehl, Eier, Milch, Salz, einen Schuss Sprudel und kleingehackte Kräuter verquirlen.","Den Teig 30 Min. stehen lassen.","Mit Fett in der Pfanne beidseitig ausbacken. Ergibt 5–6 Stück."],
+us:"Sprudel = Topo Chico. Dinkelmehl = spelt flour (Bob's Red Mill).",fun:"Sagt die Familie Pfannkuchen, Palatschinken oder Crêpe? Bei Helga: Omelette. Basta. 🥞"},
+
+{id:"h-pilzsosse",r:"helga",g:"sosse",by:"Helga",n:"Pilzsoße",en:"Mushroom bacon sauce",a:"stew",t:25,l:1,s:3,st:0,
+d:"Champignons, Speck und Zwiebeln – Helga serviert sie mit Omelette und Salat.",
+i:[[100,"g","Speckwürfel","diced bacon"],[1,"Stk","Zwiebel","onion"],[300,"g","Champignons","button mushrooms"],[1,"EL","Mehl","flour"],[200,"ml","Wasser","water"],[0,"","Wella","Maggi seasoning"],[2,"EL","gehackte Petersilie","chopped parsley"]],
+p:["Speckwürfel anbraten.","Kleingewürfelte Zwiebeln dazugeben.","Geschnittene Champignons dazu und mitbraten.","Später mit Wella, ein wenig Mehl und etwas Wasser einige Minuten köcheln lassen.","Zum Schluss gehackte Petersilie dazu.","Dazu Omelette und Salat."],
+us:"Cremini oder white mushrooms aus jedem Supermarkt.",fun:"Pilze sammeln im Schwarzwald? Helga sagt: Supermarkt ist sicherer. 🍄"},
+
+{id:"h-salzkartoffeln",r:"helga",g:"beilage",by:"Helga",n:"Salzkartoffeln",en:"Boiled salted potatoes",a:"potato",t:25,l:1,s:2,st:0,
+d:"Die Basis für alles – mit Helgas Trick: ein bisschen Maggikraut ins Wasser.",
+i:[[4,"Stk","Kartoffeln","potatoes"],[1,"TL","Salz","salt"],[1,"Zweig","Maggikraut (Liebstöckel)","lovage"]],
+p:["Ca. 4 Kartoffeln schälen und je einmal längs und quer teilen.","In einen Topf mit Wasser geben (gerade so bedeckt), dazu Salz und etwas Maggikraut.","Ca. 20 Min. kochen lassen."],
+us:"Liebstöckel (lovage) selbst ziehen – siehe Kräutergarten! Sonst ein Spritzer Maggi.",fun:"Maggikraut heißt so, weil's nach Maggi schmeckt – aber Maggi ist gar nicht drin. Verrückt, oder? 🌿"},
+
+{id:"h-specksalat",r:"helga",g:"salat",by:"Helga",n:"Specksalat",en:"Lettuce with hot bacon vinaigrette",a:"salad",t:15,l:1,s:2,st:0,
+d:"Kopfsalat mit heißem Speck-Essig-Dressing – zischt herrlich!",
+i:[[1,"Stk","Kopfsalat","butter lettuce"],[0,"","Maggi, Pfeffer, Salz, grünes Gewürz","Maggi, pepper, salt, mixed herbs"],[2,"EL","Öl","oil"],[100,"g","Speckwürfel","diced bacon"],[3,"EL","Essig","vinegar"]],
+p:["Kopfsalat putzen, waschen, schleudern und in eine Schüssel geben.","Etwas Maggi, Pfeffer, Salz und grünes Gewürz darübergeben.","In Öl Speckwürfel scharf anbraten und mit ca. 3 Löffeln Essig ablöschen (Achtung, zischt!).","Alles heiß über den Salat geben, vermischen und sofort essen."],
+us:"Kopfsalat = butter lettuce / Boston lettuce.",fun:"Das Zischen beim Ablöschen ist Helgas Küchenmusik. 🎶 Chef Wulf versteckt sich lieber."},
+
+{id:"h-bibbeleskaes",r:"helga",g:"salat",by:"Helga",n:"Helgas Bibbeleskäs",en:"Helga's herbed quark spread",a:"salad",t:10,l:1,s:4,st:0,
+d:"Quark mit Zwiebeln und Knobi – fürs Vesper mit Brot oder zu Pellkartoffeln.",
+i:[[500,"g","Quark (evtl. abgetropft)","quark (or drained Greek yogurt)"],[1,"Stk","Zwiebel","onion"],[1,"Zehe","Knoblauch","garlic"],[0,"","Gewürze (Salz, Pfeffer, Kräuter)","spices (salt, pepper, herbs)"],[3,"EL","Sahne","cream"]],
+p:["Quark evtl. abtropfen lassen.","Kleingeschnittene Zwiebeln, Knobi und Gewürze dazu und mit etwas Sahne verrühren.","Passt zum Vesper mit Brot oder zu gekochten Pellkartoffeln."],
+us:"Quark: Vermont Creamery Quark oder Greek yogurt über Nacht im Tuch abtropfen.",fun:"Bibbele = Küken. Warum der Käse so heißt? Nicht mal Helga weiß es genau. 🐣"},
+
+{id:"h-spargel",r:"helga",g:"spargel",by:"Helga",n:"Helgas Spargel",en:"Helga's white asparagus",a:"veg",t:50,l:1,s:2,st:0,
+d:"Helgas Trick: Die Schalen werden zu Sud ausgekocht – darin gart der Spargel und daraus wird die Soße.",
+i:[[500,"g","weißer Spargel","white asparagus"],[1,"TL","Gemüsebrühe","vegetable bouillon"],[1,"EL","Butter","butter"],[1,"TL","Zucker","sugar"],[1,"Spritzer","Zitronensaft","lemon juice"]],
+p:["Spargel vom Kopf her schälen, das untere Ende abschneiden.","Die Spargelabfälle mit Wasser bedeckt und etwas Gemüsebrühe 20 Min. kochen lassen.","Spargelabfälle entsorgen – den Sud aufheben!","Den Spargel in diesem Sud mit etwas Butter, Zucker und einem Spritzer Zitronensaft 20 Min. kochen lassen.","Zum Spargel passt: Omelette mit gekochtem und rohem Schinken – oder Salzkartoffeln und Schnitzel pur.","Einfrier-Tipp von Helga: Nur geschälten Spargel einfrieren, nicht gekocht. Genauso Paprikastreifen."],
+us:"Weißer Spargel im Frühling bei Specialty Produce oder Whole Foods. Sonst grüner Spargel (kürzer kochen).",fun:"Spargel-Sud wegkippen? Nicht bei Helga! Der wird zur Soße. Sparfuchs-Level 100. 🦊"},
+
+{id:"h-spargelsosse",r:"helga",g:"spargel",by:"Helga",n:"Spargelsoße",en:"Asparagus cream sauce",a:"stew",t:15,l:2,s:2,st:0,
+d:"Die Soße aus dem Spargelsud – mit Muskat und Eigelb verfeinert.",
+i:[[2,"EL","Butter","butter"],[2,"EL","Mehl","flour"],[400,"ml","Spargelsud (abgekühlt)","asparagus stock (cooled)"],[0,"","Salz, Pfeffer, Muskatnuss","salt, pepper, nutmeg"],[1,"Stk","Eigelb","egg yolk"]],
+p:["Butter zergehen lassen.","Mit Mehl bestäuben.","Mit dem abgekühlten Spargelabfall-Sud ablöschen und glatt rühren.","Würzen mit Salz, Pfeffer und Muskatnuss.","Zum Schluss 1 Eigelb unterrühren – jedoch nicht mehr kochen lassen!"],
+us:"",fun:"Kocht die Soße nach dem Eigelb, gibt's Rührei-Soße. Helga schaut streng. 👀"},
+
+{id:"h-spargelgemuese",r:"helga",g:"spargel",by:"Helga",n:"Spargelgemüse",en:"Creamed asparagus",a:"veg",t:20,l:1,s:2,st:0,
+d:"Spargelsoße plus kleingeschnittener Spargel – perfekt zum Einfrieren.",
+i:[[1,"Portion","Spargelsoße (siehe Rezept)","asparagus sauce (see recipe)"],[300,"g","gekochter Spargel","cooked asparagus"]],
+p:["Spargelsoße zubereiten (siehe Rezept Spargelsoße).","Kleingeschnittenen, gekochten Spargel in die Soße geben.","Zum Einfrieren das Eigelb weglassen und erst beim Essen dazugeben!"],
+us:"",fun:"Spargel im Dezember? Mit Helgas Gefriertrick kein Problem. ❄️"},
+
+{id:"h-spargel-blaetterteig",r:"helga",g:"spargel",by:"Helga",n:"Spargel im Blätterteig",en:"Asparagus, ham & cheese in puff pastry",a:"bake",t:40,l:1,s:4,st:0,
+d:"Spargel, Schinken und Käse im knusprigen Blätterteig-Mantel.",
+i:[[12,"Stk","geschälter, gekochter Spargel","peeled, cooked asparagus spears"],[4,"Scheibe","gekochter Schinken","cooked ham"],[4,"Scheibe","Käse","cheese"],[1,"Rolle","Blätterteig","puff pastry"],[2,"EL","Dosenmilch","evaporated milk"]],
+p:["Auf den Blätterteig eine Scheibe gekochten Schinken legen.","Darauf ca. 3 Spargelstangen legen.","Auf den Spargel 1 Scheibe Käse.","Blätterteig zuklappen und mit Dosenmilch einpinseln.","Im Backofen nach Blätterteig-Angabe backen (meist 200 °C, ca. 20 Min.).","Dazu Salat."],
+us:"Puff pastry: Pepperidge Farm oder Trader Joe's (Winter). Dosenmilch = evaporated milk.",fun:"Spargel im Schlafsack! 😴 Gute Nacht, Spargel."},
+
+{id:"h-linsen",r:"helga",g:"haupt",by:"Helga",n:"Linsen mit Saitenwürstle",en:"Lentils with sausages",a:"stew",t:45,l:1,s:2,st:0,
+d:"Badische Linsen mit Kartoffel und Würstle – und dazu Helgas Salzkuchen.",
+i:[[1,"Tasse","Linsen (½ Tasse pro Person)","brown lentils (½ cup per person)"],[1,"Stk","Kartoffel, kleingewürfelt","potato, diced"],[0,"","Salz, Fleisch- oder Gemüsebrühe","salt, beef or vegetable broth"],[1,"EL","Fett","fat"],[1,"EL","Mehl","flour"],[4,"Stk","Schweinswürste","pork sausages"],[2,"Scheibe","Speck oder Schinken","bacon or ham"]],
+p:["Linsen mit Wasser kurz aufkochen.","Das braune Wasser abschütten. Linsen mit frischem Wasser gerade so bedecken und etwa 20 Min. köcheln lassen.","Dann die kleingewürfelte Kartoffel dazugeben und mit Brühe und Salz würzen, weitere 20 Min. köcheln.","Etwas Fett heiß machen, einen Kochlöffel Mehl dazugeben und anschwitzen.","Die Mehlschwitze in die Linsen einrühren.","Schweinswürste und eine Scheibe Speck oder Schinken mitkochen. Dazu Salzkuchen!"],
+us:"Würstle: Wiener von Tip Top Meats oder Schreiner's. Linsen: brown lentils.",fun:"Linsen erst kurz aufkochen und abgießen – Helgas Trick gegen Pupse. 💨 Chef Wulf sagt Danke."},
+
+{id:"h-salzkuchen",r:"helga",g:"beilage",by:"Helga",n:"Salzkuchen",en:"Salted bread with seeds",a:"bread",t:75,l:1,s:6,st:0,
+d:"Runder Brotfladen mit grobem Salz und Körnern – Helgas Begleiter zu Linsen.",
+i:[[450,"g","Mehl","flour"],[1,"Pck","Hefe","yeast"],[1,"TL","Salz","salt"],[3,"EL","Körner (Sonnenblumen, Sesam …)","seeds (sunflower, sesame …)"],[250,"ml","lauwarmes Wasser","lukewarm water"],[1,"EL","grobes Salz","coarse salt"],[1,"EL","Butter","butter"]],
+p:["Einen Teig wie Brot- oder Pizzateig kneten: Mehl, Hefe, Salz, Körner und lauwarmes Wasser.","Den Teig 30 Min. gehen lassen.","In eine runde Backform geben.","Mit dem Messer Trapeze einritzen und mit der Gabel einstechen.","Grobes Salz darauf und ca. 30 Min. backen (ca. 220 °C).","Zum Schluss mit Butter abreiben."],
+us:"1 Pck Hefe = 1 packet active dry yeast (2¼ tsp).",fun:"Muster einritzen: Helga macht Trapeze, Chef Wulf macht Pfotenabdrücke. 🐾"},
+
+{id:"h-lauchgemuese",r:"helga",g:"gemuese",by:"Helga",n:"Lauchgemüse",en:"Creamed leeks",a:"veg",t:20,l:1,s:2,st:0,
+d:"Lauch in Sahne – als Beilage oder mit Omelette.",
+i:[[2,"Stk","Lauchstangen (frisch oder TK)","leeks (fresh or frozen)"],[1,"EL","Butter","butter"],[150,"ml","Sahne","heavy cream"],[0,"","Salz, Pfeffer, Wella","salt, pepper, Maggi seasoning"]],
+p:["Frischen Lauch in Ringe schneiden und waschen (TK-Ware auftauen lassen).","Butter im Topf erhitzen, Lauch leicht anbraten.","Mit Sahne ablöschen.","Würzen mit Salz, Pfeffer und Wella.","Einköcheln lassen. Passt als Gemüsebeilage oder mit Omelette."],
+us:"Lauch gut waschen – zwischen den Ringen versteckt sich gern Sand.",fun:"Lauch macht schlank, sagt Helga. Die Sahne zählt nicht. 😇"},
+
+{id:"h-rosenkohl",r:"helga",g:"gemuese",by:"Helga",n:"Rosenkohl in Butter",en:"Brussels sprouts in butter",a:"veg",t:25,l:1,s:2,st:0,
+d:"Kreuzweise eingeschnitten, gekocht und in Butter angebraten – so schmeckt Rosenkohl sogar Kindern.",
+i:[[500,"g","Rosenkohl","Brussels sprouts"],[1,"TL","Salz","salt"],[1,"Prise","Muskatnuss","nutmeg"],[2,"EL","Butter","butter"],[50,"g","Speckwürfel (optional)","diced bacon (optional)"]],
+p:["Äußere Blätter entfernen, den Strunk anschneiden und kreuzweise einschneiden.","Abspülen.","Einen Topf Wasser aufkochen lassen, Salz und Muskatnuss dazugeben.","Rosenkohl ca. 10–13 Min. kochen lassen.","Butter in der Pfanne zerlassen und den Rosenkohl darin anbraten.","Evtl. mit geschmolzener Butter oder angebratenen Speckwürfeln garnieren."],
+us:"Brussels sprouts gibt's in SD fast das ganze Jahr.",fun:"Das Kreuz im Strunk ist kein Zauber – damit gart er gleichmäßig. Oder doch Zauber? ✨"},
+
+{id:"h-wedges",r:"helga",g:"beilage",by:"Helga",n:"Kräuter-Wedges",en:"Herbed potato wedges",a:"potato",t:45,l:1,s:2,st:0,
+d:"Vorgekocht, mariniert, knusprig gebacken – zu Steaks, Hähnchen usw.",
+i:[[4,"Stk","Kartoffeln","potatoes"],[3,"EL","Olivenöl","olive oil"],[1,"TL","Thymian","thyme"],[1,"TL","Rosmarin","rosemary"],[1,"TL","grobes Salz","coarse salt"]],
+p:["Kartoffeln waschen und mit Schale ca. 15 Min. kochen.","Abkühlen lassen und dann vierteln.","In einer Schüssel Olivenöl mit Thymian, Rosmarin und grobem Salz vermischen.","Die Kartoffelviertel in der Marinade wenden.","Auf einem mit Backpapier ausgelegten Blech verteilen.","Im vorgeheizten Ofen bei 200 °C (Ober-/Unterhitze oder Heißluft) 15–20 Min. backen, ab und zu wenden."],
+us:"Rosmarin wächst in San Diego wie Unkraut – einfach im Garten zupfen! 🌿",fun:"Helgas Wedges sind die Pommes für Erwachsene. 🍟"},
+
+{id:"h-pfeffersosse",r:"helga",g:"sosse",by:"Helga",n:"Pfeffersoße",en:"Green peppercorn sauce",a:"stew",t:10,l:1,s:2,st:0,
+d:"Schnell gepimpte Fertigsoße mit grünem Pfeffer – und nach Belieben einem Schuss Cognac.",
+i:[[1,"Pck","Pfeffersoße (Fertigpackung)","peppercorn sauce mix"],[1,"EL","Butter","butter"],[1,"EL","Sahne","cream"],[1,"EL","eingelegte grüne Pfefferkörner","brined green peppercorns"],[1,"EL","Cognac (optional)","cognac (optional)"]],
+p:["Die Fertigpackung nach Anleitung aufkochen.","Etwas Butter und 1 EL Sahne dazu.","Eingelegte grüne Pfefferkörner einrühren.","Nach Belieben einen Schuss Cognac dazu."],
+us:"Knorr Peppercorn Sauce Mix gibt's in jedem Supermarkt.",fun:"Ehrlich ist Helga: Fertigpackung + Liebe = Hausmannskost. ❤️"},
+
+{id:"h-saure-rueben",r:"helga",g:"haupt",by:"Helga",n:"Saure Rüben & Schweinsbäckle",en:"Sour turnips or sauerkraut with pork cheeks",a:"stew",t:60,l:1,s:3,st:0,
+d:"Badischer Winterklassiker: saure Rüben oder Sauerkraut mit Knobi, Kümmel, Schweinsbäckle und Kartoffeln – auf dem Herd oder im Sicomatic.",
+i:[[1,"EL","Schweineschmalz","lard"],[2,"Zehe","Knoblauch","garlic"],[500,"g","saure Rüben oder Sauerkraut (1 Pack Rucker)","sour turnips or sauerkraut"],[1,"TL","Kümmel","caraway"],[0,"","Salz","salt"],[3,"Stk","Schweinebäckchen oder Salzfleisch","pork cheeks or salt pork"],[6,"Stk","kleine Kartoffeln","small potatoes"],[50,"g","Speck (optional)","bacon (optional)"]],
+p:["Etwas Schweineschmalz heiß machen, 2 Knobizehen hacken und kurz anschwitzen.","Rüben oder Sauerkraut dazu, etwas Kümmel und Salz, und Wasser bis knapp bedeckt.","Fleisch obendrauf legen, evtl. etwas Speck dazu. Geschälte, halbierte Kartoffeln kann man oben auflegen und alles zusammen kochen.","Auf dem Herd ca. 45 Min. kochen lassen.","Im Sicomatic: 2. Stufe ca. 20 Min."],
+us:"Schweinsbäckchen = pork cheeks (Tip Top Meats oder Northgate). Sauerkraut: Hengstenberg.",fun:"Rüben + Bäckle = Pausbäckchen-Garantie. 😊"},
+
+{id:"h-gruene-bohnen",r:"helga",g:"gemuese",by:"Helga",n:"Grüne Bohnen mit Speck",en:"Green beans with bacon",a:"veg",t:30,l:1,s:3,st:0,
+d:"Speck, Bohnen, eine Tomate und Wella – fertig ist Helgas Bohnengemüse.",
+i:[[100,"g","Speckwürfel","diced bacon"],[500,"g","grüne Bohnen","green beans"],[1,"EL","Mehl","flour"],[0,"","Gewürze und etwas Wella","spices and Maggi seasoning"],[1,"Stk","Tomate","tomato"],[200,"ml","Wasser","water"]],
+p:["Speckwürfel anbraten.","Bohnen dazugeben.","Würzen, etwas Mehl darüberstäuben und etwas Wella dazu.","1 Tomate und etwas Wasser dazugeben.","Ca. 20 Min. auf dem Herd kochen lassen (im Sicomatic ca. 4 Min.)."],
+us:"",fun:"Die Tomate ist Helgas Geheimzutat – psst, nicht weitersagen! 🤫🍅"},
+
+{id:"h-gelberueben-erbsen",r:"helga",g:"gemuese",by:"Helga",n:"Gelberüben & Erbsen",en:"Carrots and peas",a:"veg",t:25,l:1,s:3,st:0,
+d:"Der Gemüse-Klassiker – Karotten-Stifte und Erbsen in heller Soße.",
+i:[[1,"EL","Fett","fat"],[1,"EL","Mehl","flour"],[300,"g","Gelberüben, gestiftet","carrots, cut into sticks"],[200,"g","Erbsen","peas"],[250,"ml","Wasser","water"],[1,"TL","Gemüsebrühe","vegetable bouillon"],[0,"","Salz, Pfeffer","salt, pepper"]],
+p:["Fett heiß machen und mit Mehl bestäuben.","Gestiftete Gelberüben und Erbsen dazugeben.","Mit Wasser ablöschen.","Würzen und etwas Gemüsebrühe dazu.","Ca. 20 Min. auf dem Herd kochen lassen (Sicomatic ca. 4 Min.)."],
+us:"Gelberüben = Karotten. Frozen peas gehen prima.",fun:"Gelberüben – so heißen Karotten in Baden. Und Chef Wulf heißt in Baden … Wulf. 🥕"},
+
+{id:"h-gurkensalat",r:"helga",g:"salat",by:"Helga",n:"Gurkensalat Sommer & Winter",en:"Cucumber salad, summer and winter style",a:"salad",t:20,l:1,s:3,st:0,
+d:"Zwei Varianten: im Sommer mit Sahne, im Winter aus eingefrorenen Gurken mit warmem Zwiebel-Essig.",
+i:[[1,"Stk","Salatgurke (oder gehobelte TK-Gurken)","cucumber (or frozen sliced cucumber)"],[0,"","Salz und Gewürze","salt and spices"],[2,"EL","Öl","oil"],[1,"Stk","Zwiebel","onion"],[3,"EL","Essig","vinegar"],[3,"EL","Sahne (Sommer)","cream (summer)"]],
+p:["Winter: Gehobelte, eingefrorene Gurken auftauen, etwas salzen und Wasser ziehen lassen.","Danach ausdrücken, in eine Schüssel geben und etwas würzen.","Etwas Öl erhitzen, kleingeschnittene Zwiebeln darin auslassen und mit Essig ablöschen.","Alles über den Gurkensalat geben und vermischen.","Sommer: Gehobelte Gurken einfach mit etwas Sahne, Essig und Gewürzen anmachen."],
+us:"English cucumber oder Persian cucumbers.",fun:"Gurken einfrieren?! Helga hat den Sommer in die Tiefkühltruhe gepackt. ☀️❄️"},
+
+{id:"h-gefuellte-schnitzel",r:"helga",g:"haupt",by:"Helga",n:"Gefüllte Schnitzel nach Schweizer Art",en:"Ham & Emmental stuffed schnitzel in gravy",a:"roast",t:60,l:2,s:4,st:0,
+d:"Dicke Schnitzel mit Schinken und Emmentaler gefüllt, angebraten und 40 Minuten in Rahmsoße geschmort.",
+i:[[4,"Stk","dicke Schnitzel","thick pork cutlets"],[4,"Scheibe","gekochter Schinken","cooked ham"],[4,"Scheibe","Emmentaler","Swiss cheese"],[0,"","Salz, Pfeffer","salt, pepper"],[2,"EL","Butterschmalz (Buttaris)","clarified butter"],[1,"EL","Mehl","flour"],[1,"Stk","Wella Bratensaft-Würfel","gravy cube"],[400,"ml","Wasser","water"],[100,"ml","Sahne","cream"]],
+p:["Dickere Schnitzel nehmen und eine Tasche einschneiden.","1 Scheibe gekochten Schinken und 1 Scheibe Emmentaler hineinlegen, mit Zahnstochern verschließen.","Fleisch von beiden Seiten würzen.","In Buttaris im großen Topf anbraten, dann herausnehmen.","Mehl im Topf anschwitzen, 1 Bratensaft-Würfel dazu und mit Wasser auffüllen.","Schnitzel wieder hineinlegen und 40 Min. köcheln lassen.","Evtl. mit Soßenbinder andicken, am Schluss Sahne dazugeben."],
+us:"Thick-cut boneless pork chops. Buttaris = ghee. Gravy cube: Knorr.",fun:"Zahnstocher vor dem Essen rausziehen! Helga zählt nach. 🦷"},
+
+{id:"h-haehnchen",r:"helga",g:"haupt",by:"Helga",n:"Helgas Brathähnchen",en:"Helga's roast chicken",a:"roast",t:85,l:2,s:4,st:0,
+d:"Mit Zwiebel und Knobi im Bauch, immer wieder mit Gewürzbutter eingepinselt – knusprig wie vom Hähnchenwagen.",
+i:[[1,"Stk","Hähnchen (ca. 1,2 kg)","whole chicken (about 2.6 lb)"],[1,"EL","grobes Salz","coarse salt"],[1,"TL","Pfeffer","pepper"],[1,"Stk","Zwiebel","onion"],[3,"Zehe","Knoblauch","garlic"],[60,"g","Butter","butter"],[2,"EL","Hähnchen-Würzmischung (Paprika & Co.)","chicken seasoning (paprika etc.)"]],
+p:["Aufgetautes Hähnchen innen und außen waschen und trockentupfen.","Von innen mit grobem Salz und Pfeffer einreiben.","1 Zwiebel halbieren und hineinstecken, ebenso einige Knobizehen. Hintern zustecken.","Butter im Topf schmelzen und mit der Würzmischung vermischen.","Das Hähnchen rundherum einpinseln.","Im Ofen mit Grill & Umluft bei 200 °C auf der 2. oder 3. Schiene von unten ca. 60–70 Min. braten.","Ab und zu mit der zerlassenen Würzbutter und dem eigenen Bratensaft einpinseln."],
+us:"Whole chicken: Mary's Free Range (Sprouts, Whole Foods).",fun:"Hintern zustecken – Helga sagt's, wie's ist. 🐔😂"},
+
+{id:"h-gemuesebruehe",r:"helga",g:"basis",by:"Helga",n:"Selbstgemachte Gemüsebrühe",en:"Homemade vegetable bouillon paste",a:"soup",t:20,l:1,s:10,st:0,
+d:"Würzpaste aus frischem Gemüse und Salz – hält im Kühlschrank ewig. Geht auch als Pulver!",
+i:[[100,"g","Tomaten","tomatoes"],[100,"g","Zwiebeln","onions"],[100,"g","Gelberüben","carrots"],[100,"g","Petersilie","parsley"],[100,"g","Lauch","leek"],[100,"g","Sellerie","celery root"],[100,"g","Salz","salt"]],
+p:["Alles grob schneiden und in der Küchenmaschine fein mixen.","In Schraubgläser füllen und im Kühlschrank aufbewahren.","Als Pulver: Salz weglassen, die Masse im Backofen bei kleiner Hitze (ca. 60 °C) trocknen und anschließend im Mixer nochmals fein hacken."],
+us:"Celery root = celeriac (Sprouts). 1 TL Paste auf 250 ml Wasser.",fun:"Helgas Brühwürfel ohne Würfel – und ohne Chemie. 🧪❌"},
+
+{id:"h-eierstich",r:"helga",g:"basis",by:"Helga",n:"Eierstich aus der Micro",en:"Microwave egg custard for soup",a:"soup",t:8,l:1,s:4,st:0,
+d:"Die Suppeneinlage in 3 Minuten – Helga macht's in der Mikrowelle.",
+i:[[2,"Stk","Eier","eggs"],[5,"EL","Sahne","cream"],[1,"Prise","Salz","salt"],[1,"Prise","Pfeffer","pepper"],[1,"Prise","Muskatnuss","nutmeg"],[1,"EL","Petersilie","parsley"]],
+p:["Alles vermixen und in eine gefettete Jena-Schüssel gießen.","In der Mikrowelle bei 600 Watt ca. 3 Min. stocken lassen.","Abkühlen, in Rauten schneiden und in die heiße Brühe geben."],
+us:"",fun:"Eierstich in 3 Minuten. Oma von früher: 30 Minuten im Wasserbad. Helga: Ding! 🔔"},
+
+{id:"h-kartoffelschnitz",r:"helga",g:"haupt",by:"Helga",n:"Kartoffelschnitz und Hausmacher",en:"Potato wedges with homemade sausage",a:"potato",t:40,l:1,s:3,st:0,
+d:"Kartoffelschnitze mit Zwiebeln, dazu angebratene Hausmacher Wurst – deftig und ehrlich.",
+i:[[1,"kg","Kartoffeln","potatoes"],[0,"","Salz, etwas Wella oder Gemüsebrühe","salt, Maggi or bouillon"],[2,"Stk","Zwiebeln","onions"],[1,"EL","Fett","fat"],[400,"g","Hausmacher (Leber- & Blutwurst)","homemade liver & blood sausage"]],
+p:["Kartoffeln schälen und stifteln.","In Salzwasser mit etwas Wella oder Gemüsebrühe ca. 30 Min. weich kochen.","Zwiebeln grob schneiden, andünsten und später zu den Kartoffeln geben.","Dazu die Hausmacher anbraten.","Dazu passt ein Salat."],
+us:"Leber- und Blutwurst: Tip Top Meats in Carlsbad.",fun:"Vegetarier bitte weiterblättern. Chef Wulf bleibt. 🌭🐕"},
+
+{id:"h-ueberbackene-omelette",r:"helga",g:"haupt",by:"Helga",n:"Überbackene Omelette",en:"Baked stuffed crêpes with ground meat",a:"bake",t:60,l:2,s:4,st:0,
+d:"Helgas Omelette gefüllt mit Hack und Champignons, gerollt und mit Schmand-Käse überbacken.",
+i:[[5,"Stk","Omelette (siehe Rezept)","crêpes (see recipe)"],[350,"g","Hackfleisch","ground meat"],[200,"g","Champignons","mushrooms"],[0,"","Salz, Pfeffer, Gewürze","salt, pepper, spices"],[1,"Becher","Schmand","sour cream"],[100,"g","geriebener Käse","grated cheese"]],
+p:["Omelette backen (siehe Helgas Omelette).","Ca. 350 g Hackfleisch und geschnittene Champignons anbraten und würzen.","Die Omelette füllen, rollen und in eine gefettete Jena-Schüssel legen.","1 Becher Schmand mit geriebenem Käse mixen, leicht salzen und über die Omelette gießen.","Im Ofen bei 200 °C Umluft ca. 25–30 Min. überbacken.","Dazu Salat."],
+us:"Schmand = sour cream oder Mexican crema.",fun:"Omelette-Röllchen im Käsebett. Chef Wulf will auch so schlafen. 🧀💤"},
+
+{id:"h-kartoffelspaetzle",r:"helga",g:"haupt",by:"Helga",n:"Kartoffelspätzle mit Zwiebeln & Speck",en:"Potato spaetzle with onions and bacon",a:"noodle",t:45,l:2,s:3,st:0,
+d:"Spätzle aus rohen, geriebenen Kartoffeln – mit Speck und Zwiebelringen.",
+i:[[3,"Stk","rohe Kartoffeln","raw potatoes"],[1,"Stk","Zwiebel (für den Teig)","onion (for the dough)"],[2,"Stk","Eier","eggs"],[1,"Prise","Salz","salt"],[150,"g","Mehl (nach Gefühl)","flour (as needed)"],[100,"g","Speckwürfel","diced bacon"],[2,"Stk","Zwiebeln in Ringen","onions, sliced into rings"]],
+p:["2–3 rohe Kartoffeln schälen und mit einem Stück Zwiebel in der Küchenmaschine fein reiben.","Die Masse im Sieb abtropfen lassen. (Das Wasser hat Stärke – prima zum Blumengießen!)","Die Kartoffelmasse mit 2 Eiern, etwas Salz und so viel Mehl vermischen, bis ein etwas festerer Teig entsteht.","Salzwasser zum Kochen bringen und den Teig mit der Spätzlereibe ins Wasser schaben.","Wenn die Spatzen oben schwimmen, mit dem Schaumlöffel in eine Schüssel absieben.","Mit ausgelassenen Speckwürfeln und angedünsteten Zwiebelringen bestreuen. Dazu Salat."],
+us:"Spätzlehobel bei Amazon oder Tip Top Meats.",fun:"Kartoffelwasser für die Blumen – Helgas Garten isst mit! 🌸"},
+
+{id:"h-vermuste-gelberueben",r:"helga",g:"gemuese",by:"Helga",n:"Vermuste Gelberüben",en:"Mashed carrots in gravy",a:"veg",t:35,l:1,s:3,st:0,
+d:"Karotten-Kartoffel-Mus durch die Flotte Lotte gedreht – zu Schweinebraten.",
+i:[[500,"g","Gelberüben","carrots"],[1,"Stk","Kartoffel","potato"],[1,"EL","Margarine","margarine"],[1,"EL","Mehl","flour"],[0,"","Kochwasser, Salz, Gewürze","cooking water, salt, spices"]],
+p:["Gelberüben schälen und grob schneiden.","1 Kartoffel schälen und ebenfalls grob schneiden.","Alles weich kochen (im Sicomatic geht's schnell).","Alles durch die Flotte Lotte passieren.","Margarine heiß machen, mit Mehl einbrennen und mit Kochwasser ablöschen.","Gelberübenmus dazu und würzen. Passt zu Schweinebraten usw."],
+us:"Flotte Lotte = food mill. Kartoffelstampfer geht auch.",fun:"Flotte Lotte – klingt wie eine Tante, ist aber ein Küchengerät. 😄"},
+
+{id:"h-spaetzle",r:"helga",g:"beilage",by:"Helga",n:"Helgas Spätzleteig & Käsespätzle",en:"Helga's spaetzle and cheese spaetzle",a:"noodle",t:30,l:2,s:4,st:0,
+d:"Der Grundteig mit Sprudel – und die Variante mit Käse, Speck und Zwiebeln.",
+i:[[375,"g","Mehl","flour"],[1,"Prise","Salz","salt"],[3,"Stk","Eier","eggs"],[250,"ml","Wasser (Sprudel)","sparkling water"],[150,"g","geriebener Käse (für Käsespätzle)","grated cheese (for cheese spaetzle)"],[0,"","Speck- und Zwiebelwürfel (optional)","diced bacon and onion (optional)"]],
+p:["Mehl, Salz, 2–3 Eier und ¼ Liter Sprudel zu einem glatten Teig verrühren.","Den Teig mit dem Spätzlehobel in kochendes Salzwasser schaben.","Wenn die Spätzle oben schwimmen, abschöpfen.","Käsespätzle: geriebenen Käse zwischen die Spätzle streuen und evtl. angebratene Speck- und Zwiebelwürfel darübergeben – oder einfach geschmolzene Butter."],
+us:"Käse: Emmentaler + Gruyère (Trader Joe's).",fun:"Sprudel im Teig = Spätzle mit Blubber-Power! 🫧"},
+
+{id:"h-zwiebelschnitzel",r:"helga",g:"haupt",by:"Helga",n:"Zwiebelschnitzel aus dem Ofen",en:"Baked turkey in onion cream (Christmas dinner)",a:"bake",t:50,l:1,s:8,st:0,
+d:"Helgas Weihnachtsessen für 8: Putenschnitzel in Zwiebel-Sahne-Schmand – lässt sich prima am Vortag herrichten.",
+i:[[1.3,"kg","Putenbrust","turkey breast"],[2,"Beutel","Maggi Zwiebelsuppe","onion soup mix"],[2,"Becher","Sahne (à 200 g)","heavy cream (7 oz each)"],[2,"Becher","Schmand (à 200 g)","sour cream (7 oz each)"],[1,"EL","Öl","oil"]],
+p:["Dickere Schnitzel aus der Putenbrust schneiden und von beiden Seiten leicht anbraten.","In größere Würfel schneiden und in eine Jena-Schüssel füllen.","2 Beutel Zwiebelsuppe mit 1,5–2 Bechern Sahne und 1,5–2 Bechern Schmand verrühren und über das Fleisch verteilen.","Im Ofen bei 170 °C Umluft ca. 25–30 Min. backen.","Tipp: Lässt sich prima einen Tag vorher herrichten – dann hat Helga an Weihnachten auch frei. 🎄"],
+us:"Lipton Onion Soup Mix. Turkey breast cutlets bei Costco.",fun:"Das offizielle Weihnachtsessen! Wer zu spät kommt, kriegt nur noch Soße. 🎅"},
+
+{id:"h-sauerbraten",r:"helga",g:"haupt",by:"Helga",n:"Sauerbraten / Hasenschlegel",en:"Marinated pot roast or hare legs",a:"roast",t:150,l:3,s:6,st:0,
+d:"Drei Tage in Wein-Essig-Lake, dann im Ofen geschmort – für Rind oder Hasenschlegel.",
+i:[[1.5,"kg","Rinderbraten oder 4 Hasenschlegel","beef roast or 4 rabbit legs"],[1,"Flasche","Wein (rot oder weiß)","wine (red or white)"],[150,"ml","Essig","vinegar"],[3,"Blatt","Lorbeerblätter","bay leaves"],[1,"Zweig","Rosmarin","rosemary"],[1,"Zweig","Thymian","thyme"],[1,"TL","Pfefferkörner","peppercorns"],[1,"Stk","Zwiebel","onion"],[2,"Stk","Karotten","carrots"],[2,"EL","Mehl","flour"],[1,"Pck","Fix Wildgulasch oder Sauerbraten","pot roast seasoning mix"],[100,"ml","Sahne (optional)","cream (optional)"]],
+p:["Lake: Wein, Essig, Lorbeer, Rosmarin, Thymian, Pfefferkörner, grob geschnittene Zwiebel und Karotten mischen.","Das Fleisch mindestens 3 Tage im Kühlschrank in der Lake einlegen.","Im Bräter kurz scharf anbraten, dann herausnehmen.","Im Bräter Mehl anschwitzen und mit Lake ablöschen. 1 Pck Fix einrühren.","Fleisch wieder hineinlegen und alles 1,5 Std. bei 160 °C im Ofen schmoren.","Soße absieben, nochmals aufkochen und evtl. mit Lake verdünnen oder andicken.","Vor dem Servieren evtl. Sahne einrühren."],
+us:"Beef bottom round oder chuck roast. Hase: rabbit bei Tip Top Meats auf Bestellung.",fun:"3 Tage Geduld für 1 Festessen. Chef Wulf sitzt solange vorm Kühlschrank. 🐕⏳"}
+]);

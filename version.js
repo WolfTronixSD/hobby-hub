@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.5";
+const APP_VERSION = "2.61.6";
 const CHANGELOG = [
+  {
+    version: "2.61.6",
+    date: "2026-12-08",
+    at: "2026-12-08T09:00:00Z",
+    title: "CookingMaster: Helga's cookbook is here!",
+    changes: [
+      "👵 CookingMaster v1.3.0: 35 recipes from Helga's cookbook in her own words – Rahmblättle, Saure Rüben, Spargel-Spezial, Zwiebelschnitzel, Sauerbraten and more – with Chef Wulf jokes and San Diego tips",
+      "📖 Helgas Lexikon explains Wella, Sicomatic, Jena-Schüssel & Co. for San Diego",
+      "🏡 Einkaufen in Sinzheim now includes the Dorfladen Leiberstung"
+    ]
+  },
   {
     version: "2.61.5",
     date: "2026-12-08",

@@ -38,7 +38,7 @@ function confetti() {
 }
 
 // ---------- units ----------
-const UNIT_EN = { g: "g", kg: "kg", ml: "ml", l: "l", TL: "tsp", EL: "Tbsp", Stk: "", Prise: "pinch", Bund: "bunch", Zehe: "clove", Blatt: "sheet", Zweig: "sprig", Scheibe: "slice", Pck: "pkg", Rolle: "roll", Flasche: "bottle", "Messlöffel": "scoop", Portion: "portion", Dose: "can" };
+const UNIT_EN = { g: "g", kg: "kg", ml: "ml", l: "l", TL: "tsp", EL: "Tbsp", Stk: "", Prise: "pinch", Bund: "bunch", Zehe: "clove", Blatt: "sheet", Zweig: "sprig", Scheibe: "slice", Pck: "pkg", Rolle: "roll", Flasche: "bottle", "Messlöffel": "scoop", Portion: "portion", Dose: "can", Tasse: "cup", Becher: "tub", Beutel: "packet" };
 const FR8 = [[0, ""], [0.125, "⅛"], [0.25, "¼"], [0.333, "⅓"], [0.5, "½"], [0.667, "⅔"], [0.75, "¾"], [1, ""]];
 function frac(v) { const w = Math.floor(v), r = v - w; let best = FR8[0]; FR8.forEach((f) => { if (Math.abs(f[0] - r) < Math.abs(best[0] - r)) best = f; }); const W = best[0] === 1 ? w + 1 : w; return ((W ? W : "") + (best[1] && best[0] !== 1 ? (W ? " " : "") + best[1] : "")) || (v > 0 ? "⅛" : "0"); }
 function nice(v) { if (v >= 100) return String(Math.round(v / 5) * 5); if (v >= 10) return String(Math.round(v)); return String(Math.round(v * 10) / 10).replace(".", ","); }
@@ -50,7 +50,7 @@ function qty(q, u, sc = 1) {
     if (u === "kg" && v < 1) return nice(v * 1000) + " g";
     if (u === "ml" && v >= 1000) return nice(v / 1000) + " l";
     if (u === "l" && v < 1) return nice(v * 1000) + " ml";
-    if (["Stk", "Zehe", "Bund", "Scheibe", "Zweig", "Blatt", "Pck", "Dose", "Rolle", "Flasche", "Portion", "Messlöffel"].includes(u)) return frac(v) + (u === "Stk" ? "" : " " + u);
+    if (["Stk", "Zehe", "Bund", "Scheibe", "Zweig", "Blatt", "Pck", "Dose", "Rolle", "Flasche", "Portion", "Messlöffel", "Tasse", "Becher", "Beutel"].includes(u)) return frac(v) + (u === "Stk" ? "" : " " + u);
     return (["TL", "EL", "Prise"].includes(u) ? frac(v) : nice(v)) + " " + u;
   }
   if (u === "g" || u === "kg") { const g = u === "kg" ? v * 1000 : v, oz = g / 28.35; if (oz >= 16) return nice(Math.round((oz / 16) * 4) / 4) + " lb"; if (oz < 0.4) return frac(g / 4.2) + " tsp"; return frac(Math.round(oz * 2) / 2) + " oz"; }
@@ -122,7 +122,7 @@ const cookedSet = () => new Set(log.map((l) => l.rid));
 function friendStars(rid) { const v = Object.values(FR.members).filter((m) => m.uid !== FR.uid && m.stars && m.stars[rid]).map((m) => m.stars[rid]); return v.length ? { avg: v.reduce((a, b) => a + b, 0) / v.length, n: v.length } : null; }
 function card(r) {
   const done = cookedSet().has(r.id);
-  return `<a class="card" href="#/r/${r.id}"><span class="pic">${art(r)}</span><span class="tag">${(RG[r.r] || RG.helga).emoji} ${(RG[r.r] || RG.helga).name}</span>${done ? `<span class="tag done">✓ gekocht</span>` : favs.has(r.id) ? `<span class="fav">❤️</span>` : ""}<span class="body"><h3>${esc(r.n)}</h3><span class="en">${esc(r.en)}</span><span>${r.st ? `${stars(r.st)} <b style="font-size:.85rem">${r.st.toFixed(1)}</b>` : `<b class="mute">👤 von ${esc(r.by || "Freund")}</b>`}${myStars[r.id] ? ` <span class="mute">· du: ${"★".repeat(myStars[r.id])}</span>` : ""}</span><span class="meta"><span>⏱️ ${timeStr(r.t)}</span><span>${lvlStr(r.l)}</span></span></span></a>`;
+  return `<a class="card" href="#/r/${r.id}"><span class="pic">${art(r)}</span><span class="tag">${(RG[r.r] || RG.helga).emoji} ${(RG[r.r] || RG.helga).name}</span>${done ? `<span class="tag done">✓ gekocht</span>` : favs.has(r.id) ? `<span class="fav">❤️</span>` : ""}<span class="body"><h3>${esc(r.n)}</h3><span class="en">${esc(r.en)}</span><span>${r.st ? `${stars(r.st)} <b style="font-size:.85rem">${r.st.toFixed(1)}</b>` : `<b class="mute">${r.by === "Helga" ? "👵" : "👤"} von ${esc(r.by || "Freund")}</b>`}${myStars[r.id] ? ` <span class="mute">· du: ${"★".repeat(myStars[r.id])}</span>` : ""}</span><span class="meta"><span>⏱️ ${timeStr(r.t)}</span><span>${lvlStr(r.l)}</span></span></span></a>`;
 }
 
 // ---------- router ----------
@@ -185,8 +185,11 @@ routes.region = (k) => {
   const g = RG[k]; if (!g) return routes[""]();
   const fr = friendRecs().filter((r) => r.r === k && !R.some((x) => x.id === r.id)).map((r) => byId[r.id]);
   const mineList = R.filter((r) => r.r === k);
-  if (k === "helga") return `<div class="hero pat-helga"><div class="content"><h1>👵 Helgas Leckereien</h1><p>${esc(window.HELGA.intro)}</p><div class="row"><a class="btn pink" href="#/new/helga">➕ Helga-Rezept eintragen</a></div></div>${WULF("wulf-big")}</div>
-  ${mineList.length || fr.length ? `<div class="grid">${mineList.concat(fr).map(card).join("")}</div>` : `<div class="empty">${WULF()}<p>Helgas Kochbuch wird gerade abgetippt – bald stehen hier ihre Leckereien! 💕<br>Du kannst schon jetzt selbst ein Rezept eintragen.</p></div>`}`;
+  if (k === "helga") { const hg = mineList.filter((r) => r.g && !r.mine), own = mineList.filter((r) => !r.g || r.mine).concat(fr); return `<div class="hero pat-helga"><div class="content"><h1>👵 Helgas Leckereien</h1><p>${esc(window.HELGA.intro)}</p><div class="row"><a class="btn pink" href="#/new/helga">➕ Helga-Rezept eintragen</a><button class="btn alt" data-jump="helgalex">📖 Helgas Lexikon</button></div></div>${WULF("wulf-big")}</div>
+  <div class="row" style="margin:0 0 6px;gap:6px">${window.HELGA_GROUPS.filter(([g]) => hg.some((r) => r.g === g)).map(([g, n]) => `<button class="chip" data-jump="hg-${g}">${n}</button>`).join("")}</div>
+  ${window.HELGA_GROUPS.map(([g, n]) => { const L = hg.filter((r) => r.g === g); return L.length ? `<section class="box" id="hg-${g}"><h2>${n} <span class="pill">${L.length}</span></h2><div class="grid">${L.map(card).join("")}</div></section>` : ""; }).join("")}
+  ${own.length ? `<section class="box"><h2>💕 Von der Familie dazugeschrieben</h2><div class="grid">${own.map(card).join("")}</div></section>` : ""}
+  <section class="box" id="helgalex"><h2>📖 Helgas Lexikon – für San Diego übersetzt</h2><ul class="list">${window.HELGA_LEXIKON.map(([w, d]) => `<li><b>${esc(w)}</b><div>${esc(d)}</div></li>`).join("")}</ul></section>`; }
   const hist = (window.HISTORY || []).find((h) => h.r === k);
   return `<div class="hero pat-${k}" style="color:#fff"><div class="content"><h1 style="text-shadow:0 3px 0 rgba(0,0,0,.3)">${g.emoji} ${g.name}</h1><p style="text-shadow:0 2px 0 rgba(0,0,0,.35)">„${esc(g.motto)}“ · ${R.filter((r) => r.r === k).length} Rezepte</p>${hist ? `<a class="btn alt sm" href="#/history">📜 Geschichte</a>` : ""}</div>${WULF("wulf-big")}</div>
   <div class="grid">${R.filter((r) => r.r === k).sort((a, b) => b.st - a.st).map(card).join("")}</div>
@@ -206,7 +209,7 @@ routes.r = (id) => {
   return `<div class="rhero"><div class="pic">${art(r)}</div><div class="info">
   <div class="row"><a class="pill" href="#/region/${r.r}">${g.emoji} ${g.name}</a><span class="pill">⏱️ ${timeStr(r.t)}</span><span class="pill">${lvlStr(r.l)}</span><span class="pill">🍽️ ${r.s} Portionen</span></div>
   <h1>${esc(r.n)}</h1>${r.en ? `<div class="mute" style="font-size:1rem">🇺🇸 ${esc(r.en)}</div>` : ""}<p style="font-weight:700">${esc(r.d)}</p>
-  <div class="row" style="gap:14px">${r.st ? `<div>${stars(r.st)} <b>${r.st.toFixed(1)}</b> <span class="mute">CookMaster</span></div>` : `<div class="pill">👤 Rezept von ${esc(r.by || "Freund")}</div>`}${fs ? `<div>${stars(fs.avg)} <b>${fs.avg.toFixed(1)}</b> <span class="mute">${fs.n} Freund${fs.n > 1 ? "e" : ""}</span></div>` : ""}</div>
+  <div class="row" style="gap:14px">${r.st ? `<div>${stars(r.st)} <b>${r.st.toFixed(1)}</b> <span class="mute">CookMaster</span></div>` : `<div class="pill">${r.by === "Helga" ? "👵 Original aus Helgas Kochbuch" : "👤 Rezept von " + esc(r.by || "Freund")}</div>`}${fs ? `<div>${stars(fs.avg)} <b>${fs.avg.toFixed(1)}</b> <span class="mute">${fs.n} Freund${fs.n > 1 ? "e" : ""}</span></div>` : ""}</div>
   <div style="margin-top:8px"><span class="mute">Deine Bewertung:</span> ${stars(myStars[id] || 0, true, id)}</div>
   <div class="row noprint" style="margin-top:12px"><button class="btn pink" id="cookbtn">👨‍🍳 Kochmodus</button><button class="btn blue" id="readbtn">🔊 Vorlesen</button><button class="btn green" id="donebtn">✅ Hab's gekocht!</button><button class="btn alt" id="favbtn">${favs.has(id) ? "❤️" : "🤍"} Favorit</button><button class="btn alt" id="sharebtn">📤 Teilen</button><button class="btn alt" id="dlbtn">⬇️ Download</button><button class="btn alt" id="planbtn">🗓️ In Wochenplan</button>${FR.room() ? `<button class="btn alt" id="propbtn">🗳️ Vorschlagen</button><button class="btn alt" id="duelbtn">📸 Koch-Duell</button>` : ""}${r.mine ? `<a class="btn alt" href="#/edit/${r.id}">✏️ Bearbeiten</a><button class="btn alt" id="delbtn">🗑️</button>` : ""}${r.friend ? `<button class="btn purple" id="savefr">💾 In mein Kochbuch</button>` : ""}</div>
   </div></div>
@@ -862,6 +865,7 @@ $("#musicbtn").onclick = () => { if (SND.playing()) SND.stopMusic(); else { if (
 $("#sndbtn").onclick = soundDialog;
 SND.loadOwnBark();
 FR.autoJoin();
+document.addEventListener("click", (e) => { const j = e.target.closest("[data-jump]"); if (j) { const t = document.getElementById(j.dataset.jump); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); } });
 render();
 setTimeout(() => { if (!ls("welcomed", false)) { ss("welcomed", true); wulfTalk("Wuff Wuff! Ich bin Chef Wulf 🐺 Tipp mich an für Witze, Sound & um deinen eigenen Hund aufzunehmen!"); } }, 1200);
 window.CM = { qty, convText, art, R, byId, setUnits, routes };

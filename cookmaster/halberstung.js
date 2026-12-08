@@ -30,6 +30,10 @@ window.SINZ_SHOP = [
     ["Sinzheimer Wochenmarkt", "Marktplatz am Rathaus", "Jeden Freitag ca. 7:30–13:00 Uhr: Fleisch & Wurst, Obst & Gemüse aus der Region, Schnaps vom Brenner – und eine Bratwurst auf die Hand.", "Marktplatz Sinzheim"],
     ["Sinzheimer Hofladen – Familie Zoller", "Sinzheim", "Frisches Obst und Gemüse und regionale Produkte direkt vom Hof. Öffnungszeiten vorher checken.", "Sinzheimer Hofladen Zoller"]
   ]},
+  { icon: "🏡", t: "Leiberstung", items: [
+    ["Unser Dorfladen Leiberstung eG", "Leiberstung, Leiboldstraße", "Der Dorfladen, den die Leiberstunger selbst als Genossenschaft betreiben (seit 2009): Lebensmittel für jeden Tag und Regionales aus der Gegend – und immer Zeit für ein Schwätzle. Öffnungszeiten vorher checken.", "Unser Dorfladen Leiberstung Leiboldstraße Sinzheim"],
+    ["Wendelinusfest", "Leiberstung", "Am 2. Sonntag im Oktober feiert Leiberstung – mit Essen, Wein und Musik.", ""]
+  ]},
   { icon: "🛒", t: "Supermarkt", items: [
     ["EDEKA Scheck-in Center", "Industriestraße 22", "Seit 2024: großer Markt mit Fokus auf Regionales und Bio – z. B. Gemüse aus Durlach, Eier vom Schnurrenhof (Seebach), Wurst von der Schwarzwälder Metzgerei Winterhalter, Marke „Unsere Heimat“.", "Scheck-in Center Sinzheim Industriestraße 22"]
   ]},
@@ -38,7 +42,6 @@ window.SINZ_SHOP = [
   ]},
   { icon: "🎪", t: "Märkte im Jahr", items: [
     ["Frühjahrsmarkt", "Sinzheim", "Am 2. Sonntag nach Ostern.", ""],
-    ["Wendelinusfest", "Leiberstung", "2. Sonntag im Oktober.", ""],
     ["Kirchweihmarkt", "Sinzheim", "3. Sonntag im Oktober – Zeit für Zwiebelkuchen und neuen Wein.", ""],
     ["Weihnachtsmarkt", "Sinzheim", "Am 2. Adventswochenende: Glühwein, Bredle, Flammkuchen.", ""]
   ]}

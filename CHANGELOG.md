@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.6 (2026-12-08): CookingMaster Helga's cookbook
+
+- cookmaster v1.3.0: `r-helga.js` (35 recipes, groups `HELGA_GROUPS`, `HELGA_LEXIKON`), grouped Helga page, Leiberstung in `SINZ_SHOP`, units Tasse/Becher/Beutel.
+
 ## 2.61.5 (2026-12-08): CookingMaster Sinzheim season calendar
 
 - cookmaster v1.2.2: `#/season/sinzheim` (data `SEASON_SINZ`, `SEASON_SINZ_NOTE` in `halberstung.js`), month picker on both season pages.
