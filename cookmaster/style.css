@@ -224,3 +224,16 @@ input.t,textarea.t,select.t{width:100%;border:2px solid var(--line);border-radiu
 
 .pat-bk{background:repeating-linear-gradient(135deg,#a0522d 0 18px,#b8693f 18px 36px)}
 .pat-ds{background:radial-gradient(circle at 12px 12px,#fff 4px,transparent 5px) 0 0/30px 30px,linear-gradient(135deg,#ff5d8f,#ffb3c6)}
+
+/* Koch-Musik */
+.stations{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.station{position:relative;border-radius:18px;padding:12px;color:#fff;cursor:pointer;min-height:118px;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 0 rgba(0,0,0,.15);text-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .15s}
+.station:active{transform:scale(.97)}.station.on{outline:4px solid #fff;box-shadow:0 0 0 7px #ff7a1a}
+.station .se{font-size:1.8rem}.station b{font-size:1rem;line-height:1.15}.station small{font-size:.75rem;opacity:.9}.station .st{margin-top:auto;font-weight:900}
+.station .sdel{position:absolute;top:6px;right:6px;border:0;background:rgba(0,0,0,.35);color:#fff;border-radius:50%;width:26px;height:26px;cursor:pointer}
+#radiobar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;background:#2b2118;color:#fff;border-radius:999px;padding:6px 8px 6px 14px;box-shadow:0 6px 18px rgba(0,0,0,.3);max-width:92vw;font-size:.85rem}
+#radiobar b{cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}#radiobar small{opacity:.7}
+#radiobar button{border:0;background:#ff3cac;color:#fff;border-radius:50%;width:32px;height:32px;font-size:1rem;cursor:pointer}
+#radiobar .eq{display:inline-flex;gap:2px;align-items:flex-end;height:14px}#radiobar .eq i{width:3px;height:4px;background:#ffbe0b;border-radius:2px}
+#radiobar .eq.on i{animation:eq .8s ease-in-out infinite}#radiobar .eq.on i:nth-child(2){animation-delay:.2s}#radiobar .eq.on i:nth-child(3){animation-delay:.4s}
+@keyframes eq{0%,100%{height:4px}50%{height:14px}}

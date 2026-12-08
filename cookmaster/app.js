@@ -150,7 +150,7 @@ routes[""] = () => {
   ${window.WX ? WX.html() : ""}
   <div class="regions">${Object.entries(RG).map(([k, g]) => `<a class="region pat-${k}" href="#/region/${k}"><b>${g.name}</b><small>${R.filter((r) => r.r === k).length || "bald!"} ${R.filter((r) => r.r === k).length ? "Rezepte" : ""}</small><span class="em">${k === "hb" ? `<img src="frog-halberstung-192.png" alt="" style="width:64px;display:block">` : k === "helga" ? `<img src="helga.jpg" alt="Helga" class="helga-tile">` : g.emoji}</span></a>`).join("")}</div>
   <section class="box" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap"><a href="#/r/${day.id}" style="width:160px;flex:none;border-radius:16px;overflow:hidden;display:block">${art(day)}</a><div style="flex:1;min-width:200px"><div class="mute">🌟 Rezept des Tages</div><h2>${esc(day.n)}</h2><p style="margin:.2em 0">${esc(day.d)}</p><a class="btn" href="#/r/${day.id}">Los geht's 👨‍🍳</a></div></section>
-  <div class="menu-grid" style="margin:16px 0">${[["#/region/helga", "👵", "Helgas Leckereien"], ["#/region/bk", "🍞", "Backen & Brot"], ["#/region/ds", "🍰", "Süße Leckerli"], ["#/roulette", "🎡", "Rezept-Roulette"], ["#/new", "➕", "Eigenes Rezept"], ["#/fridge", "🧊", "Kühlschrank-Check"], ["#/plan", "🗓️", "Wochenplan & Einkauf"], ["#/party", "🎉", "Party-Planer"], ["#/mystery", "🧺", "Mystery-Korb"], ["#/learn", "🎓", "Kochschule"], ["#/season", "🍓", "Saison in SD"], ["#/season/sinzheim", "🐸", "Saison in Sinzheim"], ["#/bigquiz", "🧠", "Familien-Quiz"], ["#/links", "🔗", "Links & Videos"], ["#/news", "📰", "Food-News"]].map(([h, e, t]) => `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>
+  <div class="menu-grid" style="margin:16px 0">${[["#/region/helga", "👵", "Helgas Leckereien"], ["#/region/bk", "🍞", "Backen & Brot"], ["#/region/ds", "🍰", "Süße Leckerli"], ["#/roulette", "🎡", "Rezept-Roulette"], ["#/new", "➕", "Eigenes Rezept"], ["#/fridge", "🧊", "Kühlschrank-Check"], ["#/plan", "🗓️", "Wochenplan & Einkauf"], ["#/party", "🎉", "Party-Planer"], ["#/mystery", "🧺", "Mystery-Korb"], ["#/learn", "🎓", "Kochschule"], ["#/season", "🍓", "Saison in SD"], ["#/season/sinzheim", "🐸", "Saison in Sinzheim"], ["#/bigquiz", "🧠", "Familien-Quiz"], ["#/links", "🔗", "Links & Videos"], ["#/music", "🎶", "Koch-Musik"], ["#/news", "📰", "Food-News"]].map(([h, e, t]) => `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>
   <div class="sec-title"><h2>Alle Rezepte</h2><span class="mute" id="cnt"></span></div>
   <div class="chips" id="rf">${[["", "Alle"], ...Object.entries(RG).map(([k, g]) => [k, ico(k) + " " + g.name])].map(([k, n]) => `<button class="chip${filt.r === k ? " on" : ""}" data-r="${k}">${n}</button>`).join("")}</div>
   <div class="chips" id="tf">${[["", "Jede Zeit"], ["30", "⚡ ≤ 30 Min"], ["60", "≤ 1 Std"], ["easy", "🟢 leicht"], ["fav", "❤️ Favoriten"], ["new", "🆕 noch nie gekocht"], ["veg", "🥕 ohne Fleisch"]].map(([k, n]) => `<button class="chip${filt.t === k ? " on" : ""}" data-t="${k}">${n}</button>`).join("")}</div>
@@ -175,6 +175,16 @@ routes.after_ = () => {
 };
 
 // ---------- region ----------
+// ---------- Koch-Musik ----------
+routes.music = () => `<div class="hero" style="background:linear-gradient(135deg,#ff3cac,#784ba0,#2b86c5);color:#fff"><div class="content"><h1 style="text-shadow:0 3px 0 rgba(0,0,0,.3)">🎶 Koch-Musik</h1><p style="text-shadow:0 2px 0 rgba(0,0,0,.35)">SWR1, SWR3, Radio Regenbogen, Rock Antenne, 80s Hi-NRG – oder Chef Wulfs eigene Melodien. Kochlöffel als Mikro erlaubt! 🎤</p></div>${WULF("wulf-big")}</div>
+  ${RADIO.html()}
+  <section class="box"><h2>🐺 Chef Wulfs eigene Melodien</h2><p class="mute">Selbst komponiert, läuft direkt im Browser – ganz ohne Internet-Stream.</p><div class="row">${Object.entries(SND.STYLES).map(([k, st]) => `<button class="chip${SND.playing() && SND.style === k ? " on" : ""}" data-mus="${k}">${st.name}</button>`).join("")}<button class="chip" data-mus="off">⏹ Aus</button></div></section>
+  <section class="box"><h2>💃 Koch-Disco-Tipps</h2><ul class="list"><li><b>Spätzle schaben</b> im Takt von 80s Hi-NRG – 128 BPM = perfekte Spätzle-Länge.</li><li><b>Teig kneten</b> mit Rock Antenne – 10 Minuten = ca. 3 Rocksongs.</li><li><b>Soße rühren</b> zu SWR1 – und bei jedem Refrain mitsingen.</li><li><b>Sonntagsbraten</b> mit Radio Regenbogen – Heimatgefühl in San Diego.</li></ul></section>`;
+routes.after_music = () => {
+  RADIO.bind(render);
+  $$("[data-mus]").forEach((b) => (b.onclick = () => { if (b.dataset.mus === "off") SND.stopMusic(); else { if (SND.muted) SND.setMute(false); SND.startMusic(b.dataset.mus); } updMusicBtn(); render(); }));
+};
+
 // ---------- Großes Familien-Quiz ----------
 const BQ = { cat: "all", qs: [], i: 0, ok: 0, ans: null };
 function bqStart(cat) { BQ.cat = cat || BQ.cat; const pool = window.BIGQUIZ.filter((q) => BQ.cat === "all" || q[4] === BQ.cat); BQ.qs = pool.slice().sort(() => Math.random() - 0.5).slice(0, 10).map((q) => { const o = q[1].map((t, k) => [t, k === q[2]]).sort(() => Math.random() - 0.5); return { q: q[0], o, x: q[3] }; }); BQ.i = 0; BQ.ok = 0; BQ.ans = null; }
@@ -671,7 +681,7 @@ routes.after_news = async () => {
 };
 routes.help = () => `<div class="hero" style="background:linear-gradient(135deg,#fde68a,#e9d5ff)"><div class="content"><h1>❓ Hilfe</h1><p>Chef Wulf erklärt alles. Und wenn nicht: bellen hilft.</p></div>${WULF("wulf-big")}</div><section class="box"><ul class="list">${window.HELP.map(([q, a]) => `<li><b>${esc(q)}</b><div>${esc(a)}</div></li>`).join("")}</ul></section>`;
 routes.more = () => `<div class="hero" style="background:linear-gradient(135deg,#fecaca,#fde68a)"><div class="content"><h1>✨ Mehr</h1><p>Alles, was Chef Wulf sonst noch kann.</p></div>${WULF("wulf-big")}</div>
-  <div class="menu-grid">${[["#/halberstung", "🐸", "Halberstung"], ["#/region/helga", "👵", "Helgas Leckereien"], ["#/new", "➕", "Eigenes Rezept"], ["#/roulette", "🎡", "Rezept-Roulette"], ["#/mystery", "🧺", "Mystery-Korb"], ["#/fridge", "🧊", "Kühlschrank-Check"], ["#/plan", "🗓️", "Wochenplan & Einkauf"], ["#/party", "🎉", "Party-Planer"], ["#/health", "🌱", "Bio & Gesund"], ["#/region/sm", "🥤", "Smoothies"], ["#/region/dog", "🦴", "Hundeleckerli"], ["#/shop", "🛒", "SD-Einkaufsführer & Labels"], ["#/save", "💰", "Spartipps"], ["#/herbs", "🌿", "Kräutergarten"], ["#/preserve", "🫙", "Haltbar machen"], ["#/season", "🍓", "Saisonkalender"], ["#/season/sinzheim", "🐸", "Saison Sinzheim"], ["#/bigquiz", "🧠", "Familien-Quiz"], ["#/links", "🔗", "Links & Videos"], ["#/history", "📜", "Geschichte"], ["#/news", "📰", "Food-News"], ["#/downloads", "📚", "Downloads & PDF"], ["#/quiz", "🎮", "Regionen-Quiz"], ["#/help", "❓", "Hilfe"], ["../", "🏠", "Zurück zum Hobby Hub"]].map(([h, e, t]) => `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>`;
+  <div class="menu-grid">${[["#/halberstung", "🐸", "Halberstung"], ["#/region/helga", "👵", "Helgas Leckereien"], ["#/new", "➕", "Eigenes Rezept"], ["#/roulette", "🎡", "Rezept-Roulette"], ["#/mystery", "🧺", "Mystery-Korb"], ["#/fridge", "🧊", "Kühlschrank-Check"], ["#/plan", "🗓️", "Wochenplan & Einkauf"], ["#/party", "🎉", "Party-Planer"], ["#/health", "🌱", "Bio & Gesund"], ["#/region/sm", "🥤", "Smoothies"], ["#/region/dog", "🦴", "Hundeleckerli"], ["#/shop", "🛒", "SD-Einkaufsführer & Labels"], ["#/save", "💰", "Spartipps"], ["#/herbs", "🌿", "Kräutergarten"], ["#/preserve", "🫙", "Haltbar machen"], ["#/season", "🍓", "Saisonkalender"], ["#/season/sinzheim", "🐸", "Saison Sinzheim"], ["#/bigquiz", "🧠", "Familien-Quiz"], ["#/links", "🔗", "Links & Videos"], ["#/music", "🎶", "Koch-Musik"], ["#/history", "📜", "Geschichte"], ["#/news", "📰", "Food-News"], ["#/downloads", "📚", "Downloads & PDF"], ["#/quiz", "🎮", "Regionen-Quiz"], ["#/help", "❓", "Hilfe"], ["../", "🏠", "Zurück zum Hobby Hub"]].map(([h, e, t]) => `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>`;
 
 // ---------- own & friends' recipes ----------
 let myRec = ls("myRec", []);
@@ -891,7 +901,10 @@ document.body.insertAdjacentHTML("beforeend", `<div id="wulf" title="Chef Wulf �
 $("#wulf").onclick = () => wulfTalk();
 $("#unitbtn").textContent = units === "metric" ? "g/°C" : "cups/°F";
 $("#unitbtn").onclick = () => { setUnits(units === "metric" ? "imperial" : "metric"); toast(units === "metric" ? "Metrisch: Gramm, ml, °C" : "US: cups, oz, °F 🇺🇸"); };
-$("#musicbtn").onclick = () => { if (SND.playing()) SND.stopMusic(); else { if (SND.muted) SND.setMute(false); SND.startMusic(); } updMusicBtn(); };
+const updDialBtn = () => { const b = $("#dialbtn"); if (b) { b.textContent = DIALECT.on() ? "🟨🟥" : "🇩🇪"; b.title = DIALECT.on() ? "Badisch – tippen für Hochdeutsch" : "Hochdeutsch – tippen für Badisch"; } };
+updDialBtn();
+$("#dialbtn").onclick = () => { if (DIALECT.toggle()) { updDialBtn(); SND.bark(1); toast("Jetz schwätze mir Badisch! 🟨🟥", 3000); SND.say("Grüß Gott mitnand! Jetz schwätze mir Badisch. Lossen's eich schmecke!"); } else { location.reload(); } };
+$("#musicbtn").onclick = () => { if (window.RADIO && RADIO.playing()) { RADIO.stop(); updMusicBtn(); return; } if (SND.playing()) SND.stopMusic(); else { if (SND.muted) SND.setMute(false); SND.startMusic(); } updMusicBtn(); };
 $("#sndbtn").onclick = soundDialog;
 SND.loadOwnBark();
 FR.autoJoin();

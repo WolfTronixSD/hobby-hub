@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.11";
+const APP_VERSION = "2.61.12";
 const CHANGELOG = [
+  {
+    version: "2.61.12",
+    date: "2026-12-08",
+    at: "2026-12-08T09:36:00Z",
+    title: "CookingMaster: Koch-Musik & Badisch",
+    changes: [
+      "🎶 CookingMaster v1.6.0: Koch-Musik – SWR1, SWR3, Radio Regenbogen, Rock Antenne, 80s Hi-NRG and SWR4 Baden Radio (from WRadio), add your own stations; keeps playing while you browse recipes",
+      "🟨🟥 Badisch mode: tap the flag in the header and the whole site – and the read-aloud voice – schwätzt Badisch"
+    ]
+  },
   {
     version: "2.61.11",
     date: "2026-12-08",

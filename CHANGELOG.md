@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.12 (2026-12-08): CookingMaster radio & Badisch mode
+
+- cookmaster v1.6.0: `radio.js` (`#/music`, radio bar, own stations in localStorage), `dialect.js` (Badisch word map via MutationObserver, wraps `SND.say`).
+
 ## 2.61.11 (2026-12-08): CookingMaster baking & desserts
 
 - cookmaster v1.5.0: `r-backen.js` (regions `bk`, `ds`, 20 recipes, `CROSS` links), unit Glas.
