@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.16";
+const APP_VERSION = "2.61.17";
 const CHANGELOG = [
+  {
+    version: "2.61.17",
+    date: "2026-12-08",
+    at: "2026-12-08T10:05:00Z",
+    title: "CookingMaster 1.9.1: Erbse-Bohne-Linse-Lied",
+    changes: [
+      "🫘 Neues Lied in der Koch-Musik: Kinderreim + badische Strophe, Chef Wulf singt vor (Karaoke)",
+      "▶️ Zwei YouTube-Videos zum Lied, auch unter Links",
+      "🍲 Linsen-, Bohnen- und Erbsenrezepte verlinken aufs Lied"
+    ]
+  },
   {
     version: "2.61.16",
     date: "2026-12-08",

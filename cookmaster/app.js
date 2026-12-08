@@ -129,7 +129,7 @@ function card(r) {
 const routes = {};
 function go(h) { location.hash = h; }
 function render() {
-  SND.shutUp(); $$(".modal").forEach((m) => m.remove()); if (window._cookClose) window._cookClose();
+  LS.i = -1; clearTimeout(LS.t); SND.shutUp(); $$(".modal").forEach((m) => m.remove()); if (window._cookClose) window._cookClose();
   const h = location.hash.slice(1) || "/";
   const [, a, b] = h.split("/");
   $$("nav.tabs a").forEach((x) => x.classList.toggle("act", ("#/" + (a || "")).startsWith(x.getAttribute("href")) && (x.getAttribute("href") !== "#/" || !a)));
@@ -266,12 +266,54 @@ function tourPlay() { clearTimeout(TS.t); const [, title, txt] = window.TOUR[TS.
   TS.t = setTimeout(adv, Math.max(6000, txt.length * 75)); }
 
 // ---------- Koch-Musik ----------
+// ---------- Erbse-Bohne-Linse-Lied ----------
+const LIED = [
+  ["Refrain", "Erbse, Bohne, Linse – lossen's Ärschle grinse! 🍑", 1],
+  ["1", "Die Helga kocht im große Topf, die Linse mit em Würstle,", 0],
+  ["1", "der Wolfgang schöpft sich dreimol nach – un sagt: Ich hab kei Dürschtle!", 0],
+  ["Refrain", "Erbse, Bohne, Linse – lossen's Ärschle grinse! 🍑", 1],
+  ["2", "Am Sunndag gibt's die Erbsesupp, am Mondag gibt's die Bohne,", 0],
+  ["2", "am Dienschdag isch des Fenschter uff – des muss sich echt lohne!", 0],
+  ["Refrain", "Erbse, Bohne, Linse – lossen's Ärschle grinse! 🍑", 1],
+  ["3", "Im Fröschedorf in Halberstung, do quakt's am Abend laut,", 0],
+  ["3", "des sin net bloß die Frösch im Bach – des isch des Linsekraut! 🐸", 0],
+  ["Refrain", "Erbse, Bohne, Linse – lossen's Ärschle grinse! 🍑", 1],
+  ["4", "Un drüwe in San Diego, do gibt's die Black Beans heiß,", 0],
+  ["4", "der Chef Wulf bellt: Wuff Wuff, oh je – jetzt riecht's im ganze Kreis! 🐶", 0],
+  ["Refrain", "Erbse, Bohne, Linse – lossen's Ärschle grinse! Tuuut! 🎺", 1],
+];
+const LIED_VIDS = [["GAqq5xg5Fjk", "Erbsen, Bohn'n und Linsen … (Musik: Jürgen Fastje)"], ["mhANG_lxssg", "Erbse-Bohne-Linse-Lied – Video 2"]];
+const LS = { i: -1, t: null };
+function liedStop() { clearTimeout(LS.t); LS.i = -1; try { SND.shutUp(); } catch (e) {} $$(".lline").forEach((x) => x.classList.remove("on")); }
+function liedSing() {
+  if (!window.SND) return;
+  if (SND.muted) SND.setMute(false);
+  if (!SND.playing()) { try { SND.startMusic("polka"); } catch (e) {} }
+  LS.i = 0;
+  const step = () => {
+    $$(".lline").forEach((x, k) => x.classList.toggle("on", k === LS.i));
+    if (LS.i < 0 || LS.i >= LIED.length || !$(".lline")) { LS.i = -1; try { SND.bark(3); } catch (e) {} return; }
+    const txt = LIED[LS.i][1].replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, "");
+    try { SND.say(txt, "de", () => { if (LS.i < 0) return; LS.i++; LS.t = setTimeout(step, 250); }); } catch (e) { LS.i++; LS.t = setTimeout(step, 2500); }
+  };
+  step();
+}
+const liedBox = () => `<section class="box lied" id="lied"><h2>🫘 Des Erbse-Bohne-Linse-Lied</h2>
+  <p class="mute">Der alte Kinderreim „Erbsen, Bohnen, Linsen …“ (Verfasser unbekannt) – un dazu Chef Wulfs eigene Strophe uff Badisch. Mitsinge, Kochlöffel als Mikro, un bei „Tuuut!“ alle zusamme! 🎺</p>
+  <div class="ltext">${LIED.map(([v, t, ref]) => `<div class="lline${ref ? " ref" : ""}">${ref ? "🎵 " : ""}${esc(t)}</div>`).join("")}</div>
+  <div class="lvids">${LIED_VIDS.map(([id, t]) => `<a class="lvid" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${id}"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""><span>▶️ ${esc(t)}</span></a>`).join("")}</div>
+  <div class="row" style="margin-top:10px"><button class="btn pink" id="liedgo">🎤 Chef Wulf singt vor</button><button class="btn alt" id="liedstop">⏹ Stopp</button><a class="btn blue" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent("Erbsen Bohnen Linsen Lied")}">▶️ Auf YouTube suchen</a></div>
+  <p class="mute" style="margin-top:8px">💡 Wissenschaftlich: Hülsenfrüchte enthalten Ballaststoffe, die im Darm Gas machen. Tipp gegen's Grinse: einweichen, Wasser wegschütten, Kümmel oder Bohnenkraut dazu.</p></section>`;
+const bindLied = () => { const g = $("#liedgo"); if (!g) return; g.onclick = () => { liedStop(); liedSing(); }; $("#liedstop").onclick = () => liedStop(); };
+
 routes.music = () => `<div class="hero" style="background:linear-gradient(135deg,#ff3cac,#784ba0,#2b86c5);color:#fff"><div class="content"><h1 style="text-shadow:0 3px 0 rgba(0,0,0,.3)">🎶 Koch-Musik</h1><p style="text-shadow:0 2px 0 rgba(0,0,0,.35)">SWR1, SWR3, Radio Regenbogen, Rock Antenne, 80s Hi-NRG – oder Chef Wulfs eigene Melodien. Kochlöffel als Mikro erlaubt! 🎤</p></div>${WULF("wulf-big")}</div>
   ${RADIO.html()}
+  ${liedBox()}
   <section class="box"><h2>🐺 Chef Wulfs eigene Melodien</h2><p class="mute">Selbst komponiert, läuft direkt im Browser – ganz ohne Internet-Stream.</p><div class="row">${Object.entries(SND.STYLES).map(([k, st]) => `<button class="chip${SND.playing() && SND.style === k ? " on" : ""}" data-mus="${k}">${st.name}</button>`).join("")}<button class="chip" data-mus="off">⏹ Aus</button></div></section>
   <section class="box"><h2>💃 Koch-Disco-Tipps</h2><ul class="list"><li><b>Spätzle schaben</b> im Takt von 80s Hi-NRG – 128 BPM = perfekte Spätzle-Länge.</li><li><b>Teig kneten</b> mit Rock Antenne – 10 Minuten = ca. 3 Rocksongs.</li><li><b>Soße rühren</b> zu SWR1 – und bei jedem Refrain mitsingen.</li><li><b>Sonntagsbraten</b> mit Radio Regenbogen – Heimatgefühl in San Diego.</li></ul></section>`;
 routes.after_music = () => {
   RADIO.bind(render);
+  bindLied(); if (location.hash.includes("lied")) setTimeout(() => $("#lied") && $("#lied").scrollIntoView({ behavior: "smooth" }), 200);
   $$("[data-mus]").forEach((b) => (b.onclick = () => { if (b.dataset.mus === "off") SND.stopMusic(); else { if (SND.muted) SND.setMute(false); SND.startMusic(b.dataset.mus); } updMusicBtn(); render(); }));
 };
 
@@ -349,7 +391,7 @@ routes.r = (id) => {
   ${r.us ? "" : ""}${pair.length ? `<div class="ustip" style="background:linear-gradient(135deg,#fff1e6,#fde2e4)"><b>🍻 Dazu passt:</b> ${pair.map(esc).join(" · ")}${sdp ? `<br><span class="mute">${esc(sdp)}</span>` : ""}${["helga", "hb", "b"].includes(r.r) ? ` <a href="#/shop/sinzheim">🍷 Winzer in Sinzheim →</a>` : ""}</div>` : ""}
   </section>
   <section class="box"><h2>📝 Schritt für Schritt</h2><ol class="steps">${r.p.map((s, i) => `<li data-s="${i}"><div>${addTimers(convText(s))}</div><div class="acts noprint"><button class="tbtn" data-say="${i}">🔊 vorlesen</button><button class="tbtn" data-done="${i}">✓ erledigt</button></div></li>`).join("")}</ol>
-  ${r.fun ? `<div class="say">${WULF()}<div class="b">${esc(r.fun)}</div></div>` : ""}</section></div>
+  ${r.fun ? `<div class="say">${WULF()}<div class="b">${esc(r.fun)}</div></div>` : ""}${/linse|bohne|erbse|lentil|bean|pea\b/i.test(r.n + " " + r.i.map((x) => x[2] + " " + x[3]).join(" ")) ? `<a class="btn alt noprint" style="margin-top:10px" href="#/music/lied">🫘🎵 Dazu: des Erbse-Bohne-Linse-Lied</a>` : ""}</section></div>
   <section class="box"><div class="sec-title" style="margin-top:0"><h2>📖 Mein Logbuch & Freunde</h2></div>
   ${mine.length ? mine.map((l) => `<div class="feed"><div class="it">${l.photo ? `<img class="thumb" data-photo="${l.k}" alt="">` : `<div class="av">🍳</div>`}<div><b>${fmtDate(l.date)}</b> ${"★".repeat(l.stars || 0)}<div>${esc(l.note || "")}</div></div></div></div>`).join("") : `<p class="mute">Noch nicht gekocht. Drück „✅ Hab's gekocht!“ wenn du fertig bist – mit Foto, Sternen und Notizen.</p>`}
   ${cmts.length ? `<h3>💬 Kommentare aus deiner Küche</h3><div class="feed">${cmts.sort((a, b) => b.ts - a.ts).map((c) => `<div class="it"><div class="av">${esc(c.av)}</div><div><b>${esc(c.name)}</b> <span class="mute">${fmtDate(new Date(c.ts).toISOString())}</span><div>${esc(c.txt)}</div></div></div>`).join("")}</div>` : ""}

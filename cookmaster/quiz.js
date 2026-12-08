@@ -40,6 +40,8 @@ window.BIGQUIZ = [
 window.QUIZ_CATS = { all: "🎲 Alles", hb: "🐸 Halberstung", helga: "👵 Helga", de: "🥨 Deutsche Küche", sd: "🌴 San Diego", kochen: "👨‍🍳 Kochwissen", fun: "😂 Spaß" };
 window.LINKS = [
   { icon: "▶️", t: "Auf YouTube zuschauen", items: [
+    ["🫘 Erbsen, Bohn'n und Linsen (Lied)", "https://www.youtube.com/watch?v=GAqq5xg5Fjk", "Der Klassiker zum Mitsingen – Text traditionell."],
+    ["🫘 Erbse-Bohne-Linse-Lied, Video 2", "https://www.youtube.com/watch?v=mhANG_lxssg", "Noch ä Version vom Ärschle-Grinse-Lied."],
     ["Spätzle selber machen", "https://www.youtube.com/results?search_query=Sp%C3%A4tzle+selber+machen", "Teig, Hobel, Brett – so geht's."],
     ["Schäufele & badischer Kartoffelsalat", "https://www.youtube.com/results?search_query=Sch%C3%A4ufele+badischer+Kartoffelsalat", "Der badische Sonntagsklassiker."],
     ["Maultaschen falten", "https://www.youtube.com/results?search_query=Maultaschen+selber+machen", "Schwäbische Handarbeit."],

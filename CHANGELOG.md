@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.17 (2026-12-08): Des Erbse-Bohne-Linse-Lied
+
+- Erbse-Bohne-Linse song with karaoke and videos
+
 ## 2.61.16 (2026-12-08): Chef Wulfs Vorführung uff Badisch
 
 - Badisch demo slideshow and video for CookingMaster

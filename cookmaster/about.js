@@ -1,6 +1,7 @@
 // Version, Verlauf und Feedback-Box.
-window.CM_VERSION = "1.9.0";
+window.CM_VERSION = "1.9.1";
 window.CM_HISTORY = [
+  ["1.9.1", "2026-12-08", "🫘 Des Erbse-Bohne-Linse-Lied in der Koch-Musik: Chef Wulf singt vor, Karaoke zum Mitlesen, 2 YouTube-Videos"],
   ["1.9.0", "2026-12-08", "🎬 Chef Wulfs Vorführung uff Badisch: Diashow mit Stimm un Polka-Musik + Demo-Video"],
   ["1.8.1", "2026-12-08", "👋 Einladungslink landet jetzt auf der Startseite – mit Willkommensgruß, wer eingeladen hat, und Namensfeld"],
   ["1.8.0", "2026-12-08", "ℹ️ Versionsnummer, Verlauf und Feedback-Box für Verbesserungsvorschläge"],
