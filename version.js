@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.61.1";
+const APP_VERSION = "2.61.2";
 const CHANGELOG = [
+  {
+    version: "2.61.2",
+    date: "2026-12-07",
+    at: "2026-12-08T07:45:00Z",
+    title: "CookingMaster: the real Halberstung frog",
+    changes: [
+      "🐸 CookingMaster v1.1.1: Wolfgang's Halberstung frog with the gold chain is now the logo – he hops on the home page, on the Halberstung tile and page, and jumps and quaks when you tap him"
+    ]
+  },
   {
     version: "2.61.1",
     date: "2026-12-07",

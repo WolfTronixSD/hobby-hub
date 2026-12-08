@@ -51,6 +51,10 @@ nav.tabs a.act span{transform:translateY(-3px) scale(1.15)}
 .pat-sm{background:linear-gradient(135deg,#ff6fb5,#7bdff2)}
 .pat-dog{background:radial-gradient(circle at 10px 10px,#ffd6a5 5px,transparent 6px) 0 0/28px 28px,#8d5524}
 .pat-hb{background:radial-gradient(circle at 18px 18px,#81c784 8px,transparent 9px) 0 0/44px 44px,linear-gradient(135deg,#c5e1a5,#4caf50)}
+.frog-hop{width:100%;height:auto;display:block;transform-origin:50% 100%;animation:hop 2.2s ease-in-out infinite;filter:drop-shadow(0 6px 0 rgba(0,0,0,.15))}
+.frog-hop.jump{animation:bigjump .7s ease-out}
+@keyframes hop{0%,55%,100%{transform:translateY(0) scale(1,1)}62%{transform:translateY(0) scale(1.08,.9)}75%{transform:translateY(-18%) scale(.95,1.06)}88%{transform:translateY(0) scale(1.05,.94)}}
+@keyframes bigjump{0%{transform:scale(1)}20%{transform:scale(1.15,.8)}55%{transform:translateY(-35%) rotate(-10deg) scale(.95,1.1)}100%{transform:none}}
 .pat-mx b,.pat-fr b{color:#fff}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0 10px;scrollbar-width:none}
 .chip{flex:none;background:#fff;border:2px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-size:.85rem}

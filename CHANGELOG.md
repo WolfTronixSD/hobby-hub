@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.2 (2026-12-07): CookingMaster Halberstung frog logo
+
+- cookmaster v1.1.1: `frog-halberstung.webp` / `-192.png` (background cut out) replace the SVG frog; CSS `hop` / `bigjump` animations.
+
 ## 2.61.1 (2026-12-07): CookingMaster Halberstung & preserving
 
 - cookmaster v1.1.0: `halberstung.js` adds region `hb` (route `#/halberstung`, frog SVG, `SND.quak()`), `preserve.js` adds `#/preserve`.
