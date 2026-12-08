@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.61.14 (2026-12-08): CookingMaster version & feedback
+
+- cookmaster v1.8.0: `about.js` (`CM_VERSION`, `CM_HISTORY`), `#/about` with feedback shared as retained `fb/<id>` and votes in the member record.
+
 ## 2.61.13 (2026-12-08): CookingMaster family photo album
 
 - cookmaster v1.7.0: `#/album` (images in IndexedDB, shared as retained `alb/<id>` 480px JPEG in the kitchen room, video still frames).

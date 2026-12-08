@@ -164,6 +164,7 @@ function filtered() {
     (!filt.t || (filt.t === "30" ? r.t <= 30 : filt.t === "60" ? r.t <= 60 : filt.t === "easy" ? r.l === 1 : filt.t === "fav" ? favs.has(r.id) : filt.t === "new" ? !done.has(r.id) : filt.t === "veg" ? isVeg(r) : true)));
 }
 function drawGrid() { const list = filtered(); $("#grid").innerHTML = list.length ? list.map(card).join("") : `<div class="empty">${WULF()}<p>Wuff? Nichts gefunden. Probier was anderes!</p></div>`; $("#cnt").textContent = list.length + " Rezepte"; }
+const _home = routes[""]; routes[""] = (...a) => _home(...a) + verLine();
 routes.after_ = () => {
   if (window.WX) WX.bind();
   drawGrid();
@@ -216,6 +217,30 @@ routes.after_album = () => {
 };
 FR.on(() => { if ((location.hash || "").startsWith("#/album") && !$(".modal")) render(); });
 
+// ---------- Version, Verlauf & Feedback ----------
+let myFb = ls("fb", []), fbVotes = new Set(ls("fbVotes", []));
+function fbAll() { const m = {}; FR.list("fb").forEach(([k, v]) => { if (v && v.id) m[v.id] = Object.assign({}, v, { votes: 0 }); }); myFb.forEach((f) => (m[f.id] = Object.assign({}, m[f.id] || {}, f, { mine: true, votes: 0 }))); Object.values(FR.members).forEach((mem) => (mem.fbv || []).forEach((id) => { if (m[id]) m[id].votes++; })); if (!FR.room()) fbVotes.forEach((id) => { if (m[id]) m[id].votes++; }); return Object.values(m).sort((a, b) => b.votes - a.votes || b.ts - a.ts); }
+const fbPub = {};
+function fbPublish() { if (!FR.room()) return; myFb.forEach((f) => { const j = JSON.stringify(f); if (fbPub[f.id] !== j && FR.pub("fb/" + f.id, f, true)) fbPub[f.id] = j; }); }
+routes.about = () => { const L = fbAll();
+  return `<div class="hero" style="background:linear-gradient(135deg,#c7d2fe,#fbcfe8)"><div class="content"><h1>ℹ️ CookingMaster v${window.CM_VERSION}</h1><p>Was ist neu, was kommt als Nächstes – und deine Ideen für Chef Wulf.</p><div class="row"><button class="btn pink" data-jump="fbbox">💬 Feedback geben</button></div></div>${WULF("wulf-big")}</div>
+  <section class="box" id="fbbox"><h2>💬 Verbesserungsvorschläge & Feedback</h2><p class="mute">Idee, Rezeptwunsch, Fehler gefunden oder einfach Lob? Schreib's rein! ${FR.room() ? `Deine Küche <b>${esc(FR.room())}</b> sieht es und kann mit 👍 abstimmen.` : `Tipp: In einer <a href="#/friends">Freunde-Küche</a> sieht die ganze Familie die Vorschläge und kann abstimmen.`}</p>
+  <div class="row" style="gap:6px">${window.FB_KINDS.map(([k, n], i) => `<label class="chip"><input type="radio" name="fbk" value="${k}" ${i === 0 ? "checked" : ""} style="margin-right:4px">${n}</label>`).join("")}</div>
+  <textarea class="t" id="fbt" rows="4" maxlength="600" placeholder="z. B. Bitte noch Omas Zwetschgenkuchen dazu! / Der Timer ist zu leise …" style="margin-top:8px"></textarea>
+  <div class="row" style="margin-top:10px"><button class="btn green" id="fbsend">📨 Absenden</button><button class="btn alt" id="fbshare">📤 Per WhatsApp / SMS schicken</button></div></section>
+  ${L.length ? `<section class="box"><h2>📋 Vorschläge ${FR.room() ? "eurer Küche" : "(auf diesem Gerät)"}</h2><ul class="list">${L.map((f) => `<li><span class="pill">${esc((window.FB_KINDS.find(([k]) => k === f.kind) || [, "💡"])[1])}</span> ${f.done ? `<span class="pill" style="background:#bbf7d0">✅ erledigt</span>` : ""}<div style="margin:4px 0">${esc(f.t)}</div><div class="row" style="gap:6px;align-items:center"><button class="btn sm ${fbVotes.has(f.id) ? "pink" : "alt"}" data-fbv="${esc(f.id)}">👍 ${f.votes}</button><span class="mute" style="font-size:.8rem">${f.mine ? "von dir" : "von " + esc(f.by || "?")} · ${new Date(f.ts).toLocaleDateString("de-DE")}</span>${f.mine ? `<button class="btn sm alt" data-fbdone="${esc(f.id)}">${f.done ? "↩️" : "✅"}</button><button class="btn sm alt" data-fbdel="${esc(f.id)}">🗑️</button>` : ""}</div></li>`).join("")}</ul></section>` : ""}
+  <section class="box"><h2>📜 Versionsverlauf</h2><ul class="list">${window.CM_HISTORY.map(([v, d, t], i) => `<li><b>v${v}</b> <span class="mute">${new Date(d + "T12:00:00").toLocaleDateString("de-DE")}</span>${i === 0 ? ` <span class="pill">neu</span>` : ""}<div>${esc(t)}</div></li>`).join("")}</ul><p class="mute">Teil von Wolfies Hobby Hub 🐺</p></section>`;
+};
+routes.after_about = () => {
+  const kind = () => (document.querySelector('input[name="fbk"]:checked') || {}).value || "idee";
+  $("#fbsend").onclick = () => { const t = $("#fbt").value.trim(); if (t.length < 3) return toast("Schreib ruhig ein paar Worte 🐾"); const f = { id: "fb_" + FR.uid + "_" + Date.now().toString(36), kind: kind(), t: t.slice(0, 600), by: FR.myName(), byUid: FR.uid, ts: Date.now() }; myFb.push(f); ss("fb", myFb); fbVotes.add(f.id); ss("fbVotes", [...fbVotes]); saveAll(); fbPublish(); if (FR.room()) FR.sendChat("💬 Neuer Vorschlag: " + t.slice(0, 80)); SND.bark(1); confetti(); toast("Danke! Chef Wulf hat's notiert 🐺📝"); render(); };
+  $("#fbshare").onclick = async () => { const t = $("#fbt").value.trim(); const text = "CookingMaster Feedback (" + kind() + "): " + (t || "…") + " – v" + window.CM_VERSION; if (navigator.share) { try { await navigator.share({ text }); } catch (e) {} } else { location.href = "sms:?&body=" + encodeURIComponent(text); } };
+  $$("[data-fbv]").forEach((b) => (b.onclick = () => { const id = b.dataset.fbv; fbVotes.has(id) ? fbVotes.delete(id) : fbVotes.add(id); ss("fbVotes", [...fbVotes]); saveAll(); SND.pop(); render(); }));
+  $$("[data-fbdone]").forEach((b) => (b.onclick = () => { const f = myFb.find((x) => x.id === b.dataset.fbdone); f.done = !f.done; ss("fb", myFb); fbPublish(); render(); }));
+  $$("[data-fbdel]").forEach((b) => (b.onclick = () => { if (!confirm("Vorschlag löschen?")) return; const id = b.dataset.fbdel; myFb = myFb.filter((x) => x.id !== id); ss("fb", myFb); if (FR.room()) FR.pub("fb/" + id, null, true); render(); }));
+};
+
+const verLine = () => `<p class="mute" style="text-align:center;margin:18px 0 6px"><a href="#/about">🐺 CookingMaster v${window.CM_VERSION} · Was ist neu? · 💬 Feedback</a></p>`;
 // ---------- Koch-Musik ----------
 routes.music = () => `<div class="hero" style="background:linear-gradient(135deg,#ff3cac,#784ba0,#2b86c5);color:#fff"><div class="content"><h1 style="text-shadow:0 3px 0 rgba(0,0,0,.3)">🎶 Koch-Musik</h1><p style="text-shadow:0 2px 0 rgba(0,0,0,.35)">SWR1, SWR3, Radio Regenbogen, Rock Antenne, 80s Hi-NRG – oder Chef Wulfs eigene Melodien. Kochlöffel als Mikro erlaubt! 🎤</p></div>${WULF("wulf-big")}</div>
   ${RADIO.html()}
@@ -481,7 +506,7 @@ FR.buildMe = () => {
   let photos = 0;
   return { uid: FR.uid, name: FR.myName(), av: FR.myAv(), ts: Date.now(), stars: myStars, fav: [...favs].slice(0, 60), wish: Object.values(plan).filter(Boolean),
     log: L.map((l) => ({ rid: l.rid, date: l.date, stars: l.stars, note: (l.note || "").slice(0, 200), thumb: l.thumb && photos++ < 8 ? l.thumb : undefined })).reverse(),
-    cmt: ls("cmt", []).slice(-30), prop: props, votes: [...votes], dvote: dvotes };
+    cmt: ls("cmt", []).slice(-30), prop: props, votes: [...votes], dvote: dvotes, fbv: [...fbVotes] };
 };
 routes.friends = () => {
   const code = FR.room();
@@ -722,7 +747,7 @@ routes.after_news = async () => {
 };
 routes.help = () => `<div class="hero" style="background:linear-gradient(135deg,#fde68a,#e9d5ff)"><div class="content"><h1>❓ Hilfe</h1><p>Chef Wulf erklärt alles. Und wenn nicht: bellen hilft.</p></div>${WULF("wulf-big")}</div><section class="box"><ul class="list">${window.HELP.map(([q, a]) => `<li><b>${esc(q)}</b><div>${esc(a)}</div></li>`).join("")}</ul></section>`;
 routes.more = () => `<div class="hero" style="background:linear-gradient(135deg,#fecaca,#fde68a)"><div class="content"><h1>✨ Mehr</h1><p>Alles, was Chef Wulf sonst noch kann.</p></div>${WULF("wulf-big")}</div>
-  <div class="menu-grid">${[["#/halberstung", "🐸", "Halberstung"], ["#/region/helga", "👵", "Helgas Leckereien"], ["#/new", "➕", "Eigenes Rezept"], ["#/roulette", "🎡", "Rezept-Roulette"], ["#/mystery", "🧺", "Mystery-Korb"], ["#/fridge", "🧊", "Kühlschrank-Check"], ["#/plan", "🗓️", "Wochenplan & Einkauf"], ["#/party", "🎉", "Party-Planer"], ["#/health", "🌱", "Bio & Gesund"], ["#/region/sm", "🥤", "Smoothies"], ["#/region/dog", "🦴", "Hundeleckerli"], ["#/shop", "🛒", "SD-Einkaufsführer & Labels"], ["#/save", "💰", "Spartipps"], ["#/herbs", "🌿", "Kräutergarten"], ["#/preserve", "🫙", "Haltbar machen"], ["#/season", "🍓", "Saisonkalender"], ["#/season/sinzheim", "🐸", "Saison Sinzheim"], ["#/bigquiz", "🧠", "Familien-Quiz"], ["#/links", "🔗", "Links & Videos"], ["#/music", "🎶", "Koch-Musik"], ["#/album", "📸", "Fotoalbum"], ["#/history", "📜", "Geschichte"], ["#/news", "📰", "Food-News"], ["#/downloads", "📚", "Downloads & PDF"], ["#/quiz", "🎮", "Regionen-Quiz"], ["#/help", "❓", "Hilfe"], ["../", "🏠", "Zurück zum Hobby Hub"]].map(([h, e, t]) => `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>`;
+  <div class="menu-grid">${[["#/halberstung", "🐸", "Halberstung"], ["#/region/helga", "👵", "Helgas Leckereien"], ["#/new", "➕", "Eigenes Rezept"], ["#/roulette", "🎡", "Rezept-Roulette"], ["#/mystery", "🧺", "Mystery-Korb"], ["#/fridge", "🧊", "Kühlschrank-Check"], ["#/plan", "🗓️", "Wochenplan & Einkauf"], ["#/party", "🎉", "Party-Planer"], ["#/health", "🌱", "Bio & Gesund"], ["#/region/sm", "🥤", "Smoothies"], ["#/region/dog", "🦴", "Hundeleckerli"], ["#/shop", "🛒", "SD-Einkaufsführer & Labels"], ["#/save", "💰", "Spartipps"], ["#/herbs", "🌿", "Kräutergarten"], ["#/preserve", "🫙", "Haltbar machen"], ["#/season", "🍓", "Saisonkalender"], ["#/season/sinzheim", "🐸", "Saison Sinzheim"], ["#/bigquiz", "🧠", "Familien-Quiz"], ["#/links", "🔗", "Links & Videos"], ["#/music", "🎶", "Koch-Musik"], ["#/album", "📸", "Fotoalbum"], ["#/history", "📜", "Geschichte"], ["#/news", "📰", "Food-News"], ["#/downloads", "📚", "Downloads & PDF"], ["#/quiz", "🎮", "Regionen-Quiz"], ["#/help", "❓", "Hilfe"], ["#/about", "💬", "Feedback & Neues"], ["../", "🏠", "Zurück zum Hobby Hub"]].map(([h, e, t]) => `<a href="${h}"><span>${e}</span>${t}</a>`).join("")}</div>${verLine()}`;
 
 // ---------- own & friends' recipes ----------
 let myRec = ls("myRec", []);
@@ -767,7 +792,7 @@ function publishRecs(force) {
   if (!FR.room()) return;
   myRec.forEach((r) => { const slim = Object.assign({}, r, { photoL: undefined, mine: undefined }); const j = r.share ? JSON.stringify(slim) : ""; if (force || pubCache[r.id] !== j) { if (FR.pub("rec/" + r.id, r.share ? slim : null, true)) pubCache[r.id] = j; } });
 }
-FR.afterPublish = () => { publishRecs(false); publishPlaces(); publishAlbum(); };
+FR.afterPublish = () => { publishRecs(false); publishPlaces(); publishAlbum(); fbPublish(); };
 function parseQty(s) { if (!s) return 0; s = s.replace(",", ".").replace("½", ".5").replace("¼", ".25").replace("¾", ".75").replace("⅓", ".333"); if (s.includes("/")) { const [a, b] = s.split("/"); return (+a || 0) / (+b || 1); } const v = parseFloat(s); return isNaN(v) ? 0 : v; }
 function parseIng(line) {
   const m = line.trim().match(/^([\d.,/½¼¾⅓ ]*\d[\d.,/½¼¾⅓]*|[½¼¾⅓])?\s*(kg|g|ml|l|TL|EL|Stk\.?|Stück|Prise|Bund|Zehe[n]?|Tasse[n]?|cups?|tbsp|tsp|oz|lbs?|Dose[n]?|Pck\.?|Päckchen|Scheibe[n]?|Zweig[e]?|Blatt|Becher)?\.?\s+(.+)$/i);

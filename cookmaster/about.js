@@ -1,0 +1,20 @@
+// Version, Verlauf und Feedback-Box.
+window.CM_VERSION = "1.8.0";
+window.CM_HISTORY = [
+  ["1.8.0", "2026-12-08", "ℹ️ Versionsnummer, Verlauf und Feedback-Box für Verbesserungsvorschläge"],
+  ["1.7.0", "2026-12-08", "📸 Privates Familien-Fotoalbum (nur eure Küche, Standbilder aus Videos)"],
+  ["1.6.0", "2026-12-08", "🎶 Koch-Musik mit SWR1, SWR3, Radio Regenbogen, Rock Antenne, 80s Hi-NRG und eigenen Sendern · 🟨🟥 Badisch-Modus für Text und Stimme"],
+  ["1.5.0", "2026-12-08", "🍞 Neue Sektion Backen mit unserem Familien-Vollkornbrot · 🍰 Süße Leckerli"],
+  ["1.4.3", "2026-12-08", "🥣 Helgas Tessiner Lauchsuppe und echte Fotos von ihrer Lasagne"],
+  ["1.4.2", "2026-12-08", "🍝 Helgas Lasagne"],
+  ["1.4.1", "2026-12-08", "🍷 Winzer in Sinzheim – Helgas Lieblingswein aus Ebenung"],
+  ["1.4.0", "2026-12-08", "🌍 Wetter & Uhrzeit für San Diego, Kartung und Halberstung · 🧠 Familien-Quiz · 🔗 Links & YouTube · 👵 Helgas Foto"],
+  ["1.3.0", "2026-12-08", "👵 Helgas Kochbuch: 35 Rezepte in ihren eigenen Worten + Helgas Lexikon · 🏡 Dorfladen Leiberstung"],
+  ["1.2.2", "2026-12-08", "🍓 Saisonkalender für Sinzheim"],
+  ["1.2.1", "2026-12-08", "🐸 Einkaufen in Sinzheim · 👨‍👩‍👧 Familie trägt eigene Lieblingsläden ein"],
+  ["1.2.0", "2026-12-08", "👵 Sektion Helgas Leckereien · ➕ eigene Rezepte hochladen · 🗳️ Vorschläge & Abstimmen · 🎡 Rezept-Roulette · 📸 Koch-Duell · 🧺 Mystery-Korb · Live-Kochen mit Reaktionen"],
+  ["1.1.1", "2026-12-07", "🐸 Das echte Halberstung-Froschlogo mit Goldkette"],
+  ["1.1.0", "2026-12-07", "🐸 Halberstung – das Fröschedorf · 🫙 Haltbar machen"],
+  ["1.0.0", "2026-12-07", "🐺 Start! Badisch, Schwäbisch, Bayrisch (je 25), Mexiko, Spanien, Frankreich, Smoothies, Hundeleckerli · Cups & Gramm · Kochmodus mit Stimme · Musik & Wuff · Logbuch · Freunde-Küche · Kochschule · San-Diego-Einkaufsführer und vieles mehr"]
+];
+window.FB_KINDS = [["idee", "💡 Idee"], ["rezept", "🍲 Rezeptwunsch"], ["fehler", "🐞 Fehler"], ["lob", "❤️ Lob"]];
