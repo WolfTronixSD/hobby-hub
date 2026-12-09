@@ -448,9 +448,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.15.1';
+const DOKO_VERSION='1.15.2';
 const DOKO_CHANGES=[
- ['1.15.1','2026-12-08','🏷️ Oben links steht immer, was gespielt wird (Vorbehalte, Normalspiel, Solo mit Spieler, Armut, Bock). 📐 Ergebnisfenster passt im Querformat komplett auf den Schirm.'],
+['1.15.2','2026-12-09','🔍 Ergebnisfenster antippen zum Vergrößern (dann scrollbar), nochmal antippen zum Verkleinern.'], ['1.15.1','2026-12-08','🏷️ Oben links steht immer, was gespielt wird (Vorbehalte, Normalspiel, Solo mit Spieler, Armut, Bock). 📐 Ergebnisfenster passt im Querformat komplett auf den Schirm.'],
  ['1.15.0','2026-12-08','👓 Gut lesbar (Menü → Tisch & Karten): große Karten, Hand in zwei Reihen, starker Kontrast, letzten Stich groß zeigen, Karten ansagen. Im Querformat größere Stichkarten.'],
  ['1.14.0','2026-12-07','🔎 Lupe: Karte antippen zeigt sie groß – Handkarten lange drücken. Größere Karten im Rückblick.'],
  ['1.13.0','2026-12-06','👥 Zu fünft gegen die KI: der Geber setzt aus, Uschi spielt mit. 🪙 Armut und ⚠️ Pflichtsolo jetzt auch online. 📅 Tagesaufgabe: gleiches Blatt für alle, Ergebnis teilen. 📊 Statistik. 🔍 Rückblick nach jedem Spiel: wo hätte die KI anders gespielt? 🎭 KI-Charaktere (vorsichtig, normal, Zocker). 🏆 Liga über alle Abende mit Spieler des Monats. 🎨 Kartenrückseiten, Tischbelag, Nachtmodus. 😂 Emoji-Reaktionen am Online-Tisch.'],
@@ -1783,8 +1783,12 @@ function gmodeText(){if(!S||S.phase==='idle')return'';const bk=(S.bock||(IS_D&&P
 setInterval(()=>{const el=document.getElementById('gmode');if(!el)return;let h='';try{h=gmodeText()}catch(e){}if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;el.style.display=h?'inline-flex':'none'}if(IS_D&&h){const tm=document.getElementById('tmain');if(tm){el.style.position='absolute';el.style.top=(tm.offsetTop+tm.offsetHeight/2-11)+'px';el.style.left=(tm.offsetLeft+tm.offsetWidth+8)+'px';el.style.margin='0';{const L0=el.getBoundingClientRect().left||120;let mw=innerWidth-L0-110;const p1=document.getElementById('pl1');if(document.body.classList.contains('landscape')&&p1){const r=p1.getBoundingClientRect();if(r.top<60)mw=r.left-L0-6}el.style.maxWidth=Math.max(70,mw)+'px'}}}},500);
 function fitResultOv(){const ov=document.getElementById('overlay');if(!ov||!ov.classList.contains('show'))return;
  const res=ov.querySelector('.result .l');const tgt=res||[...ov.children].find(p=>p.querySelector&&p.querySelector('#rNext,#rTr,#rGo,#rHist'));if(!tgt)return;
- tgt.style.zoom='';for(let k=0;k<4;k++){const ch=tgt.clientHeight,sh=tgt.scrollHeight;if(!ch||sh<=ch+2)break;const z=Math.max(.58,(parseFloat(tgt.style.zoom)||1)*ch/sh*.985);tgt.style.zoom=z}}
-(function(){const ov=document.getElementById('overlay');if(!ov)return;new MutationObserver(()=>requestAnimationFrame(()=>requestAnimationFrame(fitResultOv))).observe(ov,{childList:true});addEventListener('resize',()=>setTimeout(fitResultOv,250))})();
+ if(ov._big){tgt.style.zoom=ov._bigZ;tgt.style.overflowY='auto';tgt.style.webkitOverflowScrolling='touch';zHint(tgt,true);return}tgt.style.overflowY='';tgt.style.zoom='';for(let k=0;k<4;k++){const ch=tgt.clientHeight,sh=tgt.scrollHeight;if(!ch||sh<=ch+2)break;const z=Math.max(.58,(parseFloat(tgt.style.zoom)||1)*ch/sh*.985);tgt.style.zoom=z}zHint(tgt,false)}
+function zHint(t,big){let h=t.querySelector('.zhint');const z=parseFloat(t.style.zoom)||1;if(!big&&z>.97&&innerWidth>500&&innerHeight>500){if(h)h.remove();return}if(!h){h=document.createElement('div');h.className='zhint';h.style.cssText='font:600 12px system-ui;opacity:.6;text-align:center;margin:6px 0 0;pointer-events:none';t.appendChild(h)}h.textContent=big?_t('🔍 Tippen zum Verkleinern','🔍 Tap to shrink'):_t('🔍 Tippen zum Vergrößern','🔍 Tap to zoom in')}
+document.addEventListener('click',e=>{const ov=document.getElementById('overlay');if(!ov||!ov.classList.contains('show')||!ov.contains(e.target))return;if(e.target.closest('button,a,input,select,textarea,label,summary,[onclick],.tab,.tabs'))return;
+ const res=ov.querySelector('.result .l');const tgt=res||[...ov.children].find(p=>p.querySelector&&p.querySelector('#rNext,#rTr,#rGo,#rHist'));if(!tgt||!tgt.contains(e.target))return;
+ if(ov._big){ov._big=false}else{const z=parseFloat(tgt.style.zoom)||1;ov._big=true;ov._bigZ=Math.min(1.6,Math.max(1,z*1.45))}fitResultOv()});
+(function(){const ov=document.getElementById('overlay');if(!ov)return;new MutationObserver((m)=>{if(m.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&!n.classList.contains('zhint'))))ov._big=false;requestAnimationFrame(()=>requestAnimationFrame(fitResultOv))}).observe(ov,{childList:true});addEventListener('resize',()=>setTimeout(fitResultOv,250))})();
 
 /* ---------- Stimmtyp für die KI-Stimmen ---------- */
 const VT={normal:{p:1,t:1,de:'🙂 Normal',en:'🙂 Normal'},

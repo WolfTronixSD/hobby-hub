@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.63.5 (2026-12-09): tap to zoom results
+
+- skat v1.35.3, doko v1.15.2: a tap inside the result panel (not on a button) toggles `ov._big` (zoom ×1,45 of the fitted value, min 1, max 1,6, `overflow-y:auto`); `.zhint` line shows the hint; new overlay content resets it.
+
 ## 2.63.4 (2026-12-09): long app names fit
 
 - `fitAppNames()` in app.js shrinks `.app-btn b` (down to 62 %) until it fits its column; runs after `renderApps()`, on resize and after fonts load.
