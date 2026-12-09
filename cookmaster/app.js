@@ -159,12 +159,14 @@ routes[""] = () => {
 };
 const MEAT = /fleisch|speck|schinken|wurst|hähnchen|hack|brät|leber|nieren|kutteln|ochs|rind|schwein|haxe|schäufele|reh|wild|hirsch|kalb|maul|würst|fisch|forelle|felchen|garnelen|makrel|muschel|kaninchen|jamón|serrano|lachs|schnecken|mark/i;
 const isVeg = (r) => !r.i.some((x) => MEAT.test(x[2]));
+// every word must match; "badische" also finds "badisch", "linsen" finds "linse"
+function qMatch(q, hay) { return q.split(/\s+/).every((w) => hay.includes(w) || (w.length > 4 && hay.includes(w.replace(/(en|e|n|s)$/, "")))); }
 function filtered() {
   const q = filt.q.toLowerCase().trim(), done = cookedSet();
-  return R.filter((r) => (!filt.r || r.r === filt.r) && (!q || (r.n + " " + r.en + " " + r.d + " " + r.i.map((x) => x[2] + " " + x[3]).join(" ")).toLowerCase().includes(q)) &&
+  return R.filter((r) => (!filt.r || r.r === filt.r) && (!q || qMatch(q, (r.n + " " + r.en + " " + r.d + " " + ((RG[r.r] || {}).name || "") + " " + (r.by || "") + " " + r.i.map((x) => x[2] + " " + x[3]).join(" ")).toLowerCase())) &&
     (!filt.t || (filt.t === "30" ? r.t <= 30 : filt.t === "60" ? r.t <= 60 : filt.t === "easy" ? r.l === 1 : filt.t === "fav" ? favs.has(r.id) : filt.t === "new" ? !done.has(r.id) : filt.t === "veg" ? isVeg(r) : true)));
 }
-function drawGrid() { const list = filtered(); $("#grid").innerHTML = list.length ? list.map(card).join("") : `<div class="empty">${WULF()}<p>Wuff? Nichts gefunden. Probier was anderes!</p></div>`; $("#cnt").textContent = list.length + " Rezepte"; }
+function drawGrid() { const list = filtered(); $("#grid").innerHTML = list.length ? list.map(card).join("") : `<div class="empty">${WULF()}<p>Wuff? Nichts gefunden. Probier was anderes – oder leg's selber an!</p><a class="btn pink" href="#/new" onclick="sessionStorage.setItem('cm.newName', document.getElementById('q').value)">➕ „${esc(filt.q)}“ als eigenes Rezept anlegen</a></div>`; $("#cnt").textContent = list.length + " Rezepte"; }
 const _home = routes[""]; routes[""] = (...a) => _home(...a) + verLine();
 routes.after_ = () => {
   const wc = $("#wclose"); if (wc) wc.onclick = () => { try { sessionStorage.removeItem("cm.welcome"); } catch (e) {} $("#welcomebox").remove(); };
@@ -891,7 +893,8 @@ const ingLine = (x) => (x[0] ? (String(x[0]).replace(".", ",") + " " + (x[1] && 
 routes.new = (cat) => recForm(null, cat);
 routes.edit = (id) => recForm(byId[id]);
 function recForm(r, cat) {
-  const e = r || { r: CATS.includes(cat) ? cat : "helga", n: "", en: "", d: "", s: 4, t: 45, l: 1, a: "cake", i: [], p: [], fun: "", share: true };
+  const pre = r ? "" : (sessionStorage.getItem("cm.newName") || ""); if (!r) sessionStorage.removeItem("cm.newName");
+  const e = r || { r: CATS.includes(cat) ? cat : "helga", n: pre, en: "", d: "", s: 4, t: 45, l: 1, a: "cake", i: [], p: [], fun: "", share: true };
   return `<div class="hero pat-${e.r === "helga" ? "helga" : "sm"}"><div class="content"><h1>${r ? "✏️ Rezept bearbeiten" : "➕ Eigenes Rezept"}</h1><p>${e.r === "helga" ? "Für Helgas Leckereien – tipp ihr Rezept ab oder fotografier die Seite." : "Dein Familienrezept, dein Geheimtipp – teile es mit deiner Küche!"}</p></div>${WULF("wulf-big")}</div>
   <section class="box"><label class="f">Name *</label><input class="t" id="fN" value="${esc(e.n)}" placeholder="z. B. Helgas Apfelkuchen">
   <div class="cols" style="gap:10px"><div><label class="f">Kategorie</label><select class="t" id="fR">${CATS.map((k) => `<option value="${k}"${k === e.r ? " selected" : ""}>${RG[k].emoji} ${RG[k].name}</option>`).join("")}</select></div>

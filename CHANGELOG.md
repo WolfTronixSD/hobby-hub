@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.63.3 (2026-12-08): Badische Linsensuppe & bessere Suche
+
+- Badische Linsensuppe, smarter search, add-own from empty search
+
 ## 2.63.2 (2026-12-08): Skat game label not doubled
 
 - skat v1.35.2: `gmodeText()` returns only Bock once a declarer has a game (the game is already in `#gameInfo` and the plate); `fitGmode()` shortens the label (drops the last `·` part) or caps its width before the opponent plates/`#gameInfo`.

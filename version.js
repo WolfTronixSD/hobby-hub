@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.63.2";
+const APP_VERSION = "2.63.3";
 const CHANGELOG = [
+  {
+    version: "2.63.3",
+    date: "2026-12-08",
+    at: "2026-12-09T05:26:00Z",
+    title: "CookingMaster 1.9.4: Badische Linsensuppe",
+    changes: [
+      "🍲 Neues Rezept: Badische Linsensuppe (mit US-Einkaufstipps)",
+      "🔎 Suche findet Wörter in jeder Reihenfolge, auch badisch/badische",
+      "➕ Nichts gefunden? Knopf legt es direkt als eigenes Rezept an"
+    ]
+  },
   {
     version: "2.63.2",
     date: "2026-12-08",
