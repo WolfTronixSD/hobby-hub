@@ -67,7 +67,23 @@
       `<button class="app-restore" data-id="${a.id}" style="--c:${a.color}">${a.emoji} ${esc(a.name)} ↩</button>`).join("");
     appsEditBtn.textContent = editingApps ? "✅ Done" : "✏️ Edit";
     appsEditBtn.setAttribute("aria-pressed", String(editingApps));
+    fitAppNames();
   };
+  // Long one-word names (Superlearning, CookingMaster) shrink to fit their button instead of spilling over the edge
+  function fitAppNames() {
+    appNav.querySelectorAll(".app-btn b").forEach((b) => {
+      b.style.fontSize = "";
+      if (!b.clientWidth) return;
+      let fs = parseFloat(getComputedStyle(b).fontSize);
+      const min = fs * 0.62;
+      while (fs > min && b.scrollWidth > b.clientWidth + 0.5) {
+        fs -= 0.5; b.style.fontSize = fs + "px";
+      }
+    });
+  }
+  let fitTimer = 0;
+  addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitAppNames, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAppNames);
   const appsToastMsg = (html) => {
     appsToast.innerHTML = html;
     appsToast.hidden = false;

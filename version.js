@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.63.3";
+const APP_VERSION = "2.63.4";
 const CHANGELOG = [
+  {
+    version: "2.63.4",
+    date: "2026-12-09",
+    at: "2026-12-09T10:30:00Z",
+    title: "App buttons: long names fit",
+    changes: [
+      "📐 Long app names like CookingMaster and Superlearning shrink to fit their button instead of running over the edge, also with larger iPhone text"
+    ]
+  },
   {
     version: "2.63.3",
     date: "2026-12-08",

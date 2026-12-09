@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.63.4 (2026-12-09): long app names fit
+
+- `fitAppNames()` in app.js shrinks `.app-btn b` (down to 62 %) until it fits its column; runs after `renderApps()`, on resize and after fonts load.
+
 ## 2.63.3 (2026-12-08): Badische Linsensuppe & bessere Suche
 
 - Badische Linsensuppe, smarter search, add-own from empty search
