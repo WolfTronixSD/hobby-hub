@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.63.6 (2026-12-09): Doppelkopf game explanation, top-left fit
+
+- doko v1.15.3: `#gameInfo` tap → `showGameExplain()`/`gameExplain(g)` popup (silent wedding shown as Normalspiel to others); `gmodeText()` returns only Bock/Vorbehalte once a game is set; `fitTop()` shrinks/clips/hides `#gmode` and `#tsub` before plates.
+
 ## 2.63.5 (2026-12-09): tap to zoom results
 
 - skat v1.35.3, doko v1.15.2: a tap inside the result panel (not on a button) toggles `ov._big` (zoom ×1,45 of the fitted value, min 1, max 1,6, `overflow-y:auto`); `.zhint` line shows the hint; new overlay content resets it.
