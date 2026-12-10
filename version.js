@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.63.7";
+const APP_VERSION = "2.63.8";
 const CHANGELOG = [
+  {
+    version: "2.63.8",
+    date: "2026-12-10",
+    at: "2026-12-10T08:55:00Z",
+    title: "Skat: practise Sächsische Spitze",
+    changes: [
+      "🎯 Skat v1.36.0: Menu → Extras → Sächs. Spitze üben. Every game becomes a Sächsische Spitze with a fitting hand and no bidding; play it yourself, defend, or take turns. Practice games don't count"
+    ]
+  },
   {
     version: "2.63.7",
     date: "2026-12-08",

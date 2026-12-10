@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.63.8 (2026-12-10): Skat drill for Sächsische Spitze
+
+- skat v1.36.0: `P.cfg.drill` (me/opp/mix) → `drillSeat()`, `drillDeal()` deals a Saxon hand (strength 6,9–9,6) to the declarer, bidding skipped (bid 18), `S.practice`; `cands()` and `gameChoicePanel` offer only Saxon while `S.drill`; menu `openDrill()`. Not in multiplayer or daily/replay.
+
 ## 2.63.7 (2026-12-08): Knöpfe auf Samsung & WhatsApp-Browser
 
 - Buttons work on phones/in-app browsers without speech synthesis

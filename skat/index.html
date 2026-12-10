@@ -364,11 +364,12 @@ const DECK=[];for(const s of [0,1,2,3])for(const r of RANKS)DECK.push({s,r,id:r+
 function makeBids(){const st=new Set([23,35,46,59]);const bs=[9,10,11,12,24];if(P.cfg.saxon)bs.push(20);const mx=P.cfg.spitze?20:18;for(const b of bs)for(let m=2;m<=mx;m++)st.add(b*m);return [...st].filter(v=>v>=18).sort((a,b)=>a-b)}
 let BIDS=[];
 const CANDS0=[{type:'suit',trump:3},{type:'suit',trump:2},{type:'suit',trump:1},{type:'suit',trump:0},{type:'grand'}];
-const cands=()=>P.cfg.saxon?CANDS0.concat([{type:'saxon'}]):CANDS0;
+const cands0=()=>P.cfg.saxon?CANDS0.concat([{type:'saxon'}]):CANDS0;const cands=()=>S&&S.drill&&S.phase!=='play'?[{type:'saxon'}]:cands0();
 
 /* ---------- version ---------- */
-const SKAT_VERSION='1.35.3';
+const SKAT_VERSION='1.36.0';
 const SKAT_CHANGES=[
+['1.36.0','2026-12-10','🎯 Sächsische Spitze üben (Menü → Extras): Jedes Spiel wird eine Sächsische Spitze mit passendem Blatt, ohne Reizen. Wahlweise spielst du sie selbst, bist Gegenspieler oder es wechselt reihum. Übungsspiele zählen nicht für die Liste.'],
 ['1.35.3','2026-12-09','🔍 Ergebnisfenster antippen zum Vergrößern (dann scrollbar), nochmal antippen zum Verkleinern.'],
 ['1.35.2','2026-12-08','🏷️ Die Spielansage steht nicht mehr doppelt: Läuft das Spiel, zeigt nur noch die Mitte (und der Spieler) Spiel und Reizwert. Oben links stehen nur noch Reizen, Ramsch und Bock, ohne Überlappung mit Andys Schild.'],
 ['1.35.1','2026-12-08','🏷️ Oben links steht immer, was gespielt wird: Reizen, Ramsch (mit Schieben/Bock) oder Spiel mit Alleinspieler. 📐 Ergebnisfenster passt im Querformat komplett auf den Schirm.'],
@@ -872,7 +873,7 @@ function updatePlates(showScores){try{renderQueue()}catch(e){}const lead=Math.ma
   if(showScores){const d=S.lastDelta&&S.lastDelta[i];ps.innerHTML=(d?`<span class="d${d<0?' neg':''}">${d>0?'+':''}${d}</span>`:'')+`<b>${P.scores[i]}</b>`}
   else{const tot=`<span class="tot">${P.scores[i]}</span>`;if(S.phase==='play'&&S.declarer===i)ps.innerHTML=`${gameName(S.game)} · ${S.bid}${tot}`;
   else ps.innerHTML=(i===0?'Du sitzt ':'')+POSN[seatPos(i)]+tot}}
- $('#tmain').textContent=(S.practice?'Übung':'Spiel '+P.gameNo+(typeof NET!=='undefined'&&NET.role&&NET.listLen?'/'+NET.listLen:''))}
+ $('#tmain').textContent=(S.practice?(S.drill?'🎯 Übung':'Übung'):'Spiel '+P.gameNo+(typeof NET!=='undefined'&&NET.role&&NET.listLen?'/'+NET.listLen:''))}
 function setTurn(seat){[0,1,2].forEach(i=>$('#pl'+i).classList.toggle('turn',i===seat));try{leadTip(seat)}catch(e){}}
 function leadTip(seat){document.querySelectorAll('.leadB').forEach(e=>e.remove());let t=document.getElementById('leadTip');if(!t){t=document.createElement('div');t.id='leadTip';(document.getElementById('stage')||document.body).appendChild(t)}
  const on=S.phase==='play'&&!(S.trick&&S.trick.length)&&seat>=0&&seat<=2&&!TURBO;clearTimeout(t._h);if(!on){t.classList.remove('show');return}
@@ -1263,10 +1264,10 @@ async function bidding(){const V=(S.dealer+1)%3,M=(S.dealer+2)%3,H=S.dealer;S.bi
 function dealNew(){if(S.replay){const r=S.replay;S.replay=null;S.daily=S.dailyNext||null;S.dailyNext=null;S.practice=true;S.dealer=r.dealer;S.hands=r.hands.map(h=>h.map(id=>DECK.find(c=>c.id===id)));S.skat=r.skat.map(id=>DECK.find(c=>c.id===id));return}
  S.practice=false;const d=shuffle(DECK.slice());S.hands=[d.slice(0,10),d.slice(10,20),d.slice(20,30)];S.skat=d.slice(30,32)}
 async function playGame(){
- P.gameNo=P.history.length+1;BIDS=makeBids();const mode=gameMode();
- S.daily=null;S.coachTips=0;dealNew();if(!S.practice)S.dealer=P.dealer;
+ P.gameNo=P.history.length+1;const DR=drillSeat();if(DR>=0)P.cfg.saxon=true;BIDS=makeBids();const mode=DR>=0?'normal':gameMode();
+ S.daily=null;S.coachTips=0;if(DR>=0)drillDeal(DR);else dealNew();if(!S.practice||DR>=0)S.dealer=P.dealer;
  S.dealt={hands:S.hands.map(h=>h.map(c=>c.id)),skat:S.skat.map(c=>c.id),dealer:S.dealer};
- Object.assign(S,{bock:mode==='bock',ramschRound:mode==='ramsch',firstLeader:null,schiebCount:0,bid:0,moveLog:[],kontraBy:-1,re:false,phase:'bid',game:null,declarer:-1,trick:[],played:[],skatFinal:null,lastTrick:null,trickLog:[],lastDelta:null,sel:new Set(),legalSet:null,hintId:null,mode:null,result:null,trickNo:0,status:['','','']});
+ Object.assign(S,{bock:mode==='bock',ramschRound:mode==='ramsch',firstLeader:null,schiebCount:0,bid:0,moveLog:[],kontraBy:-1,re:false,phase:'bid',game:null,declarer:-1,trick:[],played:[],skatFinal:null,lastTrick:null,trickLog:[],lastDelta:null,sel:new Set(),legalSet:null,hintId:null,mode:null,result:null,trickNo:0,status:['','','']});S.drill=DR>=0;
  S.hands[0]=sortHand(S.hands[0]);clearTable();updatePlates();updateInfo();renderOpen();
  S.coach=evalHand(S.hands[0],0);S.maxBid=[0,1,2].map(i=>evalHand(S.hands[i],riskFor(i)).max);
  sndShuffle();await dealAnim();await sleep(TURBO?0:120);showSkat(true);renderHand([L.deck[0],L.deck[1],true]);await sleep(700);
@@ -1275,12 +1276,14 @@ async function playGame(){
   if(gh<0){await playRamsch();return}
   S.declarer=gh;S.bid=0;S.status[gh]='Grand Hand';S.declCards12=S.hands[gh].concat(S.skat);S.skatFinal=S.skat.slice();S.game={type:'grand',hand:true};S.firstLeader=gh;showSkat(false);
   await playDeclared(gh,true);return}
- S.phase='bid';const decl=await bidding();setTurn(-1);
+ if(S.drill){S.phase='bid';S.bidIdx=0;toast(`🎯 Übung: ${DR===0?'Du spielst':NM(DR)+' spielt'} Sächsische Spitze`,2200);await sleep(1300)}
+ S.phase='bid';const decl=S.drill?DR:await bidding();setTurn(-1);
  if(decl<0){if(P.cfg.ramschPass){toast('Eingepasst – jetzt wird geramscht!',1800);await sleep(1400);hideBubbles();await playRamsch();return}
   toast('Eingepasst – neu geben');await sleep(1600);hideBubbles();finishPassed();return}
- S.declarer=decl;S.bid=BIDS[S.bidIdx];S.status[decl]=`spielt bei ${S.bid}`;hideBubbles();
+ S.declarer=decl;S.bid=BIDS[S.bidIdx];S.status[decl]=S.drill?'🎯 Übung':`spielt bei ${S.bid}`;hideBubbles();
  S.declCards12=S.hands[decl].concat(S.skat);
  if(decl===0&&!AUTO)await humanDeclare();else if(isRem(decl))await remoteDeclare(decl);else await aiDeclarePhase(decl);
+ if(S.drill&&(!S.game||S.game.type!=='saxon'))S.game={type:'saxon',hand:!!(S.game&&S.game.hand)};
  await playDeclared(decl,false)}
 async function playDeclared(decl,preset){
  S.hands[0]=sortHand(S.hands[0],S.game);renderHand();
@@ -1418,7 +1421,7 @@ async function aiDeclarePhase(d){await think(1.2);const ch=aiDeclare(d,S.bid);
  else{S.skatFinal=S.skat.slice();bubble(d,'Hand!',900);await think();showSkat(false)}
  S.game=ch.game;bubble(d,gameName(S.game),1800);say(d,gameName(S.game).replace('Sächs.','Sächsische'));emote(d,'happy');if(S.game.spitze)toast(`${NM(d)} spielt mit Spitze!`,1600)}
 async function humanDeclare(){
- const ch=await panelChoice(`Du spielst bei ${S.bid}!`,'Skat aufnehmen oder Hand spielen? Schneider oder Schwarz ansagen geht nur bei Hand.',[['Skat aufnehmen','skat'],['Hand spielen','hand']]);
+ const ch=await panelChoice(S.drill?'🎯 Du spielst Sächsische Spitze':`Du spielst bei ${S.bid}!`,'Skat aufnehmen oder Hand spielen? Schneider oder Schwarz ansagen geht nur bei Hand.',[['Skat aufnehmen','skat'],['Hand spielen','hand']]);
  let game=null;
  if(ch==='hand'){S.skatFinal=S.skat.slice();game=await gameChoicePanel(true);showSkat(false)}
  else{showSkat(false);const added=S.skat.map(c=>c.id);S.hands[0]=sortHand(S.hands[0].concat(S.skat));renderHand([L.deck[0],L.deck[1]]);markNew(added);
@@ -1436,16 +1439,16 @@ function valueInfo(g){const cards=g.hand?S.hands[0]:S.hands[0].concat(S.skatFina
  if(g.hand)parts.push(`Hand ${++m}`);if(g.schneiderA){parts.push(`Schneider ${++m}`,`angesagt ${++m}`)}if(g.schwarzA){parts.push(`Schwarz ${++m}`,`angesagt ${++m}`)}if(g.ouvert)parts.push(`Ouvert ${++m}`);if(g.spitze)parts.push(`Spitze ${++m}`,`angesagt ${++m}`);
  return{v:gbase(g)*m,txt:`${parts.join(', ')} → ${m} × ${gbase(g)} = ${gbase(g)*m}${g.hand?' <small>(Skat zählt mit)</small>':''}`}}
 function gameChoicePanel(hand){
- const sug=(()=>{let b=null;for(const g of cands()){const st=strength(S.hands[0],g);if(!b||st>b.st)b={st,g}}const u=nullUnsafe(S.hands[0]);if(u.count===0&&nullVal({type:'null',hand})>=S.bid)return{type:'null'};return b.g})();
+ const sug=S.drill?{type:'saxon'}:(()=>{let b=null;for(const g of cands()){const st=strength(S.hands[0],g);if(!b||st>b.st)b={st,g}}const u=nullUnsafe(S.hands[0]);if(u.count===0&&nullVal({type:'null',hand})>=S.bid)return{type:'null'};return b.g})();
  let g=Object.assign({hand},sug);
  return new Promise(res=>{
-  function draw(){const vi=valueInfo(g);const opts=[['suit',0,'Karo',9],['suit',1,'Herz',10],['suit',2,'Pik',11],['suit',3,'Kreuz',12],['grand',null,'Grand',24]].concat(P.cfg.saxon?[['saxon',null,'Sächs.',20]]:[]).concat([['null',null,'Null',hand?35:23]]);
+  function draw(){const vi=valueInfo(g);const opts=[['suit',0,'Karo',9],['suit',1,'Herz',10],['suit',2,'Pik',11],['suit',3,'Kreuz',12],['grand',null,'Grand',24]].concat(P.cfg.saxon?[['saxon',null,'Sächs.',20]]:[]).concat([['null',null,'Null',hand?35:23]]).filter(o=>!S.drill||o[0]==='saxon');
    const isSel=o=>o[0]===g.type&&(o[0]!=='suit'||o[1]===g.trump);
    let chips='';if(g.type==='null')chips=`<button class="chip${g.ouvert?' sel':''}" data-t="ouvert">Ouvert</button>`;
    else if(!hand)chips=`<span class="chip" style="opacity:.55;cursor:default">🔒 Schneider/Schwarz ansagen nur bei Handspiel</span>`;else if(hand)chips=['schneiderA:Schneider','schwarzA:Schwarz','ouvert:Ouvert'].map(x=>{const[k,l]=x.split(':');return`<button class="chip${g[k]?' sel':''}" data-t="${k}">${l} angesagt</button>`}).join('').replace('Ouvert angesagt','Ouvert');
    const spc=spitzeCard(g);if(P.cfg.spitze&&spc&&S.hands[0].some(c=>c.id===spc.id))chips+=`<button class="chip${g.spitze?' sel':''}" data-t="spitze">Spitze ansagen (${spc.r==='B'?SN[spc.s]+'-Bube':'Trumpf-7'})</button>`;
    const low=vi.v<S.bid;
-   openOverlay(`<div class="panel"><h2>Spiel ansagen · Reizwert ${S.bid}</h2><div class="row">${opts.map((o,i)=>`<button class="gbtn${isSel(o)?' sel':''}" data-o="${i}">${o[0]==='suit'?`<span class="si" style="color:${suitColor(o[1])}">${suitSvg(o[1])}</span>`:`<span class="gl" style="font-size:24px">${o[0]==='grand'?'G':o[0]==='saxon'?'S':'N'}</span>`}${o[2]}<small>${o[3]}</small></button>`).join('')}</div>
+   openOverlay(`<div class="panel"><h2>${S.drill?'🎯 Sächsische Spitze ansagen':'Spiel ansagen · Reizwert '+S.bid}</h2><div class="row">${opts.map((o,i)=>`<button class="gbtn${isSel(o)?' sel':''}" data-o="${i}">${o[0]==='suit'?`<span class="si" style="color:${suitColor(o[1])}">${suitSvg(o[1])}</span>`:`<span class="gl" style="font-size:24px">${o[0]==='grand'?'G':o[0]==='saxon'?'S':'N'}</span>`}${o[2]}<small>${o[3]}</small></button>`).join('')}</div>
    ${chips?`<div class="row">${chips}</div>`:''}<div class="calc">${vi.txt}</div>${low?`<div class="warn">${g.type==='null'?'Null reicht nicht für den Reizwert!':'Unter Reizwert – nur mit Schneider/Schwarz zu retten, sonst überreizt!'}</div>`:''}
    <div class="row">${hand?'':'<button class="pill sm tan" id="gBack">Zurück</button>'}<button class="pill sm" id="gGo" ${low&&g.type==='null'?'disabled':''}>Spielen</button></div></div>`);
    ov.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const o=opts[+b.dataset.o];g={type:o[0],hand};if(o[0]==='suit')g.trump=o[1];S.hands[0]=sortHand(S.hands[0],g);renderHand();draw()});
@@ -1654,13 +1657,13 @@ function openMenu(){const c=P.cfg;if(c.bubbles==null)c.bubbles=true;const ch=(k,
  <p class="mh">Hintergrund-Geräusche</p><div class="row">${SCAPES.map(([k,l])=>`<button class="chip${(c.scape||'theme')===k?' sel':''}" data-scape="${k}">${l}</button>`).join('')}</div>
  <div class="row" style="align-items:center"><span>🔈</span><input type="range" id="ambVol" min="0" max="1" step="0.05" value="${ambVol()}" style="width:min(60vw,260px)"><span>🔊</span></div>
  <div class="row"><button class="pill sm tan" id="mVoices">🎙️ Eigene Stimmen aufnehmen</button></div>
- <p class="mh">Extras</p><div class="row"><button class="pill sm tan" id="mDaily">📅 Tagesaufgabe</button><button class="pill sm tan" id="mStats">📊 Statistik & Erfolge</button><button class="pill sm tan" id="mFb">💬 Feedback senden</button><button class="pill sm tan" id="mPrint">🖨️ Spielliste drucken</button><button class="pill sm tan" id="mSchr">✍️ Spielschreiber</button><button class="pill sm tan" id="mLiga">🏆 Liga</button><button class="pill sm tan" id="mPers">🎭 KI-Charaktere</button><button class="pill sm tan" id="mLook">🎨 Tisch & Karten</button></div><div class="row">${ch('coachLive','🧑‍🏫 Coach-Tipps beim Spielen')}${ch('lern','🎓 Lernmodus')}</div>
+ <p class="mh">Extras</p><div class="row"><button class="pill sm tan" id="mDaily">📅 Tagesaufgabe</button><button class="pill sm tan" id="mDrill">🎯 Sächs. Spitze üben${P.cfg.drill?' ✓':''}</button><button class="pill sm tan" id="mStats">📊 Statistik & Erfolge</button><button class="pill sm tan" id="mFb">💬 Feedback senden</button><button class="pill sm tan" id="mPrint">🖨️ Spielliste drucken</button><button class="pill sm tan" id="mSchr">✍️ Spielschreiber</button><button class="pill sm tan" id="mLiga">🏆 Liga</button><button class="pill sm tan" id="mPers">🎭 KI-Charaktere</button><button class="pill sm tan" id="mLook">🎨 Tisch & Karten</button></div><div class="row">${ch('coachLive','🧑‍🏫 Coach-Tipps beim Spielen')}${ch('lern','🎓 Lernmodus')}</div>
  <p class="mh">Ansicht</p><div class="row">${ch('four','Vierfarbenblatt')}${ch('fast','Schnelles Tempo')}</div>
  <div class="row"><button class="pill sm tan" id="mRules">Regeln</button><button class="pill sm tan" id="mList">Spielliste</button><button class="pill sm tan" id="mNew">Was ist neu</button></div>
  <div class="row"><button class="pill sm tan" id="mPl">👤 Spieler anpassen</button><button class="pill sm tan" id="mFont">🔤 Schrift & Größe</button><button class="pill sm tan" id="mLink">🔗 Einstellungen mitnehmen</button></div>
  <div class="row" style="margin-top:10px;position:sticky;bottom:-14px;z-index:3;padding:14px 0 12px;margin-bottom:-12px;background:linear-gradient(rgba(240,226,196,0),rgba(240,226,196,.95) 35%)"><button class="pill" id="mGo" style="min-width:min(70vw,340px);font-size:22px;padding:.5em 1.4em">▶ Weiterspielen</button></div>
  <p style="text-align:center;opacity:.7;font-size:13px;margin-top:12px">Alle Einstellungen werden automatisch gespeichert.<br>Regeländerungen gelten ab dem nächsten Spiel.</p></div>`);
- $('#mGo').onclick=closeOverlay;$('#mVT').onclick=()=>openVT(openMenu);$('#mFb').onclick=()=>openFeedback(openMenu);$('#mPrint').onclick=()=>openPrintSheets(openMenu);$('#mSchr').onclick=openSchreiber;$('#mLiga').onclick=()=>openLiga();$('#mPers').onclick=openPers;$('#mLook').onclick=openLook;$('#mMp').onclick=openMp;$('#mShare').onclick=openShare;$('#mCheat').onclick=()=>openCheat('rules',openMenu);$('#mLang').onclick=()=>{P.cfg.lang=EN?'de':'en';save();location.reload()};$('#mRules').onclick=openRules;$('#mNew').onclick=openNews;$('#mPl').onclick=openPlayers;$('#mVoices').onclick=openVoices;$('#mDaily').onclick=openDaily;$('#mStats').onclick=openStats;ov.querySelectorAll('[data-scape]').forEach(b=>b.onclick=()=>{c.scape=b.dataset.scape;c.amb=true;save();stopAmbient();ac();setTimeout(startAmbient,amb?50:50);openMenu()});{const r=$('#ambVol');r.oninput=()=>{c.ambVol=+r.value;if(AMBBUS)AMBBUS.gain.value=ambVol()*1.25};r.onchange=()=>save()}$('#mHouse').onclick=openHouse;$('#mFont').onclick=openFonts;$('#mLink').onclick=openTransfer;$('#mList').onclick=()=>openSheet('list');
+ $('#mGo').onclick=closeOverlay;$('#mVT').onclick=()=>openVT(openMenu);$('#mFb').onclick=()=>openFeedback(openMenu);$('#mPrint').onclick=()=>openPrintSheets(openMenu);$('#mSchr').onclick=openSchreiber;$('#mLiga').onclick=()=>openLiga();$('#mPers').onclick=openPers;$('#mLook').onclick=openLook;$('#mMp').onclick=openMp;$('#mShare').onclick=openShare;$('#mCheat').onclick=()=>openCheat('rules',openMenu);$('#mLang').onclick=()=>{P.cfg.lang=EN?'de':'en';save();location.reload()};$('#mRules').onclick=openRules;$('#mNew').onclick=openNews;$('#mPl').onclick=openPlayers;$('#mVoices').onclick=openVoices;$('#mDaily').onclick=openDaily;$('#mDrill').onclick=openDrill;$('#mStats').onclick=openStats;ov.querySelectorAll('[data-scape]').forEach(b=>b.onclick=()=>{c.scape=b.dataset.scape;c.amb=true;save();stopAmbient();ac();setTimeout(startAmbient,amb?50:50);openMenu()});{const r=$('#ambVol');r.oninput=()=>{c.ambVol=+r.value;if(AMBBUS)AMBBUS.gain.value=ambVol()*1.25};r.onchange=()=>save()}$('#mHouse').onclick=openHouse;$('#mFont').onclick=openFonts;$('#mLink').onclick=openTransfer;$('#mList').onclick=()=>openSheet('list');
  ov.querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{c.theme=b.dataset.th;save();applyTheme();openMenu()});
  ov.querySelectorAll('[data-dia]').forEach(b=>b.onclick=()=>{c.dialect=b.dataset.dia;save();openMenu();setTimeout(()=>quip(1,'greet',1),300);setTimeout(()=>quip(2,'greet',1),2200)});
  ov.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{c.level=+b.dataset.l;save();openMenu()});
@@ -1907,7 +1910,7 @@ function readReloadVoices(){try{HDV.pk={};HDV.ld={};hdPreload()}catch(e){}}
 (function(){const st=document.createElement('style');st.textContent=`#gmode{font:600 12.5px system-ui;background:rgba(0,0,0,.42);color:#fff;border-radius:999px;padding:2px 9px;margin-top:3px;white-space:nowrap;text-shadow:none;display:none;align-items:center;gap:4px;max-width:62vw;overflow:hidden;text-overflow:ellipsis}
 body.landscape #gmode{margin:0 0 0 10px;font-size:14px}#gmode .si{width:1.05em;height:1.05em;display:inline-block}`;document.head.appendChild(st);
  const t=document.getElementById('title');if(!t)return;const g=document.createElement('div');g.id='gmode';t.appendChild(g);if(!IS_D){t.style.flexDirection=''}})();
-function gmodeText(){if(!S||S.phase==='idle')return'';const bk=(S.bock||(IS_D&&P.cfg.bock&&(P.bockLeft||0)>0))?'🐐 Bock · ':'';
+function gmodeText(){if(S&&S.drill&&S.phase!=='idle')return '';if(!S||S.phase==='idle')return'';const bk=(S.bock||(IS_D&&P.cfg.bock&&(P.bockLeft||0)>0))?'🐐 Bock · ':'';
  if(!IS_D){const g=S.game;if(g&&g.ramsch)return `${bk}🐷 ${_t('Ramsch','Ramsch')}${S.schiebCount?` · ${S.schiebCount}× ${_t('geschoben','pushed')}`:''}`;
   if(g&&S.declarer>=0)return bk?bk.replace(/ · $/,''):'';
   if(S.ramschRound)return `${bk}🐷 ${_t('Ramschrunde','Ramsch round')}`;
@@ -2384,6 +2387,18 @@ function openDaily(){const k=dayKey(),dl=P.daily||{},today=dl[k];let streak=0;fo
  <p style="text-align:center;font-size:28px">${today?(today.won?'✅ Geschafft!':`❌ ${today.tries} Versuch${today.tries>1?'e':''}`):'🃏'}</p><p style="text-align:center">🔥 Serie: ${streak} Tag${streak===1?'':'e'}</p>
  <div class="row"><button class="pill sm tan" id="dBack">Zurück</button><button class="pill sm" id="dGo">${today?'Nochmal spielen':'Los geht’s!'}</button></div><p style="text-align:center;font-size:13px;opacity:.7">Startet mit dem nächsten Spiel und zählt nicht für die Spielliste.</p></div>`);
  $('#dBack').onclick=openMenu;$('#dGo').onclick=()=>{S.replay=dailyDeal(k);S.dailyNext=k;closeOverlay();toast('📅 Tagesaufgabe beginnt mit dem nächsten Spiel',2200);if(S.phase==='idle'||S.phase==='done'){}};dismissable()}
+
+/* ---------- 🎯 Üben: nur Sächsische Spitze ---------- */
+function drillSeat(){const m=P.cfg.drill;if(!m||S.replay||(typeof NET!=='undefined'&&NET.role))return -1;if(m==='me')return 0;if(m==='opp')return 1+Math.floor(Math.random()*2);P.drillN=((P.drillN||0)+1)%3;return P.drillN}
+function drillDeal(seat){S.practice=true;let best=null;for(let k=0;k<3000;k++){const d=shuffle(DECK.slice());const hs=[d.slice(0,10),d.slice(10,20),d.slice(20,30)];const st=strength(hs[seat],{type:'saxon'});if(!best||st>best.st)best={st,hs,sk:d.slice(30,32)};if(st>=6.9&&st<=9.6)break}
+ S.hands=best.hs;S.skat=best.sk}
+function openDrill(){const m=P.cfg.drill||'';const b=(k,l)=>`<button class="pill sm${m===k?'':' tan'}" data-dr="${k}">${l}${m===k?' ✓':''}</button>`;
+ openOverlay(`<div class="panel"><h2>🎯 Sächsische Spitze üben</h2><p style="text-align:center">Jedes Spiel wird eine <b>Sächsische Spitze</b>: umgedrehter Grand, ♦B ist der höchste Bube, ♣B der niedrigste, in den Farben sticht die 7 am höchsten und das Ass am niedrigsten. Der Spieler bekommt ein passendes Blatt, Reizen fällt weg.</p>
+ <div class="row">${b('me','🙋 Ich spiele sie')}${b('opp','🛡️ Ich bin Gegenspieler')}${b('mix','🔄 Abwechselnd')}</div>
+ <p style="text-align:center;font-size:13px;opacity:.75">Übungsspiele zählen nicht für die Spielliste. Startet mit dem nächsten Spiel. Gilt nicht im Mehrspieler.</p>
+ <div class="row">${m?'<button class="pill sm tan" id="drOff">Üben beenden</button>':''}<button class="pill sm tan" id="drBack">Zurück</button></div></div>`);
+ ov.querySelectorAll('[data-dr]').forEach(x=>x.onclick=()=>{P.cfg.drill=x.dataset.dr;P.cfg.saxon=true;save();closeOverlay();toast('🎯 Sächsische Spitze üben – ab dem nächsten Spiel',2200)});
+ const o=$('#drOff');if(o)o.onclick=()=>{P.cfg.drill='';save();closeOverlay();toast('Üben beendet – ab dem nächsten Spiel wieder normal',2000)};$('#drBack').onclick=openMenu;dismissable()}
 function dailyResult(r){const k=S.daily;if(!k)return;S.daily=null;P.daily=P.daily||{};const v=P.daily[k]||{tries:0,won:false};v.tries++;const won=r?(r.d===0?r.won:!r.won):false;
  if(won&&!v.won){v.won=true;const s=stats(),b=new Set(Object.keys(s.ach));s.daily=(s.daily||0)+1;P.daily[k]=v;newAch(b);setTimeout(()=>{toast('📅 Tagesaufgabe geschafft! 🎉',2600);confetti()},800)}else{P.daily[k]=v;if(!won)setTimeout(()=>toast('📅 Tagesaufgabe nicht geschafft – nochmal im Menü',2600),800)}save()}
 
