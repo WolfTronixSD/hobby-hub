@@ -367,8 +367,9 @@ const CANDS0=[{type:'suit',trump:3},{type:'suit',trump:2},{type:'suit',trump:1},
 const cands0=()=>P.cfg.saxon?CANDS0.concat([{type:'saxon'}]):CANDS0;const cands=()=>S&&S.drill&&S.phase!=='play'?[{type:'saxon'}]:cands0();
 
 /* ---------- version ---------- */
-const SKAT_VERSION='1.36.1';
+const SKAT_VERSION='1.36.2';
 const SKAT_CHANGES=[
+['1.36.2','2026-12-10','🐞 Wer Kontra gesagt hat, schenkt nicht mehr: Nach einem Kontra bieten Andy und Melli kein Schenken mehr an.'],
 ['1.36.1','2026-12-10','🎯 Sächsische Spitze üben: Die Karten sind gleich beim Austeilen richtig sortiert – ♦B, ♥B, ♠B, ♣B vorn, in den Farben die 7 zuerst.'],
 ['1.36.0','2026-12-10','🎯 Sächsische Spitze üben (Menü → Extras): Jedes Spiel wird eine Sächsische Spitze mit passendem Blatt, ohne Reizen. Wahlweise spielst du sie selbst, bist Gegenspieler oder es wechselt reihum. Übungsspiele zählen nicht für die Liste.'],
 ['1.35.3','2026-12-09','🔍 Ergebnisfenster antippen zum Vergrößern (dann scrollbar), nochmal antippen zum Verkleinern.'],
@@ -1545,7 +1546,7 @@ async function offerSchenken(){const d=S.declarer,partner=[1,2].find(x=>x!==d);b
  if(S.game.type!=='null'&&strong){bubble(d,'Nix da, ich will Schneider!',2000);say(d,'Nix da! Ich will Schneider!');emote(d,'happy');return}
  bubble(d,'Danke, angenommen!',1600);say(d,'Danke, angenommen');emote(d,'happy');S.endBy='geschenkt';give('end')}
 async function concede(){S.endBy='aufgegeben';toast('🏳️ Spiel aufgegeben',1400);[1,2].forEach(x=>emote(x,'happy'));quip(1,'beat',.6);give('end')}
-async function aiMaybeSchenken(){const d=S.declarer;if(d!==0||AUTO||S.game.type==='null'||isRem(1)||isRem(2))return;if(![1,2].every(weakDefender)||Math.random()>.5)return;
+async function aiMaybeSchenken(){const d=S.declarer;if(d!==0||AUTO||S.game.type==='null'||isRem(1)||isRem(2)||S.kontraBy>=0)return;if(![1,2].every(weakDefender)||Math.random()>.5)return;
  bubble(1,'Wir schenken!',1800);say(1,'Wir schenken!');const r=await humanAsk('Annehmen','Weiterspielen','Andy und Melli schenken dir das Spiel – annehmen?');if(r){S.endBy='geschenkt'}else{bubble(2,'Na dann los!',1400)}}
 function settle(){const d=S.declarer,g=S.game,base=g.type==='null'?nullVal(g):gbase(g);const skatPts=cardPts(S.skatFinal);
  const declPts=cardPts(S.won[d])+skatPts;const allTaken=S.won.reduce((s,a)=>s+a.length,0);const oppPts=cardPts([].concat(...S.won.filter((_,i)=>i!==d)));

@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.63.10 (2026-12-10): Skat Kontra/schenken fix
+
+- skat v1.36.2: `aiMaybeSchenken` returns early when `S.kontraBy>=0`.
+
 ## 2.63.9 (2026-12-10): Skat saxon sort
 
 - skat v1.36.1: `sortHand` wrapper uses `{type:'saxon'}` when `S.drill` or a saxon game is active and no game is passed.
