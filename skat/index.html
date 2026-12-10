@@ -367,8 +367,9 @@ const CANDS0=[{type:'suit',trump:3},{type:'suit',trump:2},{type:'suit',trump:1},
 const cands0=()=>P.cfg.saxon?CANDS0.concat([{type:'saxon'}]):CANDS0;const cands=()=>S&&S.drill&&S.phase!=='play'?[{type:'saxon'}]:cands0();
 
 /* ---------- version ---------- */
-const SKAT_VERSION='1.36.0';
+const SKAT_VERSION='1.36.1';
 const SKAT_CHANGES=[
+['1.36.1','2026-12-10','🎯 Sächsische Spitze üben: Die Karten sind gleich beim Austeilen richtig sortiert – ♦B, ♥B, ♠B, ♣B vorn, in den Farben die 7 zuerst.'],
 ['1.36.0','2026-12-10','🎯 Sächsische Spitze üben (Menü → Extras): Jedes Spiel wird eine Sächsische Spitze mit passendem Blatt, ohne Reizen. Wahlweise spielst du sie selbst, bist Gegenspieler oder es wechselt reihum. Übungsspiele zählen nicht für die Liste.'],
 ['1.35.3','2026-12-09','🔍 Ergebnisfenster antippen zum Vergrößern (dann scrollbar), nochmal antippen zum Verkleinern.'],
 ['1.35.2','2026-12-08','🏷️ Die Spielansage steht nicht mehr doppelt: Läuft das Spiel, zeigt nur noch die Mitte (und der Spieler) Spiel und Reizwert. Oben links stehen nur noch Reizen, Ramsch und Bock, ohne Überlappung mit Andys Schild.'],
@@ -1931,6 +1932,8 @@ document.addEventListener('click',e=>{const ov=document.getElementById('overlay'
  if(ov._big){ov._big=false}else{const z=parseFloat(tgt.style.zoom)||1;ov._big=true;ov._bigZ=Math.min(1.6,Math.max(1,z*1.45))}fitResultOv()});
 (function(){const ov=document.getElementById('overlay');if(!ov)return;new MutationObserver((m)=>{if(m.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&!n.classList.contains('zhint'))))ov._big=false;requestAnimationFrame(()=>requestAnimationFrame(fitResultOv))}).observe(ov,{childList:true});addEventListener('resize',()=>setTimeout(fitResultOv,250))})();
 
+/* Sächsische Spitze üben: Hand von Anfang an in Sächs.-Spitze-Reihenfolge */
+{const _sh=sortHand;sortHand=function(cards,g){if(!g){try{if(S.drill||(S.game&&S.game.type==='saxon'))g={type:'saxon'}}catch(e){}}return _sh.call(this,cards,g)}}
 /* ---------- Stimmtyp für die KI-Stimmen ---------- */
 const VT={normal:{p:1,t:1,de:'🙂 Normal',en:'🙂 Normal'},
  tief:{p:.8,t:.97,de:'🐻 Tief',en:'🐻 Deep'},

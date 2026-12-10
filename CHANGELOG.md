@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.63.9 (2026-12-10): Skat saxon sort
+
+- skat v1.36.1: `sortHand` wrapper uses `{type:'saxon'}` when `S.drill` or a saxon game is active and no game is passed.
+
 ## 2.63.8 (2026-12-10): Skat drill for Sächsische Spitze
 
 - skat v1.36.0: `P.cfg.drill` (me/opp/mix) → `drillSeat()`, `drillDeal()` deals a Saxon hand (strength 6,9–9,6) to the declarer, bidding skipped (bid 18), `S.practice`; `cands()` and `gameChoicePanel` offer only Saxon while `S.drill`; menu `openDrill()`. Not in multiplayer or daily/replay.
