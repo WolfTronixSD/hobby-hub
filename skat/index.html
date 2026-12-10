@@ -367,8 +367,9 @@ const CANDS0=[{type:'suit',trump:3},{type:'suit',trump:2},{type:'suit',trump:1},
 const cands0=()=>P.cfg.saxon?CANDS0.concat([{type:'saxon'}]):CANDS0;const cands=()=>S&&S.drill&&S.phase!=='play'?[{type:'saxon'}]:cands0();
 
 /* ---------- version ---------- */
-const SKAT_VERSION='1.36.2';
+const SKAT_VERSION='1.36.3';
 const SKAT_CHANGES=[
+['1.36.3','2026-12-10','👀 Rest-Stiche: Macht einer den Rest, liegen alle restlichen Karten von allen drei Spielern ein paar Sekunden offen auf dem Tisch (antippen = groß, „Weiter“ = sofort weiter).'],
 ['1.36.2','2026-12-10','🐞 Wer Kontra gesagt hat, schenkt nicht mehr: Nach einem Kontra bieten Andy und Melli kein Schenken mehr an.'],
 ['1.36.1','2026-12-10','🎯 Sächsische Spitze üben: Die Karten sind gleich beim Austeilen richtig sortiert – ♦B, ♥B, ♠B, ♣B vorn, in den Farben die 7 zuerst.'],
 ['1.36.0','2026-12-10','🎯 Sächsische Spitze üben (Menü → Extras): Jedes Spiel wird eine Sächsische Spitze mit passendem Blatt, ohne Reizen. Wahlweise spielst du sie selbst, bist Gegenspieler oder es wechselt reihum. Übungsspiele zählen nicht für die Liste.'],
@@ -1487,7 +1488,7 @@ async function playPhase0(){S.leader=S.firstLeader!=null?S.firstLeader:(S.dealer
    card=await waitInput();S.mode=null;S.legalSet=null;S.hintId=null;
    if(card==='undo'){if(S.undoSnap){restoreSnap(S.undoSnap);S.undoSnap=null;toast('↩️ Zug zurückgenommen',1200)}continue}
    if(card==='auto'){renderHand();continue}
-   if(card==='claim'){claimRest();break}
+   if(card==='claim'){await claimRest();break}
    if(card==='end')break;
    try{if(card&&card.id){if(!__sug&&P.cfg.review!==false)__sug=aiPlay(0,true);revRec(__sug,card)}}catch(e){}
    if(__sug&&card&&card.id)lernExplain(__sug,card,S.trick.slice(),S.game);
@@ -1513,16 +1514,11 @@ function sureRest(x){const g=S.game;if(!g||g.type==='null'||S.trick.length||S.le
  if(opp.some(T)&&S.hands[x].some(c=>!T(c)))return false;
  return S.hands[x].every(c=>!opp.some(o=>eff(o,g)===eff(c,g)&&power(o,g)>power(c,g)))}
 async function autoRest(x){const n=S.hands[x].length;await sleep(P.cfg.fast?300:600);
- if(x!==0&&!TURBO){/* v1.17.12: Karten des Spielers kurz aufdecken */const g=S.game,cards=sortHand(S.hands[x],g),sc=.78,step=L.cw*sc*.62,o=L.origin[x];
-  const cy=(L.slots[0][1]+L.slots[1][1]+L.slots[2][1])/3,x0=L.W/2-step*(cards.length-1)/2;bubble(x,'Der Rest ist meins!',2400);
-  const els=cards.map((c,i)=>{const el=makeCardEl(c);el.style.pointerEvents='none';el.style.zIndex=420+i;layer.appendChild(el);setT(el,o[0],o[1],x===1?-30:30,.35);el.getBoundingClientRect();return el});
-  els.forEach((el,i)=>setTimeout(()=>{setT(el,x0+i*step,cy,(i-(els.length-1)/2)*3,sc);try{sndCard(x)}catch(e){}},i*70));
-  await sleep(els.length*70+(P.cfg.fast?1400:2300));
-  const pp=pilePos(x);els.forEach(el=>{setT(el,pp[0],pp[1],x===1?-10:10,pileW()/L.cw);el.style.opacity='0'});await sleep(400);els.forEach(el=>el.remove())}
+ if(!TURBO&&!AUTO)await showRest(x);
  for(let k=0;k<n;k++){const cards=[0,1,2].map(i=>({seat:i,card:S.hands[i][k]})).filter(c=>c.card);S.trickLog.push({leader:x,cards,winner:x});S.won[x].push(...cards.map(c=>c.card));S.played.push(...cards.map(c=>c.card))}
  S.tricks[x]+=n;S.hands=[[],[],[]];S.trickNo=10;renderHand();renderOpen();renderPile();updateInfo();
  toast(x===0?'🙌 Die restlichen Stiche gehen an dich – Spiel abgekürzt':`${NM(x)} macht den Rest – Spiel abgekürzt`,2000);await sleep(P.cfg.fast?700:1300)}
-function claimRest(){const rest=[0,1,2].flatMap(x=>S.hands[x]);const n=S.hands[0].length;S.won[0].push(...rest);S.tricks[0]+=n;
+async function claimRest(){if(!TURBO&&!AUTO)await showRest(0);const rest=[0,1,2].flatMap(x=>S.hands[x]);const n=S.hands[0].length;S.won[0].push(...rest);S.tricks[0]+=n;
  for(let k=0;k<n;k++){const cards=[0,1,2].map(x=>({seat:x,card:S.hands[x][k]})).filter(x=>x.card);S.trickLog.push({leader:0,cards,winner:0})}
  S.hands=[[],[],[]];renderHand();renderPile();toast('🙌 Rest zu mir!',1600);themeFx('big',0)}
 /* ---------- action panel (⏩) ---------- */
@@ -1935,6 +1931,13 @@ document.addEventListener('click',e=>{const ov=document.getElementById('overlay'
 
 /* Sächsische Spitze üben: Hand von Anfang an in Sächs.-Spitze-Reihenfolge */
 {const _sh=sortHand;sortHand=function(cards,g){if(!g){try{if(S.drill||(S.game&&S.game.type==='saxon'))g={type:'saxon'}}catch(e){}}return _sh.call(this,cards,g)}}
+/* v1.36.3: Rest-Stiche – alle restlichen Karten ein paar Sekunden offen zeigen */
+async function showRest(x){try{const g=S.game;const seats=[x].concat([0,1,2].filter(i=>i!==x)).filter(i=>S.hands[i]&&S.hands[i].length);if(!seats.length)return;
+ bubble(x,x===0?'Rest zu mir!':'Der Rest ist meins!',2400);const n=S.hands[x].length;const cw=Math.min(innerWidth*.9/Math.max(5,n+.6),74);
+ const d=document.createElement('div');d.id='restShow';d.innerHTML=`<div class="rsH">${x===0?'🙌 Du machst':'🙌 <b>'+xEsc(NM(x))+'</b> macht'} die restlichen ${n} Stiche</div>`+seats.map(i=>`<div class="rsR${i===x?' me':''}"><span>${xEsc(NM(i))}${i===x?' 👑':''}</span>${realCards(sortHand(S.hands[i],g),cw)}</div>`).join('')+`<div class="rsF"><button class="pill sm" id="rsOk">Weiter</button></div>`;
+ document.body.appendChild(d);let done;const pr=new Promise(r=>done=r);d.querySelector('#rsOk').onclick=e=>{e.stopPropagation();done()};const tm=setTimeout(done,P.cfg.fast?4000:6500);await pr;clearTimeout(tm);d.remove()}catch(e){const r=document.getElementById('restShow');if(r)r.remove()}}
+(function(){const st=document.createElement('style');st.textContent=`#restShow{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:61;background:rgba(255,250,238,.97);border-radius:18px;padding:10px 12px;box-shadow:0 10px 40px rgba(0,0,0,.45);max-width:96vw;max-height:88vh;overflow:auto;animation:zIn .15s ease-out;font:500 14px system-ui;color:#3a2a14}
+#restShow .rsH{text-align:center;font-weight:700;font-size:16px;margin-bottom:6px}#restShow .rsR{display:flex;flex-direction:column;align-items:center;gap:2px;margin:4px 0;padding:4px 6px;border-radius:12px}#restShow .rsR.me{background:rgba(25,163,90,.14);outline:2px solid rgba(25,163,90,.55)}#restShow .rsR span{font-weight:600}#restShow .rsF{text-align:center;margin-top:6px}`;document.head.appendChild(st)})();
 /* ---------- Stimmtyp für die KI-Stimmen ---------- */
 const VT={normal:{p:1,t:1,de:'🙂 Normal',en:'🙂 Normal'},
  tief:{p:.8,t:.97,de:'🐻 Tief',en:'🐻 Deep'},

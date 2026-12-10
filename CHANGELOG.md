@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.63.11 (2026-12-10): Skat rest-trick reveal
+
+- skat v1.36.3: `showRest(x)` panel with all remaining hands before `autoRest`/`claimRest` finish the game.
+
 ## 2.63.10 (2026-12-10): Skat Kontra/schenken fix
 
 - skat v1.36.2: `aiMaybeSchenken` returns early when `S.kontraBy>=0`.

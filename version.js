@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.63.10";
+const APP_VERSION = "2.63.11";
 const CHANGELOG = [
+  {
+    version: "2.63.11",
+    date: "2026-12-10",
+    at: "2026-12-10T09:40:00Z",
+    title: "Skat: remaining cards stay visible",
+    changes: [
+      "👀 Skat v1.36.3: when someone takes all remaining tricks, everyone's remaining cards stay face-up for a few seconds"
+    ]
+  },
   {
     version: "2.63.10",
     date: "2026-12-10",
