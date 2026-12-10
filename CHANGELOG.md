@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.63.7 (2026-12-08): Knöpfe auf Samsung & WhatsApp-Browser
+
+- Buttons work on phones/in-app browsers without speech synthesis
+
 ## 2.63.6 (2026-12-09): Doppelkopf game explanation, top-left fit
 
 - doko v1.15.3: `#gameInfo` tap → `showGameExplain()`/`gameExplain(g)` popup (silent wedding shown as Normalspiel to others); `gmodeText()` returns only Bock/Vorbehalte once a game is set; `fitTop()` shrinks/clips/hides `#gmode` and `#tsub` before plates.

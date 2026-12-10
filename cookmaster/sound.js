@@ -5,7 +5,7 @@
   const ac = () => (ctx = ctx || new (window.AudioContext || window.webkitAudioContext)());
   S.ctx = ac;
   S.muted = localStorage.getItem("cm.mute") === "1";
-  S.setMute = (m) => { S.muted = m; localStorage.setItem("cm.mute", m ? "1" : "0"); if (m) { S.stopMusic(); speechSynthesis.cancel(); } };
+  S.setMute = (m) => { S.muted = m; localStorage.setItem("cm.mute", m ? "1" : "0"); if (m) { S.stopMusic(); S.shutUp(); } };
 
   // ---------- tiny IndexedDB for blobs (bark recording, photos) ----------
   const idb = () => new Promise((res, rej) => { const r = indexedDB.open("cookmaster", 1); r.onupgradeneeded = () => r.result.createObjectStore("blobs"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
@@ -138,9 +138,9 @@
   // ---------- voice ----------
   S.voiceName = localStorage.getItem("cm.voice") || "";
   S.rate = parseFloat(localStorage.getItem("cm.rate") || "1");
-  S.voices = (lang = "de") => speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang));
+  S.voices = (lang = "de") => !window.speechSynthesis ? [] : speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith(lang));
   S.say = (text, lang = "de", onend) => {
-    if (S.muted || !("speechSynthesis" in window)) { onend && onend(); return; }
+    if (S.muted || !window.speechSynthesis || !window.SpeechSynthesisUtterance) { if (onend) setTimeout(onend, Math.min(6000, 600 + String(text || "").length * 55)); return; }
     speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text.replace(/[🐶🐾🦴🍺🌮]/gu, ""));
     const vs = S.voices(lang);
@@ -149,6 +149,10 @@
     if (onend) u.onend = onend;
     speechSynthesis.speak(u);
   };
-  S.shutUp = () => speechSynthesis.cancel();
-  if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => {};
+  S.shutUp = () => { try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {} };
+  S.speaking = () => { try { return !!(window.speechSynthesis && speechSynthesis.speaking); } catch (e) { return false; } };
+  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => {};
+  // Some phones / in-app browsers (WhatsApp, Facebook) lack audio or speech: a sound must never break a button.
+  Object.keys(S).forEach((k) => { const f = S[k]; if (typeof f !== "function") return;
+    S[k] = function () { try { const r = f.apply(this, arguments); if (r && typeof r.catch === "function") r.catch(() => {}); return r; } catch (e) { console.warn("SND." + k, e); } }; });
 })();

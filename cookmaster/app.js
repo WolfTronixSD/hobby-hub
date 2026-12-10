@@ -1009,7 +1009,7 @@ routes.after_mystery = () => {
 const JOKES = ["Wuff! Ich bin Chef Wulf – halb Wolf, halb Koch, ganz hungrig.", "Was macht ein Hund in der Küche? Er wartet, bis was runterfällt. 🦴", "Spätzle sind wie Hunde: Am besten frisch und ein bisschen wild.", "Weißwurst nach 12 Uhr? Da bell ich aber!", "Mein Lieblingsgericht? Alles, was du gerade isst.", "Tipp: Hunde dürfen keine Zwiebeln, Avocado oder Schokolade. Leckerli-Rezepte findest du unter 🦴!", "In San Diego wachsen Zitronen am Baum. In Schwaben wachsen Spätzle am Brett.", "Kässpätzle ohne Käsefäden sind wie ein Hund ohne Schwanz.", "Ich hab gehört, du kochst heute? Ich räum dann auf. Mit der Zunge.", "Obazda, Obazda, das ist kein Witz – der ist einfach lecker!", "¡Guau guau! So bellen Hunde in Mexiko.", "Ouaf ouaf! So bellen Hunde in Frankreich. Sehr elegant."];
 function wulfTalk(text) {
   const w = $("#wulf"), b = $("#wulfbub");
-  if (speechSynthesis.speaking) { SND.shutUp(); b.classList.remove("show"); return; }
+  if (SND.speaking()) { SND.shutUp(); b.classList.remove("show"); return; }
   SND.bark(2); w.classList.remove("bark"); void w.offsetWidth; w.classList.add("bark");
   const t = text || JOKES[Math.floor(Math.random() * JOKES.length)];
   b.innerHTML = esc(t) + `<div class="row" style="margin-top:8px"><button class="tbtn" id="wsnd">🔊 Sound</button><button class="tbtn" id="wrec">🎙️ Mein Hund</button></div>`; b.classList.add("show");

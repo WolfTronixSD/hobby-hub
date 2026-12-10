@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.63.6";
+const APP_VERSION = "2.63.7";
 const CHANGELOG = [
+  {
+    version: "2.63.7",
+    date: "2026-12-08",
+    at: "2026-12-10T08:08:00Z",
+    title: "CookingMaster 1.9.5: Knöpfe auf allen Handys",
+    changes: [
+      "📱 Fix: Ohne Sprachausgabe (WhatsApp-/Samsung-Browser) blieben alle Knöpfe hängen – jetzt läuft alles, nur eben ohne Stimme",
+      "🔇 Sound und Stimme können keinen Knopf mehr blockieren"
+    ]
+  },
   {
     version: "2.63.6",
     date: "2026-12-09",
