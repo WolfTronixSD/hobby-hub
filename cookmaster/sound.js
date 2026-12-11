@@ -51,6 +51,40 @@
     if (S.muted) return; const c = ac(), t = c.currentTime;
     [880, 1320, 1760].forEach((fr, i) => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = fr; o.type = "sine"; g.gain.setValueAtTime(0.0001, t + i * 0.12); g.gain.exponentialRampToValueAtTime(0.3, t + i * 0.12 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.12 + 0.5); o.connect(g); g.connect(c.destination); o.start(t + i * 0.12); o.stop(t + i * 0.12 + 0.6); });
   };
+  // ---------- Glocken & Klingeln (synthesized, original) ----------
+  // strike(): one metal hit made of partials [ratio, gain, decay]
+  const strike = (c, t, f, parts, vol = 0.3, dest) => {
+    const out = dest || c.destination;
+    parts.forEach(([r, g, d]) => { const o = c.createOscillator(), e = c.createGain(); o.type = "sine"; o.frequency.value = f * r;
+      e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(vol * g, t + 0.006); e.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(e); e.connect(out); o.start(t); o.stop(t + d + 0.05); });
+  };
+  const noiseBurst = (c, t, len, freq, q, vol) => {
+    const n = c.createBuffer(1, Math.max(1, Math.floor(c.sampleRate * len)), c.sampleRate), d = n.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3);
+    const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = n; f.type = "bandpass"; f.frequency.value = freq; f.Q.value = q; g.gain.value = vol;
+    s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+  };
+  const CHURCH = [[0.5, 0.6, 4.5], [1, 1, 3.5], [1.19, 0.5, 2.6], [1.5, 0.35, 2.2], [2, 0.45, 1.8], [2.51, 0.2, 1.2], [2.99, 0.15, 1], [4.07, 0.08, 0.6]];
+  const GLOCK = [[1, 1, 1.2], [2.76, 0.25, 0.5], [5.4, 0.1, 0.25]];
+  const BOWL = [[1, 1, 7], [2.71, 0.45, 5], [5.15, 0.2, 3], [8.4, 0.08, 2]];
+  const HOTEL = [[1, 1, 2.2], [2.32, 0.5, 1.4], [4.25, 0.25, 0.8], [6.8, 0.1, 0.4]];
+  S.BELLS = {
+    ding: { name: "✨ Ding-Ding (Standard)", play: (c, t) => [880, 1320, 1760].forEach((f, i) => strike(c, t + i * 0.12, f, [[1, 1, 0.5]], 0.3)) },
+    kirche: { name: "⛪ Kirchenglocke Sinzheim", play: (c, t) => [0, 1.3, 2.6].forEach((d, i) => strike(c, t + d, i === 1 ? 196 : 220, CHURCH, 0.32)) },
+    westminster: { name: "🕰️ Turmuhr-Gong", play: (c, t) => [[659, 0], [523, 0.6], [587, 1.2], [392, 1.8], [392, 2.8], [587, 3.4], [659, 4], [523, 4.6]].forEach(([f, d]) => strike(c, t + d, f, CHURCH.slice(1), 0.22)) },
+    kuh: { name: "🐄 Kuhglocke vom Schwarzwald", play: (c, t) => { [0, 0.42, 0.62, 1.05, 1.25].forEach((d) => { [540, 800].forEach((f) => { const o = c.createOscillator(), bp = c.createBiquadFilter(), g = c.createGain(); o.type = "square"; o.frequency.value = f + (Math.random() - 0.5) * 6; bp.type = "bandpass"; bp.frequency.value = 2640; bp.Q.value = 1.2; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.22, t + d + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.55); o.connect(bp); bp.connect(g); g.connect(c.destination); o.start(t + d); o.stop(t + d + 0.6); }); }); } },
+    wecker: { name: "⏰ Alter Küchenwecker", play: (c, t) => { for (let i = 0; i < 36; i++) strike(c, t + i * 0.055, 2350 + (i % 2) * 90, [[1, 1, 0.09], [1.48, 0.5, 0.06]], 0.18); } },
+    fahrrad: { name: "🚲 Fahrradklingel", play: (c, t) => [0, 0.35].forEach((d) => { for (let i = 0; i < 4; i++) strike(c, t + d + i * 0.045, 2093, [[1, 1, 0.9], [1.54, 0.45, 0.6], [2.9, 0.2, 0.3]], 0.16); }) },
+    hotel: { name: "🛎️ Hotel-Tischglocke", play: (c, t) => [0, 0.5].forEach((d) => strike(c, t + d, 1568, HOTEL, 0.28)) },
+    glockenspiel: { name: "🎶 Glockenspiel „Essen isch fertig!“", play: (c, t) => [[784, 0], [988, 0.18], [1175, 0.36], [1568, 0.54], [1175, 0.9], [1568, 1.08]].forEach(([f, d]) => strike(c, t + d, f, GLOCK, 0.3)) },
+    schlitten: { name: "🛷 Schlittenglöckle (Weihnachten)", play: (c, t) => { for (let i = 0; i < 14; i++) { const d = i * 0.13 + (i % 2) * 0.03; noiseBurst(c, t + d, 0.12, 6500 + Math.random() * 1500, 8, 0.9); strike(c, t + d, 3150 + Math.random() * 300, [[1, 1, 0.15], [1.41, 0.6, 0.1]], 0.07); } } },
+    schale: { name: "🧘 Klangschale (ganz entspannt)", play: (c, t) => strike(c, t, 262, BOWL, 0.3) },
+    frosch: { name: "🐸 Fröschedorf-Glöckle (mit Quak)", play: (c, t) => { [0, 0.2, 0.4].forEach((d, i) => strike(c, t + d, [1047, 1319, 1568][i], GLOCK, 0.28)); setTimeout(() => S.quak(), 900); } },
+  };
+  S.bellName = localStorage.getItem("cm.bell") || "ding";
+  S.setBell = (k) => { if (S.BELLS[k]) { S.bellName = k; localStorage.setItem("cm.bell", k); } };
+  S.bell = (k) => { if (S.muted) return; const c = ac(); if (c.state === "suspended") c.resume(); (S.BELLS[k || S.bellName] || S.BELLS.ding).play(c, c.currentTime + 0.03); };
   S.pop = () => { if (S.muted) return; const c = ac(), t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(400, t); o.frequency.exponentialRampToValueAtTime(900, t + 0.08); g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.12); };
 
   // ---------- record own bark ----------

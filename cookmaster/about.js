@@ -1,6 +1,7 @@
 // Version, Verlauf und Feedback-Box.
-window.CM_VERSION = "1.9.5";
+window.CM_VERSION = "1.10.0";
 window.CM_HISTORY = [
+  ["1.10.0", "2026-12-11", "🔔 11 neue Glocken window.CM_HISTORY = [ Klingeln für den Timer: Kirchenglocke, Turmuhr-Gong, Kuhglocke, Küchenwecker, Fahrradklingel, Schlittenglöckle, Klangschale, Fröschedorf-Glöckle …"],
   ["1.9.5", "2026-12-10", "📱 Knöpfe gehen jetzt auch auf Handys und in WhatsApp-Browsern ohne Sprachausgabe (z. B. Samsung)"],
   ["1.9.4", "2026-12-09", "🍲 Badische Linsensuppe dazu; Suche findet jetzt auch \"Linsensuppe badisch\"; nix gefunden? Direkt als eigenes Rezept anlegen"],
   ["1.9.3", "2026-12-08", "🌡️ Wetter zeigt jetzt immer °C und °F"],

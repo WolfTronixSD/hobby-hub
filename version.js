@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.63.11";
+const APP_VERSION = "2.63.12";
 const CHANGELOG = [
+  {
+    version: "2.63.12",
+    date: "2026-12-08",
+    at: "2026-12-11T20:51:00Z",
+    title: "CookingMaster 1.10.0: Glocken & Klingeln",
+    changes: [
+      "🔔 11 Glocken zur Auswahl (Koch-Musik und 🔊-Menü): Kirchenglocke, Turmuhr-Gong, Kuhglocke, Küchenwecker, Fahrradklingel, Hotelglocke, Glockenspiel, Schlittenglöckle, Klangschale, Fröschedorf-Glöckle",
+      "⏰ Der Timer läutet mit deiner Lieblingsglocke, danach bellt Chef Wulf"
+    ]
+  },
   {
     version: "2.63.11",
     date: "2026-12-10",

@@ -323,10 +323,12 @@ const bindLied = () => { const g = $("#liedgo"); if (!g) return; g.onclick = () 
 routes.music = () => `<div class="hero" style="background:linear-gradient(135deg,#ff3cac,#784ba0,#2b86c5);color:#fff"><div class="content"><h1 style="text-shadow:0 3px 0 rgba(0,0,0,.3)">🎶 Koch-Musik</h1><p style="text-shadow:0 2px 0 rgba(0,0,0,.35)">SWR1, SWR3, Radio Regenbogen, Rock Antenne, 80s Hi-NRG – oder Chef Wulfs eigene Melodien. Kochlöffel als Mikro erlaubt! 🎤</p></div>${WULF("wulf-big")}</div>
   ${RADIO.html()}
   ${liedBox()}
+  <section class="box"><h2>🔔 Glocken & Klingeln</h2><p class="mute">Antippen zum Anhören. Der Stern ⭐ ist deine Timer-Klingel – die läutet, wenn die Spätzle fertig sind.</p><div class="row bells">${Object.entries(SND.BELLS).map(([k, b]) => `<button class="chip${SND.bellName === k ? " on" : ""}" data-mbell="${k}">${SND.bellName === k ? "⭐ " : ""}${b.name}</button>`).join("")}</div></section>
   <section class="box"><h2>🐺 Chef Wulfs eigene Melodien</h2><p class="mute">Selbst komponiert, läuft direkt im Browser – ganz ohne Internet-Stream.</p><div class="row">${Object.entries(SND.STYLES).map(([k, st]) => `<button class="chip${SND.playing() && SND.style === k ? " on" : ""}" data-mus="${k}">${st.name}</button>`).join("")}<button class="chip" data-mus="off">⏹ Aus</button></div></section>
   <section class="box"><h2>💃 Koch-Disco-Tipps</h2><ul class="list"><li><b>Spätzle schaben</b> im Takt von 80s Hi-NRG – 128 BPM = perfekte Spätzle-Länge.</li><li><b>Teig kneten</b> mit Rock Antenne – 10 Minuten = ca. 3 Rocksongs.</li><li><b>Soße rühren</b> zu SWR1 – und bei jedem Refrain mitsingen.</li><li><b>Sonntagsbraten</b> mit Radio Regenbogen – Heimatgefühl in San Diego.</li></ul></section>`;
 routes.after_music = () => {
   RADIO.bind(render);
+  $$("[data-mbell]").forEach((b) => (b.onclick = () => { const k = b.dataset.mbell; if (SND.muted) SND.setMute(false); SND.setBell(k); SND.bell(k); $$("[data-mbell]").forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.textContent = (on ? "⭐ " : "") + SND.BELLS[x.dataset.mbell].name; }); }));
   bindLied(); if (location.hash.includes("lied")) setTimeout(() => $("#lied") && $("#lied").scrollIntoView({ behavior: "smooth" }), 200);
   $$("[data-mus]").forEach((b) => (b.onclick = () => { if (b.dataset.mus === "off") SND.stopMusic(); else { if (SND.muted) SND.setMute(false); SND.startMusic(b.dataset.mus); } updMusicBtn(); render(); }));
 };
@@ -513,7 +515,7 @@ function startTimer(sec, label) {
 function drawTimers() {
   const box = $("#timers"); box.innerHTML = timers.map((t) => { const left = Math.max(0, Math.round((t.end - Date.now()) / 1000)); return `<div class="timer${left === 0 ? " ring" : ""}">⏱️ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} <small>${esc(t.label.slice(0, 18))}</small><button data-tx="${t.id}">✕</button></div>`; }).join("");
 }
-setInterval(() => { if (!timers.length) return; timers.forEach((t) => { if (!t.rang && Date.now() >= t.end) { t.rang = true; SND.bark(3); SND.ding(); SND.say("Timer fertig! " + t.label + ". Wuff wuff!"); navigator.vibrate && navigator.vibrate([300, 100, 300]); } }); drawTimers(); }, 1000);
+setInterval(() => { if (!timers.length) return; timers.forEach((t) => { if (!t.rang && Date.now() >= t.end) { t.rang = true; SND.bell(); setTimeout(() => SND.bark(3), 1500); SND.say("Timer fertig! " + t.label + ". Wuff wuff!"); navigator.vibrate && navigator.vibrate([300, 100, 300]); } }); drawTimers(); }, 1000);
 document.addEventListener("click", (e) => { const x = e.target.closest("[data-tx]"); if (x) { const i = timers.findIndex((t) => String(t.id) === x.dataset.tx); if (i >= 0) timers.splice(i, 1); drawTimers(); return; } const tb = e.target.closest(".steps [data-timer]"); if (tb) { const r = byId[(location.hash.split("/")[2] || "")]; startTimer(+tb.dataset.timer, r ? r.n : "Timer"); } });
 
 // ---------- modal ----------
@@ -1037,11 +1039,13 @@ function soundDialog() {
   <label class="f">🎵 Hintergrundmusik (selbst komponiert, läuft im Browser)</label><div class="row">${Object.entries(SND.STYLES).map(([k, s]) => `<button class="chip${SND.playing() && SND.style === k ? " on" : ""}" data-ms="${k}">${s.name}</button>`).join("")}<button class="chip" data-ms="off">⏹ Aus</button></div>
   <label class="f">🗣️ Vorlese-Stimme</label><select class="t" id="svoice">${vs.length ? vs.map((v) => `<option${v.name === SND.voiceName ? " selected" : ""}>${esc(v.name)}</option>`).join("") : "<option>Standard</option>"}</select>
   <label class="f">Tempo: <span id="srv">${SND.rate}</span>×</label><input type="range" min="0.6" max="1.4" step="0.1" value="${SND.rate}" id="srate" style="width:100%">
+  <label class="f">🔔 Timer-Klingel</label><div class="row bells">${Object.entries(SND.BELLS).map(([k, b]) => `<button class="chip${SND.bellName === k ? " on" : ""}" data-bell="${k}">${b.name}</button>`).join("")}</div>
   <div class="row" style="margin-top:10px"><button class="btn blue" id="stest">▶ Probe</button><button class="btn pink" id="sbark">🐶 Wuff testen</button><button class="btn alt" id="srec">🎙️ Eigenen Hund aufnehmen</button></div>`, (m) => {
     $("#smute", m).onchange = (e) => { SND.setMute(!e.target.checked); updMusicBtn(); };
     $$("[data-ms]", m).forEach((b) => (b.onclick = () => { if (b.dataset.ms === "off") SND.stopMusic(); else SND.startMusic(b.dataset.ms); $$("[data-ms]", m).forEach((x) => x.classList.toggle("on", x === b && b.dataset.ms !== "off")); updMusicBtn(); }));
     $("#svoice", m).onchange = (e) => { SND.voiceName = e.target.value; localStorage.setItem("cm.voice", e.target.value); };
     $("#srate", m).oninput = (e) => { SND.rate = +e.target.value; $("#srv", m).textContent = SND.rate; localStorage.setItem("cm.rate", SND.rate); };
+    $$("[data-bell]", m).forEach((b) => (b.onclick = () => { SND.setBell(b.dataset.bell); if (SND.muted) { SND.setMute(false); const sm = $("#smute", m); if (sm) sm.checked = true; } SND.bell(b.dataset.bell); $$("[data-bell]", m).forEach((x) => x.classList.toggle("on", x === b)); toast("🔔 Timer klingelt jetzt mit: " + SND.BELLS[b.dataset.bell].name); }));
     $("#stest", m).onclick = () => SND.say("Grüß Gott! Ich bin Chef Wulf. Heute machen wir Kässpätzle!");
     $("#sbark", m).onclick = () => SND.bark(2);
     $("#srec", m).onclick = () => { m.remove(); barkDialog(); };

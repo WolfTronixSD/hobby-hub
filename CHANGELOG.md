@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.63.12 (2026-12-08): Neue Timer-Glocken
+
+- Selectable synthesized bells for the kitchen timer
+
 ## 2.63.11 (2026-12-10): Skat rest-trick reveal
 
 - skat v1.36.3: `showRest(x)` panel with all remaining hands before `autoRest`/`claimRest` finish the game.
