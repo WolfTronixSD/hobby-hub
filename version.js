@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.63.14";
+const APP_VERSION = "2.63.15";
 const CHANGELOG = [
+  {
+    version: "2.63.15",
+    date: "2026-12-13",
+    at: "2026-12-13T18:40:00Z",
+    title: "Skat: never Kontra with one trump",
+    changes: [
+      "🛡️ Skat v1.36.5: the AI never calls Kontra with only one trump, and on Easy the declarer no longer says Re at random"
+    ]
+  },
   {
     version: "2.63.14",
     date: "2026-12-13",

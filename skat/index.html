@@ -367,8 +367,9 @@ const CANDS0=[{type:'suit',trump:3},{type:'suit',trump:2},{type:'suit',trump:1},
 const cands0=()=>P.cfg.saxon?CANDS0.concat([{type:'saxon'}]):CANDS0;const cands=()=>S&&S.drill&&S.phase!=='play'?[{type:'saxon'}]:cands0();
 
 /* ---------- version ---------- */
-const SKAT_VERSION='1.36.4';
+const SKAT_VERSION='1.36.5';
 const SKAT_CHANGES=[
+['1.36.5','2026-12-13','🛡️ Mit nur einem Trumpf sagt die KI nie mehr Kontra. Und auf Leicht sagt der Alleinspieler nicht mehr zufällig Re.'],
 ['1.36.4','2026-12-13','🔁 „Spiel wiederholen“ jetzt auch nach einem Ramsch (gleiche Karten, wieder Ramsch, zählt nicht). 🃏 Im Ramsch-Ergebnis werden die Skat-Karten wieder angezeigt. 🧠 Andy und Melli sagen nur noch Kontra, wenn ihr Blatt den Alleinspieler wirklich gefährdet, und auf Leicht nicht mehr zufällig.'],
 ['1.36.3','2026-12-10','👀 Rest-Stiche: Macht einer den Rest, liegen alle restlichen Karten von allen drei Spielern ein paar Sekunden offen auf dem Tisch (antippen = groß, „Weiter“ = sofort weiter).'],
 ['1.36.2','2026-12-10','🐞 Wer Kontra gesagt hat, schenkt nicht mehr: Nach einem Kontra bieten Andy und Melli kein Schenken mehr an.'],
@@ -1415,10 +1416,12 @@ function kontraScore(seat){const g=S.game,h=S.hands[seat];
 // the declarer loses about half the time only from a score of ~7 up; below that Kontra just doubles the defenders' loss.
 function aiWantsKontra(seat){const g=S.game,lv=P.cfg.level,sc=kontraScore(seat);
  if(g.type==='null')return sc>=(lv===2?5:6);
+ const h=S.hands[seat],nT=h.filter(c=>isTrump(c,g)).length,nA=h.filter(c=>c.r==='A'&&!isTrump(c,g)).length;
+ if(g.type==='grand'?(nT<2&&nA<3):(nT<3&&!(nT===2&&nA>=2)))return false; /* v1.36.5: mit nur einem Trumpf nie Kontra */
  const pers=seat===1?-.3:seat===2?.2:0;const bidAdj=S.bid>=36?.3:0;
  return sc>=(lv===2?6.8:7.2)+pers+bidAdj}
-function aiWantsRe(d){const g=S.game,h=S.hands[d];if(P.cfg.level===0)return Math.random()<.3;if(g.type==='null')return nullUnsafe(h).count===0;
- return strength(h,g)-(g.type==='suit'?7:6.9)>=(P.cfg.level===2?3:3.6)}
+function aiWantsRe(d){const g=S.game,h=S.hands[d],lv=P.cfg.level;if(g.type==='null')return nullUnsafe(h).count===0;
+ return strength(h,g)-(g.type==='suit'?7:6.9)>=(lv===2?3:lv===0?4.2:3.6)}
 async function kontraPhase(){const d=S.declarer;const defs=[1,2,3].map(i=>(S.dealer+i)%3).filter(x=>x!==d);S.kontraBy=-1;S.re=false;
  for(const x of defs){setTurn(x);let k;if(x===0&&!AUTO){k=await humanAsk('Kontra!','Weiter','Glaubst du, der Alleinspieler verliert?')}else if(isRem(x)){k=await rAsk(x,'yn',{msg:`${NM(d)} spielt ${gameName(S.game)} – glaubst du, das geht schief?`,yes:'Kontra!',no:'Weiter'},()=>aiWantsKontra(x))}else{await think(.6);k=aiWantsKontra(x)}
   if(k){S.kontraBy=x;const kw=(x&&diaPick('kontra',x))||'Kontra!';bubble(x,kw,2000);sayC(x,kw,'kontra');shake(x);emote(d,'wow');break}}

@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.63.15 (2026-12-13): Skat Kontra gate
+
+- skat v1.36.5: hard gate in `aiWantsKontra` (suit: ≥3 trumps or 2 trumps + 2 aces; grand: ≥2 jacks or 3 aces); `aiWantsRe` no longer random on level 0 (threshold 4.2).
+
 ## 2.63.14 (2026-12-13): Skat replay Ramsch, Kontra AI
 
 - skat v1.36.4: `#rRep` on Ramsch result; `S.replay.mode` keeps ramsch/bock/normal and skips `gameMode()` (queue untouched). Skat cards in result were inside `<p>` (parser closed it before the card `<div>`s) → `<div>`. `aiWantsKontra` now `kontraScore()` ≥ 7,2 (Schwer 6,8), Andy −0,3, Melli +0,2, +0,3 if bid ≥ 36, no random Kontra on Leicht (sims: declarer used to win 80–85 % after AI Kontra).
