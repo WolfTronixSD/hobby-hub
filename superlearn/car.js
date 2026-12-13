@@ -37,6 +37,7 @@ function silentWavUrl() {
 }
 
 const Car = {
+  TAIL: 1100, // ms of quiet after the answer so car/Bluetooth speakers finish before the mic or next card starts
   on: false, paused: false, gen: 0, action: null, wakers: [], rec: null, q: [], i: 0, d0: null, v: null, round: 1, stats: { done: 0, known: 0, again: 0 },
   nap(ms) { return new Promise((r) => { let t; const done = () => { clearTimeout(t); r(); }; t = setTimeout(done, ms); this.wakers.push(done); }); },
   wake() { const w = this.wakers; this.wakers = []; w.forEach((f) => f()); },
@@ -201,8 +202,8 @@ const Car = {
       if (verdict === true) { Snd.sfx("good"); await this.say(quip("right"), UI); }
       else if (verdict === false) { Snd.sfx("bad"); await this.say(T("The answer is:", "Die Antwort ist:"), UI); }
       if (!ok()) continue;
-      await this.say(c.b, d.bl); if (!ok()) continue;
-      if (S.car.twice) { await this.nap(900); if (!ok()) continue; await this.say(c.b, d.bl, { rate: S.rate * 0.85 }); if (!ok()) continue; }
+      await this.say(c.b, d.bl, { tail: Car.TAIL }); if (!ok()) continue;
+      if (S.car.twice) { await this.nap(600); if (!ok()) continue; await this.say(c.b, d.bl, { rate: S.rate * 0.85, tail: Car.TAIL }); if (!ok()) continue; }
       const after = await this.waitOrListen(verdict === null ? 2600 : 1600); if (!ok()) continue;
       const cmd2 = parseCmd(after);
       if (cmd2 && cmd2 !== "next") { if (after) this.heard(after[0]); this.act(cmd2); continue; }

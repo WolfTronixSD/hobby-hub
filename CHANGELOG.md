@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.63.13 (2026-12-13): Superlearning car-mode answer pause
+
+- superlearn v1.9.1: `Car.TAIL` (1100 ms) passed as `tail` when the answer is spoken; `CarVoice` waits it out before resuming the silent keep-alive track / AudioContext, then the mic listens. Second "twice" gap 900 → 600 ms.
+
 ## 2.63.12 (2026-12-08): Neue Timer-Glocken
 
 - Selectable synthesized bells for the kitchen timer

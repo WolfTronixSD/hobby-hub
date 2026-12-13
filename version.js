@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.63.12";
+const APP_VERSION = "2.63.13";
 const CHANGELOG = [
+  {
+    version: "2.63.13",
+    date: "2026-12-13",
+    at: "2026-12-13T18:30:00Z",
+    title: "Superlearning 1.9.1: answers no longer cut off in car mode",
+    changes: [
+      "🚗 Car mode waits about a second after each spoken answer before the mic or the next card starts, so the end of the answer isn't clipped on CarPlay or Bluetooth"
+    ]
+  },
   {
     version: "2.63.12",
     date: "2026-12-08",

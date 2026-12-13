@@ -44,15 +44,16 @@ const CarVoice = {
       this.fails++; if (this.fails >= 2 && S.car.out === "online") { S.car.out = "device"; save(); toast(T("☁️ Online voice not reachable, using the device voice", "☁️ Online-Stimme nicht erreichbar, nutze die Gerätestimme"), 3500); }
       try { this.el && this.el.pause(); } catch {}
       Snd.duck(false); if (Car.silent && Car.on) Car.silent.play().catch(() => {});
-      return Voice.say(text, lang, Object.assign({ force: true, fun: "normal" }, opts));
+      return Voice.say(text, lang, Object.assign({ force: true, fun: "normal" }, opts)).then(() => opts.tail ? Car.nap(opts.tail) : null);
     }
+    if (opts.tail) await Car.nap(opts.tail);
     Snd.duck(false);
     if (Car.silent && Car.on) Car.silent.play().catch(() => {}); // keep the steering wheel buttons connected
   },
   async carplay(text, lang, opts) {
     const ctx = Snd.ctx, had = ctx && ctx.state === "running", quick = (pr) => Promise.race([pr, new Promise((r) => setTimeout(r, 400))]).catch(() => {});
     try { if (Car.silent) Car.silent.pause(); if (had) await quick(ctx.suspend()); } catch {}
-    try { await Voice.say(text, lang, Object.assign({ force: true, fun: "normal" }, opts)); }
+    try { await Voice.say(text, lang, Object.assign({ force: true, fun: "normal" }, opts)); if (opts.tail) await Car.nap(opts.tail); }
     finally { try { if (had) await quick(ctx.resume()); if (Car.silent && Car.on) Car.silent.play().catch(() => {}); } catch {} }
   },
   say(text, lang, opts = {}) {
@@ -60,7 +61,7 @@ const CarVoice = {
     const out = S.car.out;
     if (out === "online" && navigator.onLine !== false) return this.online(text, lang, opts);
     if (out === "carplay" || out === "online") return this.carplay(text, lang, opts);
-    return Voice.say(text, lang, Object.assign({ force: true, fun: "normal" }, opts));
+    return Voice.say(text, lang, Object.assign({ force: true, fun: "normal" }, opts)).then(() => opts.tail ? Car.nap(opts.tail) : null);
   }
 };
 window.CarVoice = CarVoice;
