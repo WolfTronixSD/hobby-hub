@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.63.14 (2026-12-13): Skat replay Ramsch, Kontra AI
+
+- skat v1.36.4: `#rRep` on Ramsch result; `S.replay.mode` keeps ramsch/bock/normal and skips `gameMode()` (queue untouched). Skat cards in result were inside `<p>` (parser closed it before the card `<div>`s) → `<div>`. `aiWantsKontra` now `kontraScore()` ≥ 7,2 (Schwer 6,8), Andy −0,3, Melli +0,2, +0,3 if bid ≥ 36, no random Kontra on Leicht (sims: declarer used to win 80–85 % after AI Kontra).
+
 ## 2.63.13 (2026-12-13): Superlearning car-mode answer pause
 
 - superlearn v1.9.1: `Car.TAIL` (1100 ms) passed as `tail` when the answer is spoken; `CarVoice` waits it out before resuming the silent keep-alive track / AudioContext, then the mic listens. Second "twice" gap 900 → 600 ms.

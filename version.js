@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.63.13";
+const APP_VERSION = "2.63.14";
 const CHANGELOG = [
+  {
+    version: "2.63.14",
+    date: "2026-12-13",
+    at: "2026-12-13T18:40:00Z",
+    title: "Skat: replay Ramsch, smarter Kontra",
+    changes: [
+      "🔁 Skat v1.36.4: 'Spiel wiederholen' on the Ramsch result too (same cards, Ramsch again, doesn't count)",
+      "🃏 The Ramsch result shows the Skat cards again",
+      "🧠 Andy and Melli only say Kontra with a hand that really threatens the declarer; no more random Kontra on Leicht"
+    ]
+  },
   {
     version: "2.63.13",
     date: "2026-12-13",
