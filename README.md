@@ -14,6 +14,7 @@ A car-friendly hobby dashboard with big buttons: top 10 podcasts, top 10 YouTube
 - Works offline (`sw.js`). Run `node scripts/check_site.mjs` before pushing; CI runs it too.
 - Release: bump `APP_VERSION` + CHANGELOG in `version.js`, `CHANGELOG.md`, the `?v=` params in `index.html` and the `CACHE` name in `sw.js`.
 - Version: `version.js` holds the version number and history shown on the site; `CHANGELOG.md` mirrors it.
+- `trails.js` holds the Trail Picker trails (San Diego and Tempe). The MTB and Hiking pages of both cities show a picker that ranks them by season and the live Open-Meteo forecast; add a trail by adding an entry.
 - `apps.js` lists my own apps (the big buttons under the clocks). Each opens in its own tab (`target="hub-<id>"`) so they can run side by side. ✏️ Edit (or long press) hides buttons per phone (localStorage `hiddenApps`); removed ones can be brought back.
 - `superlearn/` is Superlearning Alpha: relaxation (breathing orb, binaural beats, nature sounds), then flashcards with spaced repetition, memory, a Lozanov concert mode, own audio files and news read aloud. Own `sw.js` and manifest; the hub's `sw.js` skips it.
 - `cookmaster/` is Wolfs CookingMaster, a cookbook (Badisch/Schwäbisch/Bayrisch + Mexican/Spanish/French/smoothies) with Chef Wulf, unit toggle, read-aloud cook mode, cooking log and MQTT friend kitchens. Recipes are plain data in `cookmaster/r-*.js`; `sw.js` skips it.

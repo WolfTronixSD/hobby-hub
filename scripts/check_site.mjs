@@ -45,6 +45,24 @@ for (const h of HOBBIES) {
   else checkLeaf(h, h.id);
 }
 
+// Trail Picker data is complete
+const { TRAIL_AREAS } = load("trails.js", "TRAIL_AREAS");
+for (const [aid, a] of Object.entries(TRAIL_AREAS)) {
+  for (const pg of Object.keys(a.pages)) if (!ids.has(pg)) fail(`trails ${aid}: page ${pg} doesn't exist`);
+  const tids = new Set();
+  a.trails.forEach((t, i) => {
+    const at = `trails ${aid}[${i}] ${t.id || ""}`;
+    for (const k of ["id", "name", "area", "tip", "level"]) if (!t[k]) fail(`${at}: missing ${k}`);
+    if (tids.has(t.id)) fail(`${at}: duplicate id`);
+    tids.add(t.id);
+    if (!["mtb", "hike", "both"].includes(t.type)) fail(`${at}: bad type`);
+    if (!["coast", "inland", "mountain", "desert"].includes(t.zone)) fail(`${at}: bad zone`);
+    if (![0, 1, 2].includes(t.shade)) fail(`${at}: shade should be 0, 1 or 2`);
+    if (!(Math.abs(t.lat) <= 90 && Math.abs(t.lon) <= 180)) fail(`${at}: bad lat/lon`);
+    if (!t.best.length || [...t.best, ...t.ok].some((m) => !(m >= 1 && m <= 12))) fail(`${at}: months must be 1-12`);
+  });
+}
+
 // Every page has a news feed configured
 const feeds = read("scripts/fetch_news.py");
 for (const id of leaves) if (!feeds.includes(`"${id}":`)) fail(`scripts/fetch_news.py has no feeds for "${id}"`);

@@ -1,6 +1,18 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.63.15";
+const APP_VERSION = "2.64.0";
 const CHANGELOG = [
+  {
+    version: "2.64.0",
+    date: "2026-12-15",
+    at: "2026-12-15T17:40:00Z",
+    title: "Trail Picker, Tide Wolf and Box Forge buttons",
+    changes: [
+      "🎯 Trail Picker on the San Diego and Tempe Mountain Biking and Hiking pages: pick MTB, Hike or Both and a day, tap Suggest tours and get the 5 best trails for the season and the live forecast",
+      "🌧️ It knows heat, rain, snow in the mountains, wind and mud after rain (many San Diego trails close until they dry)",
+      "🗺️ Each tour has the reasons, a start-time tip on hot days, directions and trail info",
+      "🐺 New app buttons: Tide Wolf and Box Forge"
+    ]
+  },
   {
     version: "2.63.15",
     date: "2026-12-13",

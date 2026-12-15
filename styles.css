@@ -437,3 +437,32 @@ main { margin-top: 8px; outline: none; scroll-margin-top: 120px; }
   .sub { font-size: 16px; flex-direction: column; gap: 2px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .mic-btn.on { animation: none; } }
+
+/* Trail Picker (San Diego / Tempe MTB and Hiking pages) */
+.trail-panel { margin: 4px 0 18px; padding: 16px; border-radius: var(--radius); border: 2px solid var(--accent); background: var(--panel); }
+.trail-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.trail-head h2 { margin: 0; font-size: 22px; }
+.trail-head small { color: var(--muted); }
+.trail-seg { display: flex; gap: 6px; margin-top: 10px; }
+.trail-seg button { flex: 1; min-height: 48px; border-radius: 14px; border: 2px solid var(--border); background: var(--panel-hi); color: var(--text); font: inherit; font-weight: 700; font-size: 16px; }
+.trail-seg button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--panel)); }
+.trail-go { width: 100%; min-height: var(--tap); margin: 12px 0 6px; border-radius: 18px; border: none; background: var(--accent); color: #10141c; font: inherit; font-size: 22px; font-weight: 800; }
+.trail { margin-top: 10px; padding: 12px; border-radius: 18px; border: 2px solid var(--border); background: var(--panel-hi); }
+.trail.go { border-color: #22c55e; } .trail.maybe { border-color: #eab308; } .trail.nope { border-color: #ef4444; }
+.trail-top { display: flex; align-items: center; gap: 10px; }
+.trail-rank { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--panel); border: 2px solid var(--border); }
+.trail-name { flex: 1; min-width: 0; }
+.trail-name b { display: block; font-size: 18px; }
+.trail-name small { color: var(--muted); }
+.trail-score { flex: none; text-align: center; }
+.trail-score b { display: block; font-size: 18px; }
+.trail.go .trail-score b { color: #22c55e; } .trail.maybe .trail-score b { color: #eab308; } .trail.nope .trail-score b { color: #ef4444; }
+.trail-score small { color: var(--muted); }
+.trail-tip { margin: 8px 0 6px; }
+.trail-why { list-style: none; padding: 0; margin: 0 0 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.trail-why li { font-size: 14px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); }
+.trail-why li.good { border-color: #22c55e; } .trail-why li.ok { border-color: #eab308; } .trail-why li.bad { border-color: #ef4444; }
+.trail-meta { color: var(--muted); font-size: 15px; }
+.trail-links { display: flex; gap: 8px; margin-top: 8px; }
+.trail-links a { flex: 1; text-align: center; min-height: 44px; display: grid; place-items: center; border-radius: 12px; border: 2px solid var(--border); color: var(--text); text-decoration: none; font-weight: 700; }
+.trail-note { color: var(--muted); font-size: 14px; margin: 12px 0 0; }

@@ -623,6 +623,135 @@
       <div class="section-title"><h2>${h.icon} Calendars and links</h2></div>`;
   }
 
+  // ---------- Trail Picker (San Diego and Tempe MTB / Hiking pages) ----------
+  // Ranks the trails in trails.js by season and the Open-Meteo forecast (incl. rain of the last 3 days for mud).
+  const trailArea = (id) => Object.values(typeof TRAIL_AREAS === "undefined" ? {} : TRAIL_AREAS).find((a) => a.pages[id]);
+  let trailPick = { type: null, day: 0 };
+
+  async function trailForecast(area) {
+    const key = `trailwx:${area.name}`;
+    const hit = cacheGet(key, 30 * 60e3);
+    if (hit) return hit;
+    const url = "https://api.open-meteo.com/v1/forecast?latitude=" + area.trails.map((t) => t.lat).join(",") +
+      "&longitude=" + area.trails.map((t) => t.lon).join(",") +
+      "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,uv_index_max,sunrise" +
+      "&temperature_unit=fahrenheit&wind_speed_unit=mph&precipitation_unit=inch&timezone=auto&past_days=3&forecast_days=5";
+    try {
+      let j = await getJSON(url, 10000);
+      if (!Array.isArray(j)) j = [j];
+      const d = j.map((x) => x.daily);
+      cacheSet(key, d);
+      return d;
+    } catch {
+      const old = cacheGet(key);
+      if (old) return old;
+      throw new Error("no forecast");
+    }
+  }
+
+  // Score 0–100 for one trail on one day. dy = Open-Meteo daily block; k = index of the day (3 past days come first)
+  function scoreTrail(t, dy, k, month) {
+    const R = [];
+    let s = 100;
+    if (t.best.includes(month)) R.push(["good", "In its best season"]);
+    else if (t.ok.includes(month)) { s -= 15; R.push(["ok", "Shoulder season"]); }
+    else { s -= 45; R.push(["bad", "Out of season"]); }
+    const hi = dy.temperature_2m_max[k], lo = dy.temperature_2m_min[k], rainP = dy.precipitation_probability_max[k] || 0;
+    const rainToday = dy.precipitation_sum[k] || 0, wind = dy.wind_speed_10m_max[k] || 0, code = dy.weather_code[k];
+    const wet = dy.precipitation_sum.slice(Math.max(0, k - 3), k).reduce((a, b) => a + (b || 0), 0);
+    if (hi != null) {
+      const shadeCut = [1, 0.75, 0.5][t.shade];
+      if (hi > 80) { s -= (hi - 80) * 2 * shadeCut; R.push([hi > 92 ? "bad" : "ok", `Hot: ${Math.round(hi)}°F, go at sunrise`]); }
+      if (hi > 100) s -= 30;
+      if (hi < 45) { s -= (45 - hi) * 2; R.push(["ok", `Cold: high ${Math.round(hi)}°F`]); }
+      if (hi >= 55 && hi <= 80) R.push(["good", `Nice ${Math.round(hi)}°F`]);
+    }
+    if (t.zone === "mountain" && lo != null && lo < 33 && (rainP > 30 || [71, 73, 75, 77, 85, 86].includes(code))) { s -= 35; R.push(["bad", "Snow or ice possible"]); }
+    if (code >= 95) { s -= 50; R.push(["bad", "Thunderstorms"]); }
+    else if (rainP >= 60 || rainToday >= 0.1) { s -= 35; R.push(["bad", `Rain likely (${rainP}%)`]); }
+    else if (rainP >= 30) { s -= 12; R.push(["ok", `Some rain risk (${rainP}%)`]); }
+    if (t.mud && wet >= 0.25) { s -= 45; R.push(["bad", `${wet.toFixed(2)} in rain in the last 3 days: muddy or closed`]); }
+    else if (t.mud && wet >= 0.05) { s -= 15; R.push(["ok", "A little recent rain, may be soft"]); }
+    else if (wet < 0.05 && rainToday < 0.05) R.push(["good", "Dry trail"]);
+    if (wind > 25 && t.zone !== "inland") { s -= 15; R.push(["ok", `Windy: ${Math.round(wind)} mph`]); }
+    return { s: Math.max(0, Math.min(100, Math.round(s))), R, hi, lo, rainP, wind };
+  }
+
+  function trailPanelHtml(area, type) {
+    const days = ["Today", "Tomorrow", "+2", "+3", "+4"].map((n, i) => {
+      const label = i < 2 ? n : new Date(Date.now() + i * 864e5).toLocaleDateString(undefined, { weekday: "short" });
+      return `<button data-tday="${i}" aria-pressed="${i === trailPick.day}">${label}</button>`;
+    }).join("");
+    const types = [["mtb", "🚵 MTB"], ["hike", "🥾 Hike"], ["any", "Both"]].map(([v, l]) => `<button data-ttype="${v}" aria-pressed="${v === type}">${l}</button>`).join("");
+    return `<div class="trail-panel" id="trailPanel">
+      <div class="trail-head"><h2>🎯 Trail Picker · ${esc(area.name)}</h2><small>Season + live forecast</small></div>
+      <div class="trail-seg">${types}</div>
+      <div class="trail-seg">${days}</div>
+      <button class="trail-go" id="trailGo">🔎 Suggest tours</button>
+      <div id="trailList"></div>
+      <p class="trail-note">${esc(area.note)}</p>
+    </div>`;
+  }
+
+  async function fillTrails(area, type) {
+    const el = $("#trailList");
+    if (!el) return;
+    el.innerHTML = `<p class="empty">Checking the weather at ${area.trails.length} trails…</p>`;
+    try {
+      const wx = await trailForecast(area);
+      const k = 3 + trailPick.day;
+      const when = new Date(Date.now() + trailPick.day * 864e5);
+      const month = when.getMonth() + 1;
+      const list = area.trails
+        .map((t, i) => ({ t, i }))
+        .filter(({ t }) => type === "any" || t.type === type || t.type === "both")
+        .map(({ t, i }) => ({ t, r: wx[i] && wx[i].temperature_2m_max ? scoreTrail(t, wx[i], k, month) : null, sun: wx[i] && wx[i].sunrise ? wx[i].sunrise[k] : null }))
+        .filter((x) => x.r)
+        .sort((a, b) => b.r.s - a.r.s);
+      if (!$("#trailList")) return;
+      const top = list.slice(0, 5);
+      const verdict = (s) => (s >= 72 ? ["go", "Go!"] : s >= 45 ? ["maybe", "OK"] : ["nope", "Skip"]);
+      el.innerHTML = top.map(({ t, r, sun }, n) => {
+        const [cls, word] = verdict(r.s);
+        const start = r.hi > 85 && sun ? `⏰ Start by ${clock(sun)}` : r.hi < 55 ? "⏰ Start late morning when it's warmer" : "";
+        const q = encodeURIComponent(`${t.name} ${t.area}`);
+        const info = t.type === "hike" ? `https://www.google.com/search?q=${encodeURIComponent(t.name + " " + t.area + " hike AllTrails")}`
+          : `https://www.google.com/search?q=${encodeURIComponent(t.name + " " + t.area + " Trailforks")}`;
+        return `<article class="trail ${cls}">
+          <div class="trail-top"><span class="trail-rank">${n + 1}</span>
+            <div class="trail-name"><b>${esc(t.name)}</b><small>${esc(t.area)} · ${t.type === "both" ? "🚵🥾" : t.type === "mtb" ? "🚵" : "🥾"} · ${esc(t.level)} · ${t.mi} mi · ${t.ft.toLocaleString()} ft</small></div>
+            <div class="trail-score"><b>${word}</b><small>${r.s}</small></div></div>
+          <p class="trail-tip">${esc(t.tip)}</p>
+          <ul class="trail-why">${r.R.map(([c, x]) => `<li class="${c}">${esc(x)}</li>`).join("")}</ul>
+          <div class="trail-meta">🌡️ ${deg(r.hi)}/${deg(r.lo)}F · 💧 ${r.rainP}% · 💨 ${Math.round(r.wind)} mph${start ? " · " + start : ""}</div>
+          <div class="trail-links"><a href="https://maps.apple.com/?daddr=${t.lat},${t.lon}&q=${q}" target="_blank" rel="noopener">🗺️ Directions</a><a href="${info}" target="_blank" rel="noopener">ℹ️ Trail info</a></div>
+        </article>`;
+      }).join("") || `<p class="empty">No trails match.</p>`;
+    } catch {
+      el.innerHTML = `<p class="empty">The forecast isn't reachable right now. Try again with a signal.</p>`;
+    }
+  }
+
+  function mountTrails(h) {
+    const area = trailArea(h.id);
+    if (!area) return;
+    const type = trailPick.type || area.pages[h.id];
+    const panel = $("#trailPanel");
+    if (!panel) return;
+    panel.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.ttype) trailPick.type = b.dataset.ttype;
+      if (b.dataset.tday) trailPick.day = +b.dataset.tday;
+      if (b.dataset.ttype || b.dataset.tday) {
+        panel.querySelectorAll("[data-ttype]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.ttype === (trailPick.type || type)));
+        panel.querySelectorAll("[data-tday]").forEach((x) => x.setAttribute("aria-pressed", +x.dataset.tday === trailPick.day));
+      }
+      fillTrails(area, trailPick.type || type);
+    });
+  }
+
+
   function render() {
     const parent = HOBBIES.find((x) => x.id === hobbyId) || HOBBIES[0];
     hobbyId = parent.id;
@@ -676,8 +805,14 @@
     if (h.weather && tab === "podcasts") {
       html = `<div class="wx-panel" id="wxPanel" data-loc="${esc(h.weather.name)}"><p class="empty">Loading live weather…</p></div>` + html;
     }
+    const tArea = tab === "podcasts" && trailArea(h.id);
+    if (tArea) {
+      if (trailPick.page !== h.id) trailPick = { type: null, day: 0, page: h.id };
+      html = trailPanelHtml(tArea, trailPick.type || tArea.pages[h.id]) + html;
+    }
     $("#content").innerHTML = html;
     if (h.weather && tab === "podcasts") fillWxPanel(h.weather);
+    if (tArea) mountTrails(h);
   }
 
   // Release date, plus the time (24-hour, this device's time zone) for releases that recorded one.

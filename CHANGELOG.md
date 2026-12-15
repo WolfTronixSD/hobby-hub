@@ -2,6 +2,12 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.64.0 (2026-12-15): Trail Picker, Tide Wolf and Box Forge
+
+- New `trails.js` (`TRAIL_AREAS`): 17 San Diego and 13 Tempe trails with type, zone, level, length, climb, shade, mud flag and best/ok months.
+- app.js: Trail Picker panel on sd-mtb, sd-hike, tp-mtb, tp-hike (podcasts tab). One Open-Meteo call per area (daily, past_days=3, forecast_days=5, cached 30 min); `scoreTrail()` scores season, heat (eased by shade), cold, mountain snow, storms, rain chance, mud from the last 3 days' rain and wind. Top 5 with reasons, start-time tip, Apple Maps and info links.
+- apps.js: Tide Wolf and Box Forge buttons.
+
 ## 2.63.15 (2026-12-13): Skat Kontra gate
 
 - skat v1.36.5: hard gate in `aiWantsKontra` (suit: ≥3 trumps or 2 trumps + 2 aces; grand: ≥2 jacks or 3 aces); `aiWantsRe` no longer random on level 0 (threshold 4.2).
