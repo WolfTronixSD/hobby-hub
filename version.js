@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.64.1";
+const APP_VERSION = "2.64.2";
 const CHANGELOG = [
+  {
+    version: "2.64.2",
+    date: "2026-12-15",
+    at: "2026-12-15T18:30:00Z",
+    title: "Doppelkopf 1.16.0: smarter hard AI",
+    changes: [
+      "🧠 Doppelkopf on Schwer: the AI uses what announcements reveal (Re = holds a Kreuz-Dame, Kontra = none) when it guesses the other hands, and tries about twice as many card layouts per move"
+    ]
+  },
   {
     version: "2.64.1",
     date: "2026-12-15",

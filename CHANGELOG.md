@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.64.2 (2026-12-15): Doppelkopf hard AI
+
+- doko v1.16.0: `mcCons()` rejects Monte-Carlo deals that contradict announcements in a normal game (Re announcer must hold an unplayed Kreuz-Dame, Kontra announcer none; up to 20 retries); `mcChoose` 40 → 70 samples, time budget 140 → 220 ms.
+
 ## 2.64.1 (2026-12-15): Claude 3D Print button
 
 - New `claude3d/` page (self-contained, skipped by `sw.js`) and app button: Box Forge, print3d (mfranzon/print3d) and Kiln (codeofaxel/Kiln) with install commands.

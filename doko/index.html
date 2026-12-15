@@ -448,8 +448,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.15.3';
+const DOKO_VERSION='1.16.0';
 const DOKO_CHANGES=[
+['1.16.0','2026-12-15','🧠 KI „Schwer“ spielt klüger: Sie rechnet mit, was die Ansagen verraten (wer „Re“ sagt, hat eine Kreuz-Dame, wer „Kontra“ sagt, keine) und probiert pro Zug fast doppelt so viele mögliche Kartenverteilungen durch.'],
 ['1.15.3','2026-12-09','ⓘ Spielname in der Mitte antippen (z. B. „Bubensolo · Stich 1/12“): Ein Fenster erklärt das Spiel mit Trümpfen und Farben. 🏷️ Oben links steht das Spiel nicht mehr doppelt und nichts überlappt mehr Andys Schild.'],
 ['1.15.2','2026-12-09','🔍 Ergebnisfenster antippen zum Vergrößern (dann scrollbar), nochmal antippen zum Verkleinern.'], ['1.15.1','2026-12-08','🏷️ Oben links steht immer, was gespielt wird (Vorbehalte, Normalspiel, Solo mit Spieler, Armut, Bock). 📐 Ergebnisfenster passt im Querformat komplett auf den Schirm.'],
  ['1.15.0','2026-12-08','👓 Gut lesbar (Menü → Tisch & Karten): große Karten, Hand in zwei Reihen, starker Kontrast, letzten Stich groß zeigen, Karten ansagen. Im Querformat größere Stichkarten.'],
@@ -611,7 +612,7 @@ function aiWantsAnnounce(seat){const lvl=nextAnn(seat);if(lvl<0)return false;con
 /* ---------- AI: Kartenspiel ---------- */
 function curWin(){if(!S.trick.length)return null;const i=trickWinnerIdx(S.trick,S.game,S.trickNo===11);return S.trick[i]}
 function seenCount(pred){return S.played.filter(pred).length}
-function aiPlay(seat){if(P.cfg.level===2&&S.hands[seat].length>1){try{return mcChoose(seat,40)}catch(e){console.error(e)}}return aiPlayH(seat)}
+function aiPlay(seat){if(P.cfg.level===2&&S.hands[seat].length>1){try{return mcChoose(seat,70)}catch(e){console.error(e)}}return aiPlayH(seat)}
 function aiPlayH(seat){const h=S.hands[seat],g=S.game,tr=S.trick,legal=legalMoves(h,tr,g);if(legal.length===1)return legal[0];
  const lv=P.cfg.level;if(lv===0&&Math.random()<.35)return pick(legal);
  const last=S.trickNo===11;const known=S.known[seat];const me=partyOf(seat);
@@ -658,13 +659,19 @@ function aiPlayH(seat){const h=S.hands[seat],g=S.game,tr=S.trick,legal=legalMove
 /* ---------- KI „Schwer“: Monte-Carlo-Vorausberechnung ---------- */
 function mcVoids(){const v=SEATS.map(()=>({}));const chk=(tr)=>{if(!tr.length)return;const led=eff(tr[0].card,S.game);tr.slice(1).forEach(x=>{if(eff(x.card,S.game)!==led)v[x.seat][led]=1})};(S.trickLog||[]).forEach(t=>chk(t.trick));chk(S.trick||[]);return v}
 function mcPlayedBy(){const m={};(S.trickLog||[]).forEach(t=>t.trick.forEach(x=>m[x.card.id]=x.seat));(S.trick||[]).forEach(x=>m[x.card.id]=x.seat);return m}
+/* what the announcements tell us: in a normal game "Re" means a Kreuz-Dame, "Kontra" means none (unless already played) */
+function mcCons(seat,hands){const g=S.game;if(g.type!=='normal'||g.silent)return true;const A=S.annBy||{};const pb=mcPlayedBy();
+ const playedAlte=x=>Object.keys(pb).some(id=>pb[id]===x&&/^D_3/.test(id));
+ if(A.re!=null&&A.re!==seat&&hands[A.re]&&!playedAlte(A.re)&&!hands[A.re].some(isAlte))return false;
+ if(A.ko!=null&&A.ko!==seat&&hands[A.ko]&&hands[A.ko].some(isAlte))return false;
+ return true}
 function mcDeal(seat,voids){const g=S.game;const mine=new Set(S.hands[seat].map(c=>c.id));const played=new Set((S.played||[]).map(c=>c.id));
  const unseen=shuffle(DECK.filter(c=>!mine.has(c.id)&&!played.has(c.id)));const others=SEATS.filter(x=>x!==seat);
  for(let tries=0;tries<25;tries++){const hands={};others.forEach(x=>hands[x]=[]);const pool=shuffle(unseen.slice());let ok=true;
   /* zuerst Karten verteilen, die nur wenige nehmen dürfen */
   pool.sort((a,b)=>others.filter(x=>!voids[x][eff(a,g)]).length-others.filter(x=>!voids[x][eff(b,g)]).length);
   for(const c of pool){const cand=others.filter(x=>hands[x].length<S.hands[x].length&&!voids[x][eff(c,g)]);if(!cand.length){ok=false;break}hands[cand[Math.floor(Math.random()*cand.length)]].push(c)}
-  if(ok)return hands}
+  if(ok&&(tries>=20||mcCons(seat,hands)))return hands}
  const hands={};let i=0;others.forEach(x=>{hands[x]=unseen.slice(i,i+S.hands[x].length);i+=S.hands[x].length});return hands}
 function mcParty(seat,hands,pb){const g=S.game;if(g.type!=='normal'||g.silent&&seat===S.soloist)return x=>S.re.has(x)?'re':'ko';
  if(g.type==='hochzeit')return x=>S.re.has(x)?'re':'ko';
@@ -685,7 +692,7 @@ function mcRollout(seat,first,hands,pty){const g=S.game;const H={};SEATS.forEach
  return score}
 function mcChoose(seat,n){const h=S.hands[seat];const legal=legalMoves(h,S.trick,S.game);if(legal.length===1)return legal[0];
  const voids=mcVoids(),pb=mcPlayedBy();const tot=new Map(legal.map(c=>[c.id,0]));const t0=performance.now();let k=0;
- for(;k<n;k++){const hands=mcDeal(seat,voids);const pty=mcParty(seat,hands,pb);for(const c of legal)tot.set(c.id,tot.get(c.id)+mcRollout(seat,c,hands,pty));if(performance.now()-t0>140)break}
+ for(;k<n;k++){const hands=mcDeal(seat,voids);const pty=mcParty(seat,hands,pb);for(const c of legal)tot.set(c.id,tot.get(c.id)+mcRollout(seat,c,hands,pty));if(performance.now()-t0>220)break}
  let best=legal[0],bv=-1e9;for(const c of legal){const v=tot.get(c.id)+(c.id===aiPlayH(seat).id?k*1.5:0);if(v>bv){bv=v;best=c}}return best}
 
 function hintCard(){return (typeof NET!=='undefined'&&NET.role==='guest')?aiPlayH(0):aiPlay(0)}
