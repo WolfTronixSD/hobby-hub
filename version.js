@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.64.0";
+const APP_VERSION = "2.64.1";
 const CHANGELOG = [
+  {
+    version: "2.64.1",
+    date: "2026-12-15",
+    at: "2026-12-15T17:50:00Z",
+    title: "Claude 3D Print button",
+    changes: [
+      "🖨️ New app button Claude 3D Print: one page with Box Forge, print3d (Claude Code skill that makes Bambu Studio 3MF projects) and Kiln (MCP server that designs, slices and runs prints), with install lines and links"
+    ]
+  },
   {
     version: "2.64.0",
     date: "2026-12-15",

@@ -42,6 +42,8 @@ const APPS = [
     url: "https://wolftronixsd.github.io/tide-wolf/", img: "https://wolftronixsd.github.io/tide-wolf/icons/icon-180.png" },
   { id: "boxforge", name: "Box Forge", sub: "3D-print enclosures", color: "#8b5cf6", emoji: "📦",
     url: "https://claude.ai/artifact/5FJm6UrjVt3g45c5g5JU9H" },
+  { id: "claude3d", name: "Claude 3D Print", sub: "AI designs your parts", color: "#d97757", emoji: "🖨️",
+    url: "claude3d/" },
   { id: "claude", name: "Claude", sub: "AI quick start", color: "#d97757", emoji: "✳️",
     url: "https://claude.ai/new", appLink: "claude://" }
 ];

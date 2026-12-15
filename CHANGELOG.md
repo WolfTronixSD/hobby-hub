@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.64.1 (2026-12-15): Claude 3D Print button
+
+- New `claude3d/` page (self-contained, skipped by `sw.js`) and app button: Box Forge, print3d (mfranzon/print3d) and Kiln (codeofaxel/Kiln) with install commands.
+
 ## 2.64.0 (2026-12-15): Trail Picker, Tide Wolf and Box Forge
 
 - New `trails.js` (`TRAIL_AREAS`): 17 San Diego and 13 Tempe trails with type, zone, level, length, climb, shade, mud flag and best/ok months.

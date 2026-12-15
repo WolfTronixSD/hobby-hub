@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude 3D Print</title>
+<meta name="description" content="Tools that let Claude design enclosures and parts and turn them into Bambu Lab print files.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖨️</text></svg>">
+<style>
+:root{--bg:#0b0f17;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.12);--ink:#eef2f8;--muted:#9aa6b8;--accent:#d97757;--ok:#22c55e}
+@media (prefers-color-scheme: light){:root{--bg:#f3f5f9;--card:#fff;--line:rgba(10,20,40,.12);--ink:#121826;--muted:#5b6577}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:18px 16px 40px}
+a.back{color:var(--muted);text-decoration:none;font-weight:700}
+h1{font-size:30px;margin:10px 0 4px}h1 span{color:var(--accent)}p.lead{color:var(--muted);margin:0 0 18px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px;margin:14px 0}
+.card h2{margin:0 0 4px;font-size:22px}.tag{display:inline-block;font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:1px 9px;color:var(--muted);margin:0 6px 6px 0}
+.card ul{margin:8px 0;padding-left:20px}.card li{margin:3px 0}
+code{display:block;background:rgba(127,127,127,.15);border-radius:10px;padding:10px 12px;font:14px ui-monospace,Consolas,monospace;overflow-x:auto;white-space:pre}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btns a{flex:1 1 180px;text-align:center;min-height:52px;display:grid;place-items:center;border-radius:14px;text-decoration:none;font-weight:800;color:var(--ink);border:2px solid var(--line)}
+.btns a.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.note{color:var(--muted);font-size:14px}
+</style>
+</head>
+<body><main>
+<a class="back" href="../">‹ Hobby Hub</a>
+<h1>Claude <span>3D Print</span></h1>
+<p class="lead">Let Claude design enclosures and parts and hand you a file Bambu Studio opens. Your own Box Forge first, then two community tools for Claude Code.</p>
+
+<section class="card">
+  <h2>📦 Box Forge (yours)</h2>
+  <span class="tag">in the browser</span><span class="tag">Bambu X2D 3MF</span><span class="tag">ham connectors</span>
+  <p>Enclosures from a parts list: Auto design places boards, screens and connectors, sizes the box and exports a 2-colour 3MF for Bambu Studio. Nothing to install.</p>
+  <div class="btns"><a class="pri" href="https://claude.ai/artifact/5FJm6UrjVt3g45c5g5JU9H" target="hub-boxforge" rel="noopener">Open Box Forge</a></div>
+</section>
+
+<section class="card">
+  <h2>🧱 print3d</h2>
+  <span class="tag">Claude Code skill</span><span class="tag">Bambu Studio .3mf</span><span class="tag">X2D, 0.4 mm</span>
+  <p>Turns an idea, a photo of an object or a shop listing into a Bambu Studio project. Claude writes a Blender script for the part, print3d builds and checks the mesh, then slices it with Bambu Studio and fixes problems in a loop. It can measure from a photo and check fits between parts. It makes the file; it does not send anything to the printer.</p>
+  <ul><li>Needs on the PC: Claude Code, Python with <b>uv</b>, Blender and Bambu Studio.</li><li>In Claude Code it shows up as the <b>/print3d</b> command.</li></ul>
+  <code>uv tool install git+https://github.com/mfranzon/print3d
+print3d setup</code>
+  <div class="btns"><a class="pri" href="https://github.com/mfranzon/print3d" target="_blank" rel="noopener">print3d on GitHub</a></div>
+</section>
+
+<section class="card">
+  <h2>🔥 Kiln</h2>
+  <span class="tag">MCP server</span><span class="tag">design · slice · print · watch</span><span class="tag">Bambu, Prusa, Klipper…</span>
+  <p>An open-source MCP server that lets Claude run a 3D printer end to end: design a part, slice it, start the print, watch it on the webcam and recover from failures. It can also send parts to an online print service (Craftcloud) with a price for printing and shipping. Works with Bambu Lab, OctoPrint, Moonraker / Klipper, Prusa, Creality and Elegoo.</p>
+  <ul><li>Free under AGPL-3.0 (commercial licence from Hadron Labs).</li><li>Add it to Claude Code or Claude Desktop as an MCP server after installing.</li></ul>
+  <code>pip install kiln3d</code>
+  <div class="btns"><a class="pri" href="https://github.com/codeofaxel/Kiln" target="_blank" rel="noopener">Kiln on GitHub</a><a href="https://kiln3d.com/agents" target="_blank" rel="noopener">Kiln docs for agents</a></div>
+</section>
+
+<p class="note">These two are community projects, not from Anthropic: read what a tool may do before you let it start prints on your printer. Code-built models work best for enclosures, brackets, organizers and adapters, less well for faces, animals and figures.</p>
+</main></body></html>
