@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.64.4 (2026-12-16): Keep other apps' offline caches
+
+- sw.js `activate` deleted every cache on the origin except its own, including `ditdahdojo-*` (morse-trainer) and `superlearn-*`, so those apps broke offline after each hub release. Now it only deletes `hobby-hub-*` caches.
+
 ## 2.64.3 (2026-12-16): Doppelkopf partner in top line
 
 - doko v1.16.1: `#tsub` gets `.tn` (own name) and `.pm` (known partners from `S.known[0]`); `fitSub()` hides the name, shrinks to 82 %, then moves the line under `#gameInfo` instead of clipping.

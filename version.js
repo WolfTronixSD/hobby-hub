@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.64.3";
+const APP_VERSION = "2.64.4";
 const CHANGELOG = [
+  {
+    version: "2.64.4",
+    date: "2026-12-16",
+    at: "2026-12-16T23:59:00Z",
+    title: "Morse trainer works offline again",
+    changes: [
+      "📡 Fix: every hub update wiped the saved copies of the other apps on this site, so Dit Dah Dojo (and Superlearning) failed without signal. The hub now only clears its own old copies. Open the Morse trainer once with signal and it works offline again"
+    ]
+  },
   {
     version: "2.64.3",
     date: "2026-12-16",

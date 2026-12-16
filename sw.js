@@ -1,7 +1,7 @@
 // Wolfie's Hobby Hub service worker: keeps the site usable with a weak signal.
 // Pages and news.json: network first, fall back to the saved copy.
 // Versioned files (?v=) and icons: saved copy first.
-const CACHE = "hobby-hub-2.64.3";
+const CACHE = "hobby-hub-2.64.4";
 const PRECACHE = ["./", "manifest.webmanifest", "logo.svg", "icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
@@ -11,7 +11,8 @@ self.addEventListener("install", (e) => {
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // only the hub's own old caches: the Morse trainer, Superlearning and other apps on this site keep theirs for offline use
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("hobby-hub-") && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
