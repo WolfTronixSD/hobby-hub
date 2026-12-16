@@ -369,7 +369,7 @@ table.dlist tr.lost td{opacity:.85}
 .panel.rules h3{margin:.7em 0 .2em;font-size:16px}.panel.rules p{margin:.2em 0;line-height:1.4}
 .svi{width:1em;height:1em;vertical-align:-.15em;fill:currentColor}
 
-#tsub{font:600 13px system-ui;opacity:.95;margin-top:2px;white-space:nowrap}#tsub .pb{font-size:11px}#tsub .d{color:#7dff7a;margin-right:.3em}#tsub .d.neg{color:#ff8a7a}
+#tsub{font:600 13px system-ui;opacity:.95;margin-top:2px;white-space:nowrap}#tsub .pb{font-size:11px}#tsub .pm{font-weight:500;opacity:.9;margin:0 .15em}#tsub .d{color:#7dff7a;margin-right:.3em}#tsub .d.neg{color:#ff8a7a}
 .portrait #title{height:auto!important}
 
 .pb .mg{margin-left:.25em}.dl{display:inline-block;font:700 10px/1.5 system-ui;background:rgba(255,255,255,.85);color:#333;border-radius:6px;padding:0 4px;vertical-align:.25em;margin-left:.3em}
@@ -448,9 +448,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.16.0';
+const DOKO_VERSION='1.16.1';
 const DOKO_CHANGES=[
-['1.16.0','2026-12-15','🧠 KI „Schwer“ spielt klüger: Sie rechnet mit, was die Ansagen verraten (wer „Re“ sagt, hat eine Kreuz-Dame, wer „Kontra“ sagt, keine) und probiert pro Zug fast doppelt so viele mögliche Kartenverteilungen durch.'],
+['1.16.1','2026-12-16','👥 Oben links steht jetzt, mit wem du spielst (z. B. „Kontra mit Melli“), sobald es bekannt ist. Die Zeile wird nicht mehr zu „Wolf …“ abgeschnitten: Bei wenig Platz fällt zuerst dein Name weg, dann rückt sie unter die Spielanzeige.'],['1.16.0','2026-12-15','🧠 KI „Schwer“ spielt klüger: Sie rechnet mit, was die Ansagen verraten (wer „Re“ sagt, hat eine Kreuz-Dame, wer „Kontra“ sagt, keine) und probiert pro Zug fast doppelt so viele mögliche Kartenverteilungen durch.'],
 ['1.15.3','2026-12-09','ⓘ Spielname in der Mitte antippen (z. B. „Bubensolo · Stich 1/12“): Ein Fenster erklärt das Spiel mit Trümpfen und Farben. 🏷️ Oben links steht das Spiel nicht mehr doppelt und nichts überlappt mehr Andys Schild.'],
 ['1.15.2','2026-12-09','🔍 Ergebnisfenster antippen zum Vergrößern (dann scrollbar), nochmal antippen zum Verkleinern.'], ['1.15.1','2026-12-08','🏷️ Oben links steht immer, was gespielt wird (Vorbehalte, Normalspiel, Solo mit Spieler, Armut, Bock). 📐 Ergebnisfenster passt im Querformat komplett auf den Schirm.'],
  ['1.15.0','2026-12-08','👓 Gut lesbar (Menü → Tisch & Karten): große Karten, Hand in zwei Reihen, starker Kontrast, letzten Stich groß zeigen, Karten ansagen. Im Querformat größere Stichkarten.'],
@@ -1788,7 +1788,7 @@ function gmodeText(){if(!S||S.phase==='idle')return'';const bk=(S.bock||(IS_D&&P
   if(S.ramschRound)return `${bk}🐷 ${_t('Ramschrunde','Ramsch round')}`;
   if(S.phase==='bid')return `${bk}🗣️ ${_t('Reizen','Bidding')}${S.bid?' · '+S.bid:''}${S.declarer>=0?' · '+NM(S.declarer)+' '+_t('wählt','chooses'):''}`;return ''}
  const g=S.game;if(g&&g.type)return bk?bk.replace(/ · $/,''):'';if(S.phase==='vorbehalt')return `${bk}🤔 ${_t('Vorbehalte','Reservations')}`;return bk?bk.replace(/ · $/,''):''}
-setInterval(()=>{const el=document.getElementById('gmode');if(!el)return;let h='';try{h=gmodeText()}catch(e){}if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;el.style.display=h?'inline-flex':'none'}if(IS_D&&h){const tm=document.getElementById('tmain');if(tm){el.style.position='absolute';el.style.top=(tm.offsetTop+tm.offsetHeight/2-11)+'px';el.style.left=(tm.offsetLeft+tm.offsetWidth+8)+'px';el.style.margin='0';fitTop(el,64,1)}}try{fitTop(document.getElementById('tsub'),48,.78)}catch(e){}},500);
+setInterval(()=>{const el=document.getElementById('gmode');if(!el)return;let h='';try{h=gmodeText()}catch(e){}if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;el.style.display=h?'inline-flex':'none'}if(IS_D&&h){const tm=document.getElementById('tmain');if(tm){el.style.position='absolute';el.style.top=(tm.offsetTop+tm.offsetHeight/2-11)+'px';el.style.left=(tm.offsetLeft+tm.offsetWidth+8)+'px';el.style.margin='0';fitTop(el,64,1)}}try{fitSub()}catch(e){}},500);
 // Tap the game name in the middle (e.g. "Bubensolo · Stich 1/12") and a short explanation of that game pops up
 function gameExplain(g){if(!g)return'';const H=(t,e)=>`<b>${t}</b>`;const tr=(de,en)=>`<div><span style="opacity:.75">${T('Trumpf','Trumps')}:</span> ${T(de,en)}</div>`;const sv=(de,en)=>`<div><span style="opacity:.75">${T('Farben','Suits')}:</span> ${T(de,en)}</div>`;
  const soloNote=T('Der Solist spielt allein gegen die anderen drei. Er gewinnt oder zahlt den Spielwert gegen jeden Gegner, also dreifach.','The soloist plays alone against the other three and wins or pays the game value against each of them, so three times.');
@@ -1813,7 +1813,14 @@ function fitTop(el,minW,minF){if(!el||el.style.display==='none'||!el.textContent
  const lim=()=>{const r=el.getBoundingClientRect();let L=innerWidth-8;document.querySelectorAll('.plate,.plate *,#gameInfo,#btnScore').forEach(q=>{if(q.offsetParent===null)return;const b=q.getBoundingClientRect();if(b.width<1||b.right<=r.left+2||b.bottom<=r.top+1||b.top>=r.bottom-1)return;L=Math.min(L,b.left)});return [Math.floor(L-r.left-6),r.width]};
  let [av,w]=lim();if(av>=w)return;const f0=parseFloat(getComputedStyle(el).fontSize);let f=f0;while(f>f0*minF&&av<w){f-=.5;el.style.fontSize=f+'px';[av,w]=lim()}if(av>=w)return;
  if(av<minW){el.style.visibility='hidden';return}el.style.maxWidth=av+'px';el.style.overflow='hidden';el.style.textOverflow='ellipsis'}
-addEventListener('resize',()=>setTimeout(()=>{try{fitTop(document.getElementById('gmode'),64,1);fitTop(document.getElementById('tsub'),48,.78)}catch(e){}},150));
+addEventListener('resize',()=>setTimeout(()=>{try{fitTop(document.getElementById('gmode'),64,1);fitSub()}catch(e){}},150));
+// Own party + score line: never cut to "Wolf …". First drop the own name, then shrink a little, then move it under the game pill.
+function fitSub(){const el=document.getElementById('tsub');if(!el||!el.textContent)return;const tn=el.querySelector('.tn');if(tn)tn.style.display='';el.style.position='';el.style.top='';el.style.left='';el.style.zIndex='';
+ const over=()=>{el.style.maxWidth='';el.style.overflow='';el.style.visibility='';el.style.fontSize='';const r=el.getBoundingClientRect();let L=innerWidth-8;document.querySelectorAll('.plate,.plate *,#gameInfo,#btnScore').forEach(q=>{if(q.offsetParent===null)return;const b=q.getBoundingClientRect();if(b.width<1||b.right<=r.left+2||b.bottom<=r.top+1||b.top>=r.bottom-1)return;L=Math.min(L,b.left)});return r.right>L-6};
+ if(!over())return;if(tn){tn.style.display='none';if(!over())return}
+ const f0=parseFloat(getComputedStyle(el).fontSize);for(let f=f0-.5;f>=f0*.82;f-=.5){el.style.fontSize=f+'px';const r=el.getBoundingClientRect();let ok=true;document.querySelectorAll('.plate,.plate *,#gameInfo,#btnScore').forEach(q=>{if(q.offsetParent===null)return;const b=q.getBoundingClientRect();if(b.width<1||b.right<=r.left+2||b.bottom<=r.top+1||b.top>=r.bottom-1)return;if(b.left<r.right+6)ok=false});if(ok)return}
+ el.style.fontSize='';const gi=document.getElementById('gameInfo');if(gi&&gi.offsetParent!==null){const g=gi.getBoundingClientRect();el.style.position='fixed';el.style.left=g.left+'px';el.style.top=(g.bottom+4)+'px';el.style.zIndex='40';if(tn)tn.style.display='';return}
+ fitTop(el,48,.78)}
 function fitResultOv(){const ov=document.getElementById('overlay');if(!ov||!ov.classList.contains('show'))return;
  const res=ov.querySelector('.result .l');const tgt=res||[...ov.children].find(p=>p.querySelector&&p.querySelector('#rNext,#rTr,#rGo,#rHist'));if(!tgt)return;
  if(ov._big){tgt.style.zoom=ov._bigZ;tgt.style.overflowY='auto';tgt.style.webkitOverflowScrolling='touch';zHint(tgt,true);return}tgt.style.overflowY='';tgt.style.zoom='';for(let k=0;k<4;k++){const ch=tgt.clientHeight,sh=tgt.scrollHeight;if(!ch||sh<=ch+2)break;const z=Math.max(.58,(parseFloat(tgt.style.zoom)||1)*ch/sh*.985);tgt.style.zoom=z}zHint(tgt,false)}
@@ -2227,7 +2234,8 @@ function updatePlates(showScores){const lead=Math.max(...P.scores);
  $('#tmain').textContent=T('Spiel ','Game ')+P.gameNo+(P.cfg.listLen?'/'+P.cfg.listLen:'');
  try{if(P.cfg.bock&&(P.bockLeft||0)>0&&S.phase!=='idle')$('#tmain').textContent+=' · 🐐'}catch(e){}
  try{if(FIVE()&&S.phase!=='idle')$('#tmain').textContent+=' · 💤 '+(S.sub==null?P5N():S.sub===0?T('Du','You'):OWN(S.sub))}catch(e){}
- const d0=showScores&&S.result?S.result.delta[0]:0;$('#tsub').innerHTML=`${NM(0)} ${partyBadge(0,0)}${d0?`<span class="d${d0<0?' neg':''}">${d0>0?'+':''}${d0}</span> `:''}<b>${SC(0)}</b>`}
+ const d0=showScores&&S.result?S.result.delta[0]:0;let mates='';try{if(S.phase!=='idle'&&S.known&&S.known[0]){const me=partyOf(0);const m=SEATS.filter(i=>i!==0&&S.known[0][i]&&S.known[0][i]===me);if(m.length)mates=`<span class="pm">${T('mit','with')} ${m.map(NM).join(', ')}</span> `}}catch(e){}
+ $('#tsub').innerHTML=`<span class="tn">${NM(0)} </span>${partyBadge(0,0)}${mates}${d0?`<span class="d${d0<0?' neg':''}">${d0>0?'+':''}${d0}</span> `:''}<b>${SC(0)}</b>`}
 function placeMyPlate(){const pl=$('#pl0');if(!pl||!L.cw)return;return;if(L.land){pl.style.left=Math.max(110,L.W*.5-L.handSpan/2-10)+'px';pl.style.top=(L.handTop-58)+'px'}else{pl.style.left='50%';pl.style.top=(L.handTop-62)+'px'}}
 function setTurn(seat){SEATS.forEach(i=>{const p=$('#pl'+i);if(p)p.classList.toggle('turn',i===seat)});try{leadTip(seat)}catch(e){}}
 function leadTip(seat){document.querySelectorAll('.leadB').forEach(e=>e.remove());let t=document.getElementById('leadTip');if(!t){t=document.createElement('div');t.id='leadTip';(document.getElementById('stage')||document.body).appendChild(t)}

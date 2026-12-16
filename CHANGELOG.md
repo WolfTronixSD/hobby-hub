@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.64.3 (2026-12-16): Doppelkopf partner in top line
+
+- doko v1.16.1: `#tsub` gets `.tn` (own name) and `.pm` (known partners from `S.known[0]`); `fitSub()` hides the name, shrinks to 82 %, then moves the line under `#gameInfo` instead of clipping.
+
 ## 2.64.2 (2026-12-15): Doppelkopf hard AI
 
 - doko v1.16.0: `mcCons()` rejects Monte-Carlo deals that contradict announcements in a normal game (Re announcer must hold an unplayed Kreuz-Dame, Kontra announcer none; up to 20 retries); `mcChoose` 40 → 70 samples, time budget 140 → 220 ms.

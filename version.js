@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.64.2";
+const APP_VERSION = "2.64.3";
 const CHANGELOG = [
+  {
+    version: "2.64.3",
+    date: "2026-12-16",
+    at: "2026-12-16T17:30:00Z",
+    title: "Doppelkopf: see who you play with",
+    changes: [
+      "👥 Doppelkopf v1.16.1: the top-left line names your partner once known (e.g. 'Kontra mit Melli') and is no longer cut to 'Wolf …'"
+    ]
+  },
   {
     version: "2.64.2",
     date: "2026-12-15",
