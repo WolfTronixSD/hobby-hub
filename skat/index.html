@@ -367,8 +367,9 @@ const CANDS0=[{type:'suit',trump:3},{type:'suit',trump:2},{type:'suit',trump:1},
 const cands0=()=>P.cfg.saxon?CANDS0.concat([{type:'saxon'}]):CANDS0;const cands=()=>S&&S.drill&&S.phase!=='play'?[{type:'saxon'}]:cands0();
 
 /* ---------- version ---------- */
-const SKAT_VERSION='1.36.5';
+const SKAT_VERSION='1.36.6';
 const SKAT_CHANGES=[
+['1.36.6','2026-12-18','ⓘ Spielanzeige in der Mitte antippen (z. B. „Kreuz · 18“): Ein Fenster erklärt das Spiel mit Trümpfen, Farben und Grundwert. 🎲 Zocker-Charaktere sagen kein zufälliges Kontra oder Re mehr, sondern nur mit passendem Blatt (etwas mutiger als die anderen).'],
 ['1.36.5','2026-12-13','🛡️ Mit nur einem Trumpf sagt die KI nie mehr Kontra. Und auf Leicht sagt der Alleinspieler nicht mehr zufällig Re.'],
 ['1.36.4','2026-12-13','🔁 „Spiel wiederholen“ jetzt auch nach einem Ramsch (gleiche Karten, wieder Ramsch, zählt nicht). 🃏 Im Ramsch-Ergebnis werden die Skat-Karten wieder angezeigt. 🧠 Andy und Melli sagen nur noch Kontra, wenn ihr Blatt den Alleinspieler wirklich gefährdet, und auf Leicht nicht mehr zufällig.'],
 ['1.36.3','2026-12-10','👀 Rest-Stiche: Macht einer den Rest, liegen alle restlichen Karten von allen drei Spielern ein paar Sekunden offen auf dem Tisch (antippen = groß, „Weiter“ = sofort weiter).'],
@@ -1418,10 +1419,10 @@ function aiWantsKontra(seat){const g=S.game,lv=P.cfg.level,sc=kontraScore(seat);
  if(g.type==='null')return sc>=(lv===2?5:6);
  const h=S.hands[seat],nT=h.filter(c=>isTrump(c,g)).length,nA=h.filter(c=>c.r==='A'&&!isTrump(c,g)).length;
  if(g.type==='grand'?(nT<2&&nA<3):(nT<3&&!(nT===2&&nA>=2)))return false; /* v1.36.5: mit nur einem Trumpf nie Kontra */
- const pers=seat===1?-.3:seat===2?.2:0;const bidAdj=S.bid>=36?.3:0;
+ let pers=seat===1?-.3:seat===2?.2:0;try{pers+=({z:-.5,v:.5})[persOf(seat)]||0}catch(e){}const bidAdj=S.bid>=36?.3:0;
  return sc>=(lv===2?6.8:7.2)+pers+bidAdj}
 function aiWantsRe(d){const g=S.game,h=S.hands[d],lv=P.cfg.level;if(g.type==='null')return nullUnsafe(h).count===0;
- return strength(h,g)-(g.type==='suit'?7:6.9)>=(lv===2?3:lv===0?4.2:3.6)}
+ let pa=0;try{pa=({z:-.5,v:.5})[persOf(d)]||0}catch(e){}return strength(h,g)-(g.type==='suit'?7:6.9)>=(lv===2?3:lv===0?4.2:3.6)+pa}
 async function kontraPhase(){const d=S.declarer;const defs=[1,2,3].map(i=>(S.dealer+i)%3).filter(x=>x!==d);S.kontraBy=-1;S.re=false;
  for(const x of defs){setTurn(x);let k;if(x===0&&!AUTO){k=await humanAsk('Kontra!','Weiter','Glaubst du, der Alleinspieler verliert?')}else if(isRem(x)){k=await rAsk(x,'yn',{msg:`${NM(d)} spielt ${gameName(S.game)} – glaubst du, das geht schief?`,yes:'Kontra!',no:'Weiter'},()=>aiWantsKontra(x))}else{await think(.6);k=aiWantsKontra(x)}
   if(k){S.kontraBy=x;const kw=(x&&diaPick('kontra',x))||'Kontra!';bubble(x,kw,2000);sayC(x,kw,'kontra');shake(x);emote(d,'wow');break}}
@@ -1737,8 +1738,7 @@ function openPers(){const c=P.cfg;c.pers=c.pers||{};const names=GSEATS.slice(1).
  document.getElementById('psOk').onclick=openMenu;dismissable(openMenu)}
 if(!IS_D){
  {const _rf=riskFor;riskFor=function(i){return _rf(i)+({v:-.35,z:.45}[persOf(i)]||0)}}
- {const _k=aiWantsKontra;aiWantsKontra=function(seat){let r=_k.apply(this,arguments);const p=persOf(seat);if(p==='z'&&!r&&Math.random()<.18)r=true;if(p==='v'&&r&&Math.random()<.5)r=false;return r}}
- {const _r=aiWantsRe;aiWantsRe=function(d){let r=_r.apply(this,arguments);const p=persOf(d);if(p==='z'&&!r&&Math.random()<.2)r=true;if(p==='v'&&r&&Math.random()<.5)r=false;return r}}
+ /* Zocker/Vorsichtig verschieben nur die Schwelle (in aiWantsKontra/aiWantsRe), kein Zufall mehr: Kontra/Re nie ohne passendes Blatt */
 }
 
 /* ---- Rückblick: Wo hätte die KI anders gespielt? ---- */
@@ -1930,6 +1930,21 @@ function fitGmode(){const el=document.getElementById('gmode');if(!el||el.style.d
  const k=h.lastIndexOf(' · ');if(k>0){el.innerHTML=h.slice(0,k);[av,w]=lim();if(av>=w)return}
  if(av<64)el.style.visibility='hidden';else el.style.maxWidth=av+'px'}
 setInterval(()=>{const el=document.getElementById('gmode');if(!el)return;let h='';try{h=gmodeText()}catch(e){}if(el.dataset.h!==h){el.dataset.h=h;el.innerHTML=h;el.style.display=h?'inline-flex':'none'}try{fitGmode()}catch(e){}},500);addEventListener('resize',()=>setTimeout(()=>{try{fitGmode()}catch(e){}},120));
+// Tap the game in the middle (e.g. "Kreuz · 18 · Stich 1/10") and a short explanation of that game pops up
+function skatExplain(g){if(!g)return'';const tr=(de,en)=>`<div><span style="opacity:.75">${_t('Trumpf','Trumps')}:</span> ${_t(de,en)}</div>`;const sv=(de,en)=>`<div><span style="opacity:.75">${_t('Farben','Suits')}:</span> ${_t(de,en)}</div>`;let t=gameName(g,false).replace(' Spitze angesagt',_t(' · mit Spitze',' · with Spitze')),d='',x='';
+ if(g.ramsch){t='Ramsch';d=_t('Jeder spielt für sich. Wer am Ende die meisten Augen hat, verliert. Wer keinen Stich bekommt, ist Jungfrau.','Everyone plays alone. Whoever ends with the most points loses. A player without a trick is a \u201cJungfrau\u201d.');x=tr('nur die vier Buben: \u2663B \u2660B \u2665B \u2666B','only the four jacks: \u2663J \u2660J \u2665J \u2666J')+sv('A 10 K D 9 8 7','A 10 K Q 9 8 7')}
+ else if(g.type==='null'){d=_t('Der Alleinspieler darf keinen einzigen Stich machen. Es gibt keinen Trumpf. Werte: Null 23, Hand 35, Ouvert 46, Ouvert Hand 59.','The declarer must not take a single trick. There are no trumps. Values: Null 23, Hand 35, Ouvert 46, Ouvert Hand 59.');x=sv('A K D B 10 9 8 7 (die 10 steht zwischen Bube und 9)','A K Q J 10 9 8 7 (the 10 sits between jack and 9)')}
+ else if(g.type==='grand'){d=_t('Nur die vier Buben sind Trumpf. Der Alleinspieler braucht 61 Augen. Grundwert 24.','Only the four jacks are trumps. The declarer needs 61 points. Base value 24.');x=tr('\u2663B \u2660B \u2665B \u2666B','\u2663J \u2660J \u2665J \u2666J')+sv('A 10 K D 9 8 7','A 10 K Q 9 8 7')}
+ else if(g.type==='saxon'){d=_t('Ein umgedrehter Grand: Nur die Buben sind Trumpf, aber in umgekehrter Reihenfolge, und in den Farben sticht die 7 am höchsten. Die Augen bleiben gleich, der Alleinspieler braucht 61. Grundwert 20. Die Spitze ist hier der \u2663B.','An upside-down Grand: only the jacks are trumps, in reverse order, and in the suits the 7 is highest. Card points stay the same; the declarer needs 61. Base value 20. The Spitze here is the \u2663J.');x=tr('\u2666B \u2665B \u2660B \u2663B (Karo-Bube am höchsten)','\u2666J \u2665J \u2660J \u2663J (jack of diamonds highest)')+sv('7 8 9 D K 10 A (die 7 am höchsten)','7 8 9 Q K 10 A (the 7 highest)')}
+ else{const base=[9,10,11,12][g.trump];d=_t(`Farbspiel: die vier Buben und dann die ganze ${SN[g.trump]}-Farbe sind Trumpf, zusammen 11 Trümpfe. Der Alleinspieler braucht 61 Augen. Grundwert ${base}.`,`Suit game: the four jacks and then the whole ${SN[g.trump]} suit are trumps, 11 in all. The declarer needs 61 points. Base value ${base}.`);x=tr(`\u2663B \u2660B \u2665B \u2666B, dann ${SN[g.trump]} A 10 K D 9 8 7`,`\u2663J \u2660J \u2665J \u2666J, then ${SN[g.trump]} A 10 K Q 9 8 7`)+sv('A 10 K D 9 8 7','A 10 K Q 9 8 7')}
+ if(g.spitze)d+=' '+_t('Spitze angesagt: Der Alleinspieler muss den letzten Stich mit dem niedrigsten Trumpf gewinnen.','Spitze announced: the declarer must win the last trick with the lowest trump.');
+ if(!g.ramsch&&g.type!=='null')d+=' '+_t('Spielwert = Grundwert \u00d7 (Spitzen + 1 + weitere Stufen wie Hand oder Schneider).','Game value = base value \u00d7 (matadors + 1 + extra levels like Hand or Schneider).');
+ return `<div style="font-size:1.12em;margin-bottom:4px"><b>${t}</b></div><div>${d}</div><div style="margin-top:6px;line-height:1.45">${x}</div><div style="opacity:.6;font-size:.85em;margin-top:6px">${_t('Antippen zum Schließen','Tap to close')}</div>`}
+function showSkatExplain(){const g=S&&S.game;if(!g)return;let b=document.getElementById('gexp');if(b){b.remove();return}b=document.createElement('div');b.id='gexp';
+ b.style.cssText='position:fixed;z-index:120;left:50%;transform:translateX(-50%);max-width:min(420px,90vw);background:rgba(16,34,30,.94);color:#fff;border-radius:16px;padding:12px 16px;font:500 14px/1.35 system-ui;box-shadow:0 8px 28px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)';
+ b.innerHTML=skatExplain(g);const gi=document.getElementById('gameInfo').getBoundingClientRect();document.body.appendChild(b);const bh=b.offsetHeight;let top=gi.bottom+8;if(top+bh>innerHeight-8)top=Math.max(8,gi.top-bh-8);b.style.top=top+'px';
+ const close=()=>{b.remove();document.removeEventListener('pointerdown',cl,true)};const cl=e=>{if(e.target.closest&&e.target.closest('#gameInfo'))return;close()};setTimeout(()=>document.addEventListener('pointerdown',cl,true),0);b.onclick=close;clearTimeout(showSkatExplain._t);showSkatExplain._t=setTimeout(()=>{if(b.isConnected)close()},15000)}
+(function(){const gi=document.getElementById('gameInfo');if(!gi)return;gi.style.cursor='pointer';gi.style.pointerEvents='auto';gi.addEventListener('click',e=>{e.stopPropagation();showSkatExplain()});const st=document.createElement('style');st.textContent='#gameInfo::after{content:"\u24d8";opacity:.7;font-size:.9em;margin-left:4px}';document.head.appendChild(st)})();
 function fitResultOv(){const ov=document.getElementById('overlay');if(!ov||!ov.classList.contains('show'))return;
  const res=ov.querySelector('.result .l');const tgt=res||[...ov.children].find(p=>p.querySelector&&p.querySelector('#rNext,#rTr,#rGo,#rHist'));if(!tgt)return;
  if(ov._big){tgt.style.zoom=ov._bigZ;tgt.style.overflowY='auto';tgt.style.webkitOverflowScrolling='touch';zHint(tgt,true);return}tgt.style.overflowY='';tgt.style.zoom='';for(let k=0;k<4;k++){const ch=tgt.clientHeight,sh=tgt.scrollHeight;if(!ch||sh<=ch+2)break;const z=Math.max(.58,(parseFloat(tgt.style.zoom)||1)*ch/sh*.985);tgt.style.zoom=z}zHint(tgt,false)}

@@ -2,6 +2,11 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.64.5 (2026-12-18): Skat game help, fair Zocker, Doppelkopf partner badge
+
+- skat v1.36.6: `skatExplain()`/`showSkatExplain()` on `#gameInfo` tap. Removed the shared `if(!IS_D)` wrappers that made persona `z` call Kontra (18 %) / Re (20 %) at random; persona now shifts the thresholds in `aiWantsKontra`/`aiWantsRe` (z −0,5, v +0,5). Sim: 161 games, 2 Zocker, 10 Kontras, all with ≥ 3 trumps.
+- doko v1.16.2: `.mate` 🤝 in `updatePlates()` from `S.known[0]`.
+
 ## 2.64.4 (2026-12-16): Keep other apps' offline caches
 
 - sw.js `activate` deleted every cache on the origin except its own, including `ditdahdojo-*` (morse-trainer) and `superlearn-*`, so those apps broke offline after each hub release. Now it only deletes `hobby-hub-*` caches.

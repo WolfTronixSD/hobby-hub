@@ -369,7 +369,7 @@ table.dlist tr.lost td{opacity:.85}
 .panel.rules h3{margin:.7em 0 .2em;font-size:16px}.panel.rules p{margin:.2em 0;line-height:1.4}
 .svi{width:1em;height:1em;vertical-align:-.15em;fill:currentColor}
 
-#tsub{font:600 13px system-ui;opacity:.95;margin-top:2px;white-space:nowrap}#tsub .pb{font-size:11px}#tsub .pm{font-weight:500;opacity:.9;margin:0 .15em}#tsub .d{color:#7dff7a;margin-right:.3em}#tsub .d.neg{color:#ff8a7a}
+#tsub{font:600 13px system-ui;opacity:.95;margin-top:2px;white-space:nowrap}#tsub .pb{font-size:11px}.nm .mate{margin-right:.25em;font-size:.85em}#tsub .pm{font-weight:500;opacity:.9;margin:0 .15em}#tsub .d{color:#7dff7a;margin-right:.3em}#tsub .d.neg{color:#ff8a7a}
 .portrait #title{height:auto!important}
 
 .pb .mg{margin-left:.25em}.dl{display:inline-block;font:700 10px/1.5 system-ui;background:rgba(255,255,255,.85);color:#333;border-radius:6px;padding:0 4px;vertical-align:.25em;margin-left:.3em}
@@ -448,9 +448,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.16.1';
+const DOKO_VERSION='1.16.2';
 const DOKO_CHANGES=[
-['1.16.1','2026-12-16','👥 Oben links steht jetzt, mit wem du spielst (z. B. „Kontra mit Melli“), sobald es bekannt ist. Die Zeile wird nicht mehr zu „Wolf …“ abgeschnitten: Bei wenig Platz fällt zuerst dein Name weg, dann rückt sie unter die Spielanzeige.'],['1.16.0','2026-12-15','🧠 KI „Schwer“ spielt klüger: Sie rechnet mit, was die Ansagen verraten (wer „Re“ sagt, hat eine Kreuz-Dame, wer „Kontra“ sagt, keine) und probiert pro Zug fast doppelt so viele mögliche Kartenverteilungen durch.'],
+['1.16.2','2026-12-18','🤝 Dein Partner bekommt auf seinem Namensschild ein 🤝, sobald bekannt ist, wer zu wem gehört.'],['1.16.1','2026-12-16','👥 Oben links steht jetzt, mit wem du spielst (z. B. „Kontra mit Melli“), sobald es bekannt ist. Die Zeile wird nicht mehr zu „Wolf …“ abgeschnitten: Bei wenig Platz fällt zuerst dein Name weg, dann rückt sie unter die Spielanzeige.'],['1.16.0','2026-12-15','🧠 KI „Schwer“ spielt klüger: Sie rechnet mit, was die Ansagen verraten (wer „Re“ sagt, hat eine Kreuz-Dame, wer „Kontra“ sagt, keine) und probiert pro Zug fast doppelt so viele mögliche Kartenverteilungen durch.'],
 ['1.15.3','2026-12-09','ⓘ Spielname in der Mitte antippen (z. B. „Bubensolo · Stich 1/12“): Ein Fenster erklärt das Spiel mit Trümpfen und Farben. 🏷️ Oben links steht das Spiel nicht mehr doppelt und nichts überlappt mehr Andys Schild.'],
 ['1.15.2','2026-12-09','🔍 Ergebnisfenster antippen zum Vergrößern (dann scrollbar), nochmal antippen zum Verkleinern.'], ['1.15.1','2026-12-08','🏷️ Oben links steht immer, was gespielt wird (Vorbehalte, Normalspiel, Solo mit Spieler, Armut, Bock). 📐 Ergebnisfenster passt im Querformat komplett auf den Schirm.'],
  ['1.15.0','2026-12-08','👓 Gut lesbar (Menü → Tisch & Karten): große Karten, Hand in zwei Reihen, starker Kontrast, letzten Stich groß zeigen, Karten ansagen. Im Querformat größere Stichkarten.'],
@@ -1562,8 +1562,7 @@ function openPers(){const c=P.cfg;c.pers=c.pers||{};const names=GSEATS.slice(1).
  document.getElementById('psOk').onclick=openMenu;dismissable(openMenu)}
 if(!IS_D){
  {const _rf=riskFor;riskFor=function(i){return _rf(i)+({v:-.35,z:.45}[persOf(i)]||0)}}
- {const _k=aiWantsKontra;aiWantsKontra=function(seat){let r=_k.apply(this,arguments);const p=persOf(seat);if(p==='z'&&!r&&Math.random()<.18)r=true;if(p==='v'&&r&&Math.random()<.5)r=false;return r}}
- {const _r=aiWantsRe;aiWantsRe=function(d){let r=_r.apply(this,arguments);const p=persOf(d);if(p==='z'&&!r&&Math.random()<.2)r=true;if(p==='v'&&r&&Math.random()<.5)r=false;return r}}
+ /* Zocker/Vorsichtig verschieben nur die Schwelle (in aiWantsKontra/aiWantsRe), kein Zufall mehr: Kontra/Re nie ohne passendes Blatt */
 }
 
 /* ---- Rückblick: Wo hätte die KI anders gespielt? ---- */
@@ -2219,7 +2218,8 @@ function partyBadge(viewer,seat){if(!S.known||S.phase==='idle'||S.phase==='deal'
  const solo=S.game&&isSoloGame(S.game)&&S.soloist===seat&&(S.phase==='done'||isOpenSolo(S.game)||seat===viewer);const said=S.ann&&S.ann[p]>=0&&S.annBy[p]===seat;return `<span class="pb ${p}">${solo?'Solo':p==='re'?'Re':'Kontra'}${said?'<span class="mg">📣</span>':''}</span>`}
 function updatePlates(showScores){const lead=Math.max(...P.scores);
  for(const i of SEATS){const pl=$('#pl'+i);if(!pl)continue;const nm=pl.querySelector('.nm'),ps=pl.querySelector('.ps');
-  nm.innerHTML=(showScores&&SC(i)===lead&&lead>0?'<span class="badge">1</span>':'')+NM(i)+(S.dealer===i&&S.phase!=='idle'&&!(FIVE()&&S.sub===i)?`<span class="dl">${T('Geber','Dealer')}</span>`:'');
+  let mate=false;try{mate=i!==0&&S.phase!=='idle'&&S.known&&S.known[0]&&S.known[0][i]&&S.known[0][i]===partyOf(0)}catch(e){}
+  nm.innerHTML=(showScores&&SC(i)===lead&&lead>0?'<span class="badge">1</span>':'')+(mate?'<span class="mate" title="'+T('Dein Partner','Your partner')+'">🤝</span>':'')+NM(i)+(S.dealer===i&&S.phase!=='idle'&&!(FIVE()&&S.sub===i)?`<span class="dl">${T('Geber','Dealer')}</span>`:'');
   const ann=S.ann&&S.known&&S.phase!=='idle'?(()=>{const p=S.known[0][i]||(S.phase==='done'?partyOf(i):null);if(!p)return'';const l=S.ann[p];return l>=1&&S.annBy[p]===i?`<span class="an">${annLabel(p,l)}</span>`:''})():'';
   if(showScores){const d=S.result&&S.result.delta[i];ps.innerHTML=(d?`<span class="d${d<0?' neg':''}">${d>0?'+':''}${d}</span>`:'')+`<b>${SC(i)}</b>`}
   else ps.innerHTML=partyBadge(0,i)+ann+`<span class="tot">${SC(i)}</span>`}
