@@ -375,7 +375,9 @@ body.carread .copts span { font-size: clamp(18px, 4.6vw, 28px); }
 .msteps { display: flex; gap: 8px; flex-wrap: wrap; } .msteps span { padding: 6px 12px; border-radius: 99px; background: var(--card2); font-weight: 600; font-size: 14px; }
 .mpegs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .mpegs.inl { display: inline-flex; gap: 4px; margin-top: 4px; }
 .mpeg { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 10px; border-radius: 12px; background: var(--card2); border: 1px solid var(--line); font-weight: 600; }
-.mpeg b { color: var(--acc); font-family: var(--head); } .mpegs.inl .mpeg { padding: 2px 7px; font-size: 12px; }
+.mpeg b { color: var(--acc); font-family: var(--head); }
+.mpeg small { font-weight: 500; font-size: 12px; color: var(--mut); } .mpeg:has(small) { flex-direction: column; align-items: flex-start; gap: 0; }
+.chips.pegl { margin: 10px 0 4px; justify-content: center; } .chips.pegl .chip { padding: 5px 11px; font-size: 13px; } .mverse { margin-top: 6px; } .mpegs.inl .mpeg { padding: 2px 7px; font-size: 12px; }
 .mcode { display: grid; gap: 6px; } .mcode div { display: grid; grid-template-columns: 34px 1fr; gap: 0 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .mcode b { grid-row: span 2; font-family: var(--head); font-size: 26px; color: var(--acc); text-align: center; } .mcode span { font-weight: 700; } .mcode small { color: var(--mut); font-size: 12px; }
 .memoq { text-align: center; } .mqtop { display: flex; justify-content: space-between; margin-bottom: 8px; gap: 8px; } .mqbody { padding: 14px 0 6px; }

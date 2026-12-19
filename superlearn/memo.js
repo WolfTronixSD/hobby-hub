@@ -1,4 +1,4 @@
-// Superlearning Alpha v1.10.0: Numbers & dates. Remember birthdays, phone numbers and historical dates
+// Superlearning Alpha v1.10.0 (+ v1.12.0 German tricks): Numbers & dates. Remember birthdays, phone numbers and historical dates
 // with the Major System: every digit is a sound, every number from 00 to 99 is a picture word (peg).
 // Turn the numbers into funny pictures, link them to the person or event, done.
 
@@ -134,12 +134,21 @@ const FAMOUS = [
 
 /* ---------- helpers ---------- */
 S.memo = Object.assign({ peg: S.lang, span: 0, spanHear: 0, people: [], phones: [], played: 0 }, S.memo || {});
-const pegL = () => (S.memo.peg === "de" ? "de" : "en");
+// v1.12: picture words can be German, English or both (German first, English small below)
+if (!S.memo.pv) { if (S.memo.peg !== "de") S.memo.peg = "both"; S.memo.pv = 2; }
+const pegL = () => (S.memo.peg === "en" ? "en" : "de");
+const pegBoth = () => S.memo.peg === "both";
 const pad2 = (n) => String(n).padStart(2, "0");
 const pegOf = (s) => (s.length === 1 ? SING[pegL()][+s] : PEG[pegL()][+s]);
 // split a number into pairs (a single digit is left at the end) and give each its picture word
 function pegsFor(num) { const d = String(num).replace(/\D/g, ""), out = []; for (let i = 0; i < d.length; i += 2) out.push(d.slice(i, i + 2)); return out.map((x) => [x, pegOf(x)]); }
-const pegLine = (num) => pegsFor(num).map(([n, w]) => `<span class="mpeg"><b>${n}</b>${esc(w)}</span>`).join("");
+const pegChip = (n, w = pegOf(n)) => `<span class="mpeg"><b>${n}</b>${esc(w)}${pegBoth() ? `<small>${esc(n.length === 1 ? SING.en[+n] : PEG.en[+n])}</small>` : ""}</span>`;
+const pegLine = (num) => pegsFor(num).map(([n, w]) => pegChip(n, w)).join("");
+// three chips to switch the picture word language; used here and in the daily workout
+const PEG_LANGS = [["de", "🇩🇪 Deutsch"], ["both", "🇩🇪+🇺🇸"], ["en", "🇺🇸 English"]];
+const pegLangChips = () => `<div class="chips pegl">${PEG_LANGS.map(([k, t]) => `<button class="chip ${S.memo.peg === k ? "on" : ""}" data-pl="${k}">${t}</button>`).join("")}</div>`;
+function bindPegLang(root, after) { $$("[data-pl]", root).forEach((b) => b.onclick = () => { S.memo.peg = b.dataset.pl; save(); $$("[data-pl]", root).forEach((x) => x.classList.toggle("on", x === b)); after && after(); }); }
+window.pegLangChips = pegLangChips; window.bindPegLang = bindPegLang;
 const fmtDM = (m, d) => (S.lang === "de" ? `${d}. ${MONTHS.de[m - 1]}` : `${MONTHS.en[m - 1]} ${d}`);
 const yearTxt = (y) => (y < 1000 ? (S.lang === "de" ? `${y} n. Chr.` : `AD ${y}`) : String(y));
 // a funny scene that links the person (or event) with the pictures
@@ -179,7 +188,8 @@ Object.assign(BADGES, {
 /* ---------- flashcard decks, so cards, spaced repetition and car mode work too ---------- */
 (function addDecks() {
   const l = pegL(), lang = l === "de" ? "de-DE" : "en-US";
-  const pegCards = [...SING[l].map((w, i) => ({ f: String(i), b: w })), ...PEG[l].map((w, i) => ({ f: pad2(i), b: w }))];
+  const both = (w, e) => (pegBoth() ? `${w} · ${e}` : w);
+  const pegCards = [...SING[l].map((w, i) => ({ f: String(i), b: both(w, SING.en[i]) })), ...PEG[l].map((w, i) => ({ f: pad2(i), b: both(w, PEG.en[i]) }))];
   const histCards = HIST.map(([y, e, en, de, md]) => ({ f: `${T("When?", "Wann?")} ${S.lang === "de" ? de : en}`, b: yearTxt(y) + (md ? ` (${fmtDM(+md.slice(0, 2), +md.slice(3))})` : ""), e }));
   const bdayCards = FAMOUS.map(([n, e, d]) => ({ f: `🎂 ${n}`, b: `${fmtDM(+d.slice(5, 7), +d.slice(8))}${S.lang === "de" ? " " : ", "}${d.slice(0, 4)}`, e }));
   const sl = S.lang === "de" ? "de-DE" : "en-US";
@@ -205,6 +215,7 @@ Views.memo = (el) => {
     <button class="tile" data-go="memobday"><span class="em">🎂</span><b>${T("Birthdays", "Geburtstage")}</b><small>${T("Your people and famous ones", "Deine Leute und Berühmte")}</small></button>
     <button class="tile" data-go="memophone"><span class="em">📞</span><b>${T("Phone numbers", "Telefonnummern")}</b><small>${T("Never look them up again", "Nie wieder nachschauen")}</small></button>
     <button class="tile" data-mg="hist"><span class="em">🏛️</span><b>${T("History dates", "Geschichtsdaten")}</b><small>${HIST.length} ${T("events", "Ereignisse")}</small></button>
+    <button class="tile" data-mg="de"><span class="em">🇩🇪</span><b>${T("German memory tricks", "Deutsche Merkhilfen")}</b><small>${T("Rhymes, shapes, date verses", "Reime, Formen, Merksprüche")}</small></button>
     <button class="tile" data-go="memospan"><span class="em">⚡</span><b>${T("Number sprint", "Zahlen-Sprint")}</b><small>${T("Best", "Rekord")}: ${m.span || "–"} ${T("digits", "Ziffern")}</small></button>
   </div>
   ${up.length ? `<section class="card"><h3>🎈 ${T("Next birthdays", "Nächste Geburtstage")}</h3>${up.map(bdayRow).join("")}</section>` : ""}
@@ -217,14 +228,14 @@ Views.memo = (el) => {
   </section>
   <section class="card">
     <div class="sw" style="border:0"><div><b>🗣️ ${T("Picture words in", "Merkwörter auf")}</b><div class="mut small">${T("Use the language you think in", "Nimm die Sprache, in der du denkst")}</div></div>
-      <div class="chips"><button class="chip ${pegL() === "de" ? "on" : ""}" data-pl="de">🇩🇪 Deutsch</button><button class="chip ${pegL() === "en" ? "on" : ""}" data-pl="en">🇺🇸 English</button></div></div>
+      ${pegLangChips()}</div>
     <div class="row"><button class="btn sm" data-deck="pegs">🃏 ${T("Picture words as flashcards", "Merkwörter als Karteikarten")}</button><button class="btn sm" data-deck="hist">🃏 ${T("History cards", "Geschichtskarten")}</button><button class="btn sm" data-deck="bday">🃏 ${T("Birthday cards", "Geburtstagskarten")}</button></div>
     <p class="mut small">${T("Flashcards come back right before you forget them and also work in car mode.", "Karteikarten kommen kurz bevor du sie vergisst wieder und laufen auch im Automodus.")}</p>
   </section>`;
   $("#mHow").onclick = howItWorks;
   $$("[data-go]", el).forEach((b) => b.onclick = () => go(b.dataset.go));
-  $$("[data-mg]", el).forEach((b) => b.onclick = () => (b.dataset.mg === "pegs" ? pegPicker() : go("memoq", { game: b.dataset.mg })));
-  $$("[data-pl]", el).forEach((b) => b.onclick = () => { S.memo.peg = b.dataset.pl; save(); toast(T("Reload the app once to switch the picture word flashcards too", "App einmal neu laden, damit auch die Merkwort-Karteikarten wechseln"), 3500); go("memo"); });
+  $$("[data-mg]", el).forEach((b) => b.onclick = () => (b.dataset.mg === "pegs" ? pegPicker() : b.dataset.mg === "de" ? germanTricks() : go("memoq", { game: b.dataset.mg })));
+  bindPegLang(el, () => { toast(T("Reload the app once to switch the picture word flashcards too", "App einmal neu laden, damit auch die Merkwort-Karteikarten wechseln"), 3500); go("memo"); });
   $$("[data-deck]", el).forEach((b) => b.onclick = () => { const id = memoDeck(b.dataset.deck); if (deckById(id)) go("deck", id); else toast(T("Reload the app once to load these cards", "App einmal neu laden, um diese Karten zu laden")); });
   const conv = $("#mConv"); conv.oninput = () => { const v = conv.value.replace(/\D/g, "").slice(0, 24); $("#mConvOut").innerHTML = v ? pegLine(v) + (v.length > 1 ? `<p class="small mut" style="width:100%">${scene(T("you", "du"), pegsFor(v).slice(0, 3))}</p>` : "") : ""; };
   const wd = $("#mWord"); wd.oninput = () => { const n = majorOf(wd.value); $("#mWordOut").innerHTML = wd.value.trim() ? (n ? `${esc(wd.value)} = <b>${n}</b>` : T("No code sounds in this word", "Keine Code-Laute in diesem Wort")) : ""; };
@@ -296,7 +307,7 @@ const Games = {
   hist() {
     return shuffle(HIST).slice(0, 10).map(([y, e, en, de, md], i) => {
       const name = S.lang === "de" ? de : en, ys = String(y), pg = ys.length >= 3 ? pegsFor(ys.slice(-2)) : pegsFor(ys);
-      const hint = `<b>${yearTxt(y)}</b>${md ? ` · ${fmtDM(+md.slice(0, 2), +md.slice(3))}` : ""}<div class="mpegs">${pegLine(ys)}</div><p class="small">${scene(name, pg)}</p>`;
+      const hint = `<b>${yearTxt(y)}</b>${md ? ` · ${fmtDM(+md.slice(0, 2), +md.slice(3))}` : ""}<div class="mpegs">${pegLine(ys)}</div><p class="small">${scene(name, pg)}</p>${verseFor(y)}`;
       const q = `<div class="mev">${e}</div><h2>${esc(name)}</h2><p class="mut">${T("In which year?", "In welchem Jahr?")}</p>`;
       if (i % 2) return { q, kind: "type", a: ys, hint, near: true };
       const opts = new Set([y]); while (opts.size < 4) { const d = y + pick([-1, 1]) * (1 + (Math.random() * (y > 1500 ? 30 : 120) | 0)); if (d > 0 && d <= 2026) opts.add(d); }
@@ -306,7 +317,7 @@ const Games = {
   bday(list) { // list of [name, emoji, month, day, year?]
     return shuffle(list).slice(0, 10).map(([n, e, mo, d, y]) => ({
       q: `<div class="mev">${e}</div><h2>${esc(n)}</h2><p class="mut">${T("When is the birthday?", "Wann ist der Geburtstag?")}</p>`, kind: "date", a: `${mo}-${d}`,
-      hint: `<b>🎂 ${fmtDM(mo, d)}${y ? (S.lang === "de" ? " " : ", ") + y : ""}</b><div class="mpegs">${(S.lang === "de" ? [pad2(d), pad2(mo)] : [pad2(mo), pad2(d)]).map((x) => `<span class="mpeg"><b>${x}</b>${esc(pegOf(x))}</span>`).join("")}</div><p class="small">${scene(n, (S.lang === "de" ? [pad2(d), pad2(mo)] : [pad2(mo), pad2(d)]).map((x) => [x, pegOf(x)]))}</p>`
+      hint: `<b>🎂 ${fmtDM(mo, d)}${y ? (S.lang === "de" ? " " : ", ") + y : ""}</b><div class="mpegs">${(S.lang === "de" ? [pad2(d), pad2(mo)] : [pad2(mo), pad2(d)]).map((x) => pegChip(x)).join("")}</div><p class="small">${scene(n, (S.lang === "de" ? [pad2(d), pad2(mo)] : [pad2(mo), pad2(d)]).map((x) => [x, pegOf(x)]))}</p>`
     }));
   },
   phone(list) { // list of [name, emoji, number]; learn first, then type it back
@@ -317,6 +328,75 @@ const Games = {
     }));
   }
 };
+/* ---------- v1.12: German memory tricks (Zahl-Reim, Zahl-Form, Merksprüche) ---------- */
+// the classic 1–10 rhyme pegs: [digit, emoji, German, English]
+const REIM = [[1, "🍅", "eins – Heinz (Ketchup)", "one – bun"], [2, "🥣", "zwei – Brei", "two – shoe"], [3, "🥚", "drei – Ei", "three – tree"], [4, "🍺", "vier – Bier", "four – door"], [5, "🧦", "fünf – Strümpf'", "five – hive"],
+  [6, "🧙‍♀️", "sechs – Hex'", "six – sticks"], [7, "🥕", "sieben – Rüben", "seven – heaven"], [8, "🛥️", "acht – Yacht", "eight – gate"], [9, "🏚️", "neun – Scheun'", "nine – wine"], [10, "🦶", "zehn – Zeh", "ten – hen"]];
+const REIM_E = { en: ["", "🍞", "👟", "🌳", "🚪", "🐝", "🥢", "😇", "🚧", "🍷", "🐔"] };
+// number shapes: [digit, emoji, German, English]
+const FORM = [[0, "⚽", "Ball", "ball"], [1, "🕯️", "Kerze", "candle"], [2, "🦢", "Schwan", "swan"], [3, "🔱", "Dreizack", "trident"], [4, "⛵", "Segelboot", "sailboat"],
+  [5, "🪝", "Haken", "hook"], [6, "🏌️", "Golfschläger", "golf club"], [7, "🪃", "Bumerang", "boomerang"], [8, "⛄", "Schneemann", "snowman"], [9, "🎈", "Luftballon", "balloon"]];
+// German date verses: [year (negative = BC), emoji, verse, event DE, event EN, classic?, English rhyme]
+const VERSE = [
+  [-753, "🐺", "Sieben – fünf – drei, Rom schlüpft aus dem Ei.", "Gründung Roms", "Rome is founded", 1],
+  [-333, "⚔️", "Drei – drei – drei, bei Issos Keilerei.", "Alexander siegt bei Issos", "Alexander wins at Issus", 1],
+  [9, "🌲", "Neun nach Christ, im Teutoburger Wald, wird's für Varus' Legionen kalt.", "Varusschlacht", "Battle of the Teutoburg Forest"],
+  [800, "👑", "Achthundert, Weihnachtsfest in Rom: Karl wird Kaiser unterm Dom.", "Karl der Große wird Kaiser", "Charlemagne crowned emperor"],
+  [1492, "⛵", "Vierzehnhundertzweiundneunzig, Kolumbus segelt übers Meer – Amerika war nicht das Ziel, nach Indien wollte er.", "Kolumbus erreicht Amerika", "Columbus reaches America", 0, "In fourteen hundred ninety-two, Columbus sailed the ocean blue."],
+  [1517, "🔨", "Fünfzehnhundertsiebzehn – klopf, klopf, klopf: Luthers Thesen an der Tür, die Kirche fasst sich an den Kopf.", "Luthers 95 Thesen", "Luther's 95 theses"],
+  [1618, "🪟", "Sechzehnhundertachtzehn, Prager Fenstersturz – dreißig Jahre Krieg, und die waren gar nicht kurz.", "Dreißigjähriger Krieg beginnt", "Thirty Years' War begins"],
+  [1648, "🕊️", "Sechzehnhundertachtundvierzig, Westfalen gibt Ruh': Der lange Krieg ist endlich zu.", "Westfälischer Friede", "Peace of Westphalia"],
+  [1789, "🇫🇷", "Siebzehnhundertneunundachtzig, Paris steht auf: Die Bastille fällt, die Revolution nimmt ihren Lauf.", "Sturm auf die Bastille", "Storming of the Bastille"],
+  [1871, "🦅", "Achtzehnhunderteinundsiebzig, Spiegelsaal, Versailles: Das Deutsche Reich wird ausgerufen, Kaiser Wilhelm ist dabei.", "Deutsches Kaiserreich gegründet", "German Empire founded"],
+  [1914, "💣", "Neunzehnhundertvierzehn, Sommerzeit: Der Erste Weltkrieg macht sich breit.", "Der Erste Weltkrieg beginnt", "World War I begins"],
+  [1945, "🕊️", "Neunzehnhundertfünfundvierzig, achter Mai: Der Krieg in Europa ist vorbei.", "Kriegsende in Europa", "World War II ends in Europe"],
+  [1961, "🧱", "Neunzehnhunderteinundsechzig, Stein auf Stein: Die Mauer sperrt Berlin ein.", "Bau der Berliner Mauer", "Berlin Wall built"],
+  [1969, "🌕", "Neunzehnhundertneunundsechzig, der Traum wird wahr: Armstrong hüpft durch Mondstaub, wunderbar!", "Erste Mondlandung", "First Moon landing"],
+  [1989, "🎉", "Neunzehnhundertneunundachtzig, neunter November: Die Mauer fällt, Berlin feiert bis Dezember.", "Fall der Berliner Mauer", "Fall of the Berlin Wall"],
+  [1990, "🇩🇪", "Neunzehnhundertneunzig, Oktober Nummer drei: Ost und West sind wieder eins, Deutschland feiert frei.", "Deutsche Wiedervereinigung", "German reunification"]
+];
+const verseYear = (y) => (y < 0 ? `${-y} ${T("BC", "v. Chr.")}` : yearTxt(y));
+const verseFor = (y) => { const v = VERSE.find((x) => x[0] === y); return v ? `<p class="small mverse">📜 <i>${esc(v[2])}</i>${v[6] && S.lang !== "de" ? `<br><i>${esc(v[6])}</i>` : ""}</p>` : ""; };
+function germanTricks() {
+  const en = pegL() === "en";
+  sheet(`<h2>🇩🇪 ${T("German memory tricks", "Deutsche Merkhilfen")}</h2>
+    <p class="mut">${T("Proven tricks from German memory training. Start with the rhymes, they take five minutes.", "Bewährte Tricks aus dem Gedächtnistraining. Fang mit den Reimen an, die sitzen in fünf Minuten.")}</p>
+    <div class="card"><h3>🎵 ${T("Number rhymes (Zahl-Reim-System)", "Zahl-Reim-System")}</h3>
+      <p class="small mut">${T("Each number rhymes with a picture. Perfect for short lists: put item 1 on the Heinz bottle, item 2 in the porridge…", "Jede Zahl reimt sich auf ein Bild. Ideal für kurze Listen: Punkt 1 an die Ketchupflasche, Punkt 2 in den Brei…")}</p>
+      <div class="mpegs">${REIM.map(([d, e, de, eng]) => `<span class="mpeg"><b>${d}</b>${e} ${esc(de)}${S.lang !== "de" || en ? `<small>${REIM_E.en[d]} ${esc(eng)}</small>` : ""}</span>`).join("")}</div></div>
+    <div class="card"><h3>✏️ ${T("Number shapes (Zahl-Form-System)", "Zahl-Form-System")}</h3>
+      <p class="small mut">${T("Each digit looks like a thing. Great for PINs and short codes.", "Jede Ziffer sieht aus wie ein Ding. Super für PINs und kurze Codes.")}</p>
+      <div class="mpegs">${FORM.map(([d, e, de, eng]) => `<span class="mpeg"><b>${d}</b>${e} ${esc(de)}${S.lang !== "de" ? `<small>${esc(eng)}</small>` : ""}</span>`).join("")}</div></div>
+    <div class="card"><h3>📜 ${T("Date verses (Merksprüche)", "Merksprüche für Jahreszahlen")}</h3>
+      <p class="small mut">${T("Rhymes stick because rhythm and sound help the memory. The first two are classics every German pupil knows.", "Reime bleiben hängen, weil Rhythmus und Klang dem Gedächtnis helfen. Die ersten zwei sind Klassiker aus der Schule.")}</p>
+      ${VERSE.map(([y, e, v, de, eng, c]) => `<p><b>${e} ${verseYear(y)}</b> · <span class="mut small">${esc(S.lang === "de" ? de : eng)}${c ? " · ⭐ " + T("classic", "Klassiker") : ""}</span><br><i>${esc(v)}</i></p>`).join("")}</div>
+    <div class="card"><h3>💡 ${T("German everyday tips", "Tipps für den Alltag")}</h3><ul>
+      <li>${T("Area code as a picture: 089 Munich = 0 See (lake) + 89 Wabe (honeycomb): a honeycomb floats on a lake.", "Vorwahl als Bild: 089 München = 0 See + 89 Wabe: eine Bienenwabe schwimmt im See.")}</li>
+      <li>${T("Birthday as DD.MM: 24.12. = 24 Narr (jester) + 12 Tanne (fir): a jester decorates the Christmas tree.", "Geburtstag als TT.MM: 24.12. = 24 Narr + 12 Tanne: ein Narr schmückt den Weihnachtsbaum.")}</li>
+      <li>${T("Four-digit PIN = two picture words: 1985 = 19 Taube (dove) + 85 Wal (whale): a dove rides a whale.", "Vierstellige PIN = zwei Merkwörter: 1985 = 19 Taube + 85 Wal: eine Taube reitet auf einem Wal.")}</li>
+      <li>${T("Mobile numbers: the prefix (0171, 0160…) is the same for many people, so only learn the rest in pairs.", "Handynummern: die Vorwahl (0171, 0160…) haben viele, lerne nur den Rest in Zweiern.")}</li>
+      <li>${T("Say it out loud and make your own verse: what you make up yourself sticks twice as well.", "Sprich es laut und dichte selbst: was du dir selbst ausdenkst, bleibt doppelt so gut hängen.")}</li></ul></div>
+    <div class="row"><button class="btn pri" id="gtReim">🎵 ${T("Play rhymes & shapes", "Reime & Formen spielen")}</button><button class="btn pri" id="gtVerse">📜 ${T("Play date verses", "Merksprüche spielen")}</button><button class="btn" id="gtOk">${T("Close", "Schließen")}</button></div>`, (s) => {
+    $("#gtOk", s).onclick = closeSheet;
+    $("#gtReim", s).onclick = () => { closeSheet(); go("memoq", { game: "reim" }); };
+    $("#gtVerse", s).onclick = () => { closeSheet(); go("memoq", { game: "spruch" }); };
+  });
+}
+window.germanTricks = germanTricks;
+Games.reim = () => {
+  const en = pegL() === "en", word = (r) => (en ? r[3] : r[2]).split(" – ")[1], emo = (r) => (en ? REIM_E.en[r[0]] : r[1]), shp = (f) => (S.lang === "de" ? f[2] : f[3]);
+  const rq = shuffle(REIM).slice(0, 5).map((r) => ({ q: `<div class="mbig">${r[0]}</div><p class="mut">${T("Which picture rhymes with this number?", "Welches Bild reimt sich auf diese Zahl?")}</p>`, kind: "mc", a: word(r), opts: shuffle([word(r), ...shuffle(REIM.filter((x) => x !== r)).slice(0, 3).map(word)]), hint: `${emo(r)} <b>${esc(en ? r[3] : r[2])}</b>`, say: en ? r[3] : r[2] }));
+  const fq = shuffle(FORM).slice(0, 5).map((f) => ({ q: `<div class="mbig">${f[1]}</div><p class="mut">${T("Which digit has this shape?", "Welche Ziffer hat diese Form?")}</p>`, kind: "mc", a: String(f[0]), opts: shuffle([String(f[0]), ...shuffle(FORM.filter((x) => x !== f)).slice(0, 3).map((x) => String(x[0]))]), hint: `<b>${f[0]}</b> = ${f[1]} ${esc(shp(f))}` }));
+  return shuffle([...rq, ...fq]);
+};
+Games.spruch = () => shuffle(VERSE).slice(0, 8).map(([y, e, v, de, eng], i) => {
+  const ys = String(Math.abs(y)), name = S.lang === "de" ? de : eng;
+  const q = `<div class="mev">${e}</div><h2>${esc(name)}</h2><p class="mut">${T("In which year?", "In welchem Jahr?")}${y < 0 ? " (" + T("BC", "v. Chr.") + ")" : ""}</p>`;
+  const hint = `<b>${verseYear(y)}</b><p class="small mverse">📜 <i>${esc(v)}</i></p>`;
+  if (i % 2) return { q, kind: "type", a: ys, hint, near: true };
+  const opts = new Set([Math.abs(y)]); while (opts.size < 4) { const d = Math.abs(y) + pick([-1, 1]) * (1 + (Math.random() * 40 | 0)); if (d > 0 && d <= 2026) opts.add(d); }
+  return { q, kind: "mc", a: ys, opts: shuffle([...opts].map(String)), hint };
+});
 const famousList = () => FAMOUS.map(([n, e, d]) => [n, e, +d.slice(5, 7), +d.slice(8), d.slice(0, 4)]);
 const FACES = ["🧑‍🦰", "👩‍🦳", "👨‍🦲", "🧔", "👱‍♀️", "👩‍🎤", "🧑‍🍳", "👨‍🚀", "👩‍🔬", "🧙‍♂️", "🤠", "👩‍✈️", "🧑‍🎨", "👮‍♀️", "🕵️‍♂️", "🧑‍🌾"];
 const NAMES = ["Anna", "Ben", "Clara", "David", "Emma", "Felix", "Greta", "Hans", "Ida", "Jonas", "Karla", "Leo", "Mia", "Noah", "Olga", "Paul", "Rosa", "Sam", "Tina", "Uwe"];
@@ -327,13 +407,13 @@ function randomPhone() {
 }
 
 /* ---------- one game screen for all of them ---------- */
-const GAME_TITLE = { code: ["🔤", "Sound code", "Laut-Code"], pegs: ["🏷️", "Picture words", "Merkwörter"], hist: ["🏛️", "History dates", "Geschichtsdaten"], famous: ["🌟", "Famous birthdays", "Berühmte Geburtstage"], mybday: ["🎂", "My birthdays", "Meine Geburtstage"], phone: ["📞", "Phone numbers", "Telefonnummern"], myphone: ["📞", "My numbers", "Meine Nummern"] };
+const GAME_TITLE = { code: ["🔤", "Sound code", "Laut-Code"], pegs: ["🏷️", "Picture words", "Merkwörter"], hist: ["🏛️", "History dates", "Geschichtsdaten"], famous: ["🌟", "Famous birthdays", "Berühmte Geburtstage"], mybday: ["🎂", "My birthdays", "Meine Geburtstage"], phone: ["📞", "Phone numbers", "Telefonnummern"], myphone: ["📞", "My numbers", "Meine Nummern"], reim: ["🎵", "Rhymes & shapes", "Reime & Formen"], spruch: ["📜", "Date verses", "Merksprüche"] };
 Views.memoq = (el, a = {}) => {
   const g = a.game || "code", tt = GAME_TITLE[g];
   const items = g === "famous" ? Games.bday(famousList()) : g === "mybday" ? Games.bday(S.memo.people.map((p) => [p.n, "🎂", p.m, p.d, p.y])) : g === "phone" ? Games.phone(Array.from({ length: 3 }, () => [pick(NAMES), pick(FACES), randomPhone()])) : g === "myphone" ? Games.phone(S.memo.phones.map((p) => [p.n, "📞", p.num])) : Games[g]();
   if (!items.length) return go("memo");
   let i = 0, right = 0, learning = !!items[0].learn; Snd.unlock();
-  const back = g === "famous" || g === "mybday" ? "memobday" : g === "phone" || g === "myphone" ? "memophone" : "memo";
+  const back = g === "reim" || g === "spruch" ? "memo" : g === "famous" || g === "mybday" ? "memobday" : g === "phone" || g === "myphone" ? "memophone" : "memo";
   const draw = () => {
     const it = items[i];
     el.innerHTML = `<section class="card memoq"><div class="mqtop"><b>${tt[0]} ${T(tt[1], tt[2])}</b><span class="mut">${i + 1}/${items.length} · ✅ ${right}</span></div>
@@ -390,7 +470,7 @@ const isRight = (it, v) => v === it.a || (it.alt || []).includes(v);
 function daysUntil(m, d) { const now = new Date(), t0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()); let n = new Date(now.getFullYear(), m - 1, d); if (n < t0) n = new Date(now.getFullYear() + 1, m - 1, d); return Math.round((n - t0) / 864e5); }
 const upcoming = () => S.memo.people.map((p) => ({ ...p, left: daysUntil(p.m, p.d) })).sort((a, b) => a.left - b.left);
 const ageNext = (p) => { const n = new Date(); n.setDate(n.getDate() + p.left); return n.getFullYear() - p.y; };
-const bdayRow = (p) => `<div class="mrow"><span class="em">🎂</span><div><b>${esc(p.n)}</b><small>${fmtDM(p.m, p.d)}${p.y ? ` · ${T("turns", "wird")} ${ageNext(p)}` : ""} · <span class="mpegs inl">${(S.lang === "de" ? [pad2(p.d), pad2(p.m)] : [pad2(p.m), pad2(p.d)]).map((x) => `<span class="mpeg"><b>${x}</b>${esc(pegOf(x))}</span>`).join("")}</span></small></div><span class="pill">${p.left === 0 ? T("today! 🎉", "heute! 🎉") : p.left === 1 ? T("tomorrow", "morgen") : `${p.left} ${T("days", "Tage")}`}</span>${p.id ? `<button class="btn sm" data-del="${p.id}" aria-label="${T("Delete", "Löschen")}">🗑️</button>` : ""}</div>`;
+const bdayRow = (p) => `<div class="mrow"><span class="em">🎂</span><div><b>${esc(p.n)}</b><small>${fmtDM(p.m, p.d)}${p.y ? ` · ${T("turns", "wird")} ${ageNext(p)}` : ""} · <span class="mpegs inl">${(S.lang === "de" ? [pad2(p.d), pad2(p.m)] : [pad2(p.m), pad2(p.d)]).map((x) => pegChip(x)).join("")}</span></small></div><span class="pill">${p.left === 0 ? T("today! 🎉", "heute! 🎉") : p.left === 1 ? T("tomorrow", "morgen") : `${p.left} ${T("days", "Tage")}`}</span>${p.id ? `<button class="btn sm" data-del="${p.id}" aria-label="${T("Delete", "Löschen")}">🗑️</button>` : ""}</div>`;
 Views.memobday = (el) => {
   const list = upcoming();
   el.innerHTML = `<section class="card"><h1>🎂 ${T("Birthdays", "Geburtstage")}</h1>
@@ -407,7 +487,7 @@ Views.memobday = (el) => {
   ${list.length ? `<section class="card"><h3>🎈 ${T("Your people", "Deine Leute")} (${list.length})</h3>${list.map(bdayRow).join("")}</section>` : ""}`;
   $("#bFam").onclick = () => go("memoq", { game: "famous" });
   if ($("#bMine")) $("#bMine").onclick = () => go("memoq", { game: "mybday" });
-  const prev = () => { const n = $("#bN").value.trim() || T("Your friend", "Dein Freund"), d = +$("#bD").value, m = +$("#bM").value; if (!d || !m) return ($("#bPrev").innerHTML = ""); const ps = (S.lang === "de" ? [pad2(d), pad2(m)] : [pad2(m), pad2(d)]).map((x) => [x, pegOf(x)]); $("#bPrev").innerHTML = `<div class="mpegs">${ps.map(([x, w]) => `<span class="mpeg"><b>${x}</b>${esc(w)}</span>`).join("")}</div>${scene(n, ps)}`; };
+  const prev = () => { const n = $("#bN").value.trim() || T("Your friend", "Dein Freund"), d = +$("#bD").value, m = +$("#bM").value; if (!d || !m) return ($("#bPrev").innerHTML = ""); const ps = (S.lang === "de" ? [pad2(d), pad2(m)] : [pad2(m), pad2(d)]).map((x) => [x, pegOf(x)]); $("#bPrev").innerHTML = `<div class="mpegs">${ps.map(([x, w]) => pegChip(x, w)).join("")}</div>${scene(n, ps)}`; };
   ["#bN", "#bD", "#bM"].forEach((s) => ($(s).oninput = prev));
   $("#bAdd").onclick = () => {
     const n = $("#bN").value.trim(), d = +$("#bD").value, m = +$("#bM").value, y = +$("#bY").value || 0;

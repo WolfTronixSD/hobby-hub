@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.76.0 (2026-12-19): Superlearning German memory tricks
+
+- superlearn v1.12.0 (`memo.js`): `S.memo.peg` can be "de", "en" or "both" (one-time migration `S.memo.pv = 2` moves non-German users to "both"); `pegChip`/`pegLine` show the English word under the German one in "both". `pegLangChips()`/`bindPegLang()` are global and used in the workout's number feedback (`train.js`). New `germanTricks()` sheet with `REIM` (Zahl-Reim 1–10), `FORM` (Zahl-Form 0–9), `VERSE` (16 Merksprüche, negative year = BC) and games `reim` and `spruch`; history hints add the matching verse via `verseFor(y)`.
+
 ## 2.75.0 (2026-12-19): Superlearning faces match names
 
 - superlearn v1.11.1: `HOOKS` entries carry a gender (`m`/`f`); `faceFor` picks a man or woman emoji face to match, and `choices()` fills the four answer buttons with same-gender names (round people first, then other `HOOKS` names).
