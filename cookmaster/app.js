@@ -18,9 +18,10 @@ let myStars = ls("stars", {});
 let plan = ls("plan", {}); // {Mo: rid}
 let shopGot = new Set(ls("shopGot", []));
 let extraShop = ls("extraShop", []);
+let shopPick = ls("shopPick", []); // Einkaufsliste aus gewählten Rezepten: [{id, s}]
 let shopCity = ls("shopCity", "sd"); // Einkaufshilfe: sd | tempe | sinz
 let servings = {};
-const saveAll = () => { ss("favs", [...favs]); ss("log", log); ss("stars", myStars); ss("plan", plan); ss("shopGot", [...shopGot]); ss("extraShop", extraShop); FR.publishMe(); };
+const saveAll = () => { ss("favs", [...favs]); ss("log", log); ss("stars", myStars); ss("plan", plan); ss("shopGot", [...shopGot]); ss("extraShop", extraShop); ss("shopPick", shopPick); FR.publishMe(); };
 
 // ---------- helpers ----------
 function toast(msg, ms = 2400) { const t = document.createElement("div"); t.className = "toast"; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), ms); }
@@ -435,7 +436,7 @@ routes.after_r = (id) => {
   const db = $("#duelbtn"); if (db) db.onclick = () => startDuel(r.id);
   const dl = $("#delbtn"); if (dl) dl.onclick = () => deleteMine(r.id);
   const sf = $("#savefr"); if (sf) sf.onclick = () => saveFriendRec(r);
-  $("#toshop").onclick = () => { const sc = (servings[id] || r.s) / r.s; r.i.forEach((x) => extraShop.push({ n: x[2], q: x[0] * sc, u: x[1], en: x[3], from: r.n })); saveAll(); toast("🛒 " + r.i.length + " Zutaten auf der Einkaufsliste"); };
+  $("#toshop").onclick = () => { pickRecipe(id, servings[id] || r.s); toast("🛒 " + r.i.length + " Zutaten auf der Einkaufsliste"); };
   const cb = $("#cmtbtn"); if (cb) cb.onclick = () => { const v = $("#cmt").value.trim(); if (!v) return; const c = ls("cmt", []); c.push({ rid: id, txt: v.slice(0, 280), ts: Date.now() }); ss("cmt", c.slice(-40)); FR.publishMe(); FR.sendChat("💬 " + r.n + ": " + v.slice(0, 280)); toast("Gesendet 🐾"); setTimeout(render, 400); };
   const lb = $("#livebtn"); if (lb) lb.onclick = () => { FR.setLive({ rid: id, step: 0, host: FR.myName(), uid: FR.uid, ts: Date.now() }); FR.sendChat("🔴 startet live: " + r.n + " – komm in den Kochmodus!"); cookMode(r, true); };
 };
@@ -454,49 +455,70 @@ function readAll(r) {
 }
 
 // ---------- cook mode ----------
+// Zeiten im Schritt als große Timer-Knöpfe ("20 Min." → 20-Minuten-Timer).
+function stepTimers(s) {
+  const out = [], seen = new Set();
+  String(s).replace(/(\d+)(?:–(\d+))?\s?(Min\.|Minuten|Std\.|Stunden|Sek\.)/g, (m, a, b, u) => { const n = +(b || a), sec = /^Std/.test(u) ? n * 3600 : /^Sek/.test(u) ? n : n * 60; if (!seen.has(sec)) { seen.add(sec); out.push({ sec, label: m }); } return m; });
+  return out;
+}
+const QUICK_T = [1, 3, 5, 10, 15, 20, 30, 45, 60];
 function cookMode(r, live) {
   const host = live && (!FR.live || FR.live.uid === FR.uid || FR.live.rid !== r.id);
-  let i = (live && FR.live && FR.live.rid === r.id && FR.live.step) || 0, wake = null, recog = null, done = false, ready = false;
-  const el = document.createElement("div"); el.className = "cook";
+  let i = (live && FR.live && FR.live.rid === r.id && FR.live.step) || 0, wake = null, recog = null, done = false, ready = false, quick = false, fs = Math.min(1.8, Math.max(0.8, +ls("cookFs", 1) || 1));
+  const got = new Set();
+  const el = document.createElement("div"); el.className = "cook"; el.style.setProperty("--cfs", fs);
+  const EN = () => !!(window.LANG && LANG.on());
   const crew = () => FR.list("p").map(([, p]) => p).filter((p) => p.rid === r.id && Date.now() - p.ts < 3 * 3600e3);
   const pubMe = () => { if (live) FR.pub("p/" + FR.uid, { uid: FR.uid, name: FR.myName(), av: FR.myAv(), rid: r.id, step: i, ready, ts: Date.now() }, true); };
   const crewHTML = () => live ? `<div class="crew">${crew().map((p) => `<span class="cm${p.ready ? " rd" : ""}" title="${esc(p.name)}">${esc(p.av)} <small>${esc(p.name.slice(0, 10))} · ${p.step + 1}${p.ready ? " ✓" : ""}</small></span>`).join("") || `<span class="mute" style="color:#ccc">Warte auf Mitköche… Lade sie im Chat ein!</span>`}</div>
     <div class="reacts">${["😋", "🔥", "👏", "😂", "🐶", "🐸", "🍺", "❤️"].map((e) => `<button data-re="${e}">${e}</button>`).join("")}</div>` : "";
   const draw = () => {
-    el.innerHTML = `<div class="prog"><i style="width:${((i + 1) / r.p.length) * 100}%"></i></div><div class="top"><div><div class="num">Schritt ${i + 1} von ${r.p.length}${live ? (host ? " · 🔴 LIVE (du leitest)" : " · 🔴 LIVE mit " + esc(FR.live ? FR.live.host : "")) : ""}</div><b class="fun-font" style="font-size:1.2rem">${esc(r.n)}</b></div><div class="row"><button class="btn sm alt" data-a="ing">🧺</button><button class="btn sm alt" data-a="mic">${recog ? "🎙️ an" : "🎙️"}</button><button class="btn sm pink" data-a="x">✕</button></div></div>
-    <div id="crewbox">${crewHTML()}</div>
-    <div class="stage"><p>${addTimers(convText(r.p[i]))}</p></div>
+    el.innerHTML = `<div class="prog"><i style="width:${((i + 1) / r.p.length) * 100}%"></i></div><div class="top"><div><div class="num">Schritt ${i + 1} von ${r.p.length}${live ? (host ? " · 🔴 LIVE (du leitest)" : " · 🔴 LIVE mit " + esc(FR.live ? FR.live.host : "")) : ""}</div><b class="fun-font" style="font-size:1.2rem">${esc(r.n)}</b></div><div class="row"><button class="btn sm alt" data-a="fs-" title="Kleinere Schrift">A−</button><button class="btn sm alt" data-a="fs+" title="Größere Schrift">A+</button><button class="btn sm alt" data-a="qt" title="Eigener Timer">⏱️</button><button class="btn sm alt" data-a="ing" title="Zutaten">🧺</button><button class="btn sm alt" data-a="mic">${recog ? "🎙️ an" : "🎙️"}</button><button class="btn sm pink" data-a="x">✕</button></div></div>
+    <div id="crewbox">${crewHTML()}</div><div id="cooktm" class="cooktm"></div>
+    ${quick ? `<div class="qtimers"><span>⏱️ Eigener Timer:</span>${QUICK_T.map((m) => `<button class="chip" data-timer="${m * 60}">${m} Min.</button>`).join("")}</div>` : ""}
+    <div class="stage"><div><p>${addTimers(convText(r.p[i]))}</p>${stepTimers(r.p[i]).length ? `<div class="ctimers">${stepTimers(r.p[i]).map((t) => `<button class="btn green" data-timer="${t.sec}">⏱️ ${esc(t.label)} – Timer starten</button>`).join("")}</div>` : ""}</div></div>
+    <div class="awake">${navigator.wakeLock ? (wake ? "💡 Bildschirm bleibt an" : "") : "💡 Tipp: Stell die automatische Sperre aus, dann bleibt der Bildschirm an"}</div>
     <div class="nav"><button class="btn alt" data-a="prev">⬅️ Zurück</button><button class="btn blue" data-a="say">🔊 Nochmal</button>${live ? `<button class="btn ${ready ? "green" : "alt"}" data-a="ready">${ready ? "✓ Fertig!" : "✋ Bin fertig"}</button>` : ""}${i < r.p.length - 1 ? `<button class="btn pink" data-a="next">Weiter ➡️</button>` : `<button class="btn green" data-a="fin">🎉 Fertig!</button>`}</div>`;
-    SND.say("Schritt " + (i + 1) + ". " + stepSpeech(r.p[i]));
+    SND.say((EN() ? "Step " : "Schritt ") + (i + 1) + ". " + stepSpeech(r.p[i]));
     if (live && host) FR.setLive({ rid: r.id, step: i, host: FR.myName(), uid: FR.uid, ts: Date.now() });
-    pubMe();
+    pubMe(); drawTimers();
   };
   const go2 = (d) => { const n = Math.max(0, Math.min(r.p.length - 1, i + d)); if (n !== i) { i = n; ready = false; SND.pop(); draw(); } };
-  const close = () => { if (done) return; done = true; window._cookClose = null; SND.shutUp(); el.remove(); if (wake) wake.release().catch(() => {}); if (recog) { recog.onend = null; recog.stop(); } if (live) { FR.pub("p/" + FR.uid, null, true); if (host) FR.setLive(null); } };
+  const close = () => { if (done) return; done = true; window._cookClose = null; SND.shutUp(); el.remove(); if (wake) wake.release().catch(() => {}); document.removeEventListener("visibilitychange", onVis); document.removeEventListener("keydown", onKey); document.body.classList.remove("cooking"); if (recog) { recog.onend = null; recog.stop(); } if (live) { FR.pub("p/" + FR.uid, null, true); if (host) FR.setLive(null); } };
   window._cookClose = close;
   el.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-timer]"); if (t) { startTimer(+t.dataset.timer, r.n); if (live) FR.pub("timer", { sec: +t.dataset.timer, label: r.n, by: FR.myName(), uid: FR.uid, ts: Date.now() }); return; }
+    const t = e.target.closest("[data-timer]"); if (t) { startTimer(+t.dataset.timer, r.n); if (quick && t.closest(".qtimers")) { quick = false; draw(); } if (live) FR.pub("timer", { sec: +t.dataset.timer, label: r.n, by: FR.myName(), uid: FR.uid, ts: Date.now() }); return; }
     const re = e.target.closest("[data-re]"); if (re) { sendReact(re.dataset.re); return; }
     const a = e.target.closest("[data-a]"); if (!a) return;
     const k = a.dataset.a;
     if (k === "next") go2(1); else if (k === "prev") go2(-1); else if (k === "say") SND.say(stepSpeech(r.p[i])); else if (k === "x") close();
     else if (k === "ready") { ready = !ready; pubMe(); if (ready) { SND.ding(); FR.pub("react", { e: "✅", name: FR.myName(), uid: FR.uid, ts: Date.now(), txt: "fertig mit Schritt " + (i + 1) }); } draw(); }
     else if (k === "fin") { close(); confetti(); SND.bark(2); logDialog(r); }
-    else if (k === "ing") { const sc = (servings[r.id] || r.s) / r.s; modal(`<h2>🧺 Zutaten</h2><ul class="ing">${r.i.map((x) => `<li><span class="q">${qty(x[0], x[1], sc)}</span><span>${esc(x[2])}<span class="en">${esc(x[3])}</span></span></li>`).join("")}</ul>`); }
+    else if (k === "ing") { const sc = (servings[r.id] || r.s) / r.s; modal(`<h2>🧺 Zutaten</h2><p class="mute">Antippen, was schon bereitsteht.</p><ul class="ing">${r.i.map((x, n) => `<li data-ci="${n}" class="${got.has(n) ? "got" : ""}"><span class="ck">✓</span><span class="q">${qty(x[0], x[1], sc)}</span><span class="n">${esc(x[2])}<span class="en">${esc(x[3])}</span></span></li>`).join("")}</ul>`, (m) => m.querySelectorAll("[data-ci]").forEach((li) => (li.onclick = () => { const n = +li.dataset.ci; got.has(n) ? got.delete(n) : got.add(n); li.classList.toggle("got"); SND.pop(); }))); }
+    else if (k === "fs+" || k === "fs-") { fs = Math.round(Math.min(1.8, Math.max(0.8, fs + (k === "fs+" ? 0.2 : -0.2))) * 10) / 10; ss("cookFs", fs); el.style.setProperty("--cfs", fs); SND.pop(); }
+    else if (k === "qt") { quick = !quick; SND.pop(); draw(); }
     else if (k === "mic") toggleMic();
   });
   function toggleMic() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) return toast("Sprachsteuerung geht in diesem Browser nicht (Chrome/Safari probieren)");
     if (recog) { recog.onend = null; recog.stop(); recog = null; draw(); return; }
-    recog = new SR(); recog.lang = "de-DE"; recog.continuous = true; recog.interimResults = false;
+    recog = new SR(); recog.lang = EN() ? "en-US" : "de-DE"; recog.continuous = true; recog.interimResults = false;
     recog.onresult = (e) => { const t = e.results[e.results.length - 1][0].transcript.toLowerCase(); if (/weiter|next|nächst/.test(t)) go2(1); else if (/zurück|back/.test(t)) go2(-1); else if (/nochmal|wiederhol|repeat/.test(t)) SND.say(stepSpeech(r.p[i])); else if (/wuff|bell/.test(t)) { SND.bark(2); if (live) sendReact("🐶"); } else if (/quak|frosch/.test(t)) { SND.quak(); if (live) sendReact("🐸"); } else if (/stopp|ende/.test(t)) close(); };
     recog.onend = () => { if (!done && recog) try { recog.start(); } catch (e) {} };
     try { recog.start(); toast("🎙️ Sag „weiter“, „zurück“, „nochmal“, „Wuff“ oder „Quak“"); } catch (e) {}
     draw();
   }
-  document.body.appendChild(el); draw();
-  if (navigator.wakeLock) navigator.wakeLock.request("screen").then((w) => (wake = w)).catch(() => {});
+  // Bildschirm anlassen – und nach App-Wechsel neu anfordern (der Browser gibt die Sperre beim Wegschalten frei).
+  const lock = () => { if (!navigator.wakeLock || done) return; navigator.wakeLock.request("screen").then((w) => { wake = w; const a = $(".awake", el); if (a) a.textContent = "💡 Bildschirm bleibt an"; w.addEventListener("release", () => { if (wake === w) wake = null; }); }).catch(() => {}); };
+  function onVis() { if (document.visibilityState === "visible" && !wake) lock(); }
+  function onKey(e) { if ($(".modal")) return; if (e.key === "ArrowRight" || e.key === "PageDown") go2(1); else if (e.key === "ArrowLeft" || e.key === "PageUp") go2(-1); else if (e.key === "Escape") close(); }
+  document.addEventListener("visibilitychange", onVis); document.addEventListener("keydown", onKey);
+  // Wischen: nach links = weiter, nach rechts = zurück (Hände voller Teig? Ein Finger reicht).
+  let tx0 = null, ty0 = 0;
+  el.addEventListener("touchstart", (e) => { if (e.touches.length === 1) { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; } }, { passive: true });
+  el.addEventListener("touchend", (e) => { if (tx0 == null) return; const dx = e.changedTouches[0].clientX - tx0, dy = e.changedTouches[0].clientY - ty0; tx0 = null; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5 && !e.target.closest(".qtimers,.crew,.reacts")) go2(dx < 0 ? 1 : -1); }, { passive: true });
+  document.body.classList.add("cooking"); document.body.appendChild(el); draw(); lock();
   if (live) FR.on(() => { if (done) return; const L = FR.live; if (!host && L && L.rid === r.id && L.step !== i) { i = L.step; ready = false; draw(); return; } const cb = $("#crewbox", el); if (cb) cb.innerHTML = crewHTML(); });
 }
 function sendReact(e) { if (!FR.pub("react", { e, name: FR.myName(), uid: FR.uid, ts: Date.now() })) floatEmoji(e); }
@@ -514,7 +536,8 @@ function startTimer(sec, label) {
   const t = { end: Date.now() + sec * 1000, label, id: Math.random() }; timers.push(t); SND.pop(); toast("⏱️ Timer " + Math.round(sec / 60) + " Min gestartet"); drawTimers();
 }
 function drawTimers() {
-  const box = $("#timers"); box.innerHTML = timers.map((t) => { const left = Math.max(0, Math.round((t.end - Date.now()) / 1000)); return `<div class="timer${left === 0 ? " ring" : ""}">⏱️ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} <small>${esc(t.label.slice(0, 18))}</small><button data-tx="${t.id}">✕</button></div>`; }).join("");
+  const box = $("#timers"), ct = $("#cooktm"); box.innerHTML = timers.map((t) => { const left = Math.max(0, Math.round((t.end - Date.now()) / 1000)); return `<div class="timer${left === 0 ? " ring" : ""}">⏱️ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} <small>${esc(t.label.slice(0, 18))}</small><button data-tx="${t.id}">✕</button></div>`; }).join("");
+  if (ct && ct.innerHTML !== box.innerHTML) ct.innerHTML = box.innerHTML; // im Kochmodus groß oben im Bild
 }
 setInterval(() => { if (!timers.length) return; timers.forEach((t) => { if (!t.rang && Date.now() >= t.end) { t.rang = true; SND.bell(); setTimeout(() => SND.bark(3), 1500); SND.say("Timer fertig! " + t.label + ". Wuff wuff!"); navigator.vibrate && navigator.vibrate([300, 100, 300]); } }); drawTimers(); }, 1000);
 document.addEventListener("click", (e) => { const x = e.target.closest("[data-tx]"); if (x) { const i = timers.findIndex((t) => String(t.id) === x.dataset.tx); if (i >= 0) timers.splice(i, 1); drawTimers(); return; } const tb = e.target.closest(".steps [data-timer]"); if (tb) { const r = byId[(location.hash.split("/")[2] || "")]; startTimer(+tb.dataset.timer, r ? r.n : "Timer"); } });
@@ -578,8 +601,8 @@ routes.after_log = () => {
   $("#myname").onchange = (e) => { localStorage.setItem("cm.name", e.target.value.trim().slice(0, 24) || "Koch"); FR.publishMe(); toast("Hallo " + FR.myName() + "! 🐾"); };
   $("#myav").onchange = (e) => { localStorage.setItem("cm.av", e.target.value); FR.publishMe(); };
   $$("[data-del]").forEach((b) => (b.onclick = () => { if (!confirm("Eintrag löschen?")) return; log = log.filter((l) => l.k !== b.dataset.del); SND.del("photo_" + b.dataset.del); saveAll(); render(); }));
-  $("#bk").onclick = () => download("cookmaster-backup-" + today() + ".json", JSON.stringify({ v: 1, log, favs: [...favs], stars: myStars, plan, extraShop, cmt: ls("cmt", []), myRec, places: myPlaces, name: FR.myName(), av: FR.myAv() }, null, 1), "application/json");
-  $("#rs").onchange = async (e) => { try { const d = JSON.parse(await e.target.files[0].text()); log = d.log || []; favs = new Set(d.favs || []); myStars = d.stars || {}; plan = d.plan || {}; extraShop = d.extraShop || []; ss("cmt", d.cmt || []); if (d.myRec) { myRec = d.myRec; ss("myRec", myRec); myRec.forEach((r) => injectRec(r, true)); } if (d.places) { myPlaces = d.places; ss("places", myPlaces); } if (d.name) localStorage.setItem("cm.name", d.name); saveAll(); toast("Backup geladen 🐾"); render(); } catch (err) { toast("Datei passt nicht"); } };
+  $("#bk").onclick = () => download("cookmaster-backup-" + today() + ".json", JSON.stringify({ v: 1, log, favs: [...favs], stars: myStars, plan, extraShop, shopPick, cmt: ls("cmt", []), myRec, places: myPlaces, name: FR.myName(), av: FR.myAv() }, null, 1), "application/json");
+  $("#rs").onchange = async (e) => { try { const d = JSON.parse(await e.target.files[0].text()); log = d.log || []; favs = new Set(d.favs || []); myStars = d.stars || {}; plan = d.plan || {}; extraShop = d.extraShop || []; shopPick = d.shopPick || []; ss("cmt", d.cmt || []); if (d.myRec) { myRec = d.myRec; ss("myRec", myRec); myRec.forEach((r) => injectRec(r, true)); } if (d.places) { myPlaces = d.places; ss("places", myPlaces); } if (d.name) localStorage.setItem("cm.name", d.name); saveAll(); toast("Backup geladen 🐾"); render(); } catch (err) { toast("Datei passt nicht"); } };
   $("#logdl").onclick = () => download("mein-kochlog.txt", log.map((l) => `${l.date}  ${byId[l.rid] ? byId[l.rid].n : l.rid}  ${"★".repeat(l.stars || 0)}  ${l.note || ""}`).join("\n"));
 };
 
@@ -727,8 +750,19 @@ function shopItems() {
   const map = new Map();
   const add = (n, q, u, en, from) => { const key = n.toLowerCase() + "|" + u; const o = map.get(key) || { n, q: 0, u, en, from: new Set() }; o.q += q; o.from.add(from); map.set(key, o); };
   DAYS.forEach((d) => { const r = byId[plan[d]]; if (r) r.i.forEach((x) => add(x[2], x[0], x[1], x[3], r.n)); });
+  shopPick.forEach((p) => { const r = byId[p.id]; if (r) r.i.forEach((x) => add(x[2], (+x[0] || 0) * (p.s / r.s), x[1], x[3], r.n)); });
   extraShop.forEach((x) => add(x.n, x.q, x.u, x.en, x.from || ""));
-  return [...map.values()];
+  // Im Laden gibt's keine ¾ Zwiebel: Stückzahlen aufrunden.
+  const COUNT = ["Stk", "Zehe", "Bund", "Dose", "Pck", "Flasche", "Rolle", "Becher", "Beutel", "Glas"];
+  return [...map.values()].map((o) => (COUNT.includes(o.u) && o.q > 0 ? { ...o, q: Math.ceil(o.q - 0.05) } : o));
+}
+// Rezept auf die Einkaufsliste (oder Portionen ändern, wenn's schon drauf ist).
+function pickRecipe(id, s) { const r = byId[id]; if (!r) return; const p = shopPick.find((x) => x.id === id); if (p) p.s = s; else shopPick.push({ id, s }); saveAll(); }
+const pickRows = () => shopPick.filter((p) => byId[p.id]).map((p) => { const r = byId[p.id]; return `<div class="day pk"><span>${ico(r.r)}</span><a href="#/r/${r.id}" style="flex:1"><b>${esc(r.n)}</b></a><div class="serv"><button data-ps="${r.id}" data-d="-1">−</button><b>${p.s} Port.</b><button data-ps="${r.id}" data-d="1">+</button></div><button class="tbtn" data-prm="${r.id}" title="Entfernen">✕</button></div>`; }).join("");
+function pickResults(q) {
+  q = q.trim().toLowerCase(); if (!q) return "";
+  const hit = R.filter((r) => r.r !== "dog").filter((r) => (r.n + " " + (r.en || "")).toLowerCase().includes(q)).slice(0, 10);
+  return hit.length ? hit.map((r) => `<button class="chip${shopPick.some((p) => p.id === r.id) ? " on" : ""}" data-padd="${r.id}">${ico(r.r)} ${esc(r.n)}</button>`).join("") : `<span class="mute">Nix gefunden 🐾</span>`;
 }
 // Einkaufshilfe: Liste nach Gängen sortiert, mit Tipp, wo man's in der gewählten Stadt kriegt.
 const shopKey = (x) => x.n.toLowerCase() + "|" + x.u;
@@ -736,28 +770,40 @@ function shopGroups(items) {
   const g = {}; items.forEach((x) => { const k = window.aisleOf(x); (g[k] = g[k] || []).push(x); });
   return window.AISLE_ORDER.filter((k) => g[k]).map((k) => ({ a: window.aisleInfo(k), items: g[k].sort((p, q) => p.n.localeCompare(q.n, "de")) }));
 }
-const shopText = () => shopGroups(shopItems()).map(({ a, items }) => `${a.e} ${a.t}\n` + items.map((x) => `☐ ${qty(x.q, x.u)} ${x.n}`).join("\n")).join("\n\n");
+// Text außerhalb der Seite (Teilen, Datei, Druck) in der gewählten Sprache.
+const say3 = (s) => window.LANG && LANG.on() ? LANG.tx(s) : window.DIALECT && DIALECT.on() ? DIALECT.tx(s) : s;
+const shopName = (x) => window.LANG && LANG.on() && x.en ? x.en : say3(x.n);
+const shopText = () => shopGroups(shopItems()).map(({ a, items }) => `${a.e} ${say3(a.t)}\n` + items.map((x) => `☐ ${say3(qty(x.q, x.u))} ${shopName(x)}`).join("\n")).join("\n\n");
 routes.plan = () => {
   const items = shopItems(), C = window.SHOP_CITIES, city = C[shopCity] || C.sd, open = items.filter((x) => !shopGot.has(shopKey(x))).length;
   return `<div class="hero" style="background:linear-gradient(135deg,#fde68a,#fca5a5)"><div class="content"><h1>🗓️ Wochenplan & Einkaufshilfe</h1><p>Plane die Woche, ich baue die Einkaufsliste – sortiert nach Gängen im Laden, mit Tipp, wo du's kriegst. 🍺</p></div>${WULF("wulf-big")}</div>
   <section class="box plan"><div class="sec-title" style="margin-top:0"><h2>Diese Woche</h2><button class="btn sm alt" id="rnd">🎲 Wulf plant für mich</button></div>${DAYS.map((d) => { const r = byId[plan[d]]; return `<div class="day"><b>${d}</b>${r ? `<a href="#/r/${r.id}" style="flex:1"><b>${esc(r.n)}</b> <span class="mute">${ico(r.r)} ${timeStr(r.t)}</span></a><button class="tbtn" data-rm="${d}">✕</button>` : `<select class="t" data-pick="${d}" style="flex:1"><option value="">– Rezept wählen –</option>${Object.entries(RG).map(([k, g]) => `<optgroup label="${g.name}">${R.filter((x) => x.r === k).map((x) => `<option value="${x.id}">${esc(x.n)}</option>`).join("")}</optgroup>`).join("")}</select>`}</div>`; }).join("")}</section>
+  <section class="box"><h2 style="margin-top:0">🧺 Rezepte für die Einkaufsliste</h2><p class="mute">Such dir Rezepte aus und stell die Portionen ein – ich zähle alle Zutaten zusammen.</p>
+  <input class="t" id="pks" placeholder="Rezept suchen, z. B. Spätzle" autocomplete="off" style="width:100%"><div class="row" id="pkres" style="margin-top:6px"></div>
+  <div id="pkrows" style="margin-top:6px">${pickRows()}</div></section>
   <section class="box"><div class="sec-title" style="margin-top:0"><h2>🛒 Einkaufsliste ${items.length ? `<span class="pill" id="shopen">${open} von ${items.length} offen</span>` : ""}</h2><div class="row"><button class="btn sm alt" id="shdl" title="Herunterladen">⬇️</button><button class="btn sm alt" id="shpr" title="Drucken">🖨️</button><button class="btn sm alt" id="shsh" title="Teilen">📤</button><button class="btn sm alt" id="shclr">🧹 Leeren</button></div></div>
   <div class="row" style="margin:0 0 8px;gap:6px"><b style="align-self:center">📍 Ich kaufe ein in:</b>${Object.entries(C).map(([k, c]) => `<button class="chip${k === shopCity ? " on" : ""}" data-city="${k}">${c.n}</button>`).join("")}</div>
-  ${items.length ? shopGroups(items).map(({ a, items: L }) => `<div class="aisle"><h3>${a.e} ${esc(a.t)} <span class="mute">(${L.length})</span></h3>${a.k !== "home" && city.where[a.k] ? `<div class="where">📍 ${esc(city.where[a.k])}</div>` : ""}<ul class="list shop">${L.map((x) => { const k = shopKey(x); return `<li class="${shopGot.has(k) ? "got" : ""}" data-sk="${esc(k)}"><span class="ck">${shopGot.has(k) ? "✓" : ""}</span><b class="q">${qty(x.q, x.u)}</b><span style="flex:1">${esc(x.n)} <span class="mute">${esc(x.en)}</span></span></li>`; }).join("")}</ul></div>`).join("") : `<p class="mute">Leer. Plane Rezepte oder tippe im Rezept auf „🛒 Auf die Einkaufsliste“.</p>`}
+  ${items.length ? shopGroups(items).map(({ a, items: L }) => `<div class="aisle"><h3>${a.e} ${esc(a.t)} <span class="mute">(${L.length})</span></h3>${a.k !== "home" && city.where[a.k] ? `<div class="where">📍 ${esc(city.where[a.k])}</div>` : ""}<ul class="list shop">${L.map((x) => { const k = shopKey(x); return `<li class="${shopGot.has(k) ? "got" : ""}" data-sk="${esc(k)}"><span class="ck">${shopGot.has(k) ? "✓" : ""}</span><b class="q">${qty(x.q, x.u)}</b><span style="flex:1">${esc(x.n)} <span class="mute">${esc(x.en)}</span>${[...x.from].filter(Boolean).length ? `<small class="from">${[...x.from].filter(Boolean).map((f) => `<span>${esc(f)}</span>`).join(" · ")}</small>` : ""}</span></li>`; }).join("")}</ul></div>`).join("") : `<p class="mute">Leer. Plane Rezepte oder tippe im Rezept auf „🛒 Auf die Einkaufsliste“.</p>`}
   <div class="row" style="margin-top:8px"><input class="t" id="addi" placeholder="Eigenes hinzufügen, z. B. Kaffee" style="flex:1"><button class="btn sm" id="addb">+</button></div>
   <p class="mute">💡 Mehr Läden, Märkte und Tipps: <a href="${city.guide}">Einkaufsführer ${city.n}</a></p></section>`;
 };
+const rerender = () => { const y = window.scrollY; render(); window.scrollTo(0, y); };
 routes.after_plan = () => {
+  const pks = $("#pks"), pkres = $("#pkres");
+  pks.oninput = () => { pkres.innerHTML = pickResults(pks.value); };
+  pkres.onclick = (e) => { const b = e.target.closest("[data-padd]"); if (!b) return; const id = b.dataset.padd, r = byId[id], had = shopPick.findIndex((p) => p.id === id); if (had >= 0) shopPick.splice(had, 1); else pickRecipe(id, r.s); saveAll(); SND.pop(); const q = pks.value; rerender(); const n = $("#pks"); if (n) { n.value = q; $("#pkres").innerHTML = pickResults(q); } };
+  $$("[data-ps]").forEach((b) => (b.onclick = () => { const p = shopPick.find((x) => x.id === b.dataset.ps); if (p) { p.s = Math.max(1, p.s + +b.dataset.d); saveAll(); rerender(); } }));
+  $$("[data-prm]").forEach((b) => (b.onclick = () => { shopPick = shopPick.filter((x) => x.id !== b.dataset.prm); saveAll(); rerender(); }));
   $$("[data-pick]").forEach((s) => (s.onchange = () => { if (s.value) { plan[s.dataset.pick] = s.value; saveAll(); render(); } }));
   $$("[data-rm]").forEach((b) => (b.onclick = () => { delete plan[b.dataset.rm]; saveAll(); render(); }));
   $$("[data-sk]").forEach((li) => (li.onclick = () => { const k = li.dataset.sk; shopGot.has(k) ? shopGot.delete(k) : shopGot.add(k); saveAll(); li.classList.toggle("got"); li.querySelector(".ck").textContent = shopGot.has(k) ? "✓" : ""; SND.pop(); const L = shopItems(), pill = $("#shopen"); if (pill) pill.textContent = L.filter((x) => !shopGot.has(shopKey(x))).length + " von " + L.length + " offen"; }));
   $$("[data-city]").forEach((b) => (b.onclick = () => { shopCity = b.dataset.city; ss("shopCity", shopCity); SND.pop(); render(); }));
   $("#rnd").onclick = () => { const pool = R.filter((r) => !"sm dog".includes(r.r)); DAYS.forEach((d) => { if (!plan[d]) plan[d] = pool[Math.floor(Math.random() * pool.length)].id; }); saveAll(); SND.bark(1); render(); };
-  const txt = () => "🛒 Einkaufsliste – Wolfs CookingMaster\n\n" + shopText();
+  const txt = () => say3("🛒 Einkaufsliste") + " – Wolfs CookingMaster\n\n" + shopText();
   $("#shdl").onclick = () => download("einkaufsliste.txt", txt());
-  $("#shpr").onclick = () => { const W = (window.SHOP_CITIES[shopCity] || window.SHOP_CITIES.sd).where; printHTML("Einkaufsliste", `<h1>🛒 Einkaufsliste</h1>${shopGroups(shopItems()).map(({ a, items }) => `<h2>${a.e} ${esc(a.t)}</h2>${a.k !== "home" && W[a.k] ? `<p><i>📍 ${esc(W[a.k])}</i></p>` : ""}<ul style="font-size:20px;list-style:none">${items.map((x) => `<li>☐ <b>${qty(x.q, x.u)}</b> ${esc(x.n)}</li>`).join("")}</ul>`).join("")}`); };
-  $("#shsh").onclick = () => navigator.share ? navigator.share({ title: "Einkaufsliste", text: txt() }).catch(() => {}) : navigator.clipboard.writeText(txt()).then(() => toast("Kopiert 🐾"));
-  $("#shclr").onclick = () => { if (confirm("Plan und Liste leeren?")) { plan = {}; extraShop = []; shopGot = new Set(); saveAll(); render(); } };
+  $("#shpr").onclick = () => { const W = (window.SHOP_CITIES[shopCity] || window.SHOP_CITIES.sd).where; printHTML(say3("Einkaufsliste"), `<h1>${esc(say3("🛒 Einkaufsliste"))}</h1>${shopGroups(shopItems()).map(({ a, items }) => `<h2>${a.e} ${esc(say3(a.t))}</h2>${a.k !== "home" && W[a.k] ? `<p><i>📍 ${esc(W[a.k])}</i></p>` : ""}<ul style="font-size:20px;list-style:none">${items.map((x) => `<li>☐ <b>${say3(qty(x.q, x.u))}</b> ${esc(shopName(x))}</li>`).join("")}</ul>`).join("")}`); };
+  $("#shsh").onclick = () => navigator.share ? navigator.share({ title: say3("Einkaufsliste"), text: txt() }).catch(() => {}) : navigator.clipboard.writeText(txt()).then(() => toast("Kopiert 🐾"));
+  $("#shclr").onclick = () => { if (confirm("Plan und Liste leeren?")) { plan = {}; extraShop = []; shopPick = []; shopGot = new Set(); saveAll(); render(); } };
   $("#addb").onclick = () => { const v = $("#addi").value.trim(); if (v) { extraShop.push({ n: v, q: 1, u: "Stk", en: "", from: "" }); saveAll(); render(); } };
 };
 

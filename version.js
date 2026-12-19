@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.71.0";
+const APP_VERSION = "2.72.0";
 const CHANGELOG = [
+  {
+    version: "2.72.0",
+    date: "2026-12-19",
+    at: "2026-12-19T06:45:00Z",
+    title: "CookingMaster: shopping list from your recipes, better cook mode",
+    changes: [
+      "🛒 Pick several recipes on the shopping list page, set the servings, and get one merged list sorted by store aisle, with which recipe each item is for",
+      "👨‍🍳 Cook mode keeps the screen on even after you switch apps, has A−/A+ for bigger text, big timer buttons for every time in a step, quick timers and swipe to the next step",
+      "🇺🇸 Works in German, Badisch and English"
+    ]
+  },
   {
     version: "2.71.0",
     date: "2026-12-19",
