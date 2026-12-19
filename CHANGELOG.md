@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.75.0 (2026-12-19): Superlearning faces match names
+
+- superlearn v1.11.1: `HOOKS` entries carry a gender (`m`/`f`); `faceFor` picks a man or woman emoji face to match, and `choices()` fills the four answer buttons with same-gender names (round people first, then other `HOOKS` names).
+
 ## 2.74.0 (2026-12-19): CookingMaster v1.15.0, English mode complete
 
 - New `cookmaster/en/*.js` (recipes per file via `EN_R({id: {d, p, us, fun}})`, plus guides, preserve, halberstung, einkauf, quiz, about). `lang.js` loads them with `document.write` only when `cm.lang` is "en", so German and Badisch load nothing extra. English steps keep °C/cm/g so `convText` still converts; `addTimers`/`stepTimers` also match "min/h/sec". `readAll` and `stepSpeech` speak English. `CM_HISTORY_EN` gives the version history in English. When a recipe or guide text changes in German, update the matching `en/` file too (verify step counts match).
