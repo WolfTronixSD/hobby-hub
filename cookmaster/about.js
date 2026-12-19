@@ -1,6 +1,7 @@
 // Version, Verlauf und Feedback-Box.
-window.CM_VERSION = "1.12.0";
+window.CM_VERSION = "1.13.0";
 window.CM_HISTORY = [
+  ["1.13.0", "2026-12-19", "🇺🇸 English! Tipp oben so oft auf 🇩🇪, bis 🇺🇸 erscheint (Hochdeutsch → Badisch → English): Menüs, Knöpfe, Rezeptnamen und Zutaten auf Englisch. Rezeptschritte und lange Ratgeber bleiben vorerst Deutsch"],
   ["1.12.0", "2026-12-19", "📤 Neuer Teilen-Knopf oben: schick CookingMaster (oder das Rezept bzw. die Seite, auf der du gerade bist) per WhatsApp, SMS, E-Mail, Link oder QR-Code an Familie und Freunde · auch unter Mehr → App teilen"],
   ["1.11.0", "2026-12-19", "🛒 Einkaufshilfe: Liste nach Gängen sortiert, mit Tipp wo's das gibt (San Diego, Tempe, Sinzheim) · 🌵 Einkaufen in Tempe, AZ · 🌵 Neue Sektion Arizona mit 12 Rezepten · ✨ Startseite und Mehr-Seite aufgeräumt"],
   ["1.10.0", "2026-12-11", "🔔 11 neue Glocken zum Klingeln für den Timer: Kirchenglocke, Turmuhr-Gong, Kuhglocke, Küchenwecker, Fahrradklingel, Schlittenglöckle, Klangschale, Fröschedorf-Glöckle …"],

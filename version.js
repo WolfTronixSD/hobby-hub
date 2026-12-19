@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.69.0";
+const APP_VERSION = "2.70.0";
 const CHANGELOG = [
+  {
+    version: "2.70.0",
+    date: "2026-12-19",
+    at: "2026-12-19T05:00:00Z",
+    title: "CookingMaster in English",
+    changes: [
+      "🇺🇸 CookingMaster v1.13.0: English mode – tap the 🇩🇪 button at the top until it shows 🇺🇸 (German → Baden dialect → English)",
+      "Menus, buttons, recipe names and ingredients switch to English; recipe steps and long guides stay German for now"
+    ]
+  },
   {
     version: "2.69.0",
     date: "2026-12-19",

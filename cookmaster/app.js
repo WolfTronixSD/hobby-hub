@@ -666,8 +666,8 @@ function recipeText(r) {
   units = old; return t.join("\n");
 }
 function shareRecipe(r) {
-  const url = location.href.split("#")[0] + "#/r/" + r.id, txt = `🐺 ${r.n} – ${r.d}`;
-  if (navigator.share) navigator.share({ title: r.n, text: txt, url }).catch(() => {});
+  const en = window.LANG && LANG.on() && r.en, name = en ? r.en : r.n, url = location.href.split("#")[0] + "#/r/" + r.id, txt = en ? `🐺 ${r.en} (${r.n}) – from Wolfs CookingMaster` : `🐺 ${r.n} – ${r.d}`;
+  if (navigator.share) navigator.share({ title: name, text: txt, url }).catch(() => {});
   else modal(`<h2>📤 ${esc(r.n)} teilen</h2><input class="t" value="${esc(url)}" readonly onclick="this.select()"><div class="row" style="margin-top:10px"><a class="btn green" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt + " " + url)}">WhatsApp</a><a class="btn blue" href="mailto:?subject=${encodeURIComponent(r.n)}&body=${encodeURIComponent(recipeText(r))}">E-Mail</a><button class="btn alt" onclick="navigator.clipboard.writeText('${url}')">📋 Link</button></div>`);
 }
 routes.share = () => routes.more();
@@ -677,7 +677,7 @@ function shareApp(whole) {
   const h = location.hash || "", m = h.match(/^#\/r\/([^/?]+)/), r = !whole && m && byId[decodeURIComponent(m[1])];
   if (r) return shareRecipe(r);
   const base = location.href.split("#")[0], deep = !whole && h && h !== "#/" && !/^#\/(join|edit|new|more)/.test(h), url = deep ? base + h : base;
-  const txt = `🐺 Wolfs CookingMaster: ${R.length} Rezepte aus Baden, Schwaben, Bayern und aller Welt – mit Chef Wulf, Vorlesen, Kochmodus und Einkaufshilfe. Kostenlos im Browser, auch aufs Handy:`;
+  const txt = window.LANG && LANG.on() ? `🐺 Wolfs CookingMaster: ${R.length} recipes from Baden, Swabia, Bavaria and around the world – with Chef Wulf, read-aloud, cook mode and a shopping helper. Free in the browser, on your phone too:` : `🐺 Wolfs CookingMaster: ${R.length} Rezepte aus Baden, Schwaben, Bayern und aller Welt – mit Chef Wulf, Vorlesen, Kochmodus und Einkaufshilfe. Kostenlos im Browser, auch aufs Handy:`;
   const all = txt + " " + url;
   modal(`<h2>📤 CookingMaster teilen</h2><p>Schick Chef Wulf an Familie und Freunde – einfach Link antippen, nichts installieren.</p><input class="t" value="${esc(url)}" readonly onclick="this.select()">
   ${deep ? `<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:700"><input type="checkbox" id="shdeep" checked> Genau diese Seite teilen</label>` : ""}
@@ -1101,9 +1101,15 @@ $("#wulf").onclick = () => wulfTalk();
 $("#appsharebtn").onclick = () => { SND.pop(); shareApp(); };
 $("#unitbtn").textContent = units === "metric" ? "g/°C" : "cups/°F";
 $("#unitbtn").onclick = () => { setUnits(units === "metric" ? "imperial" : "metric"); toast(units === "metric" ? "Metrisch: Gramm, ml, °C" : "US: cups, oz, °F 🇺🇸"); };
-const updDialBtn = () => { const b = $("#dialbtn"); if (b) { b.textContent = DIALECT.on() ? "🟨🟥" : "🇩🇪"; b.title = DIALECT.on() ? "Badisch – tippen für Hochdeutsch" : "Hochdeutsch – tippen für Badisch"; } };
+const updDialBtn = () => { const b = $("#dialbtn"); if (!b) return; const en = window.LANG && LANG.on(); b.textContent = en ? "🇺🇸" : DIALECT.on() ? "🟨🟥" : "🇩🇪"; b.title = en ? "English – tap for Hochdeutsch" : DIALECT.on() ? "Badisch – tippen für English" : "Hochdeutsch – tippen für Badisch"; };
 updDialBtn();
-$("#dialbtn").onclick = () => { if (DIALECT.toggle()) { updDialBtn(); SND.bark(1); toast("Jetz schwätze mir Badisch! 🟨🟥", 3000); SND.say("Grüß Gott mitnand! Jetz schwätze mir Badisch. Lossen's eich schmecke!"); } else { location.reload(); } };
+// 🇩🇪 Hochdeutsch → 🟨🟥 Badisch → 🇺🇸 English → 🇩🇪
+$("#dialbtn").onclick = () => {
+  if (window.LANG && LANG.on()) { LANG.set(false); location.reload(); return; }
+  if (DIALECT.on()) { DIALECT.set(false); LANG.set(true); try { sessionStorage.setItem("cm.langHello", "1"); } catch (e) {} location.reload(); return; }
+  DIALECT.set(true); updDialBtn(); SND.bark(1); toast("Jetz schwätze mir Badisch! 🟨🟥", 3000); SND.say("Grüß Gott mitnand! Jetz schwätze mir Badisch. Lossen's eich schmecke!");
+};
+try { if (window.LANG && LANG.on() && sessionStorage.getItem("cm.langHello")) { sessionStorage.removeItem("cm.langHello"); setTimeout(() => { SND.bark(1); toast("🇺🇸 English! Menus, recipe names and ingredients are in English. Recipe steps and long guides are still German.", 5000); }, 400); } } catch (e) {}
 $("#musicbtn").onclick = () => { if (window.RADIO && RADIO.playing()) { RADIO.stop(); updMusicBtn(); return; } if (SND.playing()) SND.stopMusic(); else { if (SND.muted) SND.setMute(false); SND.startMusic(); } updMusicBtn(); };
 $("#sndbtn").onclick = soundDialog;
 SND.loadOwnBark();
