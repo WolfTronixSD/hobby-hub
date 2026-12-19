@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.70.0 (2026-12-19): CookingMaster in English
+
+- cookmaster v1.13.0: new `lang.js` (`window.LANG`, `cm.lang` = `en`). Like `dialect.js` it walks the DOM with a MutationObserver, but swaps whole trimmed text nodes (plus `title`/`placeholder`) from the `T` phrase table, `RULES` regexes for dynamic text (times, servings, counts, metric units, dates), and recipe data (`r.n` → `r.en`, ingredient `x[2]` → `x[3]`). Untranslated text stays German. `html.lang-en` hides the duplicate English sub-lines. `#dialbtn` now cycles Hochdeutsch → Badisch → English (reload when leaving a mode). Translated toasts are spoken with an English voice.
+
 ## 2.69.0 (2026-12-19): CookingMaster share button
 
 - cookmaster v1.12.0: header button `#appsharebtn` calls `shareApp()`. On `#/r/ID` it reuses `shareRecipe()`; elsewhere it opens a sheet with the app link (optionally the current page's hash, checkbox `#shdeep`), native share when `navigator.share` exists, WhatsApp, SMS, email, copy and QR. `qrDialog(link, label)` now takes any link (defaults to the kitchen invite). New route `#/share` (tile in `MORE` → Hilfe) opens the sheet for the whole app and returns to `#/more`.
