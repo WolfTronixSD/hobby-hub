@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.65.0 (2026-12-19): 2027 hamfest dates
+
+- data.js `ham-events.events`: dropped past 2026 entries (Pacificon, HamTastic, SuperFest); added Thunderbird Hamfest, Visalia IDXC, Scottsdale ARC, HAM RADIO Friedrichshafen, Field Day, Bored Net Micro Expo, Southern Arizona Hamfest; Yuma fixed to Feb 26-27. Sources: event sites and ARRL hamfest calendar (checked 2026-12-19).
+
 ## 2.64.5 (2026-12-18): Skat game help, fair Zocker, Doppelkopf partner badge
 
 - skat v1.36.6: `skatExplain()`/`showSkatExplain()` on `#gameInfo` tap. Removed the shared `if(!IS_D)` wrappers that made persona `z` call Kontra (18 %) / Re (20 %) at random; persona now shifts the thresholds in `aiWantsKontra`/`aiWantsRe` (z −0,5, v +0,5). Sim: 161 games, 2 Zocker, 10 Kontras, all with ≥ 3 trumps.

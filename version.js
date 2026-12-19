@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.64.5";
+const APP_VERSION = "2.65.0";
 const CHANGELOG = [
+  {
+    version: "2.65.0",
+    date: "2026-12-19",
+    at: "2026-12-19T01:45:00Z",
+    title: "Hamfests: 2027 dates",
+    changes: [
+      "🎪 Hamfests list refreshed for 2027: Quartzfest, Thunderbird (Glendale), HamCation, Yuma (now confirmed Feb 26-27), Visalia DX Convention, Scottsdale, Hamvention, HAM RADIO Friedrichshafen, Field Day, Camarillo Micro Expo and Southern Arizona Hamfest",
+      "📅 Pacificon, HamTastic San Diego and SuperFest have not set 2027 dates yet; they'll be added once announced"
+    ]
+  },
   {
     version: "2.64.5",
     date: "2026-12-18",

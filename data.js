@@ -55,21 +55,6 @@ const HOBBIES = [
         },
         events: [
           {
-            name: "Pacificon",
-            date: "2026-10-16",
-            end: "2026-10-18",
-            place: "San Ramon, CA",
-            desc: "ARRL Pacific Division Convention: talks, vendors and swap meet.",
-            url: "https://www.pacificon.org/"
-          },
-          {
-            name: "HamTastic San Diego",
-            date: "2026-10-17",
-            place: "Fiesta Island, Mission Bay, San Diego",
-            desc: "SANDRA's open-air ham day, sunrise to whenever. Your home turf!",
-            url: "https://www.hamtasticsd.com/"
-          },
-          {
             name: "W6TRW Swap Meet",
             date: null,
             place: "Torrance, CA",
@@ -78,19 +63,19 @@ const HOBBIES = [
             recur: "last-saturday"
           },
           {
-            name: "SuperFest",
-            date: "2026-11-07",
-            place: "Arizona Athletic Grounds, Mesa, AZ",
-            desc: "ARRL Arizona State Convention, close to Tempe.",
-            url: "https://superfest.superstitionarc.org/"
-          },
-          {
             name: "Quartzfest",
             date: "2027-01-17",
             end: "2027-01-23",
             place: "Quartzsite, AZ",
             desc: "A week of ham radio camping and seminars in the desert.",
             url: "https://quartzfest.org/"
+          },
+          {
+            name: "Thunderbird Hamfest",
+            date: "2027-01-23",
+            place: "Haven Church, 5902 W. Cactus Rd, Glendale, AZ",
+            desc: "Jack Lunsford NT7MM Memorial Hamfest, 8 AM to noon, rain or shine.",
+            url: "https://www.tbirdfest.org/"
           },
           {
             name: "HamCation",
@@ -102,11 +87,26 @@ const HOBBIES = [
           },
           {
             name: "Yuma Hamfest",
-            date: "2027-02-19",
-            end: "2027-02-20",
+            date: "2027-02-26",
+            end: "2027-02-27",
             place: "Yuma County Fairgrounds, AZ",
-            desc: "Big Southwest hamfest. Date not final (Feb 19-20 or 26-27), check before you go.",
+            desc: "ARRL Southwestern Division Convention, the big Southwest hamfest.",
             url: "https://www.yumahamfest.com/"
+          },
+          {
+            name: "International DX Convention",
+            date: "2027-03-12",
+            end: "2027-03-14",
+            place: "Wyndham Hotel, Visalia, CA",
+            desc: "The famous Visalia DX convention: DXpedition talks, Top Band dinner.",
+            url: "https://www.dxconvention.com/"
+          },
+          {
+            name: "Scottsdale ARC Hamfest",
+            date: "2027-03-20",
+            place: "Scottsdale, AZ",
+            desc: "Spring hamfest near Tempe.",
+            url: "https://scottsdalearc.org/"
           },
           {
             name: "Dayton Hamvention",
@@ -115,6 +115,37 @@ const HOBBIES = [
             place: "Greene County Fairgrounds, Xenia, OH",
             desc: "The world's largest ham radio gathering.",
             url: "https://hamvention.org/"
+          },
+          {
+            name: "HAM RADIO Friedrichshafen",
+            date: "2027-06-25",
+            end: "2027-06-27",
+            place: "Messe Friedrichshafen, Germany",
+            desc: "Europe's biggest ham radio fair, on Lake Constance (Bodensee).",
+            url: "https://www.hamradio-friedrichshafen.de/"
+          },
+          {
+            name: "ARRL Field Day",
+            date: "2027-06-26",
+            end: "2027-06-27",
+            place: "Everywhere (find a club near you)",
+            desc: "24 hours of emergency-style operating from parks and fields.",
+            url: "https://www.arrl.org/field-day"
+          },
+          {
+            name: "Bored Net Micro Expo",
+            date: "2027-10-02",
+            end: "2027-10-03",
+            place: "Camarillo, CA",
+            desc: "ARRL Santa Barbara Section Convention, an easy drive up the coast.",
+            url: "https://theborednet.net/"
+          },
+          {
+            name: "Southern Arizona Hamfest",
+            date: "2027-11-13",
+            place: "Marana, AZ (Tucson)",
+            desc: "Fall hamfest of the Tucson clubs.",
+            url: "https://tucsonhamradio.org/"
           }
         ],
         podcasts: [
