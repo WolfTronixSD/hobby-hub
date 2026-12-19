@@ -1,6 +1,18 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.67.0";
+const APP_VERSION = "2.68.0";
 const CHANGELOG = [
+  {
+    version: "2.68.0",
+    date: "2026-12-19",
+    at: "2026-12-19T02:30:00Z",
+    title: "CookingMaster: shopping helper for Tempe, Arizona recipes, tidier menus",
+    changes: [
+      "🛒 CookingMaster v1.11.0: the shopping list is now sorted by store aisle and tells you where to buy each aisle in San Diego, Tempe AZ or Sinzheim",
+      "🌵 New shopping guide for Tempe and the East Valley (German Sausage Co., farmers markets, Food City, Lee Lee, Sprouts …)",
+      "🌵 New Arizona section with 12 recipes: Sonoran Hot Dog, Chimichanga, Green Chile Stew, Cheese Crisp, prickly pear lemonade, Hatch-Chili-Kässpätzle and more",
+      "✨ Simpler home page and the 'Mehr' page sorted into topics"
+    ]
+  },
   {
     version: "2.67.0",
     date: "2026-12-19",
