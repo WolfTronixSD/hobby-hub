@@ -2,6 +2,10 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.67.0 (2026-12-19): Superlearning numbers & dates
+
+- superlearn v1.10.0: new `superlearn/memo.js` (views `memo`, `memoq`, `memobday`, `memophone`, `memospan`). Major System code, peg words 00–99 in DE and EN (`majorOf()` decodes every peg back to its number), history dates (83), famous birthdays (45), own birthdays/phone numbers in `S.memo`. Adds decks `memo-pegs-*`, `memo-hist-*`, `memo-bday-*` to `BUILTIN_DECKS`.
+
 ## 2.66.0 (2026-12-18): solo practice, counting practice, shared code, self-test
 
 - `shared/` holds 10 code blocks used by both games, marked `@shared:NAME` in each index.html; `scripts/shared.mjs` (check/sync/from) and `check_site.mjs` fails if one copy drifts.
