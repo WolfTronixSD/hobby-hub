@@ -1,8 +1,8 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.65.0";
+const APP_VERSION = "2.67.0";
 const CHANGELOG = [
   {
-    version: "2.65.0",
+    version: "2.67.0",
     date: "2026-12-19",
     at: "2026-12-19T02:30:00Z",
     title: "CookingMaster: shopping helper for Tempe, Arizona recipes, tidier menus",
@@ -11,6 +11,28 @@ const CHANGELOG = [
       "🌵 New shopping guide for Tempe and the East Valley (German Sausage Co., farmers markets, Food City, Lee Lee, Sprouts …)",
       "🌵 New Arizona section with 12 recipes: Sonoran Hot Dog, Chimichanga, Green Chile Stew, Cheese Crisp, prickly pear lemonade, Hatch-Chili-Kässpätzle and more",
       "✨ Simpler home page and the 'Mehr' page sorted into topics"
+    ]
+  },
+  {
+    version: "2.66.0",
+    date: "2026-12-18",
+    at: "2026-12-19T01:30:00Z",
+    title: "Skat & Doppelkopf: solo practice, counting practice, self-test",
+    changes: [
+      "🎯 Doppelkopf v1.17.0: practise Damensolo, Bubensolo or Fleischloser with a fitting hand (menu → Solo üben); practice games don't count",
+      "🧮 Skat v1.37.0 and Doppelkopf: counting practice – a short question about unseen trumps or your party's points after a few tricks, with a hit rate",
+      "📱 Skat: name plates no longer overlap on small phones or in portrait",
+      "🧪 Behind the scenes: shared code for both games (shared/) and an automatic self-test that plays hundreds of games before an update"
+    ]
+  },
+  {
+    version: "2.65.0",
+    date: "2026-12-19",
+    at: "2026-12-19T01:45:00Z",
+    title: "Hamfests: 2027 dates",
+    changes: [
+      "🎪 Hamfests list refreshed for 2027: Quartzfest, Thunderbird (Glendale), HamCation, Yuma (now confirmed Feb 26-27), Visalia DX Convention, Scottsdale, Hamvention, HAM RADIO Friedrichshafen, Field Day, Camarillo Micro Expo and Southern Arizona Hamfest",
+      "📅 Pacificon, HamTastic San Diego and SuperFest have not set 2027 dates yet; they'll be added once announced"
     ]
   },
   {
