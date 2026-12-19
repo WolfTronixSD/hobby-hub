@@ -265,3 +265,13 @@ input.t,textarea.t,select.t{width:100%;border:2px solid var(--line);border-radiu
 .lvid img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
 .lvid span{display:block;padding:6px 8px}
 .wxf{font-size:.6em;opacity:.8;font-weight:800;white-space:nowrap}
+/* Arizona & Einkaufshilfe */
+.pat-az{background:linear-gradient(180deg,#f4a261 0 40%,#e76f51 40% 70%,#9c6644 70%)}
+.pat-az b{color:#fff}
+.aisle{margin:10px 0 14px}
+.aisle h3{margin:0 0 2px;font-size:1.05rem}
+.aisle .where{font-size:.85rem;color:#7c5a2a;background:#fff7e6;border-radius:10px;padding:4px 10px;margin:4px 0 6px;display:inline-block}
+.shop .ck{width:22px;height:22px;border:3px solid #f0e2d0;border-radius:7px;display:inline-grid;place-items:center;flex:none}
+.shop li.got .ck{background:var(--ok);border-color:var(--ok);color:#fff}
+.shop .q{min-width:80px;color:var(--pri)}
+.more-h{margin:18px 0 8px;font-size:1.15rem}

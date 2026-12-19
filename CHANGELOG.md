@@ -2,6 +2,12 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.65.0 (2026-12-19): CookingMaster shopping helper, Tempe guide, Arizona recipes
+
+- cookmaster v1.11.0: new `einkauf.js` (`AISLES` keyword classifier `aisleOf()`, `AISLE_ORDER`, `SHOP_CITIES` per-aisle store hints for sd/tempe/sinz, `TEMPE_SHOP`, `TEMPE_TIPS`). `#/plan` groups the list by aisle with a city picker (`cm.shopCity`); print/download/share use the grouped text. `#/shop/tempe` page, Tempe chip in `shopSwitch`, `tempe` area for family places.
+- New `r-arizona.js`: region `az` (12 recipes, PAIR/SD_PAIR/HISTORY entries); added to `CATS` and the roulette "world" filter.
+- Home quick menu cut from 18 to 8 buttons (region tiles already cover Helga/Backen/Süß); `#/more` grouped into 5 topics via `MORE`. Fixed a garbled 1.10.0 entry in `CM_HISTORY`.
+
 ## 2.64.5 (2026-12-18): Skat game help, fair Zocker, Doppelkopf partner badge
 
 - skat v1.36.6: `skatExplain()`/`showSkatExplain()` on `#gameInfo` tap. Removed the shared `if(!IS_D)` wrappers that made persona `z` call Kontra (18 %) / Re (20 %) at random; persona now shifts the thresholds in `aiWantsKontra`/`aiWantsRe` (z −0,5, v +0,5). Sim: 161 games, 2 Zocker, 10 Kontras, all with ≥ 3 trumps.
