@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.72.0";
+const APP_VERSION = "2.73.0";
 const CHANGELOG = [
+  {
+    version: "2.73.0",
+    date: "2026-12-19",
+    at: "2026-12-19T06:50:00Z",
+    title: "Superlearning: memory workout, names and memory palace",
+    changes: [
+      "💪 Superlearning v1.11.0: a daily 5-minute memory workout (numbers, words, names, order) with its own streak",
+      "🙂 Names & faces trainer: meet made-up people with a picture for each name, or save the people you really meet",
+      "🏰 Memory palace: build a route through your own home, place things along it and walk it back, also for your own lists"
+    ]
+  },
   {
     version: "2.72.0",
     date: "2026-12-19",

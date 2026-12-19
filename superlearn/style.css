@@ -388,3 +388,30 @@ body.carread .copts span { font-size: clamp(18px, 4.6vw, 28px); }
 .mfb { margin: 14px 0 10px; padding: 12px; border-radius: 16px; text-align: left; display: grid; gap: 8px; } .mfb.good { background: color-mix(in srgb, var(--good) 16%, transparent); } .mfb.bad { background: color-mix(in srgb, var(--bad) 14%, transparent); }
 .mrow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); } .mrow .em { font-size: 26px; } .mrow > div { flex: 1; min-width: 0; } .mrow b { display: block; } .mrow small { color: var(--mut); }
 .mspan { font-family: var(--head); font-size: clamp(32px, 11vw, 60px); letter-spacing: 3px; margin: 30px 0; color: var(--acc); word-break: break-all; }
+/* v1.11.0 memory gym: workout, names & faces, memory palace */
+.wkcard { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: linear-gradient(135deg, color-mix(in srgb, var(--hot) 24%, transparent), color-mix(in srgb, var(--sun) 18%, transparent)); border-color: color-mix(in srgb, var(--sun) 50%, var(--line)); }
+.wkcard > .em { font-size: 34px; } .wkcard div { flex: 1; min-width: 0; } .wkcard b { display: block; font-family: var(--head); font-size: 17px; } .wkcard small { color: var(--mut); }
+.wkcard .wkfire { font-family: var(--head); font-weight: 700; font-size: 20px; white-space: nowrap; } .wkcard.done { background: color-mix(in srgb, var(--good) 14%, var(--card)); border-color: var(--line); }
+.nametile { background: linear-gradient(135deg, color-mix(in srgb, var(--acc2) 22%, transparent), color-mix(in srgb, var(--hot) 12%, transparent)); }
+.paltile { background: linear-gradient(135deg, color-mix(in srgb, var(--acc) 22%, transparent), color-mix(in srgb, var(--acc2) 14%, transparent)); }
+.wweek { display: flex; justify-content: center; gap: 8px; margin: 6px 0 14px; } .wdot { display: grid; justify-items: center; gap: 3px; }
+.wdot b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--card2); border: 2px solid var(--line); font-size: 15px; }
+.wdot.on b { background: color-mix(in srgb, var(--good) 45%, transparent); border-color: var(--good); } .wdot.now b { border-style: dashed; } .wdot.now.on b { border-style: solid; } .wdot small { color: var(--mut); font-size: 11px; }
+.wrounds, .wkhead { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 14px; } .wrounds span { padding: 6px 12px; border-radius: 99px; background: var(--card2); font-weight: 600; font-size: 14px; }
+.wkhead span { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--card2); border: 2px solid var(--line); } .wkhead .on { border-color: var(--acc); } .wkhead .done { background: color-mix(in srgb, var(--good) 40%, transparent); border-color: var(--good); }
+.witems { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 12px 0; }
+.witem { display: grid; justify-items: center; gap: 2px; padding: 10px 6px; border-radius: 14px; background: var(--card2); border: 2px solid var(--line); font-weight: 600; font-size: 14px; color: inherit; } .witem i { font-style: normal; font-size: 34px; line-height: 1.1; }
+.witems.pick .witem { cursor: pointer; } .witem.on { border-color: var(--acc); background: color-mix(in srgb, var(--acc) 25%, transparent); }
+.witem.ok { border-color: var(--good); background: color-mix(in srgb, var(--good) 35%, transparent); } .witem.no { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 30%, transparent); } .witem.miss { border-style: dashed; border-color: var(--good); }
+.witem:disabled { opacity: 1; } .witem:disabled:not(.ok):not(.no):not(.miss) { opacity: .55; }
+.nface { font-size: 84px; line-height: 1.15; display: inline-block; } .nface.pop { animation: tpop .45s ease-out; } @keyframes tpop { 0% { transform: scale(.3); } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
+.seqdots { display: flex; justify-content: center; gap: 6px; } .seqdots i { width: 10px; height: 10px; border-radius: 50%; background: var(--card2); } .seqdots i.on { background: var(--acc); } .seqdots i.done { background: var(--mut); }
+.seqout { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; } .seqout span { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 26px; background: var(--card2); border: 2px dashed var(--line); }
+.seqout span.ok { border: 2px solid var(--good); } .seqout span.no { border: 2px solid var(--bad); }
+.wkres { display: grid; gap: 6px; max-width: 320px; margin: 10px auto; } .wkres div { display: flex; justify-content: space-between; padding: 8px 12px; border-radius: 12px; background: var(--card2); }
+.nsteps { display: grid; gap: 8px; } .nsteps div { display: flex; gap: 10px; align-items: center; } .nsteps b { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--acc); color: #04121f; font-family: var(--head); }
+.nav { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; flex: none; display: inline-grid; place-items: center; background: var(--card2); font-family: var(--head); font-weight: 700; font-size: 20px; vertical-align: middle; }
+.nav.big { width: 120px; height: 120px; font-size: 54px; margin: 6px auto; display: grid; } img.nav.big { display: block; }
+.proute { margin: 6px 0 0; padding: 0; list-style: none; counter-reset: pr; } .proute li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); counter-increment: pr; }
+.proute li::before { content: counter(pr); width: 24px; color: var(--acc); font-family: var(--head); font-weight: 700; text-align: center; } .proute .em { font-size: 22px; } .proute b { flex: 1; min-width: 0; }
+.pscene { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 8px 0; } .pscene > div { display: grid; justify-items: center; } .pscene i { font-style: normal; font-size: 30px; color: var(--mut); } .pscene .nface { font-size: 70px; }
