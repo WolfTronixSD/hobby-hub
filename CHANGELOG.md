@@ -3,6 +3,13 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.76.1 (2026-12-19): review of Skat and Doppelkopf
+
+- doko v1.17.1: `aiWantsAnnounce` level-0 need Re 84→94, Kontra 90→100 (solo unchanged). Sims before: Re announced in 79 % of games (83 % success), Kontra 24 % (58 %); after: Re ~53 %, Kontra ~10 % (80 %).
+- skat v1.37.1: `fitPlates()` abbreviates first, shrinks to min 10 px, then ellipsis.
+- both: title shows `Math.max(1, P.gameNo)`.
+- Review also checked: self-test (88 Skat, 58 Doppelkopf games, 4 screen sizes) clean; Skat declarer wins 79 %, no overbids.
+
 ## 2.76.0 (2026-12-19): Superlearning German memory tricks
 
 - superlearn v1.12.0 (`memo.js`): `S.memo.peg` can be "de", "en" or "both" (one-time migration `S.memo.pv = 2` moves non-German users to "both"); `pegChip`/`pegLine` show the English word under the German one in "both". `pegLangChips()`/`bindPegLang()` are global and used in the workout's number feedback (`train.js`). New `germanTricks()` sheet with `REIM` (Zahl-Reim 1–10), `FORM` (Zahl-Form 0–9), `VERSE` (16 Merksprüche, negative year = BC) and games `reim` and `spruch`; history hints add the matching verse via `verseFor(y)`.

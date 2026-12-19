@@ -369,8 +369,9 @@ const CANDS0=[{type:'suit',trump:3},{type:'suit',trump:2},{type:'suit',trump:1},
 const cands0=()=>P.cfg.saxon?CANDS0.concat([{type:'saxon'}]):CANDS0;const cands=()=>S&&S.drill&&S.phase!=='play'?[{type:'saxon'}]:cands0();
 
 /* ---------- version ---------- */
-const SKAT_VERSION='1.37.0';
+const SKAT_VERSION='1.37.1';
 const SKAT_CHANGES=[
+['1.37.1','2026-12-19','📱 Namensschilder im Hochformat besser lesbar: Der Status wird erst abgekürzt („Vorhand“ statt „Du sitzt Vorhand“) und nur wenig verkleinert. 1️⃣ Vor der ersten Runde steht „Spiel 1“ statt „Spiel 0“.'],
 ['1.37.0','2026-12-18','🧮 Mitzähl-Training (Menü): Nach dem 3. und 6. Stich kommt eine kurze Frage, wie viele Trümpfe du noch nicht gesehen hast oder wie viele Augen deine Partei schon hat, mit Trefferquote. 📱 Namensschilder überlappen nicht mehr auf kleinen Handys und im Hochformat: Lange Ansagen werden kleiner oder abgekürzt.'],
 ['1.36.6','2026-12-18','ⓘ Spielanzeige in der Mitte antippen (z. B. „Kreuz · 18“): Ein Fenster erklärt das Spiel mit Trümpfen, Farben und Grundwert. 🎲 Zocker-Charaktere sagen kein zufälliges Kontra oder Re mehr, sondern nur mit passendem Blatt (etwas mutiger als die anderen).'],
 ['1.36.5','2026-12-13','🛡️ Mit nur einem Trumpf sagt die KI nie mehr Kontra. Und auf Leicht sagt der Alleinspieler nicht mehr zufällig Re.'],
@@ -886,7 +887,7 @@ function updatePlates(showScores){try{renderQueue()}catch(e){}const lead=Math.ma
   if(showScores){const d=S.lastDelta&&S.lastDelta[i];ps.innerHTML=(d?`<span class="d${d<0?' neg':''}">${d>0?'+':''}${d}</span>`:'')+`<b>${P.scores[i]}</b>`}
   else{const tot=`<span class="tot">${P.scores[i]}</span>`;if(S.phase==='play'&&S.declarer===i)ps.innerHTML=`${gameName(S.game)} · ${S.bid}${tot}`;
   else ps.innerHTML=(i===0?'Du sitzt ':'')+POSN[seatPos(i)]+tot}}
- $('#tmain').textContent=(S.practice?(S.drill?'🎯 Übung':'Übung'):'Spiel '+P.gameNo+(typeof NET!=='undefined'&&NET.role&&NET.listLen?'/'+NET.listLen:''))}
+ $('#tmain').textContent=(S.practice?(S.drill?'🎯 Übung':'Übung'):'Spiel '+Math.max(1,P.gameNo||0)+(typeof NET!=='undefined'&&NET.role&&NET.listLen?'/'+NET.listLen:''))}
 function setTurn(seat){[0,1,2].forEach(i=>$('#pl'+i).classList.toggle('turn',i===seat));try{leadTip(seat)}catch(e){}}
 function leadTip(seat){document.querySelectorAll('.leadB').forEach(e=>e.remove());let t=document.getElementById('leadTip');if(!t){t=document.createElement('div');t.id='leadTip';(document.getElementById('stage')||document.body).appendChild(t)}
  const on=S.phase==='play'&&!(S.trick&&S.trick.length)&&seat>=0&&seat<=2&&!TURBO;clearTimeout(t._h);if(!on){t.classList.remove('show');return}
@@ -1962,15 +1963,17 @@ function showSkatExplain(){const g=S&&S.game;if(!g)return;let b=document.getElem
 (function(){const gi=document.getElementById('gameInfo');if(!gi)return;gi.style.cursor='pointer';gi.style.pointerEvents='auto';gi.addEventListener('click',e=>{e.stopPropagation();showSkatExplain()});const st=document.createElement('style');st.textContent='#gameInfo::after{content:"\u24d8";opacity:.7;font-size:.9em;margin-left:4px}';document.head.appendChild(st)})();
 // Portrait: each name plate has a third of the width. A long status ("Sächs. Spitze · 180") first gets smaller, then shortened, so plates never overlap.
 function fitPlates(){const pls=[0,1,2].map(i=>document.getElementById('pl'+i)).filter(Boolean);
- for(const pl of pls){const ps=pl.querySelector('.ps'),nm=pl.querySelector('.nm');pl.style.maxWidth='';if(nm)nm.style.minWidth='';if(!ps)continue;ps.style.fontSize='';if(ps.dataset.full&&ps.innerHTML===ps.dataset.short)ps.innerHTML=ps.dataset.full;delete ps.dataset.full;delete ps.dataset.short}
+ for(const pl of pls){const ps=pl.querySelector('.ps'),nm=pl.querySelector('.nm');pl.style.maxWidth='';if(nm)nm.style.minWidth='';if(!ps)continue;ps.style.fontSize='';ps.style.maxWidth='';ps.style.overflow='';ps.style.textOverflow='';if(ps.dataset.full&&ps.innerHTML===ps.dataset.short)ps.innerHTML=ps.dataset.full;delete ps.dataset.full;delete ps.dataset.short}
  const cx=pls.map(pl=>{const r=pl.getBoundingClientRect();return r.left+r.width/2});
  pls.forEach((pl,k)=>{const ps=pl.querySelector('.ps'),nm=pl.querySelector('.nm');
   // room = distance to the nearest neighbour centre (both plates may use up to half of it), and the screen edge
   let room=Infinity;cx.forEach((c,m)=>{if(m!==k&&Math.abs(c-cx[k])<innerWidth)room=Math.min(room,Math.abs(c-cx[k])-8)});room=Math.min(room,2*Math.min(cx[k],innerWidth-cx[k])-8);
   if(!(room<Infinity)||pl.offsetWidth<=room)return;
   pl.style.maxWidth=room+'px';if(nm&&nm.offsetWidth>room)nm.style.minWidth='0px';
-  if(ps){let f=parseFloat(getComputedStyle(ps).fontSize)||11;while(ps.offsetWidth>room&&f>8.5){f-=.5;ps.style.fontSize=f+'px'}
-   if(ps.offsetWidth>room){const full=ps.innerHTML;const short=full.replace('Sächs. Spitze','Sächs.').replace('Saxon Spitze','Saxon').replace('Du sitzt ','').replace('You sit ','').replace(' Spitze angesagt',' Sp.').replace(' angesagt','').replace(' announced','').replace(' · ',' ');if(short!==full){ps.dataset.full=full;ps.dataset.short=short;ps.innerHTML=short}}}})}
+  if(ps){const full=ps.innerHTML;const short=full.replace('Sächs. Spitze','Sächs.').replace('Saxon Spitze','Saxon').replace('Du sitzt ','').replace('You sit ','').replace(' Spitze angesagt',' Sp.').replace(' angesagt','').replace(' announced','').replace(' · ',' ');
+   if(short!==full){ps.dataset.full=full;ps.dataset.short=short;ps.innerHTML=short}
+   let f=parseFloat(getComputedStyle(ps).fontSize)||11;while(ps.offsetWidth>room&&f>10){f-=.5;ps.style.fontSize=f+'px'}
+   if(ps.offsetWidth>room){ps.style.maxWidth=room+'px';ps.style.overflow='hidden';ps.style.textOverflow='ellipsis'}}})}
 {const _up=updatePlates;updatePlates=function(){const r=_up.apply(this,arguments);try{fitPlates()}catch(e){}return r}}
 addEventListener('resize',()=>setTimeout(()=>{try{fitPlates()}catch(e){}},150));
 function fitResultOv(){const ov=document.getElementById('overlay');if(!ov||!ov.classList.contains('show'))return;

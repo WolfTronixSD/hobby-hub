@@ -450,9 +450,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.17.0';
+const DOKO_VERSION='1.17.1';
 const DOKO_CHANGES=[
-['1.17.0','2026-12-18','🎯 Solo üben (Menü): Damensolo, Bubensolo, Fleischloser oder abwechselnd, mit passendem Blatt. Du spielst es selbst, verteidigst oder es geht reihum. Übungsspiele zählen nicht. 🧮 Mitzähl-Training (Menü): Nach dem 4. und 8. Stich kommt eine kurze Frage zu Trümpfen oder Augen, mit Trefferquote.'],['1.16.2','2026-12-18','🤝 Dein Partner bekommt auf seinem Namensschild ein 🤝, sobald bekannt ist, wer zu wem gehört.'],['1.16.1','2026-12-16','👥 Oben links steht jetzt, mit wem du spielst (z. B. „Kontra mit Melli“), sobald es bekannt ist. Die Zeile wird nicht mehr zu „Wolf …“ abgeschnitten: Bei wenig Platz fällt zuerst dein Name weg, dann rückt sie unter die Spielanzeige.'],['1.16.0','2026-12-15','🧠 KI „Schwer“ spielt klüger: Sie rechnet mit, was die Ansagen verraten (wer „Re“ sagt, hat eine Kreuz-Dame, wer „Kontra“ sagt, keine) und probiert pro Zug fast doppelt so viele mögliche Kartenverteilungen durch.'],
+['1.17.1','2026-12-19','🧠 Andy, Kalle und Melli sagen Re und Kontra nur noch mit wirklich starkem Blatt an: Re etwa in jedem zweiten statt in vier von fünf Spielen, Kontra selten, geht dann aber meistens auf. 1️⃣ Vor der ersten Runde steht „Spiel 1“ statt „Spiel 0“.'],['1.17.0','2026-12-18','🎯 Solo üben (Menü): Damensolo, Bubensolo, Fleischloser oder abwechselnd, mit passendem Blatt. Du spielst es selbst, verteidigst oder es geht reihum. Übungsspiele zählen nicht. 🧮 Mitzähl-Training (Menü): Nach dem 4. und 8. Stich kommt eine kurze Frage zu Trümpfen oder Augen, mit Trefferquote.'],['1.16.2','2026-12-18','🤝 Dein Partner bekommt auf seinem Namensschild ein 🤝, sobald bekannt ist, wer zu wem gehört.'],['1.16.1','2026-12-16','👥 Oben links steht jetzt, mit wem du spielst (z. B. „Kontra mit Melli“), sobald es bekannt ist. Die Zeile wird nicht mehr zu „Wolf …“ abgeschnitten: Bei wenig Platz fällt zuerst dein Name weg, dann rückt sie unter die Spielanzeige.'],['1.16.0','2026-12-15','🧠 KI „Schwer“ spielt klüger: Sie rechnet mit, was die Ansagen verraten (wer „Re“ sagt, hat eine Kreuz-Dame, wer „Kontra“ sagt, keine) und probiert pro Zug fast doppelt so viele mögliche Kartenverteilungen durch.'],
 ['1.15.3','2026-12-09','ⓘ Spielname in der Mitte antippen (z. B. „Bubensolo · Stich 1/12“): Ein Fenster erklärt das Spiel mit Trümpfen und Farben. 🏷️ Oben links steht das Spiel nicht mehr doppelt und nichts überlappt mehr Andys Schild.'],
 ['1.15.2','2026-12-09','🔍 Ergebnisfenster antippen zum Vergrößern (dann scrollbar), nochmal antippen zum Verkleinern.'], ['1.15.1','2026-12-08','🏷️ Oben links steht immer, was gespielt wird (Vorbehalte, Normalspiel, Solo mit Spieler, Armut, Bock). 📐 Ergebnisfenster passt im Querformat komplett auf den Schirm.'],
  ['1.15.0','2026-12-08','👓 Gut lesbar (Menü → Tisch & Karten): große Karten, Hand in zwei Reihen, starker Kontrast, letzten Stich groß zeigen, Karten ansagen. Im Querformat größere Stichkarten.'],
@@ -606,7 +606,7 @@ function aiWantsAnnounce(seat){const lvl=nextAnn(seat);if(lvl<0)return false;con
  let sc=i.tr*8+i.hi*7+i.dul*5+i.fehlA*4+i.voids*3+(partnerKnown?6:0)-(party==='ko'&&!solo?2:0);
  if(solo&&!soloist)sc=i.tr*6+i.fehlA*7+i.hi*6-10;
  sc+=(myEyes-oppEyes)*.35;
- const need=[party==='ko'&&!solo?90:84,118,134,150,175][lvl]+(P.cfg.level===1&&lvl>=1?10:0);if(P.cfg.level===0)return false;
+ /* v1.17.1: Re/Kontra +10 (sims: Re in ~35 % of games at ~94 % success instead of 69 %/83 %; Kontra ~5 % at ~87 % instead of 24 %/58 %) */const need=[solo?84:party==='ko'?100:94,118,134,150,175][lvl]+(P.cfg.level===1&&lvl>=1?10:0);if(P.cfg.level===0)return false;
  if(lvl>=1&&!partnerKnown)return false;if(lvl>=1&&myEyes<oppEyes+15*lvl)return false;
  if(lvl>=1&&myEyes+0<oppEyes)return false;if(lvl>=3&&oppEyes>20)return false;if(lvl===4&&SEATS.some(x=>partyOf(x)!==party&&S.tricks[x]>0))return false;
  return sc>=need+persAdj(seat,'ann')}
@@ -2310,7 +2310,7 @@ function updatePlates(showScores){const lead=Math.max(...P.scores);
    if(S.armut&&(S.armut.poor===i||S.armut.acc===i))b.push('<i class="gt">🪙</i>');
    if(S.schwein===i)b.push('<i class="gt">🐷</i>')}
   gb.innerHTML=b.join('');gb.style.display=b.length?'flex':'none'}
- $('#tmain').textContent=S.dkDrill?'🎯 '+T('Übung','Practice'):T('Spiel ','Game ')+P.gameNo+(P.cfg.listLen?'/'+P.cfg.listLen:'');
+ $('#tmain').textContent=S.dkDrill?'🎯 '+T('Übung','Practice'):T('Spiel ','Game ')+Math.max(1,P.gameNo||0)+(P.cfg.listLen?'/'+P.cfg.listLen:'');
  try{if(P.cfg.bock&&(P.bockLeft||0)>0&&S.phase!=='idle')$('#tmain').textContent+=' · 🐐'}catch(e){}
  try{if(FIVE()&&S.phase!=='idle')$('#tmain').textContent+=' · 💤 '+(S.sub==null?P5N():S.sub===0?T('Du','You'):OWN(S.sub))}catch(e){}
  const d0=showScores&&S.result?S.result.delta[0]:0;let mates='';try{if(S.phase!=='idle'&&S.known&&S.known[0]){const me=partyOf(0);const m=SEATS.filter(i=>i!==0&&S.known[0][i]&&S.known[0][i]===me);if(m.length)mates=`<span class="pm">${T('mit','with')} ${m.map(NM).join(', ')}</span> `}}catch(e){}
