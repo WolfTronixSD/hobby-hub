@@ -370,3 +370,21 @@ body.carread .copts span { font-size: clamp(18px, 4.6vw, 28px); }
 .offbox { display: flex; gap: 10px; align-items: center; justify-content: space-between; margin-top: 10px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: 14px; } .offbox small { display: block; font-size: 12px; }
 .presets .tile.cur { border-color: var(--acc); }
 @media (max-width: 380px) { .pstats { grid-template-columns: repeat(2, 1fr); } }
+/* v1.10.0 numbers & dates */
+.memotile { background: linear-gradient(135deg, color-mix(in srgb, var(--sun) 22%, transparent), color-mix(in srgb, var(--hot) 16%, transparent)); }
+.msteps { display: flex; gap: 8px; flex-wrap: wrap; } .msteps span { padding: 6px 12px; border-radius: 99px; background: var(--card2); font-weight: 600; font-size: 14px; }
+.mpegs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .mpegs.inl { display: inline-flex; gap: 4px; margin-top: 4px; }
+.mpeg { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 10px; border-radius: 12px; background: var(--card2); border: 1px solid var(--line); font-weight: 600; }
+.mpeg b { color: var(--acc); font-family: var(--head); } .mpegs.inl .mpeg { padding: 2px 7px; font-size: 12px; }
+.mcode { display: grid; gap: 6px; } .mcode div { display: grid; grid-template-columns: 34px 1fr; gap: 0 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.mcode b { grid-row: span 2; font-family: var(--head); font-size: 26px; color: var(--acc); text-align: center; } .mcode span { font-weight: 700; } .mcode small { color: var(--mut); font-size: 12px; }
+.memoq { text-align: center; } .mqtop { display: flex; justify-content: space-between; margin-bottom: 8px; gap: 8px; } .mqbody { padding: 14px 0 6px; }
+.mbig { font-family: var(--head); font-size: 54px; font-weight: 700; line-height: 1.1; margin: 10px 0; color: var(--acc); word-break: break-word; }
+.mev { font-size: 54px; line-height: 1.1; } .mnum { font-family: var(--head); font-size: 32px; letter-spacing: 2px; margin: 8px 0 12px; color: var(--sun); }
+.mopts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .mopts .btn { min-height: 64px; font-size: 18px; padding: 6px 10px; }
+.mopts .btn.ok { background: color-mix(in srgb, var(--good) 40%, transparent); border-color: var(--good); } .mopts .btn.no { background: color-mix(in srgb, var(--bad) 40%, transparent); border-color: var(--bad); }
+.mqin { font-family: var(--head); font-size: 30px !important; text-align: center; letter-spacing: 3px; margin-bottom: 10px; }
+.mdate { display: flex; gap: 8px; margin-bottom: 10px; } .mdate > * { flex: 1; min-width: 0; }
+.mfb { margin: 14px 0 10px; padding: 12px; border-radius: 16px; text-align: left; display: grid; gap: 8px; } .mfb.good { background: color-mix(in srgb, var(--good) 16%, transparent); } .mfb.bad { background: color-mix(in srgb, var(--bad) 14%, transparent); }
+.mrow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); } .mrow .em { font-size: 26px; } .mrow > div { flex: 1; min-width: 0; } .mrow b { display: block; } .mrow small { color: var(--mut); }
+.mspan { font-family: var(--head); font-size: clamp(32px, 11vw, 60px); letter-spacing: 3px; margin: 30px 0; color: var(--acc); word-break: break-all; }

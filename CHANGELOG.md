@@ -2,11 +2,9 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
-## 2.67.0 (2026-12-19): CookingMaster shopping helper, Tempe guide, Arizona recipes
+## 2.67.0 (2026-12-19): Superlearning numbers & dates
 
-- cookmaster v1.11.0: new `einkauf.js` (`AISLES` keyword classifier `aisleOf()`, `AISLE_ORDER`, `SHOP_CITIES` per-aisle store hints for sd/tempe/sinz, `TEMPE_SHOP`, `TEMPE_TIPS`). `#/plan` groups the list by aisle with a city picker (`cm.shopCity`); print/download/share use the grouped text. `#/shop/tempe` page, Tempe chip in `shopSwitch`, `tempe` area for family places.
-- New `r-arizona.js`: region `az` (12 recipes, PAIR/SD_PAIR/HISTORY entries); added to `CATS` and the roulette "world" filter.
-- Home quick menu cut from 18 to 8 buttons (region tiles already cover Helga/Backen/Süß); `#/more` grouped into 5 topics via `MORE`. Fixed a garbled 1.10.0 entry in `CM_HISTORY`.
+- superlearn v1.10.0: new `superlearn/memo.js` (views `memo`, `memoq`, `memobday`, `memophone`, `memospan`). Major System code, peg words 00–99 in DE and EN (`majorOf()` decodes every peg back to its number), history dates (83), famous birthdays (45), own birthdays/phone numbers in `S.memo`. Adds decks `memo-pegs-*`, `memo-hist-*`, `memo-bday-*` to `BUILTIN_DECKS`.
 
 ## 2.66.0 (2026-12-18): solo practice, counting practice, shared code, self-test
 
