@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.75.0";
+const APP_VERSION = "2.76.0";
 const CHANGELOG = [
+  {
+    version: "2.76.0",
+    date: "2026-12-19",
+    at: "2026-12-19T16:50:00Z",
+    title: "Superlearning: German memory tricks",
+    changes: [
+      "🇩🇪 Superlearning v1.12.0: picture words in German, English or both, also in the daily workout",
+      "🎵 Number rhymes (eins – Heinz, zwei – Brei…), number shapes and 16 German date verses",
+      "🎮 Two new games: rhymes & shapes and date verses"
+    ]
+  },
   {
     version: "2.75.0",
     date: "2026-12-19",

@@ -156,7 +156,8 @@
           if (inp.disabled) return; const ok = inp.value.replace(/\D/g, "") === num; inp.disabled = true; $("#wkOk").remove();
           if (ok) { score[0]++; Snd.sfx("good"); buzz(); } else { Snd.sfx("bad"); buzz(40); }
           W().lvl = Math.max(4, Math.min(16, W().lvl + (ok ? 1 : -1))); save();
-          $("#wkFb").innerHTML = `<div class="mfb ${ok ? "good" : "bad"}"><b>${ok ? "✅ " + quip("right") : "❌ " + num}</b>${typeof pegLine === "function" ? `<div class="mpegs">${pegLine(num)}</div><small class="mut">${T("Tip: picture words make long numbers easy.", "Tipp: mit Merkwörtern werden lange Zahlen leicht.")}</small>` : ""}</div><button class="btn pri wide big" id="wkN">${T("Next ›", "Weiter ›")}</button>`;
+          $("#wkFb").innerHTML = `<div class="mfb ${ok ? "good" : "bad"}"><b>${ok ? "✅ " + quip("right") : "❌ " + num}</b>${typeof pegLine === "function" ? `<div class="mpegs" id="wkPegs">${pegLine(num)}</div>${typeof pegLangChips === "function" ? pegLangChips() : ""}<small class="mut">${T("Tip: picture words make long numbers easy.", "Tipp: mit Merkwörtern werden lange Zahlen leicht.")}</small>` : ""}</div><button class="btn pri wide big" id="wkN">${T("Next ›", "Weiter ›")}</button>`;
+          if (typeof bindPegLang === "function") bindPegLang($("#wkFb"), () => { $("#wkPegs").innerHTML = pegLine(num); });
           $("#wkN").onclick = () => { k++; if (k < 3) show(); else between(0, words); }; $("#wkN").focus();
         };
         $("#wkOk").onclick = done; inp.onkeydown = (e) => { if (e.key === "Enter") done(); };
