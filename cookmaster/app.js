@@ -645,8 +645,9 @@ function inviteDialog() {
     $("#iqr", m).onclick = () => { m.remove(); qrDialog(); };
   });
 }
-function qrDialog() {
-  const show = () => { const q = qrcode(0, "M"); q.addData(FR.inviteUrl()); q.make(); modal(`<h2>📱 QR-Code zum Scannen</h2><div style="text-align:center">${q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }).replace("<svg", '<svg style="width:min(80vw,320px);height:auto"')}<p><b>${esc(FR.room())}</b></p></div>`); };
+function qrDialog(link, label) {
+  link = link || FR.inviteUrl(); label = label || FR.room();
+  const show = () => { const q = qrcode(0, "M"); q.addData(link); q.make(); modal(`<h2>📱 QR-Code zum Scannen</h2><div style="text-align:center">${q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }).replace("<svg", '<svg style="width:min(80vw,320px);height:auto"')}<p><b>${esc(label)}</b></p></div>`); };
   if (window.qrcode) return show();
   const s = document.createElement("script"); s.src = "../skat/qrcode.js"; s.onload = show; s.onerror = () => toast("QR-Code konnte nicht laden"); document.head.appendChild(s);
 }
@@ -668,6 +669,26 @@ function shareRecipe(r) {
   const url = location.href.split("#")[0] + "#/r/" + r.id, txt = `🐺 ${r.n} – ${r.d}`;
   if (navigator.share) navigator.share({ title: r.n, text: txt, url }).catch(() => {});
   else modal(`<h2>📤 ${esc(r.n)} teilen</h2><input class="t" value="${esc(url)}" readonly onclick="this.select()"><div class="row" style="margin-top:10px"><a class="btn green" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt + " " + url)}">WhatsApp</a><a class="btn blue" href="mailto:?subject=${encodeURIComponent(r.n)}&body=${encodeURIComponent(recipeText(r))}">E-Mail</a><button class="btn alt" onclick="navigator.clipboard.writeText('${url}')">📋 Link</button></div>`);
+}
+routes.share = () => routes.more();
+routes.after_share = () => { history.replaceState(null, "", "#/more"); shareApp(true); };
+// Share the app (or the page/recipe you're on) – header button 📤 and "Mehr" tile.
+function shareApp(whole) {
+  const h = location.hash || "", m = h.match(/^#\/r\/([^/?]+)/), r = !whole && m && byId[decodeURIComponent(m[1])];
+  if (r) return shareRecipe(r);
+  const base = location.href.split("#")[0], deep = !whole && h && h !== "#/" && !/^#\/(join|edit|new|more)/.test(h), url = deep ? base + h : base;
+  const txt = `🐺 Wolfs CookingMaster: ${R.length} Rezepte aus Baden, Schwaben, Bayern und aller Welt – mit Chef Wulf, Vorlesen, Kochmodus und Einkaufshilfe. Kostenlos im Browser, auch aufs Handy:`;
+  const all = txt + " " + url;
+  modal(`<h2>📤 CookingMaster teilen</h2><p>Schick Chef Wulf an Familie und Freunde – einfach Link antippen, nichts installieren.</p><input class="t" value="${esc(url)}" readonly onclick="this.select()">
+  ${deep ? `<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:700"><input type="checkbox" id="shdeep" checked> Genau diese Seite teilen</label>` : ""}
+  <div class="row" style="margin-top:10px">${navigator.share ? `<button class="btn" id="shnat">📤 Teilen…</button>` : ""}<a class="btn green" id="shwa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(all)}">WhatsApp</a><a class="btn blue" id="shsms" href="sms:?&body=${encodeURIComponent(all)}">SMS</a><a class="btn alt" id="shmail" href="mailto:?subject=${encodeURIComponent("Wolfs CookingMaster 🐺")}&body=${encodeURIComponent(all)}">✉️ E-Mail</a><button class="btn alt" id="shcp">📋 Kopieren</button><button class="btn alt" id="shqr">QR</button></div>`, (md) => {
+    const cur = () => { const d = $("#shdeep", md); return d && !d.checked ? base : url; };
+    const upd = () => { const u = cur(), a = txt + " " + u; $("input.t", md).value = u; $("#shwa", md).href = "https://wa.me/?text=" + encodeURIComponent(a); $("#shsms", md).href = "sms:?&body=" + encodeURIComponent(a); $("#shmail", md).href = "mailto:?subject=" + encodeURIComponent("Wolfs CookingMaster 🐺") + "&body=" + encodeURIComponent(a); };
+    const d = $("#shdeep", md); if (d) d.onchange = upd;
+    const n = $("#shnat", md); if (n) n.onclick = () => navigator.share({ title: "Wolfs CookingMaster", text: txt, url: cur() }).then(() => md.remove()).catch(() => {});
+    $("#shcp", md).onclick = () => { const u = cur(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast("Link kopiert 🐾")).catch(() => { $("input.t", md).select(); toast("Link markiert – jetzt kopieren"); }); };
+    $("#shqr", md).onclick = () => { const u = cur(); md.remove(); qrDialog(u, "Wolfs CookingMaster 🐺"); };
+  });
 }
 function printHTML(title, body) {
   const w = window.open("", "_blank"); if (!w) return toast("Pop-up blockiert – bitte erlauben");
@@ -853,7 +874,7 @@ const MORE = [
   ["🛒 Einkaufen & Sparen", [["#/plan", "🗓️", "Wochenplan & Einkaufshilfe"], ["#/shop", "🇺🇸", "Einkaufen San Diego"], ["#/shop/tempe", "🌵", "Einkaufen Tempe"], ["#/shop/sinzheim", "🐸", "Einkaufen Sinzheim"], ["#/shop/family", "👨‍👩‍👧", "Familien-Orte"], ["#/save", "💰", "Spartipps"], ["#/season", "🍓", "Saisonkalender"], ["#/herbs", "🌿", "Kräutergarten"], ["#/preserve", "🫙", "Haltbar machen"], ["#/health", "🌱", "Bio & Gesund"]]],
   ["🐸 Familie & Heimat", [["#/halberstung", "🐸", "Halberstung"], ["#/album", "📸", "Fotoalbum"], ["#/bigquiz", "🧠", "Familien-Quiz"], ["#/links", "🔗", "Links & Videos"], ["#/tour", "🎬", "Vorführung"]]],
   ["🎶 Spaß & Wissen", [["#/learn", "🎓", "Kochschule"], ["#/music", "🎶", "Koch-Musik"], ["#/quiz", "🎮", "Regionen-Quiz"], ["#/history", "📜", "Geschichte"], ["#/news", "📰", "Food-News"], ["#/downloads", "📚", "Downloads & PDF"]]],
-  ["❓ Hilfe", [["#/help", "❓", "Hilfe"], ["#/about", "💬", "Feedback & Neues"], ["../", "🏠", "Zurück zum Hobby Hub"]]]
+  ["❓ Hilfe", [["#/help", "❓", "Hilfe"], ["#/share", "📤", "App teilen"], ["#/about", "💬", "Feedback & Neues"], ["../", "🏠", "Zurück zum Hobby Hub"]]]
 ];
 routes.more = () => `<div class="hero" style="background:linear-gradient(135deg,#fecaca,#fde68a)"><div class="content"><h1>✨ Mehr</h1><p>Alles, was Chef Wulf sonst noch kann – nach Themen sortiert.</p></div>${WULF("wulf-big")}</div>
   ${MORE.map(([t, L]) => `<h2 class="more-h">${t}</h2><div class="menu-grid">${L.map(([h, e, n]) => `<a href="${h}"><span>${e}</span>${n}</a>`).join("")}</div>`).join("")}${verLine()}`;
@@ -1077,6 +1098,7 @@ function updMusicBtn() { const b = $("#musicbtn"); b.classList.toggle("on", SND.
 // ---------- boot ----------
 document.body.insertAdjacentHTML("beforeend", `<div id="wulf" title="Chef Wulf – antippen!">${WULF()}</div><div id="wulfbub"></div><div id="timers"></div>`);
 $("#wulf").onclick = () => wulfTalk();
+$("#appsharebtn").onclick = () => { SND.pop(); shareApp(); };
 $("#unitbtn").textContent = units === "metric" ? "g/°C" : "cups/°F";
 $("#unitbtn").onclick = () => { setUnits(units === "metric" ? "imperial" : "metric"); toast(units === "metric" ? "Metrisch: Gramm, ml, °C" : "US: cups, oz, °F 🇺🇸"); };
 const updDialBtn = () => { const b = $("#dialbtn"); if (b) { b.textContent = DIALECT.on() ? "🟨🟥" : "🇩🇪"; b.title = DIALECT.on() ? "Badisch – tippen für Hochdeutsch" : "Hochdeutsch – tippen für Badisch"; } };

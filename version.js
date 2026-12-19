@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.68.0";
+const APP_VERSION = "2.69.0";
 const CHANGELOG = [
+  {
+    version: "2.69.0",
+    date: "2026-12-19",
+    at: "2026-12-19T03:20:00Z",
+    title: "CookingMaster: share button",
+    changes: [
+      "📤 CookingMaster v1.12.0: new share button at the top – send the app, or the recipe or page you're on, by WhatsApp, SMS, email, link or QR code",
+      "📤 Also under Mehr → App teilen"
+    ]
+  },
   {
     version: "2.68.0",
     date: "2026-12-19",
