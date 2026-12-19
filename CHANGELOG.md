@@ -3,6 +3,12 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.72.0 (2026-12-19): CookingMaster v1.14.0, shopping list and cook mode
+
+- Shopping list (`#/plan`): new "Rezepte für die Einkaufsliste" picker. Picks are stored in `cm.shopPick` as `[{id, s}]`, scaled by servings and merged with the week plan and extra items; count units round up. Each item shows the recipes it's for. "🛒 Auf die Einkaufsliste" on a recipe now adds a pick instead of loose items. Share, download and print use the current language.
+- Cook mode: wake lock is requested again on `visibilitychange`, A−/A+ text size (`cm.cookFs`), big timer buttons per step, quick timers (1 to 60 min), running timers shown inside cook mode, swipe and arrow keys, tickable ingredients. Fixes the ingredients sheet opening behind cook mode.
+- English phrases in `lang.js`, a few Badisch words in `dialect.js`.
+
 ## 2.71.0 (2026-12-19): Apple show pages for podcasts
 
 - Podcast entries can carry an `apple:` show-page URL (looked up with the iTunes Search API, each match checked by name and publisher). `podcastCard` uses it for the 🎵 Apple button and keeps `url` as the 🌐 Website button. Old entries with the show page in `url` still work.

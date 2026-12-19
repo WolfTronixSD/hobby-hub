@@ -53,6 +53,16 @@
     "Wuff! Wie war's? Erzähl's mir!": "Woof! How was it? Tell me!", "Datum": "Date", "Sterne": "Stars",
     "Notizen (was hast du geändert? wie war's?)": "Notes (what did you change? how was it?)", "Speichern 🐾": "Save 🐾",
     "Mit meiner Küche (Freunde) teilen": "Share with my kitchen (friends)", "Warte auf Mitköche… Lade sie im Chat ein!": "Waiting for fellow cooks… Invite them in the chat!",
+    // shopping list from picked recipes, cook mode (v1.14.0)
+    "🧺 Rezepte für die Einkaufsliste": "🧺 Recipes for the shopping list",
+    "Such dir Rezepte aus und stell die Portionen ein – ich zähle alle Zutaten zusammen.": "Pick your recipes and set the servings – I'll add up all the ingredients.",
+    "Rezept suchen, z. B. Spätzle": "Search recipes, e.g. Spätzle", "Nix gefunden 🐾": "Nothing found 🐾", "Entfernen": "Remove",
+    "Kleinere Schrift": "Smaller text", "Größere Schrift": "Bigger text", "Eigener Timer": "Custom timer", "⏱️ Eigener Timer:": "⏱️ Custom timer:", "Zutaten": "Ingredients",
+    "💡 Bildschirm bleibt an": "💡 Screen stays on", "💡 Tipp: Stell die automatische Sperre aus, dann bleibt der Bildschirm an": "💡 Tip: turn off auto-lock so the screen stays on",
+    "Antippen, was schon bereitsteht.": "Tap what you've already got ready.",
+    "Getränke": "Drinks", "Hast du bestimmt daheim": "You probably have this at home", "Obst & Gemüse": "Fruit & vegetables", "Milch, Käse & Eier": "Milk, cheese & eggs",
+    "Vorrat: Dosen, Reis, Nudeln, Öl": "Pantry: cans, rice, pasta, oil", "Tiefkühl": "Frozen", "Brot, Brötchen & Tortillas": "Bread, rolls & tortillas",
+    "Gewürze & Backzutaten": "Spices & baking", "Fleisch, Wurst & Fisch": "Meat, sausage & fish", "Sonstiges": "Other",
     "Ins Logbuch eingetragen! 🎉": "Added to your log! 🎉", "Foto ging nicht": "Photo didn't work", "Schließen": "Close",
     "Sprachsteuerung geht in diesem Browser nicht (Chrome/Safari probieren)": "Voice control doesn't work in this browser (try Chrome/Safari)",
     "🎙️ Sag „weiter“, „zurück“, „nochmal“, „Wuff“ oder „Quak“": "🎙️ Voice commands are in German: say „weiter“ (next), „zurück“ (back), „nochmal“ (again)",
@@ -176,6 +186,11 @@
     "📤 Per WhatsApp / SMS schicken": "📤 Send by WhatsApp / SMS", "📨 Absenden": "📨 Send"
   };
   const RULES = [
+    [/^(\S+) (Getränke|Hast du bestimmt daheim|Obst & Gemüse|Milch, Käse & Eier|Vorrat: Dosen, Reis, Nudeln, Öl|Tiefkühl|Brot, Brötchen & Tortillas|Gewürze & Backzutaten|Fleisch, Wurst & Fisch|Sonstiges)$/, (m, e, a) => e + " " + T[a]],
+    [/^(\d+) von (\d+) offen$/, (m, a, b) => a + " of " + b + " left"],
+    [/^🛒 (\d+) Zutaten auf der Einkaufsliste$/, (m, n) => "🛒 " + n + " ingredients added to the shopping list"],
+    [/^⏱️ (\d+)(?:–(\d+))? ?(Min\.|Minuten|Std\.|Stunden|Sek\.) – Timer starten$/, (m, a, b, u) => "⏱️ " + a + (b ? "–" + b : "") + " " + ({ "Min.": "min", Minuten: "min", "Std.": "h", Stunden: "h", "Sek.": "sec" })[u] + " – start timer"],
+    [/^⏱️ Timer (\d+) Min gestartet$/, (m, n) => "⏱️ " + n + " min timer started"],
     [/^(\d+) Rezepte?$/, (m, n) => n + (n === "1" ? " recipe" : " recipes")],
     [/^(⏱️ |≤ |≈ )?(?:(\d+) Std)?(?: ?(\d+) Min\.?)?$/, (m, p, h, mi) => (h || mi ? (p || "") + [h && h + " h", mi && mi + " min"].filter(Boolean).join(" ") : m)],
     [/^🍽️ (\d+) Portionen$/, (m, n) => "🍽️ " + n + " servings"],

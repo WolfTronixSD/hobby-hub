@@ -12,7 +12,8 @@
     ["Kartoffeln", "Grumbiere"], ["Kartoffel", "Grumbier"], ["Karotten", "Gelberiebe"], ["Karotte", "Gelberiebe"], ["Brötchen", "Weckle"], ["Sahne", "Rahm"], ["Marmelade", "Gsälz"], ["Johannisbeeren", "Träuble"],
     ["Kuchen", "Kuche"], ["Mädchen", "Mädle"], ["Junge", "Bue"], ["Stück", "Stückle"], ["Hund", "Hund"], ["Pfannkuchen", "Pfannekueche"], ["Bratkartoffeln", "Brägele"], ["Hefezopf", "Zopf"],
     ["Rezepte", "Rezept"], ["Zutaten", "Zuedade"], ["Freunde", "Freind"], ["Familie", "Familie"], ["Oma", "Oma"], ["Kinder", "Kinner"], ["Leute", "Lit"],
-    ["Minuten", "Minude"], ["Stunden", "Stund"], ["Stunde", "Stund"], ["warten", "warte"], ["fertig", "ferdig"], ["Fertig", "Ferdig"], ["richtig", "richdig"], ["Richtig", "Richdig"]
+    ["Minuten", "Minude"], ["Stunden", "Stund"], ["Stunde", "Stund"], ["warten", "warte"], ["fertig", "ferdig"], ["Fertig", "Ferdig"], ["richtig", "richdig"], ["Richtig", "Richdig"],
+    ["Einkaufsliste", "Ikaufszeddel"], ["Gemüse", "Gmies"], ["Getränke", "Gedränk"], ["daheim", "dehaim"], ["starten", "starte"], ["suchen", "sueche"], ["Bildschirm", "Bildschirm"], ["schon", "scho"]
   ].sort((a, b) => b[0].length - a[0].length);
   const RE = new RegExp("(^|[^A-Za-zÄÖÜäöüß'])(" + MAP.map(([k]) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?=$|[^A-Za-zÄÖÜäöüß])", "g");
   const DICT = Object.fromEntries(MAP);
