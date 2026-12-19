@@ -1,6 +1,7 @@
 // Version, Verlauf und Feedback-Box.
-window.CM_VERSION = "1.14.0";
+window.CM_VERSION = "1.15.0";
 window.CM_HISTORY = [
+  ["1.15.0", "2026-12-19", "🇺🇸 Englisch komplett: alle 188 Rezeptbeschreibungen und Kochschritte, Ratgeber, Halberstung, Helgas Lexikon, Einkaufshilfe, Haltbar machen und das Familien-Quiz gibt's jetzt auch auf Englisch · Timer und °C/°F klappen auch in den englischen Schritten · Vorlesen auf Englisch"],
   ["1.14.0", "2026-12-19", "🛒 Einkaufsliste aus deinen Rezepten: Rezepte aussuchen, Portionen einstellen, Wulf zählt alles zusammen (nach Gängen sortiert, mit „für welches Rezept“) · 👨‍🍳 Kochmodus: Bildschirm bleibt an (auch nach App-Wechsel), A−/A+ für große Schrift, große Timer-Knöpfe für jeden Schritt, Schnell-Timer, Wischen zum nächsten Schritt, Zutaten zum Abhaken"],
   ["1.13.0", "2026-12-19", "🇺🇸 English! Tipp oben so oft auf 🇩🇪, bis 🇺🇸 erscheint (Hochdeutsch → Badisch → English): Menüs, Knöpfe, Rezeptnamen und Zutaten auf Englisch. Rezeptschritte und lange Ratgeber bleiben vorerst Deutsch"],
   ["1.12.0", "2026-12-19", "📤 Neuer Teilen-Knopf oben: schick CookingMaster (oder das Rezept bzw. die Seite, auf der du gerade bist) per WhatsApp, SMS, E-Mail, Link oder QR-Code an Familie und Freunde · auch unter Mehr → App teilen"],

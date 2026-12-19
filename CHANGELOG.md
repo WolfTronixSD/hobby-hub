@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.74.0 (2026-12-19): CookingMaster v1.15.0, English mode complete
+
+- New `cookmaster/en/*.js` (recipes per file via `EN_R({id: {d, p, us, fun}})`, plus guides, preserve, halberstung, einkauf, quiz, about). `lang.js` loads them with `document.write` only when `cm.lang` is "en", so German and Badisch load nothing extra. English steps keep °C/cm/g so `convText` still converts; `addTimers`/`stepTimers` also match "min/h/sec". `readAll` and `stepSpeech` speak English. `CM_HISTORY_EN` gives the version history in English. When a recipe or guide text changes in German, update the matching `en/` file too (verify step counts match).
+
 ## 2.73.0 (2026-12-19): Superlearning memory gym
 
 - superlearn v1.11.0: new `train.js` (one IIFE, state in `S.train`). `Views.workout` (4 rounds: digits with adaptive length `S.train.w.lvl`, 8-of-16 word recall, 4 names, 6-item order; own streak in `S.train.w`), `Views.names` (made-up people from `HOOKS` name pictures, saved people with an optional 120 px photo), `Views.palace` (route editor in `S.train.route`, practice walk and own-list walk). Home gets the workout card on top plus two tiles; the Numbers & dates hub links the palace.

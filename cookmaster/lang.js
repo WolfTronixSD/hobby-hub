@@ -182,6 +182,75 @@
     "🎬 Chef Wulfs Vorführung": "🎬 Chef Wulf's tour", "▶️ Film ab!": "▶️ Play!", "📺 Demo-Video": "📺 Demo video", "⬅️ Zrück": "⬅️ Back",
     "Alles Wichtige in 2 Minute – uff Badisch, mit Stimm un Musik. Lehn di zurück!": "Everything important in 2 minutes – in Baden dialect, with voice and music. Sit back!",
     "Metrisch: Gramm, ml, °C": "Metric: grams, ml, °C",
+    // phase 2: page intros and leftovers (v1.14.0)
+    "Wochenmarkt am Freitag, Hofladen, Weingut, Märkte im Jahr – plus Tipps, was du nach San Diego mitnehmen darfst. Und die Familie kann eigene Orte eintragen!": "Weekly market on Friday, farm shop, wineries, markets through the year – plus tips on what you may take to San Diego. And the family can add their own places!",
+    "Flug SAN → Frankfurt, dann mit dem Zug nach Baden-Baden (ca. 1 Std. 20) – oder Flughafen Karlsruhe/Baden-Baden (FKB) direkt um die Ecke.": "Fly SAN → Frankfurt, then take the train to Baden-Baden (about 1 h 20) – or Karlsruhe/Baden-Baden airport (FKB) right around the corner.",
+    "Zeitunterschied: Halberstung ist San Diego 9 Stunden voraus.": "Time difference: Halberstung is 9 hours ahead of San Diego.",
+    "Heimweh-Tipp in SD: Badisches gibt's bei Tip Top Meats in Carlsbad – und ab sofort hier im Kochbuch.": "Homesick tip in SD: Baden food at Tip Top Meats in Carlsbad – and from now on right here in the cookbook.",
+    "). Das Frosch-Logo mit der Goldkette ist Wolfgangs Halberstung-Frosch.": "). The frog logo with the gold chain is Wolfgang's Halberstung frog.",
+    "Badische Klassiker aus der Gegend Baden-Baden, Rastatt und Ortenau – plus die Fröschle-Spätzle, extra fürs Fröschedorf erfunden.": "Baden classics from around Baden-Baden, Rastatt and the Ortenau – plus the frog-village spaetzle, invented just for the frog village.",
+    "Deftig genießen und trotzdem fit bleiben – plus Bio-Labels in den USA verstehen.": "Enjoy hearty food and still stay fit – plus understanding organic labels in the US.",
+    "Hinweis: Allgemeine Tipps, keine Ernährungsberatung. Bei Allergien und Krankheiten bitte Arzt fragen.": "Note: general tips, not nutrition advice. For allergies and illnesses please ask a doctor.",
+    "Chef Wulf erklärt alles. Und wenn nicht: bellen hilft.": "Chef Wulf explains everything. And if not: barking helps.",
+    "🌿 Wulfs Kräutergarten": "🌿 Wulf's herb garden", "Frische Kräuter vom Balkon – in San Diego wächst fast alles das ganze Jahr.": "Fresh herbs from the balcony – in San Diego almost everything grows all year.",
+    "Warum gibt's Maultaschen? Wer hat den California Burrito erfunden? Chef Wulf erzählt.": "Why are there Maultaschen? Who invented the California burrito? Chef Wulf tells the story.",
+    "Techniken, Spickzettel und Quiz. Jede Lektion endet mit einer Frage – richtig = Wuff!": "Techniques, cheat sheets and quizzes. Every lesson ends with a question – right = Woof!",
+    "📖 Küchen-Wörterbuch Deutsch → US": "📖 Kitchen dictionary German → US",
+    "YouTube-Anleitungen, Rezept-Seiten und Heimat-Links – von Chef Wulf gesammelt.": "YouTube how-tos, recipe sites and links from home – collected by Chef Wulf.",
+    "Tipp: In jedem Rezept gibt's jetzt den Knopf „▶️ YouTube“ – der sucht direkt passende Videos.": "Tip: every recipe now has a “▶️ YouTube” button – it searches for matching videos right away.",
+    "SWR1, SWR3, Radio Regenbogen, Rock Antenne, 80s Hi-NRG – oder Chef Wulfs eigene Melodien. Kochlöffel als Mikro erlaubt! 🎤": "SWR1, SWR3, Radio Regenbogen, Rock Antenne, 80s Hi-NRG – or Chef Wulf's own tunes. Wooden spoon as a mic allowed! 🎤",
+    "Tippen zum Abspielen – das Radio läuft weiter, während du durch die Rezepte gehst. Unten erscheint die Radio-Leiste mit ⏹.": "Tap to play – the radio keeps playing while you browse the recipes. The radio bar with ⏹ appears at the bottom.",
+    "Die größten Hits aller Zeiten": "The greatest hits of all time", "Pop, Comedy und gute Laune": "Pop, comedy and good vibes",
+    "Aus der Heimat: Karlsruhe, Baden-Baden, Sinzheim": "From home: Karlsruhe, Baden-Baden, Sinzheim", "Regenbogen – Nur die Musik": "Regenbogen – just the music",
+    "⭐ Eigenen Sender hinzufügen": "⭐ Add your own station",
+    "Name und Stream-Adresse (beginnt mit https://, z. B. aus deiner WRadio-App oder von radio-browser.info). Wird nur auf diesem Gerät gespeichert.": "Name and stream address (starts with https://, e.g. from your WRadio app or radio-browser.info). Saved only on this device.",
+    "📻 WRadio öffnen ↗": "📻 Open WRadio ↗",
+    "Der alte Kinderreim „Erbsen, Bohnen, Linsen …“ (Verfasser unbekannt) – un dazu Chef Wulfs eigene Strophe uff Badisch. Mitsinge, Kochlöffel als Mikro, un bei „Tuuut!“ alle zusamme! 🎺": "The old German nursery rhyme “Peas, beans, lentils …” (author unknown) – plus Chef Wulf's own verse in Baden dialect (the song stays German, it's about beans making you toot). Sing along, wooden spoon as a mic, and everyone together at “Tuuut!” 🎺",
+    "▶️ Erbsen, Bohn'n und Linsen … (Musik: Jürgen Fastje)": "▶️ Peas, beans and lentils … (music: Jürgen Fastje)",
+    "💡 Wissenschaftlich: Hülsenfrüchte enthalten Ballaststoffe, die im Darm Gas machen. Tipp gegen's Grinse: einweichen, Wasser wegschütten, Kümmel oder Bohnenkraut dazu.": "💡 The science: legumes contain fiber that makes gas in the gut. Tip against the tooting: soak them, pour off the water, add caraway or savory.",
+    "Antippen zum Anhören. Der Stern ⭐ ist deine Timer-Klingel – die läutet, wenn die Spätzle fertig sind.": "Tap to listen. The star ⭐ is your timer bell – it rings when the spaetzle are done.",
+    "⏰ Alter Küchenwecker": "⏰ Old kitchen timer", "🛷 Schlittenglöckle (Weihnachten)": "🛷 Sleigh bells (Christmas)", "🐸 Fröschedorf-Glöckle (mit Quak)": "🐸 Frog village bell (with a ribbit)",
+    "Selbst komponiert, läuft direkt im Browser – ganz ohne Internet-Stream.": "Composed by us, plays right in the browser – no internet stream needed.",
+    "Spätzle schaben": "Scraping spaetzle", "im Takt von 80s Hi-NRG – 128 BPM = perfekte Spätzle-Länge.": "to the beat of 80s Hi-NRG – 128 BPM = perfect spaetzle length.",
+    "mit Rock Antenne – 10 Minuten = ca. 3 Rocksongs.": "with Rock Antenne – 10 minutes = about 3 rock songs.", "Soße rühren": "Stirring sauce",
+    "zu SWR1 – und bei jedem Refrain mitsingen.": "to SWR1 – and sing along with every chorus.", "mit Radio Regenbogen – Heimatgefühl in San Diego.": "with Radio Regenbogen – a feeling of home in San Diego.",
+    "Einkochen, Fermentieren, Einfrieren, Dörren – wie Oma, aber sicher. Weniger wegwerfen, mehr Vorrat.": "Canning, fermenting, freezing, drying – like Grandma, but safe. Throw away less, stock up more.",
+    "🍓 Was ist gerade frisch?": "🍓 What's fresh right now?", "🧊 Rezepte, die sich toll einfrieren lassen": "🧊 Recipes that freeze really well",
+    "Sicherheitshinweis: Beim Einkochen immer geprüfte Rezepte und Zeiten verwenden (nchfp.uga.edu). Säurearme Lebensmittel nur im Druck-Einkocher.": "Safety note: always use tested recipes and times for canning (nchfp.uga.edu). Low-acid foods only in a pressure canner.",
+    "Schwäbisch sparen in San Diego: lecker essen für wenig Dollar.": "Saving the Swabian way in San Diego: tasty food for few dollars.",
+    "🌿 Kräuter selbst ziehen": "🌿 Grow your own herbs", "🪙 Günstige Klassiker (unter ca. 3 $ pro Portion)": "🪙 Cheap classics (under about $3 per serving)",
+    "Frisch kaufen: Freitags auf dem Wochenmarkt am Rathaus oder im Hofladen – siehe": "Buy fresh: Fridays at the weekly market by the town hall or at the farm shop – see",
+    "Noch keine eigenen Orte. Kennt ihr einen tollen Metzger, Bäcker oder Hofladen? Tragt ihn ein!": "No family places yet. Know a great butcher, baker or farm shop? Add it!",
+    "Wo bekomme ich Weißwurst, Quark und gute Tortillas? Und was bedeuten die Labels?": "Where do I get weisswurst, quark and good tortillas? And what do the labels mean?",
+    "Eure Lieblings-Läden, Märkte und Geheimtipps – von der ganzen Familie eingetragen.": "Your favorite shops, markets and secret tips – added by the whole family.",
+    "Markt, Hofladen, Weingut – frisch einkaufen rund um Halberstung, das Fröschedorf.": "Market, farm shop, winery – shopping fresh around Halberstung, the frog village.",
+    "Stand Dezember 2026 – Zeiten bitte vor dem Besuch prüfen, z. B. auf": "As of December 2026 – please check times before you go, e.g. on",
+    "Wo gibt's in der Wüste Bratwurst, gutes Brot und frische Chilis? Chef Wulfs Einkaufshilfe für Tempe und das East Valley.": "Where do you get bratwurst, good bread and fresh chiles in the desert? Chef Wulf's shopping help for Tempe and the East Valley.",
+    "Stand Dezember 2026 – Öffnungszeiten bitte vor dem Besuch prüfen (Karte öffnen).": "As of December 2026 – please check opening hours before you go (open the map).",
+    "Was ist neu, was kommt als Nächstes – und deine Ideen für Chef Wulf.": "What's new, what's next – and your ideas for Chef Wulf.",
+    "💬 Feedback geben": "💬 Give feedback", "💬 Verbesserungsvorschläge & Feedback": "💬 Suggestions & feedback",
+    "Idee, Rezeptwunsch, Fehler gefunden oder einfach Lob? Schreib's rein! Tipp: In einer": "An idea, a recipe wish, found a bug or just want to say something nice? Write it here! Tip: in a",
+    "Idee, Rezeptwunsch, Fehler gefunden oder einfach Lob? Schreib's rein! Deine Küche": "An idea, a recipe wish, found a bug or just want to say something nice? Write it here! Your kitchen",
+    "sieht die ganze Familie die Vorschläge und kann abstimmen.": "the whole family sees the suggestions and can vote.", "sieht es und kann mit 👍 abstimmen.": "sees it and can vote with 👍.",
+    "💡 Idee": "💡 Idea", "🍲 Rezeptwunsch": "🍲 Recipe wish", "🐞 Fehler": "🐞 Bug", "📜 Versionsverlauf": "📜 Version history", "neu": "new", "Teil von Wolfies Hobby Hub 🐺": "Part of Wolfie's Hobby Hub 🐺",
+    "🎓 Wulfs Kochschule": "🎓 Wulf's cooking school", "🎮 Regionen-Quiz spielen": "🎮 Play the region quiz", "🧠 Familien-Quiz": "🧠 Family quiz",
+    "🫙 Haltbar machen": "🫙 Preserving", "💰 Spartipps": "💰 Money-saving tips", "🗓️ Wochenplan": "🗓️ Weekly plan", "🌱 Bio & Gesund": "🌱 Organic & healthy",
+    "🏷️ Label-Check": "🏷️ Label check", "🥕 Leichte Rezepte aus dem Kochbuch": "🥕 Light recipes from the cookbook", "🪴 So geht's los": "🪴 Getting started",
+    "📜 Geschichte & Geschichten": "📜 History & stories", "Rezepte ansehen →": "See recipes →", "🔗 Links & Videos": "🔗 Links & videos",
+    "Infos zu Halberstung: Gemeinde Sinzheim (": "Info about Halberstung: town of Sinzheim (",
+    "→ top round cap / picanha (oft als tri-tip ersetzbar)": "→ top round cap / picanha (tri-tip often works instead)", "→ veal sausage meat (beim Metzger fragen)": "→ veal sausage meat (ask the butcher)",
+    "🎶 Koch-Musik": "🎶 Cooking music", "📻 Radio beim Kochen": "📻 Radio while cooking", "Hits ohne Gequassel": "Hits without the chatter", "Rock aus Bayern": "Rock from Bavaria",
+    "80er Italo Disco & Hi-NRG – Kochen im Disco-Takt": "80s Italo disco & Hi-NRG – cooking to the disco beat", "Schlager & Oldies aus Karlsruhe": "Schlager & oldies from Karlsruhe",
+    "➕ Sender speichern": "➕ Save station", "🫘 Des Erbse-Bohne-Linse-Lied": "🫘 The pea-bean-lentil song (in Baden dialect)", "▶️ Erbse-Bohne-Linse-Lied – Video 2": "▶️ Pea-bean-lentil song – video 2",
+    "🎤 Chef Wulf singt vor": "🎤 Chef Wulf sings it", "⏹ Stopp": "⏹ Stop", "▶️ Auf YouTube suchen": "▶️ Search on YouTube", "🔔 Glocken & Klingeln": "🔔 Bells & chimes",
+    "✨ Ding-Ding (Standard)": "✨ Ding-ding (default)", "⛪ Kirchenglocke Sinzheim": "⛪ Sinzheim church bell", "🕰️ Turmuhr-Gong": "🕰️ Tower clock gong", "🐄 Kuhglocke vom Schwarzwald": "🐄 Black Forest cowbell",
+    "🚲 Fahrradklingel": "🚲 Bicycle bell", "🛎️ Hotel-Tischglocke": "🛎️ Hotel desk bell", "🎶 Glockenspiel „Essen isch fertig!“": "🎶 Glockenspiel “Dinner's ready!”", "🧘 Klangschale (ganz entspannt)": "🧘 Singing bowl (totally relaxed)",
+    "🐺 Chef Wulfs eigene Melodien": "🐺 Chef Wulf's own tunes", "🍺 Biergarten-Polka": "🍺 Beer garden polka", "💃 Koch-Disco-Tipps": "💃 Cooking disco tips", "Teig kneten": "Kneading dough", "Sonntagsbraten": "Sunday roast",
+    "💡 Tipps": "💡 Tips", "Noch nichts hier.": "Nothing here yet.", "➕ Ort eintragen": "➕ Add a place", "🌍 Anderswo": "🌍 Elsewhere",
+    "🍓 Saison in Sinzheim": "🍓 In season in Sinzheim", "Einkaufen in Sinzheim": "Shopping in Sinzheim",
+    "Frisch aus dem Hobby Hub: deutsche Küche & Food-Welt, stündlich aktualisiert.": "Fresh from the Hobby Hub: German cooking & food world, updated hourly.",
+    "alle schlafen 😴": "everyone's asleep 😴", "Frühstück ☕🥨": "breakfast ☕🥨", "zweites Frühstück 🥨": "second breakfast 🥨", "Mittagessen 🍽️": "lunch 🍽️", "Kaffee & Kuchen 🍰": "coffee & cake 🍰",
+    "Abendessen / Vesper 🥖": "dinner / supper 🥖", "ein Viertele 🍷": "a glass of wine 🍷", "Mitternachtssnack 🌙": "midnight snack 🌙",
     // about / feedback
     "📤 Per WhatsApp / SMS schicken": "📤 Send by WhatsApp / SMS", "📨 Absenden": "📨 Send"
   };
@@ -189,8 +258,14 @@
     [/^(\S+) (Getränke|Hast du bestimmt daheim|Obst & Gemüse|Milch, Käse & Eier|Vorrat: Dosen, Reis, Nudeln, Öl|Tiefkühl|Brot, Brötchen & Tortillas|Gewürze & Backzutaten|Fleisch, Wurst & Fisch|Sonstiges)$/, (m, e, a) => e + " " + T[a]],
     [/^(\d+) von (\d+) offen$/, (m, a, b) => a + " of " + b + " left"],
     [/^🛒 (\d+) Zutaten auf der Einkaufsliste$/, (m, n) => "🛒 " + n + " ingredients added to the shopping list"],
-    [/^⏱️ (\d+)(?:–(\d+))? ?(Min\.|Minuten|Std\.|Stunden|Sek\.) – Timer starten$/, (m, a, b, u) => "⏱️ " + a + (b ? "–" + b : "") + " " + ({ "Min.": "min", Minuten: "min", "Std.": "h", Stunden: "h", "Sek.": "sec" })[u] + " – start timer"],
+    [/^⏱️ (\d+)(?:–(\d+))? ?(Min\.|Minuten|Std\.|Stunden|Sek\.|min|minutes?|hours?|hrs?|h|sec|seconds?) – Timer starten$/, (m, a, b, u) => "⏱️ " + a + (b ? "–" + b : "") + " " + (({ "Min.": "min", Minuten: "min", "Std.": "h", Stunden: "h", "Sek.": "sec" })[u] || u) + " – start timer"],
     [/^⏱️ Timer (\d+) Min gestartet$/, (m, n) => "⏱️ " + n + " min timer started"],
+    [/^⭐ (.+)$/, (m, x) => (T[x] ? "⭐ " + T[x] : m)],
+    [/^Jetzt: (.+)$/, (m, x) => "Now: " + (T[x] || x)],
+    [/^(.+) · (\d+)\. (Jan|Feb|Mär|Apr|Mai|Juni|Juli|Aug|Sept|Okt|Nov|Dez)\.? (\d{4})$/, (m, src, d, mo, y) => src + " · " + ({ Juni: "Jun", Juli: "Jul", Sept: "Sep" }[mo] || T[mo] || mo) + " " + d + ", " + y],
+    [/^Was ist im (\S+) frisch auf den Farmers Markets\?$/, (m, mo) => "What's fresh at the farmers markets in " + (T[mo] || mo) + "?"],
+    [/^Was ist im (\S+) frisch rund um Sinzheim, Bühl und die Rheinebene\?$/, (m, mo) => "What's fresh around Sinzheim, Bühl and the Rhine plain in " + (T[mo] || mo) + "?"],
+    [/^→ (.+), gewürfelt$/, (m, x) => "→ " + x + ", diced"],
     [/^(\d+) Rezepte?$/, (m, n) => n + (n === "1" ? " recipe" : " recipes")],
     [/^(⏱️ |≤ |≈ )?(?:(\d+) Std)?(?: ?(\d+) Min\.?)?$/, (m, p, h, mi) => (h || mi ? (p || "") + [h && h + " h", mi && mi + " min"].filter(Boolean).join(" ") : m)],
     [/^🍽️ (\d+) Portionen$/, (m, n) => "🍽️ " + n + " servings"],
@@ -257,8 +332,14 @@
   function start() { mark(); obs.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "placeholder"] }); if (on) { busy = true; walk(document.body); busy = false; } }
   if (document.body) start(); else addEventListener("DOMContentLoaded", start);
 
-  // Toasts and short UI lines that get a translation are spoken with an English voice.
-  if (window.SND && SND.say) { const o = SND.say; SND.say = function (text, lang, ...rest) { if (on && (!lang || lang === "de")) { const t = tx(text); if (t !== text) return o.call(this, t, "en", ...rest); } return o.call(this, text, lang, ...rest); }; }
+  // In English mode, speech that isn't German gets an English voice (recipe steps, translated toasts).
+  const GERMAN = /[äöüßÄÖÜ]|\b(und|der|die|das|ist|nicht|mit|ein|eine|ich|du|wir|isch|net)\b/;
+  if (window.SND && SND.say) { const o = SND.say; SND.say = function (text, lang, ...rest) { if (on && (!lang || lang === "de") && typeof text === "string") { const t = tx(text).replace(/^Schritt (\d+)\./, "Step $1."); if (t !== text || !GERMAN.test(t)) return o.call(this, t, "en", ...rest); } return o.call(this, text, lang, ...rest); }; }
+
+  // English recipe texts and guide pages: cookmaster/en/*.js, loaded only in English mode, before app.js runs.
+  // A recipe file calls EN_R({ id: { d, p: [...], us, fun } }); guide files replace the German tables.
+  window.EN_R = (map) => { (window.R || []).forEach((r) => { const e = map[r.id]; if (e) Object.assign(r, e, { trEn: true }); }); };
+  if (on && document.readyState === "loading") ["r-baden", "r-schwaben", "r-bayern", "r-world", "r-extra", "r-helga", "r-backen", "r-arizona", "guides", "preserve", "halberstung", "einkauf", "quiz", "about"].forEach((f) => document.write('<script src="en/' + f + '.js?v=' + (document.currentScript && (document.currentScript.src.split("?v=")[1] || "")) + '"><\/script>'));
 
   window.LANG = {
     on: () => on, tx,
