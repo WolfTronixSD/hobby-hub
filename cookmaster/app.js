@@ -69,8 +69,8 @@ function convText(s) {
   return t;
 }
 function addTimers(html) {
-  return html.replace(/(\d+)(?:–(\d+))?\s?(Min\.|Minuten|Std\.|Stunden|Sek\.)/g, (m, a, b, u) => {
-    const n = +(b || a), sec = /^Std/.test(u) ? n * 3600 : /^Sek/.test(u) ? n : n * 60;
+  return html.replace(/(\d+)(?:–(\d+))?\s?(Min\.|Minuten|Std\.|Stunden|Sek\.|min\b|minutes?\b|hours?\b|hrs?\b|h\b|sec\b|seconds?\b)/g, (m, a, b, u) => {
+    const n = +(b || a), sec = /^(Std|Stu|h)/.test(u) ? n * 3600 : /^(Sek|sec)/.test(u) ? n : n * 60;
     return `${m} <button class="tbtn" data-timer="${sec}" title="Timer starten">⏱️</button>`;
   });
 }
@@ -236,7 +236,7 @@ routes.about = () => { const L = fbAll();
   <textarea class="t" id="fbt" rows="4" maxlength="600" placeholder="z. B. Bitte noch Omas Zwetschgenkuchen dazu! / Der Timer ist zu leise …" style="margin-top:8px"></textarea>
   <div class="row" style="margin-top:10px"><button class="btn green" id="fbsend">📨 Absenden</button><button class="btn alt" id="fbshare">📤 Per WhatsApp / SMS schicken</button></div></section>
   ${L.length ? `<section class="box"><h2>📋 Vorschläge ${FR.room() ? "eurer Küche" : "(auf diesem Gerät)"}</h2><ul class="list">${L.map((f) => `<li><span class="pill">${esc((window.FB_KINDS.find(([k]) => k === f.kind) || [, "💡"])[1])}</span> ${f.done ? `<span class="pill" style="background:#bbf7d0">✅ erledigt</span>` : ""}<div style="margin:4px 0">${esc(f.t)}</div><div class="row" style="gap:6px;align-items:center"><button class="btn sm ${fbVotes.has(f.id) ? "pink" : "alt"}" data-fbv="${esc(f.id)}">👍 ${f.votes}</button><span class="mute" style="font-size:.8rem">${f.mine ? "von dir" : "von " + esc(f.by || "?")} · ${new Date(f.ts).toLocaleDateString("de-DE")}</span>${f.mine ? `<button class="btn sm alt" data-fbdone="${esc(f.id)}">${f.done ? "↩️" : "✅"}</button><button class="btn sm alt" data-fbdel="${esc(f.id)}">🗑️</button>` : ""}</div></li>`).join("")}</ul></section>` : ""}
-  <section class="box"><h2>📜 Versionsverlauf</h2><ul class="list">${window.CM_HISTORY.map(([v, d, t], i) => `<li><b>v${v}</b> <span class="mute">${new Date(d + "T12:00:00").toLocaleDateString("de-DE")}</span>${i === 0 ? ` <span class="pill">neu</span>` : ""}<div>${esc(t)}</div></li>`).join("")}</ul><p class="mute">Teil von Wolfies Hobby Hub 🐺</p></section>`;
+  <section class="box"><h2>📜 Versionsverlauf</h2><ul class="list">${window.CM_HISTORY.map(([v, d, t], i) => { const en = window.LANG && LANG.on(); return `<li><b>v${v}</b> <span class="mute">${new Date(d + "T12:00:00").toLocaleDateString(en ? "en-US" : "de-DE")}</span>${i === 0 ? ` <span class="pill">neu</span>` : ""}<div>${esc((en && window.CM_HISTORY_EN && CM_HISTORY_EN[v]) || t)}</div></li>`; }).join("")}</ul><p class="mute">Teil von Wolfies Hobby Hub 🐺</p></section>`;
 };
 routes.after_about = () => {
   const kind = () => (document.querySelector('input[name="fbk"]:checked') || {}).value || "idee";
@@ -446,9 +446,10 @@ function bindRate() {
 window.cmUnits = () => units;
 const ico = (k, big) => k === "helga" ? `<img class="helga-ico${big ? " big" : ""}" src="helga-mini.jpg" alt="Helga">` : (RG[k] ? RG[k].emoji : "🍽️");
 function setUnits(u) { units = u; ss("units", u); $("#unitbtn").textContent = u === "metric" ? "g/°C" : "cups/°F"; render(); }
-const stepSpeech = (s) => s.replace(/°C/g, " Grad").replace(/(\d+) cm/g, "$1 Zentimeter").replace(/Min\./g, "Minuten").replace(/Std\./g, "Stunden").replace(/ca\./g, "circa").replace(/z\. B\./g, "zum Beispiel");
+const stepSpeech = (s) => window.LANG && LANG.on() ? s.replace(/°C/g, " degrees Celsius").replace(/(\d+) cm/g, "$1 centimeters").replace(/(\d+) min\b/g, "$1 minutes").replace(/(\d+) h\b/g, "$1 hours").replace(/approx\./g, "about").replace(/e\.g\./g, "for example") : s.replace(/°C/g, " Grad").replace(/(\d+) cm/g, "$1 Zentimeter").replace(/Min\./g, "Minuten").replace(/Std\./g, "Stunden").replace(/ca\./g, "circa").replace(/z\. B\./g, "zum Beispiel");
 function readAll(r) {
   const sc = (servings[r.id] || r.s) / r.s;
+  if (window.LANG && LANG.on()) { const P = [(r.en || r.n) + ". " + r.d, "You need: " + r.i.map((x) => qty(x[0], x[1], sc) + " " + (x[3] || x[2])).join(", ") + ".", ...r.p.map((s, i) => "Step " + (i + 1) + ". " + stepSpeech(s))]; let k = 0; const nx = () => { if (k < P.length) SND.say(P[k++], "en", nx); }; nx(); toast("🔊 Reading aloud… (tap Wulf to stop)"); return; }
   const parts = [r.n + ". " + r.d, "Du brauchst: " + r.i.map((x) => qty(x[0], x[1], sc).replace("Tbsp", "Esslöffel").replace("tsp", "Teelöffel").replace(" EL", " Esslöffel").replace(" TL", " Teelöffel") + " " + x[2]).join(", ") + ".", ...r.p.map((s, i) => "Schritt " + (i + 1) + ". " + stepSpeech(s)), "Guten Appetit! Wuff wuff!"];
   let i = 0; const next = () => { if (i < parts.length) SND.say(parts[i++], "de", next); };
   next(); toast("🔊 Ich lese vor… (Tippe auf Wulf zum Stoppen)");
@@ -458,7 +459,7 @@ function readAll(r) {
 // Zeiten im Schritt als große Timer-Knöpfe ("20 Min." → 20-Minuten-Timer).
 function stepTimers(s) {
   const out = [], seen = new Set();
-  String(s).replace(/(\d+)(?:–(\d+))?\s?(Min\.|Minuten|Std\.|Stunden|Sek\.)/g, (m, a, b, u) => { const n = +(b || a), sec = /^Std/.test(u) ? n * 3600 : /^Sek/.test(u) ? n : n * 60; if (!seen.has(sec)) { seen.add(sec); out.push({ sec, label: m }); } return m; });
+  String(s).replace(/(\d+)(?:–(\d+))?\s?(Min\.|Minuten|Std\.|Stunden|Sek\.|min\b|minutes?\b|hours?\b|hrs?\b|h\b|sec\b|seconds?\b)/g, (m, a, b, u) => { const n = +(b || a), sec = /^(Std|Stu|h)/.test(u) ? n * 3600 : /^(Sek|sec)/.test(u) ? n : n * 60; if (!seen.has(sec)) { seen.add(sec); out.push({ sec, label: m }); } return m; });
   return out;
 }
 const QUICK_T = [1, 3, 5, 10, 15, 20, 30, 45, 60];
@@ -1155,7 +1156,7 @@ $("#dialbtn").onclick = () => {
   if (DIALECT.on()) { DIALECT.set(false); LANG.set(true); try { sessionStorage.setItem("cm.langHello", "1"); } catch (e) {} location.reload(); return; }
   DIALECT.set(true); updDialBtn(); SND.bark(1); toast("Jetz schwätze mir Badisch! 🟨🟥", 3000); SND.say("Grüß Gott mitnand! Jetz schwätze mir Badisch. Lossen's eich schmecke!");
 };
-try { if (window.LANG && LANG.on() && sessionStorage.getItem("cm.langHello")) { sessionStorage.removeItem("cm.langHello"); setTimeout(() => { SND.bark(1); toast("🇺🇸 English! Menus, recipe names and ingredients are in English. Recipe steps and long guides are still German.", 5000); }, 400); } } catch (e) {}
+try { if (window.LANG && LANG.on() && sessionStorage.getItem("cm.langHello")) { sessionStorage.removeItem("cm.langHello"); setTimeout(() => { SND.bark(1); toast("🇺🇸 English! Recipes, cooking steps and guides are now in English. Woof!", 5000); }, 400); } } catch (e) {}
 $("#musicbtn").onclick = () => { if (window.RADIO && RADIO.playing()) { RADIO.stop(); updMusicBtn(); return; } if (SND.playing()) SND.stopMusic(); else { if (SND.muted) SND.setMute(false); SND.startMusic(); } updMusicBtn(); };
 $("#sndbtn").onclick = soundDialog;
 SND.loadOwnBark();
