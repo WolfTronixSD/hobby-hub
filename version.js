@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.74.0";
+const APP_VERSION = "2.75.0";
 const CHANGELOG = [
+  {
+    version: "2.75.0",
+    date: "2026-12-19",
+    at: "2026-12-19T16:35:00Z",
+    title: "Superlearning: faces match the names",
+    changes: [
+      "🙂 Superlearning v1.11.1: in Names & faces, men's names get a man's face and women's names a woman's face",
+      "🔤 The four answer choices always match the face's gender"
+    ]
+  },
   {
     version: "2.74.0",
     date: "2026-12-19",

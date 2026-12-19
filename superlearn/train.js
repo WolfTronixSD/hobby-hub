@@ -40,41 +40,48 @@
     ["🛋️", "Sofa", "Sofa"], ["📺", "TV", "Fernseher"], ["🪟", "Window", "Fenster"], ["🪴", "Plant", "Pflanze"], ["📚", "Bookshelf", "Bücherregal"], ["💻", "Desk", "Schreibtisch"],
     ["🛏️", "Bed", "Bett"], ["👕", "Wardrobe", "Kleiderschrank"], ["🧺", "Washing machine", "Waschmaschine"], ["📬", "Mailbox", "Briefkasten"], ["🚗", "Car", "Auto"], ["🌳", "Garden", "Garten"]
   ];
-  // names with a picture hook: name, emoji, English hook, German hook
+  // names with a picture hook: name, gender (m/f, so the face matches), emoji, English hook, German hook
   const HOOKS = [
-    ["Anna", "🍍", "holds a pineapple (ananas)", "hält eine Ananas"], ["Ben", "🕰️", "Big Ben rings on Ben's head", "Big Ben läutet auf Bens Kopf"], ["Clara", "💎", "clear as crystal", "klar wie ein Kristall"],
-    ["David", "🪨", "swings a slingshot (David and Goliath)", "schwingt die Steinschleuder (David und Goliath)"], ["Eva", "🍎", "bites into an apple", "beißt in einen Apfel"], ["Felix", "🐱", "Felix the cat", "Felix, der Kater"],
-    ["Frank", "🌭", "eats a giant frankfurter", "isst ein riesiges Frankfurter Würstchen"], ["Greta", "🌍", "carries the planet", "trägt die Erdkugel"], ["Hans", "🧤", "has a giant hand (Hans ≈ hand)", "hat eine Riesenhand (Hans ≈ Hand)"],
-    ["Heidi", "🏔️", "yodels in the Alps", "jodelt auf der Alm"], ["Ida", "💡", "has a bright idea", "hat eine leuchtende Idee"], ["Jack", "🧥", "wears a huge jacket", "trägt eine riesige Jacke"],
-    ["Jonas", "🐋", "gets swallowed by a whale", "wird vom Wal verschluckt"], ["Kai", "⚓", "stands on the quay", "steht am Kai"], ["Karl", "👑", "wears Charlemagne's crown", "trägt die Krone von Karl dem Großen"],
-    ["Laura", "🌿", "wears a laurel wreath", "trägt einen Lorbeerkranz"], ["Leo", "🦁", "roars like a lion", "brüllt wie ein Löwe"], ["Lily", "🌸", "has a lily behind the ear", "hat eine Lilie hinterm Ohr"],
-    ["Marco", "🧭", "explores like Marco Polo", "reist wie Marco Polo"], ["Max", "📈", "turns everything to the max", "dreht alles auf Maximum"], ["Mia", "🐈", "says meow", "macht Miau"],
-    ["Nina", "⛵", "sails Columbus' ship Niña", "segelt Kolumbus' Schiff Niña"], ["Noah", "🚢", "builds an ark", "baut eine Arche"], ["Oskar", "🏆", "wins an Oscar", "gewinnt einen Oscar"],
-    ["Peter", "🪨", "is solid as a rock (petros)", "ist fest wie ein Fels (Petrus)"], ["Robin", "🐦", "has a robin on the shoulder", "hat ein Rotkehlchen auf der Schulter"], ["Rosa", "🌹", "throws roses everywhere", "wirft überall Rosen"],
-    ["Sam", "🌱", "plants seeds", "sät Samen"], ["Sandra", "🏖️", "is covered in sand", "ist voller Sand"], ["Sophie", "🛋️", "lounges on a sofa", "fläzt auf dem Sofa"],
-    ["Tim", "⏱️", "always checks the timer", "schaut immer auf den Timer"], ["Bianca", "🤍", "is dressed all in white (bianco)", "ist ganz in Weiß (bianco)"], ["Olga", "🫒", "drips with olive oil (Öl)", "tropft vor Olivenöl"],
-    ["Bernd", "🔥", "is burning hot", "brennt lichterloh"], ["Holger", "🪵", "carries a pile of wood (Holz)", "schleppt einen Stapel Holz"], ["Daisy", "🌼", "wears a daisy chain", "trägt einen Gänseblümchenkranz"],
-    ["Bill", "🧾", "pays a giant bill", "zahlt eine Riesenrechnung"], ["Gabi", "🍴", "eats with a giant fork (Gabel)", "isst mit einer Riesengabel"], ["Lukas", "🚂", "drives a steam train (Lukas the engine driver)", "fährt eine Lok (Lukas der Lokomotivführer)"],
-    ["Paula", "⚽", "kicks a ball", "kickt einen Ball"]
+    ["Anna", "f", "🍍", "holds a pineapple (ananas)", "hält eine Ananas"], ["Ben", "m", "🕰️", "Big Ben rings on Ben's head", "Big Ben läutet auf Bens Kopf"], ["Clara", "f", "💎", "clear as crystal", "klar wie ein Kristall"],
+    ["David", "m", "🪨", "swings a slingshot (David and Goliath)", "schwingt die Steinschleuder (David und Goliath)"], ["Eva", "f", "🍎", "bites into an apple", "beißt in einen Apfel"], ["Felix", "m", "🐱", "Felix the cat", "Felix, der Kater"],
+    ["Frank", "m", "🌭", "eats a giant frankfurter", "isst ein riesiges Frankfurter Würstchen"], ["Greta", "f", "🌍", "carries the planet", "trägt die Erdkugel"], ["Hans", "m", "🧤", "has a giant hand (Hans ≈ hand)", "hat eine Riesenhand (Hans ≈ Hand)"],
+    ["Heidi", "f", "🏔️", "yodels in the Alps", "jodelt auf der Alm"], ["Ida", "f", "💡", "has a bright idea", "hat eine leuchtende Idee"], ["Jack", "m", "🧥", "wears a huge jacket", "trägt eine riesige Jacke"],
+    ["Jonas", "m", "🐋", "gets swallowed by a whale", "wird vom Wal verschluckt"], ["Kai", "m", "⚓", "stands on the quay", "steht am Kai"], ["Karl", "m", "👑", "wears Charlemagne's crown", "trägt die Krone von Karl dem Großen"],
+    ["Laura", "f", "🌿", "wears a laurel wreath", "trägt einen Lorbeerkranz"], ["Leo", "m", "🦁", "roars like a lion", "brüllt wie ein Löwe"], ["Lily", "f", "🌸", "has a lily behind the ear", "hat eine Lilie hinterm Ohr"],
+    ["Marco", "m", "🧭", "explores like Marco Polo", "reist wie Marco Polo"], ["Max", "m", "📈", "turns everything to the max", "dreht alles auf Maximum"], ["Mia", "f", "🐈", "says meow", "macht Miau"],
+    ["Nina", "f", "⛵", "sails Columbus' ship Niña", "segelt Kolumbus' Schiff Niña"], ["Noah", "m", "🚢", "builds an ark", "baut eine Arche"], ["Oskar", "m", "🏆", "wins an Oscar", "gewinnt einen Oscar"],
+    ["Peter", "m", "🪨", "is solid as a rock (petros)", "ist fest wie ein Fels (Petrus)"], ["Robin", "m", "🐦", "has a robin on the shoulder", "hat ein Rotkehlchen auf der Schulter"], ["Rosa", "f", "🌹", "throws roses everywhere", "wirft überall Rosen"],
+    ["Sam", "m", "🌱", "plants seeds", "sät Samen"], ["Sandra", "f", "🏖️", "is covered in sand", "ist voller Sand"], ["Sophie", "f", "🛋️", "lounges on a sofa", "fläzt auf dem Sofa"],
+    ["Tim", "m", "⏱️", "always checks the timer", "schaut immer auf den Timer"], ["Bianca", "f", "🤍", "is dressed all in white (bianco)", "ist ganz in Weiß (bianco)"], ["Olga", "f", "🫒", "drips with olive oil (Öl)", "tropft vor Olivenöl"],
+    ["Bernd", "m", "🔥", "is burning hot", "brennt lichterloh"], ["Holger", "m", "🪵", "carries a pile of wood (Holz)", "schleppt einen Stapel Holz"], ["Daisy", "f", "🌼", "wears a daisy chain", "trägt einen Gänseblümchenkranz"],
+    ["Bill", "m", "🧾", "pays a giant bill", "zahlt eine Riesenrechnung"], ["Gabi", "f", "🍴", "eats with a giant fork (Gabel)", "isst mit einer Riesengabel"], ["Lukas", "m", "🚂", "drives a steam train (Lukas the engine driver)", "fährt eine Lok (Lukas der Lokomotivführer)"],
+    ["Paula", "f", "⚽", "kicks a ball", "kickt einen Ball"]
   ];
   const hookOf = (name) => HOOKS.find((h) => norm(h[0]) === norm(String(name).split(" ")[0]));
   const HOBBY = [["🎸", "plays guitar", "spielt Gitarre"], ["⚽", "plays football", "spielt Fußball"], ["🚴", "loves cycling", "fährt gern Rad"], ["🐕", "has a dog", "hat einen Hund"], ["📷", "takes photos", "fotografiert"], ["🌱", "loves gardening", "gärtnert gern"],
     ["🎣", "goes fishing", "angelt"], ["♟️", "plays chess", "spielt Schach"], ["🥾", "hikes", "wandert"], ["🍰", "bakes cakes", "backt Kuchen"], ["📻", "is a radio ham", "ist Funkamateur"], ["🎨", "paints", "malt"]];
   const TONES = ["\u{1F3FB}", "\u{1F3FC}", "\u{1F3FD}", "\u{1F3FE}", "\u{1F3FF}"];
-  // a different emoji face every time: person + skin tone + hair
-  function faces(n) {
-    const out = new Set();
-    while (out.size < n) {
-      const b = pick(["👩", "👨", "🧑", "👩", "👨", "👵", "👴"]), t = pick(TONES);
-      out.add(b + t + ("👩👨🧑".includes(b) ? pick(["", "\u200d🦰", "\u200d🦱", "\u200d🦳", "\u200d🦲", ""]) : ""));
+  // a different emoji face every time: man or woman (matching the name) + skin tone + hair
+  const FACE_M = ["👨", "👨", "👨", "👴", "🧔"], FACE_F = ["👩", "👩", "👩", "👵"];
+  const HAIR_M = ["", "", "\u200d🦰", "\u200d🦱", "\u200d🦳", "\u200d🦲"], HAIR_F = ["", "", "\u200d🦰", "\u200d🦱", "\u200d🦳"];
+  function faceFor(g, used) {
+    for (let i = 0; i < 50; i++) {
+      const b = pick(g === "f" ? FACE_F : FACE_M), f = b + pick(TONES) + (b === "👨" ? pick(HAIR_M) : b === "👩" ? pick(HAIR_F) : "");
+      if (!used.has(f)) { used.add(f); return f; }
     }
-    return [...out];
+    return pick(g === "f" ? FACE_F : FACE_M);
   }
   function strangers(n) {
-    const f = faces(n);
-    return mix(HOOKS).slice(0, n).map((h, i) => ({ face: f[i], n: h[0], hook: h, hob: pick(HOBBY) }));
+    const used = new Set();
+    return mix(HOOKS).slice(0, n).map((h) => ({ face: faceFor(h[1], used), n: h[0], g: h[1], hook: h, hob: pick(HOBBY) }));
   }
-  const hookLine = (p) => (p.hook ? `${p.hook[1]} <b>${esc(p.n)}</b> ${esc(Lg() === "de" ? p.hook[3] : p.hook[2])}` : "");
+  // four answer choices, all the same gender as the face: people from this round first, then other names
+  function choices(p, ppl) {
+    const same = mix(ppl.filter((x) => x !== p && x.g === p.g)).map((x) => x.n);
+    const more = mix(HOOKS.filter((h) => h[1] === p.g && h[0] !== p.n && !same.includes(h[0]))).map((h) => h[0]);
+    return mix([p.n, ...same.concat(more).slice(0, 3)]);
+  }
+  const hookLine = (p) => (p.hook ? `${p.hook[2]} <b>${esc(p.n)}</b> ${esc(Lg() === "de" ? p.hook[4] : p.hook[3])}` : "");
 
   /* ---------- timers shared by every screen here, cleared when you leave ---------- */
   let timers = [];
@@ -196,7 +203,7 @@
       const quiz = () => {
         const p = order[k];
         el.innerHTML = `<section class="card center">${head(2, T("Who is this?", "Wer ist das?"))}<div class="mqtop"><span class="mut">${k + 1}/4</span></div><div class="nface">${p.face}</div>
-          <div class="mopts">${mix(ppl).map((x) => `<button class="btn big" data-opt="${esc(x.n)}">${esc(x.n)}</button>`).join("")}</div><div id="wkFb"></div></section>`;
+          <div class="mopts">${choices(p, ppl).map((x) => `<button class="btn big" data-opt="${esc(x)}">${esc(x)}</button>`).join("")}</div><div id="wkFb"></div></section>`;
         $$("[data-opt]", el).forEach((b) => b.onclick = () => {
           const ok = b.dataset.opt === p.n; $$("[data-opt]", el).forEach((x) => { x.disabled = true; if (x.dataset.opt === p.n) x.classList.add("ok"); else if (x === b) x.classList.add("no"); });
           if (ok) { score[2]++; Snd.sfx("good"); buzz(); } else { Snd.sfx("bad"); buzz(40); }
@@ -287,7 +294,7 @@
   const avatar = (p, cls = "") => (p.pic ? `<img class="nav ${cls}" src="${p.pic}" alt="">` : `<span class="nav ${cls} ini">${esc((p.n || "?").trim().charAt(0).toUpperCase())}</span>`);
   function hookTip(v) {
     const h = hookOf(v);
-    if (h) return `${h[1]} <b>${esc(v)}</b> ${esc(Lg() === "de" ? h[3] : h[2])}`;
+    if (h) return `${h[2]} <b>${esc(v)}</b> ${esc(Lg() === "de" ? h[4] : h[3])}`;
     return T(`💭 What does <b>${esc(v)}</b> sound like? Find a thing, an animal or a famous person with a similar sound, and picture it on their head.`, `💭 Wonach klingt <b>${esc(v)}</b>? Such ein Ding, ein Tier oder eine berühmte Person mit ähnlichem Klang und stell es dir auf dem Kopf vor.`);
   }
   // photos are made small (120 px) so many people fit in the phone's storage
@@ -317,7 +324,7 @@
       el.innerHTML = `<section class="card center memoq">${top("🙂 " + T("Who is this?", "Wer ist das?"), k + 1, 5, ` · ✅ ${right}`)}
         <div class="nface">${p.face}</div><p class="mut">${p.hob[0]} ${esc(Lg() === "de" ? p.hob[2] : p.hob[1])}</p>
         ${typed ? `<input type="text" id="nIn" class="mqin" autocomplete="off" autocapitalize="words" placeholder="${T("Name", "Name")}"><button class="btn pri wide big" id="nOk">✓ ${T("Check", "Prüfen")}</button>`
-          : `<div class="mopts">${mix(ppl).map((x) => `<button class="btn big" data-opt="${esc(x.n)}">${esc(x.n)}</button>`).join("")}</div>`}<div id="nFb"></div></section>`;
+          : `<div class="mopts">${choices(p, ppl).map((x) => `<button class="btn big" data-opt="${esc(x)}">${esc(x)}</button>`).join("")}</div>`}<div id="nFb"></div></section>`;
       const check = (val, btn) => {
         if ($("#nFb").dataset.done) return; $("#nFb").dataset.done = 1;
         const ok = norm(val) === norm(p.n);
