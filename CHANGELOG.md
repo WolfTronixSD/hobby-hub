@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.73.0 (2026-12-19): Superlearning memory gym
+
+- superlearn v1.11.0: new `train.js` (one IIFE, state in `S.train`). `Views.workout` (4 rounds: digits with adaptive length `S.train.w.lvl`, 8-of-16 word recall, 4 names, 6-item order; own streak in `S.train.w`), `Views.names` (made-up people from `HOOKS` name pictures, saved people with an optional 120 px photo), `Views.palace` (route editor in `S.train.route`, practice walk and own-list walk). Home gets the workout card on top plus two tiles; the Numbers & dates hub links the palace.
+
 ## 2.72.0 (2026-12-19): CookingMaster v1.14.0, shopping list and cook mode
 
 - Shopping list (`#/plan`): new "Rezepte für die Einkaufsliste" picker. Picks are stored in `cm.shopPick` as `[{id, s}]`, scaled by servings and merged with the week plan and extra items; count units round up. Each item shows the recipes it's for. "🛒 Auf die Einkaufsliste" on a recipe now adds a pick instead of loose items. Share, download and print use the current language.
