@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.70.0";
+const APP_VERSION = "2.71.0";
 const CHANGELOG = [
+  {
+    version: "2.71.0",
+    date: "2026-12-19",
+    at: "2026-12-19T05:47:00Z",
+    title: "Podcasts: Apple button opens the show",
+    changes: [
+      "🎵 The Apple button on 232 podcast cards now opens the show's own Apple Podcasts page (newest episodes first) instead of a search",
+      "🌐 Those cards keep their Website button next to it",
+      "🔎 Shows that couldn't be matched for sure still open an Apple search"
+    ]
+  },
   {
     version: "2.70.0",
     date: "2026-12-19",

@@ -2,6 +2,12 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+
+## 2.71.0 (2026-12-19): Apple show pages for podcasts
+
+- Podcast entries can carry an `apple:` show-page URL (looked up with the iTunes Search API, each match checked by name and publisher). `podcastCard` uses it for the 🎵 Apple button and keeps `url` as the 🌐 Website button. Old entries with the show page in `url` still work.
+- Shows without a confident match keep the Apple search.
+
 ## 2.70.0 (2026-12-19): CookingMaster in English
 
 - cookmaster v1.13.0: new `lang.js` (`window.LANG`, `cm.lang` = `en`). Like `dialect.js` it walks the DOM with a MutationObserver, but swaps whole trimmed text nodes (plus `title`/`placeholder`) from the `T` phrase table, `RULES` regexes for dynamic text (times, servings, counts, metric units, dates), and recipe data (`r.n` → `r.en`, ingredient `x[2]` → `x[3]`). Untranslated text stays German. `html.lang-en` hides the duplicate English sub-lines. `#dialbtn` now cycles Hochdeutsch → Badisch → English (reload when leaving a mode). Translated toasts are spoken with an English voice.
