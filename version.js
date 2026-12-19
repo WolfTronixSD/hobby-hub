@@ -1,6 +1,18 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.65.0";
+const APP_VERSION = "2.66.0";
 const CHANGELOG = [
+  {
+    version: "2.66.0",
+    date: "2026-12-18",
+    at: "2026-12-19T01:30:00Z",
+    title: "Skat & Doppelkopf: solo practice, counting practice, self-test",
+    changes: [
+      "🎯 Doppelkopf v1.17.0: practise Damensolo, Bubensolo or Fleischloser with a fitting hand (menu → Solo üben); practice games don't count",
+      "🧮 Skat v1.37.0 and Doppelkopf: counting practice – a short question about unseen trumps or your party's points after a few tricks, with a hit rate",
+      "📱 Skat: name plates no longer overlap on small phones or in portrait",
+      "🧪 Behind the scenes: shared code for both games (shared/) and an automatic self-test that plays hundreds of games before an update"
+    ]
+  },
   {
     version: "2.65.0",
     date: "2026-12-19",

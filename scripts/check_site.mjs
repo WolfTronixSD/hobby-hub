@@ -1,6 +1,7 @@
 // Sanity checks for Wolfie's Hobby Hub. Run: node scripts/check_site.mjs
 // Fails (exit 1) on broken data so a bad edit never reaches the live site.
 import { readFileSync } from "node:fs";
+import { checkShared } from "./shared.mjs";
 
 const read = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 const errors = [];
@@ -66,6 +67,9 @@ for (const [aid, a] of Object.entries(TRAIL_AREAS)) {
 // Every page has a news feed configured
 const feeds = read("scripts/fetch_news.py");
 for (const id of leaves) if (!feeds.includes(`"${id}":`)) fail(`scripts/fetch_news.py has no feeds for "${id}"`);
+
+// Skat and Doppelkopf share code blocks (shared/): both copies must match the source
+for (const e of checkShared()) fail(e);
 
 if (errors.length) {
   console.error(`✗ ${errors.length} problem(s):\n  ` + errors.join("\n  "));

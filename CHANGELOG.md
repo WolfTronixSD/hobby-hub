@@ -2,6 +2,14 @@
 
 The site shows this history on its "What's new" page (source: `version.js`).
 
+## 2.66.0 (2026-12-18): solo practice, counting practice, shared code, self-test
+
+- `shared/` holds 10 code blocks used by both games, marked `@shared:NAME` in each index.html; `scripts/shared.mjs` (check/sync/from) and `check_site.mjs` fails if one copy drifts.
+- `scripts/selftest.mjs`: plays Skat and Doppelkopf in auto mode, checks Kontra rule, 120/240 card points, zero-sum Doppelkopf scores, page errors, stalls, and label overlaps at 844×390, 932×430, 667×375, 390×844.
+- doko v1.17.0: `P.cfg.dkDrill` {type D/B/F/mix, who me/opp/mix}, `dkDrillDeal` picks a fitting hand, reservations skipped, practice not scored.
+- shared `10-count-quiz.js`: counting questions after tricks 3/6 (Skat) or 4/8 (Doppelkopf), menu toggle `P.cfg.countQ`, stats `P.countStats`.
+- skat v1.37.0: `fitPlates()` shrinks/abbreviates plate status by neighbour distance (portrait and small landscape); doko `fitSub()` also runs after `updatePlates()`.
+
 ## 2.65.0 (2026-12-19): 2027 hamfest dates
 
 - data.js `ham-events.events`: dropped past 2026 entries (Pacificon, HamTastic, SuperFest); added Thunderbird Hamfest, Visalia IDXC, Scottsdale ARC, HAM RADIO Friedrichshafen, Field Day, Bored Net Micro Expo, Southern Arizona Hamfest; Yuma fixed to Feb 26-27. Sources: event sites and ARRL hamfest calendar (checked 2026-12-19).
