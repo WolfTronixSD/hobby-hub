@@ -197,8 +197,11 @@
   const podcastCard = (p, i) => {
     const q = encodeURIComponent(p.name);
     // A direct Apple show page lists the newest episodes first; a search lists old ones.
-    const applePage = /^https:\/\/podcasts\.apple\.com\/[a-z]{2}\/podcast\//.test(p.url);
-    const apple = applePage ? p.url : `https://podcasts.apple.com/us/search?term=${q}`;
+    // p.apple holds the show page; older entries put it in p.url instead.
+    const isApple = (u) => /^https:\/\/podcasts\.apple\.com\/[a-z]{2}\/podcast\//.test(u || "");
+    const urlIsApple = isApple(p.url);
+    const applePage = isApple(p.apple) ? p.apple : urlIsApple ? p.url : "";
+    const apple = applePage || `https://podcasts.apple.com/us/search?term=${q}`;
     return `
     <div class="card podcast">
       <div class="rank">${i + 1}</div>
@@ -208,7 +211,7 @@
         <div class="listen">
           <a href="${esc(apple)}" target="_blank" rel="noopener">🎵 Apple</a>
           <a href="https://open.spotify.com/search/${q}/podcasts" target="_blank" rel="noopener">🟢 Spotify</a>
-          ${applePage ? "" : `<a href="${esc(p.url)}" target="_blank" rel="noopener">🌐 Website</a>`}
+          ${urlIsApple || !p.url ? "" : `<a href="${esc(p.url)}" target="_blank" rel="noopener">🌐 Website</a>`}
         </div>
       </div>
     </div>`;

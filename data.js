@@ -12,19 +12,19 @@ const HOBBIES = [
         name: "Shows & News",
         icon: "🎙️",
         podcasts: [
-          { name: "Ham Radio Workbench", desc: "Deep dives on DIY projects, electronics and technical ham topics.", url: "https://www.hamradioworkbench.com/" },
-          { name: "QSO Today", desc: "Eric Guth 4Z1UG interviews a new ham every week about their journey.", url: "https://www.qsotoday.com/" },
-          { name: "ICQ Podcast", desc: "Long-running weekly amateur radio news and feature show.", url: "https://www.icqpodcast.com/" },
-          { name: "Ham Radio Crash Course", desc: "Josh KI6NAZ and Leah KN6NWZ with tips, mail and exam questions.", url: "https://www.hamradiocrashcourse.com/" },
+          { name: "Ham Radio Workbench", desc: "Deep dives on DIY projects, electronics and technical ham topics.", url: "https://www.hamradioworkbench.com/", apple: "https://podcasts.apple.com/us/podcast/ham-radio-workbench-podcast/id1320620176" },
+          { name: "QSO Today", desc: "Eric Guth 4Z1UG interviews a new ham every week about their journey.", url: "https://www.qsotoday.com/", apple: "https://podcasts.apple.com/us/podcast/qso-today-podcast-interviews-with-the-leaders-in/id903684889" },
+          { name: "ICQ Podcast", desc: "Long-running weekly amateur radio news and feature show.", url: "https://www.icqpodcast.com/", apple: "https://podcasts.apple.com/us/podcast/icqpodcasts-amateur-ham-radio-podcast/id284922000" },
+          { name: "Ham Radio Crash Course", desc: "Josh KI6NAZ and Leah KN6NWZ with tips, mail and exam questions.", url: "https://www.hamradiocrashcourse.com/", apple: "https://podcasts.apple.com/us/podcast/ham-radio-crash-course-podcast/id1400794852" },
           { name: "This Week in Amateur Radio", desc: "The news magazine of the airwaves, every week.", url: "https://www.twiar.org/" },
-          { name: "Amateur Radio Newsline", desc: "Weekly ham radio news bulletin, perfect for the commute.", url: "https://www.arnewsline.org/" },
-          { name: "ARRL On the Air", desc: "The ARRL's podcast for getting on the air and operating better.", url: "https://www.arrl.org/on-the-air-podcast" },
-          { name: "Everyday Ham", desc: "Relaxed conversations with hams, plus Hamvention coverage.", url: "https://everydayham.buzzsprout.com/" },
+          { name: "Amateur Radio Newsline", desc: "Weekly ham radio news bulletin, perfect for the commute.", url: "https://www.arnewsline.org/", apple: "https://podcasts.apple.com/us/podcast/amateur-radio-newsline/id546373540" },
+          { name: "ARRL On the Air", desc: "The ARRL's podcast for getting on the air and operating better.", url: "https://www.arrl.org/on-the-air-podcast", apple: "https://podcasts.apple.com/us/podcast/on-the-air/id1494508201" },
+          { name: "Everyday Ham", desc: "Relaxed conversations with hams, plus Hamvention coverage.", url: "https://everydayham.buzzsprout.com/", apple: "https://podcasts.apple.com/us/podcast/everyday-ham-podcast-amateur-radio-conversations/id1789584623" },
           { name: "Ham Radio 360", desc: "Interviews, gear and operating, including Ham Radio 360 Workbench.", url: "https://www.hamradio360.com/" },
-          { name: "100 Watts and a Wire", desc: "Portable, field and low-key operating with a friendly crew.", url: "https://www.100wattsandawire.com/" }
+          { name: "100 Watts and a Wire", desc: "Portable, field and low-key operating with a friendly crew.", url: "https://www.100wattsandawire.com/", apple: "https://podcasts.apple.com/us/podcast/100-watts-and-a-wire/id992319785" }
         ],
         youtube: [
-          { name: "Ham Radio Crash Course", desc: "Josh KI6NAZ: reviews, tutorials and antennas.", url: "https://www.youtube.com/@HamRadioCrashCourse" },
+          { name: "Ham Radio Crash Course", desc: "Josh KI6NAZ: reviews, tutorials and antennas.", url: "https://www.youtube.com/@HamRadioCrashCourse", apple: "https://podcasts.apple.com/us/podcast/ham-radio-crash-course-podcast/id1400794852" },
           { name: "Ham Radio 2.0", desc: "Jason KC5HWB reviews new radios, modes and gear.", url: "https://www.youtube.com/c/HamRadio20" },
           { name: "Ham Radio DX", desc: "Hayden VK7HH: education, POTA and experiments.", url: "https://www.youtube.com/@HamRadioDX" },
           { name: "KM4ACK", desc: "Raspberry Pi in the shack, digital modes, portable ops.", url: "https://www.youtube.com/@KM4ACK" },
@@ -272,16 +272,16 @@ const HOBBIES = [
     accent: "#2ee6a6",
     tagline: "Microcontrollers, IoT, ESPHome and maker projects",
     podcasts: [
-      { name: "Embedded.fm", desc: "Elecia and Christopher White on embedded systems and firmware.", url: "https://embedded.fm/" },
-      { name: "The Amp Hour", desc: "Electronics design talk, with plenty of ESP32 episodes.", url: "https://theamphour.com/tag/esp32" },
-      { name: "Hackaday Podcast", desc: "Weekly roundup of the best hacks on Hackaday.", url: "https://hackaday.libsyn.com/" },
-      { name: "The Electromaker Show", desc: "Weekly maker and embedded news, new boards and giveaways.", url: "https://www.electromaker.io/blog/article/the-electromaker-show-podcast" },
-      { name: "Home Assistant Podcast", desc: "Smart home and ESPHome builds, release by release.", url: "https://hasspodcast.io/" },
-      { name: "Self-Hosted", desc: "Homelab and home automation, with ESP32 episodes.", url: "https://selfhosted.show/tags/esp32" },
-      { name: "Embedded Insiders", desc: "Industry news and new parts for embedded and IoT engineers.", url: "https://embeddedcomputing.com/" },
-      { name: "OnTrack (Altium)", desc: "PCB design, signal integrity and EMC for your own boards.", url: "https://resources.altium.com/podcasts" },
+      { name: "Embedded.fm", desc: "Elecia and Christopher White on embedded systems and firmware.", url: "https://embedded.fm/", apple: "https://podcasts.apple.com/us/podcast/embedded/id649204115" },
+      { name: "The Amp Hour", desc: "Electronics design talk, with plenty of ESP32 episodes.", url: "https://theamphour.com/tag/esp32", apple: "https://podcasts.apple.com/us/podcast/the-amp-hour/id386547290" },
+      { name: "Hackaday Podcast", desc: "Weekly roundup of the best hacks on Hackaday.", url: "https://hackaday.libsyn.com/", apple: "https://podcasts.apple.com/us/podcast/hackaday-podcast/id1447409683" },
+      { name: "The Electromaker Show", desc: "Weekly maker and embedded news, new boards and giveaways.", url: "https://www.electromaker.io/blog/article/the-electromaker-show-podcast", apple: "https://podcasts.apple.com/us/podcast/the-electromaker-show/id1452120608" },
+      { name: "Home Assistant Podcast", desc: "Smart home and ESPHome builds, release by release.", url: "https://hasspodcast.io/", apple: "https://podcasts.apple.com/us/podcast/home-assistant-podcast/id1238157855" },
+      { name: "Self-Hosted", desc: "Homelab and home automation, with ESP32 episodes.", url: "https://selfhosted.show/tags/esp32", apple: "https://podcasts.apple.com/us/podcast/self-hosted/id1477997392" },
+      { name: "Embedded Insiders", desc: "Industry news and new parts for embedded and IoT engineers.", url: "https://embeddedcomputing.com/", apple: "https://podcasts.apple.com/us/podcast/embedded-insiders/id1359230366" },
+      { name: "OnTrack (Altium)", desc: "PCB design, signal integrity and EMC for your own boards.", url: "https://resources.altium.com/podcasts", apple: "https://podcasts.apple.com/us/podcast/ontrack-the-pcb-design-podcast/id1352047876" },
       { name: "Circuit Break (archive)", desc: "MacroFab's hardware show. Ended 2024, 500+ episodes to binge.", url: "https://www.macrofab.com/podcasts" },
-      { name: "Ham Radio Workbench", desc: "Ham meets maker: microcontroller and ESP32 builds for the shack.", url: "https://www.hamradioworkbench.com/" }
+      { name: "Ham Radio Workbench", desc: "Ham meets maker: microcontroller and ESP32 builds for the shack.", url: "https://www.hamradioworkbench.com/", apple: "https://podcasts.apple.com/us/podcast/ham-radio-workbench-podcast/id1320620176" }
     ],
     youtube: [
       { name: "Andreas Spiess", desc: "\"The guy with the Swiss accent\": ESP32, sensors, LoRa.", url: "https://www.youtube.com/@AndreasSpiess" },
@@ -311,16 +311,16 @@ const HOBBIES = [
     accent: "#ff6b9d",
     tagline: "RF and microwave hardware: PCBs, antennas, filters and test gear",
     podcasts: [
-      { name: "SolderSmoke", desc: "Homebrew RF: receivers, transmitters and the joy of building.", url: "https://soldersmoke.blogspot.com/" },
-      { name: "The Amp Hour", desc: "Electronics design talk, often deep into analog and RF.", url: "https://theamphour.com/" },
-      { name: "OnTrack (Altium)", desc: "PCB design, signal integrity, EMC and RF layout.", url: "https://resources.altium.com/podcasts" },
-      { name: "QSO Today", desc: "Long interviews with RF engineers and radio builders.", url: "https://www.qsotoday.com/" },
-      { name: "Ham Radio Workbench", desc: "Builds, test gear and RF projects from the bench.", url: "https://www.hamradioworkbench.com/" },
-      { name: "Hackaday Podcast", desc: "Weekly hacks, with plenty of SDR and radio builds.", url: "https://hackaday.com/category/podcasts/" },
-      { name: "Embedded.fm", desc: "Embedded hardware and firmware, including wireless.", url: "https://embedded.fm/" },
-      { name: "The Engineering Commons", desc: "Engineers talk design, careers and tools.", url: "https://podcasts.apple.com/us/search?term=The%20Engineering%20Commons" },
+      { name: "SolderSmoke", desc: "Homebrew RF: receivers, transmitters and the joy of building.", url: "https://soldersmoke.blogspot.com/", apple: "https://podcasts.apple.com/us/podcast/soldersmoke-podcasts/id160184385" },
+      { name: "The Amp Hour", desc: "Electronics design talk, often deep into analog and RF.", url: "https://theamphour.com/", apple: "https://podcasts.apple.com/us/podcast/the-amp-hour/id386547290" },
+      { name: "OnTrack (Altium)", desc: "PCB design, signal integrity, EMC and RF layout.", url: "https://resources.altium.com/podcasts", apple: "https://podcasts.apple.com/us/podcast/ontrack-the-pcb-design-podcast/id1352047876" },
+      { name: "QSO Today", desc: "Long interviews with RF engineers and radio builders.", url: "https://www.qsotoday.com/", apple: "https://podcasts.apple.com/us/podcast/qso-today-podcast-interviews-with-the-leaders-in/id903684889" },
+      { name: "Ham Radio Workbench", desc: "Builds, test gear and RF projects from the bench.", url: "https://www.hamradioworkbench.com/", apple: "https://podcasts.apple.com/us/podcast/ham-radio-workbench-podcast/id1320620176" },
+      { name: "Hackaday Podcast", desc: "Weekly hacks, with plenty of SDR and radio builds.", url: "https://hackaday.com/category/podcasts/", apple: "https://podcasts.apple.com/us/podcast/hackaday-podcast/id1447409683" },
+      { name: "Embedded.fm", desc: "Embedded hardware and firmware, including wireless.", url: "https://embedded.fm/", apple: "https://podcasts.apple.com/us/podcast/embedded/id649204115" },
+      { name: "The Engineering Commons", desc: "Engineers talk design, careers and tools.", url: "https://podcasts.apple.com/us/search?term=The%20Engineering%20Commons", apple: "https://podcasts.apple.com/us/podcast/the-engineering-commons-podcast/id524595321" },
       { name: "Circuit Break (archive)", desc: "MacroFab's hardware show, 500+ episodes on board design.", url: "https://www.macrofab.com/podcasts" },
-      { name: "Ham Radio Crash Course", desc: "Antennas, propagation and RF basics made easy.", url: "https://podcasts.apple.com/us/search?term=Ham%20Radio%20Crash%20Course" }
+      { name: "Ham Radio Crash Course", desc: "Antennas, propagation and RF basics made easy.", url: "https://podcasts.apple.com/us/search?term=Ham%20Radio%20Crash%20Course", apple: "https://podcasts.apple.com/us/podcast/ham-radio-crash-course-podcast/id1400794852" }
     ],
     youtube: [
       { name: "The Signal Path", desc: "Shahriar's RF and mmWave teardowns and measurements.", url: "https://www.youtube.com/results?search_query=The+Signal+Path+Shahriar" },
@@ -351,16 +351,16 @@ const HOBBIES = [
     accent: "#00c2c7",
     tagline: "Sketches, shields, sensors and robots",
     podcasts: [
-      { name: "The Amp Hour", desc: "Chris Gammell and Dave Jones on electronics design and making.", url: "https://theamphour.com/" },
-      { name: "Hackaday Podcast", desc: "Weekly roundup of hacks, many of them Arduino-powered.", url: "https://hackaday.libsyn.com/" },
-      { name: "The Electromaker Show", desc: "Weekly maker news: new boards, Arduino and Pi projects.", url: "https://www.electromaker.io/blog/article/the-electromaker-show-podcast" },
-      { name: "Embedded.fm", desc: "From blinking an LED to shipping firmware for real products.", url: "https://embedded.fm/" },
-      { name: "Ham Radio Workbench: What is Arduino?", desc: "A friendly beginner episode on what Arduino is and why it matters.", url: "https://www.hamradioworkbench.com/podcast/what-is-arduino" },
+      { name: "The Amp Hour", desc: "Chris Gammell and Dave Jones on electronics design and making.", url: "https://theamphour.com/", apple: "https://podcasts.apple.com/us/podcast/the-amp-hour/id386547290" },
+      { name: "Hackaday Podcast", desc: "Weekly roundup of hacks, many of them Arduino-powered.", url: "https://hackaday.libsyn.com/", apple: "https://podcasts.apple.com/us/podcast/hackaday-podcast/id1447409683" },
+      { name: "The Electromaker Show", desc: "Weekly maker news: new boards, Arduino and Pi projects.", url: "https://www.electromaker.io/blog/article/the-electromaker-show-podcast", apple: "https://podcasts.apple.com/us/podcast/the-electromaker-show/id1452120608" },
+      { name: "Embedded.fm", desc: "From blinking an LED to shipping firmware for real products.", url: "https://embedded.fm/", apple: "https://podcasts.apple.com/us/podcast/embedded/id649204115" },
+      { name: "Ham Radio Workbench: What is Arduino?", desc: "A friendly beginner episode on what Arduino is and why it matters.", url: "https://www.hamradioworkbench.com/podcast/what-is-arduino", apple: "https://podcasts.apple.com/us/podcast/ham-radio-workbench-podcast/id1320620176" },
       { name: "The Simple Electronics Podcast", desc: "Beginner-friendly electronics, one idea at a time.", url: "https://podcasts.apple.com/us/search?term=Simple%20Electronics%20Podcast" },
       { name: "The D-Code Podcast", desc: "Hobby electronics and DIY project chat.", url: "https://podcasts.apple.com/us/search?term=D-Code%20Podcast" },
-      { name: "Embedded Insiders", desc: "News and new parts for embedded and IoT builders.", url: "https://embeddedcomputing.com/" },
-      { name: "PCB Chat", desc: "Short interviews about designing and building circuit boards.", url: "https://podcasts.apple.com/us/search?term=PCB%20Chat" },
-      { name: "Inside Electronics", desc: "Conversations about how electronics really get made.", url: "https://podcasts.apple.com/us/search?term=Inside%20Electronics" }
+      { name: "Embedded Insiders", desc: "News and new parts for embedded and IoT builders.", url: "https://embeddedcomputing.com/", apple: "https://podcasts.apple.com/us/podcast/embedded-insiders/id1359230366" },
+      { name: "PCB Chat", desc: "Short interviews about designing and building circuit boards.", url: "https://podcasts.apple.com/us/search?term=PCB%20Chat", apple: "https://podcasts.apple.com/us/podcast/pcb-chat/id1299550368" },
+      { name: "Inside Electronics", desc: "Conversations about how electronics really get made.", url: "https://podcasts.apple.com/us/search?term=Inside%20Electronics", apple: "https://podcasts.apple.com/us/podcast/inside-electronics/id1723887620" }
     ],
     youtube: [
       { name: "Paul McWhorter", desc: "Famous step-by-step Arduino lesson series for beginners.", url: "https://www.youtube.com/@paulmcwhorter" },
@@ -390,22 +390,22 @@ const HOBBIES = [
     accent: "#8bd346",
     tagline: "Smart watering, sensors, grow lights and hydroponics",
     podcasts: [
-      { name: "Garden Talk with Mr. Grow It", desc: "Gardeners worldwide, including hydroponics how-tos.", url: "https://www.buzzsprout.com/1691170" },
+      { name: "Garden Talk with Mr. Grow It", desc: "Gardeners worldwide, including hydroponics how-tos.", url: "https://www.buzzsprout.com/1691170", apple: "https://podcasts.apple.com/us/podcast/garden-talk-with-mr-grow-it/id1553858809" },
       { name: "The Urban Farm", desc: "Greg Peterson on growing food, indoor systems and grow tech.", url: "https://www.urbanfarm.org/" },
       { name: "The Joe Gardener Show", desc: "Weekly, practical gardening with Joe Lamp'l.", url: "https://joegardener.com/podcast/" },
       { name: "How to Hydroponic", desc: "Tessa and Ryan make indoor hydroponics easy.", url: "https://podcasts.apple.com/gb/podcast/how-to-hydroponic/id1763105660" },
       { name: "Hydroponics Daily", desc: "Short daily episodes on soilless growing.", url: "https://podcasts.apple.com/us/podcast/hydroponics-daily/id1788172771" },
-      { name: "Epic Gardening", desc: "Kevin Espiritu on growing more in small spaces.", url: "https://podcasts.apple.com/us/search?term=Epic%20Gardening" },
-      { name: "Growing Joy with Maria", desc: "Upbeat gardening, plus a great hydroponics 101 episode.", url: "https://growingjoywithmaria.com/hydroponics/" },
+      { name: "Epic Gardening", desc: "Kevin Espiritu on growing more in small spaces.", url: "https://podcasts.apple.com/us/search?term=Epic%20Gardening", apple: "https://podcasts.apple.com/us/podcast/the-beet-a-podcast-for-plant-lovers/id1221085548" },
+      { name: "Growing Joy with Maria", desc: "Upbeat gardening, plus a great hydroponics 101 episode.", url: "https://growingjoywithmaria.com/hydroponics/", apple: "https://podcasts.apple.com/us/podcast/growing-joy-with-plants-wellness-rooted-in-nature/id1313519159" },
       { name: "The Hydro Chronicle", desc: "Long-form talk about the indoor growing world.", url: "https://podcasts.apple.com/us/search?term=The%20Hydro%20Chronicle" },
-      { name: "Home Assistant Podcast", desc: "Smart home automations, including irrigation and sensors.", url: "https://hasspodcast.io/" },
-      { name: "Gardeners' Question Time", desc: "BBC classic: experts answer growing questions.", url: "https://www.bbc.co.uk/programmes/b006qp2f" }
+      { name: "Home Assistant Podcast", desc: "Smart home automations, including irrigation and sensors.", url: "https://hasspodcast.io/", apple: "https://podcasts.apple.com/us/podcast/home-assistant-podcast/id1238157855" },
+      { name: "Gardeners' Question Time", desc: "BBC classic: experts answer growing questions.", url: "https://www.bbc.co.uk/programmes/b006qp2f", apple: "https://podcasts.apple.com/us/podcast/gardeners-question-time/id325945259" }
     ],
     youtube: [
       { name: "Giovanni Aggiustatutto", desc: "DIY smart drip irrigation with Arduino and ESP32.", url: "https://www.youtube.com/results?search_query=Giovanni+Aggiustatutto" },
       { name: "FarmBot", desc: "Open-source CNC robot that plants and waters a garden.", url: "https://www.youtube.com/results?search_query=FarmBot" },
       { name: "Hoocho", desc: "Rain-gutter and bucket hydroponic builds that work.", url: "https://www.youtube.com/@Hoocho" },
-      { name: "Epic Gardening", desc: "Kevin Espiritu's garden tech, kits and hydroponics.", url: "https://www.youtube.com/results?search_query=Epic+Gardening" },
+      { name: "Epic Gardening", desc: "Kevin Espiritu's garden tech, kits and hydroponics.", url: "https://www.youtube.com/results?search_query=Epic+Gardening", apple: "https://podcasts.apple.com/us/podcast/the-beet-a-podcast-for-plant-lovers/id1221085548" },
       { name: "Becky's Hydroponics", desc: "Indoor hydroponic systems, pumps and nutrients.", url: "https://www.youtube.com/results?search_query=Becky's+Hydroponics" },
       { name: "The Hook Up", desc: "Home automation deep dives, including smart sprinklers.", url: "https://www.youtube.com/results?search_query=The+Hook+Up" },
       { name: "MIGRO", desc: "Grow light science: spectrums, PPFD and LED tests.", url: "https://www.youtube.com/results?search_query=MIGRO+grow+lights" },
@@ -429,15 +429,15 @@ const HOBBIES = [
     tagline: "PC builds, hardware, Linux and security",
     podcasts: [
       { name: "This Week in Tech", desc: "Leo Laporte's weekly roundtable on the tech news.", url: "https://twit.tv/shows/this-week-in-tech" },
-      { name: "Security Now", desc: "Steve Gibson explains security and how computers really work.", url: "https://twit.tv/shows/security-now" },
+      { name: "Security Now", desc: "Steve Gibson explains security and how computers really work.", url: "https://twit.tv/shows/security-now", apple: "https://podcasts.apple.com/us/podcast/security-now-audio/id79016499" },
       { name: "Windows Weekly", desc: "Everything Windows, PCs and Microsoft.", url: "https://twit.tv/shows/windows-weekly" },
       { name: "The Vergecast", desc: "The Verge's flagship show on gadgets and tech.", url: "https://www.theverge.com/the-vergecast" },
-      { name: "Accidental Tech Podcast", desc: "Three developers on Apple, programming and tech.", url: "https://atp.fm/" },
-      { name: "Linux Unplugged", desc: "Weekly Linux talk for desktop and homelab users.", url: "https://linuxunplugged.com/" },
-      { name: "Darknet Diaries", desc: "True stories from the dark side of the internet.", url: "https://darknetdiaries.com/" },
-      { name: "The Full Nerd", desc: "PCWorld on PC hardware, GPUs, CPUs and builds.", url: "https://podcasts.apple.com/us/search?term=The%20Full%20Nerd%20PCWorld" },
-      { name: "Hanselminutes", desc: "Scott Hanselman talks tech with makers and engineers.", url: "https://hanselminutes.com/" },
-      { name: "Clockwise", desc: "Four people, four tech topics, thirty minutes.", url: "https://www.relay.fm/clockwise" }
+      { name: "Accidental Tech Podcast", desc: "Three developers on Apple, programming and tech.", url: "https://atp.fm/", apple: "https://podcasts.apple.com/us/podcast/accidental-tech-podcast/id617416468" },
+      { name: "Linux Unplugged", desc: "Weekly Linux talk for desktop and homelab users.", url: "https://linuxunplugged.com/", apple: "https://podcasts.apple.com/us/podcast/linux-unplugged/id687598126" },
+      { name: "Darknet Diaries", desc: "True stories from the dark side of the internet.", url: "https://darknetdiaries.com/", apple: "https://podcasts.apple.com/us/podcast/darknet-diaries/id1296350485" },
+      { name: "The Full Nerd", desc: "PCWorld on PC hardware, GPUs, CPUs and builds.", url: "https://podcasts.apple.com/us/search?term=The%20Full%20Nerd%20PCWorld", apple: "https://podcasts.apple.com/us/podcast/the-full-nerd-podcast/id1113193062" },
+      { name: "Hanselminutes", desc: "Scott Hanselman talks tech with makers and engineers.", url: "https://hanselminutes.com/", apple: "https://podcasts.apple.com/us/podcast/hanselminutes-with-scott-hanselman/id117488860" },
+      { name: "Clockwise", desc: "Four people, four tech topics, thirty minutes.", url: "https://www.relay.fm/clockwise", apple: "https://podcasts.apple.com/us/podcast/clockwise/id665964031" }
     ],
     youtube: [
       { name: "Linus Tech Tips", desc: "PC builds, gadgets and big tech projects.", url: "https://www.youtube.com/@LinusTechTips" },
@@ -467,16 +467,16 @@ const HOBBIES = [
     accent: "#c084fc",
     tagline: "Machine learning, chatbots, robots and the future",
     podcasts: [
-      { name: "Hard Fork", desc: "Kevin Roose and Casey Newton on AI and the tech future.", url: "https://www.nytimes.com/column/hard-fork" },
-      { name: "Lex Fridman Podcast", desc: "Long conversations with AI researchers and builders.", url: "https://lexfridman.com/podcast/" },
-      { name: "Latent Space", desc: "The AI engineer's podcast: models, tools and agents.", url: "https://www.latent.space/podcast" },
+      { name: "Hard Fork", desc: "Kevin Roose and Casey Newton on AI and the tech future.", url: "https://www.nytimes.com/column/hard-fork", apple: "https://podcasts.apple.com/us/podcast/hard-fork/id1528594034" },
+      { name: "Lex Fridman Podcast", desc: "Long conversations with AI researchers and builders.", url: "https://lexfridman.com/podcast/", apple: "https://podcasts.apple.com/us/podcast/lex-fridman-podcast/id1434243584" },
+      { name: "Latent Space", desc: "The AI engineer's podcast: models, tools and agents.", url: "https://www.latent.space/podcast", apple: "https://podcasts.apple.com/us/podcast/latent-space-the-ai-engineer-podcast/id1674008350" },
       { name: "The TWIML AI Podcast", desc: "This Week in Machine Learning and AI interviews.", url: "https://twimlai.com/" },
-      { name: "Practical AI", desc: "Making AI practical, productive and accessible.", url: "https://practicalai.fm/" },
-      { name: "Last Week in AI", desc: "Weekly summary of what happened in AI.", url: "https://lastweekin.ai/" },
-      { name: "The AI Daily Brief", desc: "Daily AI news and analysis, great for the commute.", url: "https://podcasts.apple.com/us/search?term=The%20AI%20Daily%20Brief" },
-      { name: "Dwarkesh Podcast", desc: "In-depth interviews with leading AI thinkers.", url: "https://www.dwarkesh.com/podcast" },
-      { name: "Eye on AI", desc: "Craig Smith interviews people shaping AI.", url: "https://www.eye-on.ai/" },
-      { name: "The Cognitive Revolution", desc: "Builders and researchers on the AI transformation.", url: "https://podcasts.apple.com/us/search?term=The%20Cognitive%20Revolution" }
+      { name: "Practical AI", desc: "Making AI practical, productive and accessible.", url: "https://practicalai.fm/", apple: "https://podcasts.apple.com/us/podcast/practical-ai/id1406537385" },
+      { name: "Last Week in AI", desc: "Weekly summary of what happened in AI.", url: "https://lastweekin.ai/", apple: "https://podcasts.apple.com/us/podcast/last-week-in-ai/id1502782720" },
+      { name: "The AI Daily Brief", desc: "Daily AI news and analysis, great for the commute.", url: "https://podcasts.apple.com/us/search?term=The%20AI%20Daily%20Brief", apple: "https://podcasts.apple.com/us/podcast/the-ai-daily-brief-artificial-intelligence-news/id1680633614" },
+      { name: "Dwarkesh Podcast", desc: "In-depth interviews with leading AI thinkers.", url: "https://www.dwarkesh.com/podcast", apple: "https://podcasts.apple.com/us/podcast/dwarkesh-podcast/id1516093381" },
+      { name: "Eye on AI", desc: "Craig Smith interviews people shaping AI.", url: "https://www.eye-on.ai/", apple: "https://podcasts.apple.com/us/podcast/eye-on-a-i/id1438378439" },
+      { name: "The Cognitive Revolution", desc: "Builders and researchers on the AI transformation.", url: "https://podcasts.apple.com/us/search?term=The%20Cognitive%20Revolution", apple: "https://podcasts.apple.com/us/podcast/the-cognitive-revolution/id1669813431" }
     ],
     youtube: [
       { name: "Two Minute Papers", desc: "New AI research papers, explained with excitement.", url: "https://www.youtube.com/@TwoMinutePapers" },
@@ -506,16 +506,16 @@ const HOBBIES = [
     accent: "#ff6b6b",
     tagline: "FPV quads, builds, flight controllers and autopilots",
     podcasts: [
-      { name: "Team Failsafe", desc: "Insider FPV news and long chats with top pilots.", url: "https://podcasts.apple.com/us/search?term=Team%20Failsafe" },
-      { name: "Kwadverse", desc: "Monthly micro FPV show: Tiny Whoops to toothpicks.", url: "https://podcasts.apple.com/us/search?term=Kwadverse" },
-      { name: "Ask Drone U", desc: "Daily show answering one listener drone question.", url: "https://podcasts.apple.com/us/search?term=Ask%20Drone%20U" },
-      { name: "Drone Radio Show", desc: "Randy Goers interviews leaders in the drone world.", url: "https://www.droneradioshow.com/" },
+      { name: "Team Failsafe", desc: "Insider FPV news and long chats with top pilots.", url: "https://podcasts.apple.com/us/search?term=Team%20Failsafe", apple: "https://podcasts.apple.com/us/podcast/team-failsafe-podcast/id1249928183" },
+      { name: "Kwadverse", desc: "Monthly micro FPV show: Tiny Whoops to toothpicks.", url: "https://podcasts.apple.com/us/search?term=Kwadverse", apple: "https://podcasts.apple.com/us/podcast/kwadverse-a-micro-fpv-podcast/id1649194047" },
+      { name: "Ask Drone U", desc: "Daily show answering one listener drone question.", url: "https://podcasts.apple.com/us/search?term=Ask%20Drone%20U", apple: "https://podcasts.apple.com/us/podcast/ask-drone-u/id967352832" },
+      { name: "Drone Radio Show", desc: "Randy Goers interviews leaders in the drone world.", url: "https://www.droneradioshow.com/", apple: "https://podcasts.apple.com/us/podcast/drone-radio-show/id1020306864" },
       { name: "Drone Trainer Podcast", desc: "Flying tips, regulations and pilot stories.", url: "https://podcasts.apple.com/us/search?term=Drone%20Trainer%20Podcast" },
-      { name: "Commercial Drones FM", desc: "Drone tech, autonomy and the industry behind it.", url: "https://commercialdrones.fm/" },
+      { name: "Commercial Drones FM", desc: "Drone tech, autonomy and the industry behind it.", url: "https://commercialdrones.fm/", apple: "https://podcasts.apple.com/us/podcast/commercial-drones-fm/id1130464057" },
       { name: "UAV Digest", desc: "Drone news and interviews, deep archive.", url: "https://podcasts.apple.com/us/search?term=UAV%20Digest" },
-      { name: "Hackaday Podcast", desc: "Weekly hacks, often including homebuilt drones.", url: "https://hackaday.libsyn.com/" },
-      { name: "The Amp Hour", desc: "Electronics design talk for building your own flight hardware.", url: "https://theamphour.com/" },
-      { name: "Ham Radio Crash Course", desc: "Ham licensing and radio know-how that helps FPV pilots.", url: "https://www.hamradiocrashcourse.com/" }
+      { name: "Hackaday Podcast", desc: "Weekly hacks, often including homebuilt drones.", url: "https://hackaday.libsyn.com/", apple: "https://podcasts.apple.com/us/podcast/hackaday-podcast/id1447409683" },
+      { name: "The Amp Hour", desc: "Electronics design talk for building your own flight hardware.", url: "https://theamphour.com/", apple: "https://podcasts.apple.com/us/podcast/the-amp-hour/id386547290" },
+      { name: "Ham Radio Crash Course", desc: "Ham licensing and radio know-how that helps FPV pilots.", url: "https://www.hamradiocrashcourse.com/", apple: "https://podcasts.apple.com/us/podcast/ham-radio-crash-course-podcast/id1400794852" }
     ],
     youtube: [
       { name: "Joshua Bardwell", desc: "The FPV encyclopedia: builds, Betaflight, weekly news.", url: "https://www.youtube.com/@JoshuaBardwell" },
@@ -546,15 +546,15 @@ const HOBBIES = [
     tagline: "Cooking, recipes, food science and great eats",
     podcasts: [
       { name: "The Splendid Table", desc: "Public radio's long-running show for curious cooks.", url: "https://www.splendidtable.org/" },
-      { name: "Milk Street Radio", desc: "Christopher Kimball on how to cook and eat better.", url: "https://www.177milkstreet.com/radio" },
-      { name: "Gastropod", desc: "The science and history behind what we eat.", url: "https://gastropod.com/" },
+      { name: "Milk Street Radio", desc: "Christopher Kimball on how to cook and eat better.", url: "https://www.177milkstreet.com/radio", apple: "https://podcasts.apple.com/us/podcast/christopher-kimballs-milk-street-radio/id1158889592" },
+      { name: "Gastropod", desc: "The science and history behind what we eat.", url: "https://gastropod.com/", apple: "https://podcasts.apple.com/us/podcast/gastropod/id918896288" },
       { name: "The Sporkful", desc: "Dan Pashman's show for eaters, not foodies.", url: "https://www.sporkful.com/" },
-      { name: "Good Food (KCRW)", desc: "Evan Kleiman on food, cooks and restaurants.", url: "https://www.kcrw.com/culture/shows/good-food" },
-      { name: "Home Cooking", desc: "Samin Nosrat and Hrishikesh Hirway answer cooking questions.", url: "https://podcasts.apple.com/us/search?term=Home%20Cooking%20Samin%20Nosrat" },
+      { name: "Good Food (KCRW)", desc: "Evan Kleiman on food, cooks and restaurants.", url: "https://www.kcrw.com/culture/shows/good-food", apple: "https://podcasts.apple.com/us/podcast/good-food/id73331041" },
+      { name: "Home Cooking", desc: "Samin Nosrat and Hrishikesh Hirway answer cooking questions.", url: "https://podcasts.apple.com/us/search?term=Home%20Cooking%20Samin%20Nosrat", apple: "https://podcasts.apple.com/us/podcast/home-cooking/id1503149669" },
       { name: "Dinner SOS", desc: "America's Test Kitchen fixes your weeknight dinner problems.", url: "https://podcasts.apple.com/us/search?term=Dinner%20SOS" },
-      { name: "Proof", desc: "America's Test Kitchen's stories behind the food.", url: "https://podcasts.apple.com/us/search?term=Proof%20America's%20Test%20Kitchen" },
-      { name: "The Food Programme", desc: "BBC Radio 4's classic food documentary series.", url: "https://www.bbc.co.uk/programmes/b006qnx3" },
-      { name: "Bon Appétit Foodcast", desc: "Recipes, techniques and tips from the BA kitchen.", url: "https://podcasts.apple.com/us/search?term=Bon%20Appetit%20Foodcast" }
+      { name: "Proof", desc: "America's Test Kitchen's stories behind the food.", url: "https://podcasts.apple.com/us/search?term=Proof%20America's%20Test%20Kitchen", apple: "https://podcasts.apple.com/us/podcast/proof/id1438546054" },
+      { name: "The Food Programme", desc: "BBC Radio 4's classic food documentary series.", url: "https://www.bbc.co.uk/programmes/b006qnx3", apple: "https://podcasts.apple.com/us/podcast/the-food-programme/id342927791" },
+      { name: "Bon Appétit Foodcast", desc: "Recipes, techniques and tips from the BA kitchen.", url: "https://podcasts.apple.com/us/search?term=Bon%20Appetit%20Foodcast", apple: "https://podcasts.apple.com/us/podcast/food-people-by-bon-app%C3%A9tit/id1654318951" }
     ],
     youtube: [
       { name: "J. Kenji López-Alt", desc: "POV cooking with the food-science legend.", url: "https://www.youtube.com/@JKenjiLopezAlt" },
@@ -584,21 +584,21 @@ const HOBBIES = [
     accent: "#38e0c2",
     tagline: "Healthspan, sleep, exercise and the science of aging. Not medical advice.",
     podcasts: [
-      { name: "The Drive (Peter Attia)", desc: "Deep dives on the science of living longer and better.", url: "https://peterattiamd.com/podcast/" },
-      { name: "Huberman Lab", desc: "Neuroscience tools for sleep, focus and health.", url: "https://www.hubermanlab.com/podcast" },
-      { name: "FoundMyFitness", desc: "Rhonda Patrick on aging, nutrition and healthspan.", url: "https://www.foundmyfitness.com/episodes" },
-      { name: "STEM-Talk", desc: "Scientists on health, performance and aging research.", url: "https://www.ihmc.us/stemtalk/" },
+      { name: "The Drive (Peter Attia)", desc: "Deep dives on the science of living longer and better.", url: "https://peterattiamd.com/podcast/", apple: "https://podcasts.apple.com/us/podcast/the-peter-attia-drive/id1400828889" },
+      { name: "Huberman Lab", desc: "Neuroscience tools for sleep, focus and health.", url: "https://www.hubermanlab.com/podcast", apple: "https://podcasts.apple.com/us/podcast/huberman-lab/id1545953110" },
+      { name: "FoundMyFitness", desc: "Rhonda Patrick on aging, nutrition and healthspan.", url: "https://www.foundmyfitness.com/episodes", apple: "https://podcasts.apple.com/us/podcast/foundmyfitness/id818198322" },
+      { name: "STEM-Talk", desc: "Scientists on health, performance and aging research.", url: "https://www.ihmc.us/stemtalk/", apple: "https://podcasts.apple.com/us/podcast/stem-talk/id1091402153" },
       { name: "The Proof with Simon Hill", desc: "Evidence-based nutrition and longevity interviews.", url: "https://podcasts.apple.com/us/search?term=The%20Proof%20with%20Simon%20Hill" },
       { name: "ZOE Science & Nutrition", desc: "Gut health and nutrition research made practical.", url: "https://podcasts.apple.com/us/search?term=ZOE%20Science%20and%20Nutrition" },
-      { name: "Lifespan with Dr. David Sinclair", desc: "The biology of aging, episode by episode.", url: "https://podcasts.apple.com/us/search?term=Lifespan%20with%20Dr%20David%20Sinclair" },
+      { name: "Lifespan with Dr. David Sinclair", desc: "The biology of aging, episode by episode.", url: "https://podcasts.apple.com/us/search?term=Lifespan%20with%20Dr%20David%20Sinclair", apple: "https://podcasts.apple.com/us/podcast/lifespan-with-dr-david-sinclair/id1601709306" },
       { name: "Don't Die (Bryan Johnson)", desc: "Extreme-protocol experiments and guests.", url: "https://podcasts.apple.com/us/search?term=Bryan%20Johnson%20Don't%20Die" },
-      { name: "The Doctor's Farmacy", desc: "Mark Hyman on food as medicine.", url: "https://podcasts.apple.com/us/search?term=The%20Doctor's%20Farmacy" },
-      { name: "Ben Greenfield Life", desc: "Biohacking, fitness and longevity tactics.", url: "https://podcasts.apple.com/us/search?term=Ben%20Greenfield%20Life" }
+      { name: "The Doctor's Farmacy", desc: "Mark Hyman on food as medicine.", url: "https://podcasts.apple.com/us/search?term=The%20Doctor's%20Farmacy", apple: "https://podcasts.apple.com/us/podcast/the-dr-hyman-show/id1382804627" },
+      { name: "Ben Greenfield Life", desc: "Biohacking, fitness and longevity tactics.", url: "https://podcasts.apple.com/us/search?term=Ben%20Greenfield%20Life", apple: "https://podcasts.apple.com/us/podcast/boundless-life-podcast/id283908977" }
     ],
     youtube: [
       { name: "Peter Attia MD", desc: "Clips on exercise, metabolic health and longevity.", url: "https://www.youtube.com/results?search_query=Peter+Attia+MD" },
       { name: "Andrew Huberman", desc: "Huberman Lab episodes and practical protocols.", url: "https://www.youtube.com/@hubermanlab" },
-      { name: "FoundMyFitness", desc: "Rhonda Patrick's interviews and research summaries.", url: "https://www.youtube.com/results?search_query=FoundMyFitness+Rhonda+Patrick" },
+      { name: "FoundMyFitness", desc: "Rhonda Patrick's interviews and research summaries.", url: "https://www.youtube.com/results?search_query=FoundMyFitness+Rhonda+Patrick", apple: "https://podcasts.apple.com/us/podcast/foundmyfitness/id818198322" },
       { name: "Dr. Brad Stanfield", desc: "A GP's evidence-based take on longevity.", url: "https://www.youtube.com/results?search_query=Dr+Brad+Stanfield" },
       { name: "Nutrition Made Simple!", desc: "Gil Carvalho breaks down nutrition studies.", url: "https://www.youtube.com/results?search_query=Nutrition+Made+Simple+Gil+Carvalho" },
       { name: "Physionic", desc: "Animated deep dives on metabolism and nutrition.", url: "https://www.youtube.com/results?search_query=Physionic" },
@@ -623,15 +623,15 @@ const HOBBIES = [
     accent: "#ff8a3d",
     tagline: "FDM, resin, filaments, CAD and slicing",
     podcasts: [
-      { name: "3D Printing Today", desc: "Long-running weekly show on desktop 3D printing.", url: "https://podcasts.apple.com/us/search?term=3D%20Printing%20Today" },
-      { name: "3DPOD", desc: "3DPrint.com's interviews across the 3D printing world.", url: "https://podcasts.apple.com/us/search?term=3DPOD%203DPrint.com" },
+      { name: "3D Printing Today", desc: "Long-running weekly show on desktop 3D printing.", url: "https://podcasts.apple.com/us/search?term=3D%20Printing%20Today", apple: "https://podcasts.apple.com/us/podcast/3d-printing-today/id821012321" },
+      { name: "3DPOD", desc: "3DPrint.com's interviews across the 3D printing world.", url: "https://podcasts.apple.com/us/search?term=3DPOD%203DPrint.com", apple: "https://podcasts.apple.com/us/podcast/3dpod-insight-from-3d-printing-pros/id1457344205" },
       { name: "Printing Money", desc: "Industry news and analysis on additive manufacturing.", url: "https://podcasts.apple.com/us/search?term=Printing%20Money%20additive%20manufacturing" },
-      { name: "The Additive Snack", desc: "Short, friendly dives into additive manufacturing.", url: "https://podcasts.apple.com/us/search?term=The%20Additive%20Snack" },
+      { name: "The Additive Snack", desc: "Short, friendly dives into additive manufacturing.", url: "https://podcasts.apple.com/us/search?term=The%20Additive%20Snack", apple: "https://podcasts.apple.com/us/podcast/additive-snack/id1544277197" },
       { name: "The Cool Parts Show", desc: "Stories behind remarkable 3D printed parts.", url: "https://podcasts.apple.com/us/search?term=The%20Cool%20Parts%20Show" },
       { name: "AM Radio", desc: "Additive Manufacturing Media's podcast.", url: "https://podcasts.apple.com/us/search?term=AM%20Radio%20Additive%20Manufacturing" },
-      { name: "3D Hangouts (Adafruit)", desc: "Weekly 3D design and printing projects from Adafruit.", url: "https://podcasts.apple.com/us/search?term=3D%20Hangouts%20Adafruit" },
-      { name: "Hackaday Podcast", desc: "Weekly hacks, with plenty of 3D printing.", url: "https://hackaday.libsyn.com/" },
-      { name: "The Electromaker Show", desc: "Weekly maker news including new printers.", url: "https://www.electromaker.io/blog/article/the-electromaker-show-podcast" },
+      { name: "3D Hangouts (Adafruit)", desc: "Weekly 3D design and printing projects from Adafruit.", url: "https://podcasts.apple.com/us/search?term=3D%20Hangouts%20Adafruit", apple: "https://podcasts.apple.com/us/podcast/3d-hangouts/id1093653393" },
+      { name: "Hackaday Podcast", desc: "Weekly hacks, with plenty of 3D printing.", url: "https://hackaday.libsyn.com/", apple: "https://podcasts.apple.com/us/podcast/hackaday-podcast/id1447409683" },
+      { name: "The Electromaker Show", desc: "Weekly maker news including new printers.", url: "https://www.electromaker.io/blog/article/the-electromaker-show-podcast", apple: "https://podcasts.apple.com/us/podcast/the-electromaker-show/id1452120608" },
       { name: "The Adam Savage Project", desc: "Adam Savage on making, tools and builds.", url: "https://podcasts.apple.com/us/search?term=Still%20Untitled%20The%20Adam%20Savage%20Project" }
     ],
     youtube: [
@@ -708,13 +708,13 @@ const HOBBIES = [
         icon: "🛣️",
         podcasts: [
           { name: "The RV Atlas", desc: "Jeremy and Stephanie Puglisi on RV trips and campgrounds.", url: "https://podcasts.apple.com/us/search?term=The%20RV%20Atlas" },
-          { name: "RV Miles", desc: "Weekly RV travel stories, routes and tips.", url: "https://podcasts.apple.com/us/search?term=RV%20Miles%20Podcast" },
-          { name: "National Parks Traveler", desc: "News and stories from America's national parks.", url: "https://podcasts.apple.com/us/search?term=National%20Parks%20Traveler" },
-          { name: "Amateur Traveler", desc: "Chris Christensen's destination episodes, many US road trips.", url: "https://amateurtraveler.com/" },
+          { name: "RV Miles", desc: "Weekly RV travel stories, routes and tips.", url: "https://podcasts.apple.com/us/search?term=RV%20Miles%20Podcast", apple: "https://podcasts.apple.com/us/podcast/rv-miles-podcast/id1264451677" },
+          { name: "National Parks Traveler", desc: "News and stories from America's national parks.", url: "https://podcasts.apple.com/us/search?term=National%20Parks%20Traveler", apple: "https://podcasts.apple.com/us/podcast/national-parks-traveler-podcast/id1453338249" },
+          { name: "Amateur Traveler", desc: "Chris Christensen's destination episodes, many US road trips.", url: "https://amateurtraveler.com/", apple: "https://podcasts.apple.com/us/podcast/travel-with-amateur-traveler-podcast/id79424011" },
           { name: "Zero To Travel", desc: "Practical travel inspiration and road-trip know-how.", url: "https://podcasts.apple.com/us/search?term=Zero%20To%20Travel" },
-          { name: "Atlas Obscura Podcast", desc: "Short daily stories about strange and wonderful places.", url: "https://podcasts.apple.com/us/search?term=Atlas%20Obscura%20Podcast" },
-          { name: "Overland Journal Podcast", desc: "Vehicle-based travel, gear and routes.", url: "https://podcasts.apple.com/us/search?term=Overland%20Journal%20Podcast" },
-          { name: "Extra Pack of Peanuts", desc: "Travel hacking and trip planning.", url: "https://podcasts.apple.com/us/search?term=Extra%20Pack%20of%20Peanuts" },
+          { name: "Atlas Obscura Podcast", desc: "Short daily stories about strange and wonderful places.", url: "https://podcasts.apple.com/us/search?term=Atlas%20Obscura%20Podcast", apple: "https://podcasts.apple.com/us/podcast/the-atlas-obscura-podcast/id1555769970" },
+          { name: "Overland Journal Podcast", desc: "Vehicle-based travel, gear and routes.", url: "https://podcasts.apple.com/us/search?term=Overland%20Journal%20Podcast", apple: "https://podcasts.apple.com/us/podcast/the-overland-journal-podcast/id1492135529" },
+          { name: "Extra Pack of Peanuts", desc: "Travel hacking and trip planning.", url: "https://podcasts.apple.com/us/search?term=Extra%20Pack%20of%20Peanuts", apple: "https://podcasts.apple.com/us/podcast/extra-pack-of-peanuts-travel-podcast/id641171423" },
           { name: "National Park After Dark", desc: "True stories from the parks, great for long drives.", url: "https://podcasts.apple.com/us/podcast/national-park-after-dark/id1549433407" },
           { name: "Route 66 stories", desc: "Episodes about the Mother Road and classic drives.", url: "https://podcasts.apple.com/us/search?term=Route%2066" }
         ],
@@ -745,14 +745,14 @@ const HOBBIES = [
         icon: "🏰",
         podcasts: [
           { name: "Travel with Rick Steves", desc: "The classic weekly show on European travel.", url: "https://podcasts.apple.com/us/search?term=Travel%20with%20Rick%20Steves" },
-          { name: "Amateur Traveler", desc: "Detailed episodes on European destinations.", url: "https://amateurtraveler.com/" },
+          { name: "Amateur Traveler", desc: "Detailed episodes on European destinations.", url: "https://amateurtraveler.com/", apple: "https://podcasts.apple.com/us/podcast/travel-with-amateur-traveler-podcast/id79424011" },
           { name: "Women Who Travel", desc: "Condé Nast Traveler's stories and tips.", url: "https://podcasts.apple.com/us/search?term=Women%20Who%20Travel%20Conde%20Nast" },
           { name: "The Travel Diaries", desc: "Holly Rubenstein's guests share favorite trips.", url: "https://podcasts.apple.com/us/search?term=The%20Travel%20Diaries%20Holly%20Rubenstein" },
           { name: "Europe Uncovered", desc: "Episodes on traveling Europe beyond the big cities.", url: "https://podcasts.apple.com/us/search?term=Europe%20travel%20podcast" },
-          { name: "Monocle: The Urbanist", desc: "Cities and urban life around the world.", url: "https://podcasts.apple.com/us/search?term=Monocle%20The%20Urbanist" },
+          { name: "Monocle: The Urbanist", desc: "Cities and urban life around the world.", url: "https://podcasts.apple.com/us/search?term=Monocle%20The%20Urbanist", apple: "https://podcasts.apple.com/us/podcast/the-urbanist/id474763572" },
           { name: "Zero To Travel", desc: "Practical long-term travel advice.", url: "https://podcasts.apple.com/us/search?term=Zero%20To%20Travel" },
-          { name: "Extra Pack of Peanuts", desc: "Travel hacking for Europe trips.", url: "https://podcasts.apple.com/us/search?term=Extra%20Pack%20of%20Peanuts" },
-          { name: "Join Us in France", desc: "All about France, region by region.", url: "https://podcasts.apple.com/us/search?term=Join%20Us%20in%20France" },
+          { name: "Extra Pack of Peanuts", desc: "Travel hacking for Europe trips.", url: "https://podcasts.apple.com/us/search?term=Extra%20Pack%20of%20Peanuts", apple: "https://podcasts.apple.com/us/podcast/extra-pack-of-peanuts-travel-podcast/id641171423" },
+          { name: "Join Us in France", desc: "All about France, region by region.", url: "https://podcasts.apple.com/us/search?term=Join%20Us%20in%20France", apple: "https://podcasts.apple.com/us/podcast/join-us-in-france-travel-podcast/id827972274" },
           { name: "Italy Unpacked", desc: "Stories and tips about Italy.", url: "https://podcasts.apple.com/us/search?term=Italy%20travel%20podcast" }
         ],
         youtube: [
@@ -781,12 +781,12 @@ const HOBBIES = [
         name: "Asia",
         icon: "🏯",
         podcasts: [
-          { name: "Amateur Traveler", desc: "Destination episodes across Asia.", url: "https://amateurtraveler.com/" },
-          { name: "Japan Station", desc: "All things Japan travel and culture.", url: "https://podcasts.apple.com/us/search?term=Japan%20Station" },
+          { name: "Amateur Traveler", desc: "Destination episodes across Asia.", url: "https://amateurtraveler.com/", apple: "https://podcasts.apple.com/us/podcast/travel-with-amateur-traveler-podcast/id79424011" },
+          { name: "Japan Station", desc: "All things Japan travel and culture.", url: "https://podcasts.apple.com/us/search?term=Japan%20Station", apple: "https://podcasts.apple.com/us/podcast/japan-station-deep-dives-into-japanese-culture-language/id1440454968" },
           { name: "Tokyo Cheapo", desc: "Budget tips for traveling Japan.", url: "https://podcasts.apple.com/us/search?term=Tokyo%20Cheapo" },
           { name: "Women Who Travel", desc: "Stories and tips, often from Asia.", url: "https://podcasts.apple.com/us/search?term=Women%20Who%20Travel%20Conde%20Nast" },
           { name: "Zero To Travel", desc: "Long-term travel and Southeast Asia know-how.", url: "https://podcasts.apple.com/us/search?term=Zero%20To%20Travel" },
-          { name: "Extra Pack of Peanuts", desc: "Flights, points and Asia itineraries.", url: "https://podcasts.apple.com/us/search?term=Extra%20Pack%20of%20Peanuts" },
+          { name: "Extra Pack of Peanuts", desc: "Flights, points and Asia itineraries.", url: "https://podcasts.apple.com/us/search?term=Extra%20Pack%20of%20Peanuts", apple: "https://podcasts.apple.com/us/podcast/extra-pack-of-peanuts-travel-podcast/id641171423" },
           { name: "Travel with Rick Steves", desc: "Occasional episodes on Asia too.", url: "https://podcasts.apple.com/us/search?term=Travel%20with%20Rick%20Steves" },
           { name: "The Thailand Podcast", desc: "Living in and traveling Thailand.", url: "https://podcasts.apple.com/us/search?term=Thailand%20travel%20podcast" },
           { name: "Korea travel episodes", desc: "Seoul, Busan and beyond.", url: "https://podcasts.apple.com/us/search?term=Korea%20travel%20podcast" },
@@ -822,11 +822,11 @@ const HOBBIES = [
           { name: "Backpacker Radio", desc: "The Trek's show on hiking and backpacking.", url: "https://podcasts.apple.com/us/podcast/backpacker-radio/id1339028551" },
           { name: "She Explores", desc: "Women outdoors (ended 2023, great archive).", url: "https://podcasts.apple.com/us/podcast/she-explores/id1124566025" },
           { name: "The RV Atlas", desc: "Campgrounds and family camping trips.", url: "https://podcasts.apple.com/us/search?term=The%20RV%20Atlas" },
-          { name: "Outside Podcast", desc: "Survival stories and outdoor science.", url: "https://podcasts.apple.com/us/search?term=Outside%20Podcast" },
+          { name: "Outside Podcast", desc: "Survival stories and outdoor science.", url: "https://podcasts.apple.com/us/search?term=Outside%20Podcast", apple: "https://podcasts.apple.com/us/podcast/outside-podcast/id1090500561" },
           { name: "Wild Ideas Worth Living", desc: "REI's interviews with adventurers.", url: "https://podcasts.apple.com/us/podcast/wild-ideas-worth-living/id1183017174" },
           { name: "National Park After Dark", desc: "Campfire stories from the parks.", url: "https://podcasts.apple.com/us/podcast/national-park-after-dark/id1549433407" },
-          { name: "RV Miles", desc: "RV camping destinations and tips.", url: "https://podcasts.apple.com/us/search?term=RV%20Miles%20Podcast" },
-          { name: "Overland Journal Podcast", desc: "Overlanding, rooftop tents and gear.", url: "https://podcasts.apple.com/us/search?term=Overland%20Journal%20Podcast" },
+          { name: "RV Miles", desc: "RV camping destinations and tips.", url: "https://podcasts.apple.com/us/search?term=RV%20Miles%20Podcast", apple: "https://podcasts.apple.com/us/podcast/rv-miles-podcast/id1264451677" },
+          { name: "Overland Journal Podcast", desc: "Overlanding, rooftop tents and gear.", url: "https://podcasts.apple.com/us/search?term=Overland%20Journal%20Podcast", apple: "https://podcasts.apple.com/us/podcast/the-overland-journal-podcast/id1492135529" },
           { name: "The MeatEater Podcast", desc: "Steven Rinella on hunting, fishing and the wild.", url: "https://podcasts.apple.com/us/search?term=The%20MeatEater%20Podcast" }
         ],
         youtube: [
@@ -1281,7 +1281,7 @@ const HOBBIES = [
           { name: "San Diego News Now (KPBS)", desc: "Daily local news podcast from KPBS.", url: "https://podcasts.apple.com/us/podcast/san-diego-news-now/id1118579458" },
           { name: "KPBS Midday Edition", desc: "Conversations on San Diego issues.", url: "https://podcasts.apple.com/us/podcast/kpbs-midday-edition/id73329598" },
           { name: "Voice of San Diego Podcast", desc: "Local politics and policy explained.", url: "https://podcasts.apple.com/us/podcast/voice-of-san-diego-podcast/id430101991" },
-          { name: "Good Food (KCRW)", desc: "SoCal food news and restaurants.", url: "https://www.kcrw.com/culture/shows/good-food" }
+          { name: "Good Food (KCRW)", desc: "SoCal food news and restaurants.", url: "https://www.kcrw.com/culture/shows/good-food", apple: "https://podcasts.apple.com/us/podcast/good-food/id73331041" }
         ],
         youtube: [
           { name: "NBC 7 San Diego", desc: "Local TV news.", url: "https://www.youtube.com/results?search_query=NBC+7+San+Diego" },
@@ -2257,22 +2257,26 @@ const HOBBIES = [
           {
             name: "Barbell Medicine Podcast",
             desc: "Doctors and coaches on strength and health.",
-            url: "https://podcasts.apple.com/us/search?term=Barbell%20Medicine%20Podcast"
+            url: "https://podcasts.apple.com/us/search?term=Barbell%20Medicine%20Podcast",
+            apple: "https://podcasts.apple.com/us/podcast/barbell-medicine-podcast/id1199780143"
           },
           {
             name: "Stronger By Science",
             desc: "Greg Nuckols' team on the research behind lifting.",
-            url: "https://podcasts.apple.com/us/search?term=Stronger%20By%20Science"
+            url: "https://podcasts.apple.com/us/search?term=Stronger%20By%20Science",
+            apple: "https://podcasts.apple.com/us/podcast/the-stronger-by-science-podcast/id1463054544"
           },
           {
             name: "Mark Bell's Power Project",
             desc: "Powerlifting, training and life with Mark Bell.",
-            url: "https://podcasts.apple.com/us/search?term=Mark%20Bell%27s%20Power%20Project"
+            url: "https://podcasts.apple.com/us/search?term=Mark%20Bell%27s%20Power%20Project",
+            apple: "https://podcasts.apple.com/us/podcast/mark-bells-power-project/id1341346059"
           },
           {
             name: "BarBend Podcast",
             desc: "Big names across powerlifting, weightlifting and strongman.",
-            url: "https://podcasts.apple.com/us/search?term=BarBend%20Podcast"
+            url: "https://podcasts.apple.com/us/search?term=BarBend%20Podcast",
+            apple: "https://podcasts.apple.com/us/podcast/barbend-podcast/id1472885658"
           },
           {
             name: "Weightlifting House",
@@ -2287,22 +2291,26 @@ const HOBBIES = [
           {
             name: "Barbell Shrugged",
             desc: "Long-form strength and CrossFit conversations.",
-            url: "https://podcasts.apple.com/us/search?term=Barbell%20Shrugged"
+            url: "https://podcasts.apple.com/us/search?term=Barbell%20Shrugged",
+            apple: "https://podcasts.apple.com/us/podcast/barbell-shrugged/id509969439"
           },
           {
             name: "Revive Stronger",
             desc: "Evidence-based muscle and strength training.",
-            url: "https://podcasts.apple.com/us/search?term=Revive%20Stronger"
+            url: "https://podcasts.apple.com/us/search?term=Revive%20Stronger",
+            apple: "https://podcasts.apple.com/us/podcast/the-revive-stronger-podcast/id1145138636"
           },
           {
             name: "Starting Strength Radio",
             desc: "Mark Rippetoe on barbell basics.",
-            url: "https://podcasts.apple.com/us/search?term=Starting%20Strength%20Radio"
+            url: "https://podcasts.apple.com/us/search?term=Starting%20Strength%20Radio",
+            apple: "https://podcasts.apple.com/us/podcast/starting-strength-radio/id687932160"
           },
           {
             name: "Mind Pump",
             desc: "Four trainers on fitness, muscle and fat loss.",
-            url: "https://podcasts.apple.com/us/search?term=Mind%20Pump"
+            url: "https://podcasts.apple.com/us/search?term=Mind%20Pump",
+            apple: "https://podcasts.apple.com/us/podcast/mind-pump-raw-fitness-truth/id954100822"
           }
         ],
         youtube: [
@@ -2655,27 +2663,32 @@ const HOBBIES = [
           {
             name: "Gemischtes Hack",
             desc: "Felix Lobrecht und Tommi Schmitt quatschen über alles.",
-            url: "https://podcasts.apple.com/de/search?term=Gemischtes%20Hack"
+            url: "https://podcasts.apple.com/de/search?term=Gemischtes%20Hack",
+            apple: "https://podcasts.apple.com/us/podcast/gemischtes-hack/id1292709842"
           },
           {
             name: "Fest & Flauschig",
             desc: "Jan Böhmermann und Olli Schulz, Kult seit Jahren.",
-            url: "https://podcasts.apple.com/de/search?term=Fest%20%26%20Flauschig"
+            url: "https://podcasts.apple.com/de/search?term=Fest%20%26%20Flauschig",
+            apple: "https://podcasts.apple.com/us/podcast/fest-flauschig/id1765742605"
           },
           {
             name: "Baywatch Berlin",
             desc: "Klaas Heufer-Umlauf, Thomas Schmitt und Jakob Lundt.",
-            url: "https://podcasts.apple.com/de/search?term=Baywatch%20Berlin"
+            url: "https://podcasts.apple.com/de/search?term=Baywatch%20Berlin",
+            apple: "https://podcasts.apple.com/us/podcast/baywatch-berlin/id1488376434"
           },
           {
             name: "Das Podcast UFO",
             desc: "Florentin Will und Stefan Titze, herrlich absurd.",
-            url: "https://podcasts.apple.com/de/search?term=Das%20Podcast%20UFO"
+            url: "https://podcasts.apple.com/de/search?term=Das%20Podcast%20UFO",
+            apple: "https://podcasts.apple.com/us/podcast/das-podcast-ufo/id950054472"
           },
           {
             name: "Hobbylos",
             desc: "Rezo und Julien Bam über Gott und die Welt.",
-            url: "https://podcasts.apple.com/de/search?term=Hobbylos"
+            url: "https://podcasts.apple.com/de/search?term=Hobbylos",
+            apple: "https://podcasts.apple.com/us/podcast/hobbylos/id1749309634"
           },
           {
             name: "Zärtliche Cousinen",
@@ -2685,22 +2698,26 @@ const HOBBIES = [
           {
             name: "Talk ohne Gast",
             desc: "Till Reiners und Moritz Neumeier, satirisch und böse.",
-            url: "https://podcasts.apple.com/de/search?term=Talk%20ohne%20Gast"
+            url: "https://podcasts.apple.com/de/search?term=Talk%20ohne%20Gast",
+            apple: "https://podcasts.apple.com/us/podcast/talk-ohne-gast/id1371996866"
           },
           {
             name: "Sträter & Streberg",
             desc: "Torsten Sträter und Gerry Streberg über Filme, Serien und Games.",
-            url: "https://podcasts.apple.com/de/search?term=Str%C3%A4ter%20%26%20Streberg"
+            url: "https://podcasts.apple.com/de/search?term=Str%C3%A4ter%20%26%20Streberg",
+            apple: "https://podcasts.apple.com/us/podcast/str%C3%A4ter-streberg-der-podcast/id866787106"
           },
           {
             name: "Apokalypse & Filterkaffee",
             desc: "Micky Beisenherz: News mit viel Humor.",
-            url: "https://podcasts.apple.com/de/search?term=Apokalypse%20%26%20Filterkaffee"
+            url: "https://podcasts.apple.com/de/search?term=Apokalypse%20%26%20Filterkaffee",
+            apple: "https://podcasts.apple.com/us/podcast/apokalypse-filterkaffee/id1505993848"
           },
           {
             name: "Kurt Krömer - Feelings",
             desc: "Kurt Krömer trifft Gäste, ehrlich und trotzdem witzig.",
-            url: "https://podcasts.apple.com/de/search?term=Kurt%20Kr%C3%B6mer%20-%20Feelings"
+            url: "https://podcasts.apple.com/de/search?term=Kurt%20Kr%C3%B6mer%20-%20Feelings",
+            apple: "https://podcasts.apple.com/us/podcast/kurt-kr%C3%B6mer-feelings/id1651448841"
           }
         ],
         youtube: [
@@ -2782,17 +2799,20 @@ const HOBBIES = [
           {
             name: "SmartLess",
             desc: "Jason Bateman, Sean Hayes and Will Arnett surprise each other with guests.",
-            url: "https://podcasts.apple.com/us/search?term=SmartLess"
+            url: "https://podcasts.apple.com/us/search?term=SmartLess",
+            apple: "https://podcasts.apple.com/us/podcast/smartless/id1521578868"
           },
           {
             name: "Conan O'Brien Needs a Friend",
             desc: "Conan, Sona and Matt, endlessly silly.",
-            url: "https://podcasts.apple.com/us/search?term=Conan%20O%27Brien%20Needs%20a%20Friend"
+            url: "https://podcasts.apple.com/us/search?term=Conan%20O%27Brien%20Needs%20a%20Friend",
+            apple: "https://podcasts.apple.com/us/podcast/conan-obrien-needs-a-friend/id1438054347"
           },
           {
             name: "Comedy Bang! Bang!",
             desc: "Scott Aukerman's improv classic.",
-            url: "https://podcasts.apple.com/us/search?term=Comedy%20Bang%21%20Bang%21"
+            url: "https://podcasts.apple.com/us/search?term=Comedy%20Bang%21%20Bang%21",
+            apple: "https://podcasts.apple.com/us/podcast/comedy-bang-bang-the-podcast/id316045799"
           },
           {
             name: "Wait Wait... Don't Tell Me!",
@@ -2802,32 +2822,38 @@ const HOBBIES = [
           {
             name: "Off Menu",
             desc: "Ed Gamble and James Acaster's dream-meal podcast (UK).",
-            url: "https://podcasts.apple.com/us/search?term=Off%20Menu"
+            url: "https://podcasts.apple.com/us/search?term=Off%20Menu",
+            apple: "https://podcasts.apple.com/us/podcast/off-menu-with-ed-gamble-and-james-acaster/id1442950743"
           },
           {
             name: "The Adam Buxton Podcast",
             desc: "Warm, rambling British chats.",
-            url: "https://podcasts.apple.com/us/search?term=The%20Adam%20Buxton%20Podcast"
+            url: "https://podcasts.apple.com/us/search?term=The%20Adam%20Buxton%20Podcast",
+            apple: "https://podcasts.apple.com/us/podcast/the-adam-buxton-podcast/id1040481893"
           },
           {
             name: "My Dad Wrote a Porno",
             desc: "Reading a dad's very bad novel (UK).",
-            url: "https://podcasts.apple.com/us/search?term=My%20Dad%20Wrote%20a%20Porno"
+            url: "https://podcasts.apple.com/us/search?term=My%20Dad%20Wrote%20a%20Porno",
+            apple: "https://podcasts.apple.com/us/podcast/my-dad-wrote-a-porno/id1044196249"
           },
           {
             name: "2 Bears 1 Cave",
             desc: "Tom Segura and Bert Kreischer.",
-            url: "https://podcasts.apple.com/us/search?term=2%20Bears%201%20Cave"
+            url: "https://podcasts.apple.com/us/search?term=2%20Bears%201%20Cave",
+            apple: "https://podcasts.apple.com/us/podcast/2-bears-1-cave-with-tom-segura-bert-kreischer/id1468013270"
           },
           {
             name: "Good Hang with Amy Poehler",
             desc: "Amy Poehler and funny friends.",
-            url: "https://podcasts.apple.com/us/search?term=Good%20Hang%20with%20Amy%20Poehler"
+            url: "https://podcasts.apple.com/us/search?term=Good%20Hang%20with%20Amy%20Poehler",
+            apple: "https://podcasts.apple.com/us/podcast/good-hang-with-amy-poehler/id1795483480"
           },
           {
             name: "Fly on the Wall",
             desc: "Dana Carvey and David Spade on SNL stories.",
-            url: "https://podcasts.apple.com/us/search?term=Fly%20on%20the%20Wall"
+            url: "https://podcasts.apple.com/us/search?term=Fly%20on%20the%20Wall",
+            apple: "https://podcasts.apple.com/us/podcast/fly-on-the-wall-with-dana-carvey-and-david-spade/id1603639502"
           }
         ],
         youtube: [
@@ -3046,7 +3072,8 @@ const HOBBIES = [
           {
             name: "Tara Brach",
             desc: "Guided meditations and talks on mindfulness and compassion.",
-            url: "https://podcasts.apple.com/us/search?term=Tara%20Brach"
+            url: "https://podcasts.apple.com/us/search?term=Tara%20Brach",
+            apple: "https://podcasts.apple.com/us/podcast/tara-brach/id265264862"
           },
           {
             name: "Ten Percent Happier with Dan Harris",
@@ -3061,12 +3088,14 @@ const HOBBIES = [
           {
             name: "Meditation Minis",
             desc: "Short guided meditations by Chel Hamilton.",
-            url: "https://podcasts.apple.com/us/search?term=Meditation%20Minis"
+            url: "https://podcasts.apple.com/us/search?term=Meditation%20Minis",
+            apple: "https://podcasts.apple.com/us/podcast/meditation-minis-podcast/id963597166"
           },
           {
             name: "The Daily Meditation Podcast",
             desc: "A new guided practice every day.",
-            url: "https://podcasts.apple.com/us/search?term=The%20Daily%20Meditation%20Podcast"
+            url: "https://podcasts.apple.com/us/search?term=The%20Daily%20Meditation%20Podcast",
+            apple: "https://podcasts.apple.com/us/podcast/daily-meditation-podcast/id892107837"
           },
           {
             name: "Headspace Guide to Meditation",
@@ -3086,12 +3115,14 @@ const HOBBIES = [
           {
             name: "Jack Kornfield: Heart Wisdom",
             desc: "Buddhist teacher on living with an open heart.",
-            url: "https://podcasts.apple.com/us/search?term=Heart%20Wisdom%20Jack%20Kornfield"
+            url: "https://podcasts.apple.com/us/search?term=Heart%20Wisdom%20Jack%20Kornfield",
+            apple: "https://podcasts.apple.com/us/podcast/heart-wisdom-with-jack-kornfield/id923017416"
           },
           {
             name: "On Being",
             desc: "Krista Tippett on meaning and inner life.",
-            url: "https://podcasts.apple.com/us/search?term=On%20Being"
+            url: "https://podcasts.apple.com/us/search?term=On%20Being",
+            apple: "https://podcasts.apple.com/us/podcast/on-being-with-krista-tippett/id150892556"
           }
         ],
         youtube: [
@@ -3113,7 +3144,8 @@ const HOBBIES = [
           {
             name: "Tara Brach",
             desc: "Talks and guided meditations.",
-            url: "https://www.youtube.com/results?search_query=Tara+Brach"
+            url: "https://www.youtube.com/results?search_query=Tara+Brach",
+            apple: "https://podcasts.apple.com/us/podcast/tara-brach/id265264862"
           },
           {
             name: "Jon Kabat-Zinn",
@@ -4684,17 +4716,20 @@ const HOBBIES = [
           {
             name: "Tax Notes Talk",
             desc: "Tax news and policy explained by Tax Notes editors.",
-            url: "https://podcasts.apple.com/us/search?term=Tax%20Notes%20Talk"
+            url: "https://podcasts.apple.com/us/search?term=Tax%20Notes%20Talk",
+            apple: "https://podcasts.apple.com/us/podcast/tax-notes-talk/id1293420681"
           },
           {
             name: "Main Street Business",
             desc: "Tax attorney Mark J. Kohler on deductions, LLCs and retirement accounts.",
-            url: "https://podcasts.apple.com/us/search?term=Main%20Street%20Business"
+            url: "https://podcasts.apple.com/us/search?term=Main%20Street%20Business",
+            apple: "https://podcasts.apple.com/us/podcast/main-street-business/id1013463387"
           },
           {
             name: "Tax Smart Real Estate Investors",
             desc: "CPAs Amanda Han and Matt MacFarland on real estate tax breaks.",
-            url: "https://podcasts.apple.com/us/search?term=Tax%20Smart%20Real%20Estate%20Investors"
+            url: "https://podcasts.apple.com/us/search?term=Tax%20Smart%20Real%20Estate%20Investors",
+            apple: "https://podcasts.apple.com/us/podcast/tax-smart-real-estate-investors-podcast/id1125252777"
           },
           {
             name: "The WealthAbility Show",
@@ -4709,7 +4744,8 @@ const HOBBIES = [
           {
             name: "Stay Wealthy Retirement Podcast",
             desc: "Tax-smart retirement planning with Taylor Schulte.",
-            url: "https://podcasts.apple.com/us/search?term=Stay%20Wealthy%20Retirement%20Podcast"
+            url: "https://podcasts.apple.com/us/search?term=Stay%20Wealthy%20Retirement%20Podcast",
+            apple: "https://podcasts.apple.com/us/podcast/stay-wealthy-retirement-podcast/id1260181429"
           },
           {
             name: "Your Money's Worth",
@@ -4719,12 +4755,14 @@ const HOBBIES = [
           {
             name: "Retirement Answer Man",
             desc: "Roger Whitney on retirement income and taxes.",
-            url: "https://podcasts.apple.com/us/search?term=Retirement%20Answer%20Man"
+            url: "https://podcasts.apple.com/us/search?term=Retirement%20Answer%20Man",
+            apple: "https://podcasts.apple.com/us/podcast/retirement-answer-man/id834314596"
           },
           {
             name: "Bogleheads On Investing",
             desc: "Low-cost, tax-efficient investing.",
-            url: "https://podcasts.apple.com/us/search?term=Bogleheads%20On%20Investing"
+            url: "https://podcasts.apple.com/us/search?term=Bogleheads%20On%20Investing",
+            apple: "https://podcasts.apple.com/us/podcast/bogleheads-on-investing-podcast/id1436401528"
           },
           {
             name: "The White Coat Investor Podcast",
@@ -4840,32 +4878,38 @@ const HOBBIES = [
           {
             name: "ChooseFI",
             desc: "Financial independence through saving and investing.",
-            url: "https://podcasts.apple.com/us/search?term=ChooseFI"
+            url: "https://podcasts.apple.com/us/search?term=ChooseFI",
+            apple: "https://podcasts.apple.com/us/podcast/choosefi-financial-independence-podcast/id1187770032"
           },
           {
             name: "The Clark Howard Podcast",
             desc: "Consumer tips to save more and spend less.",
-            url: "https://podcasts.apple.com/us/search?term=The%20Clark%20Howard%20Podcast"
+            url: "https://podcasts.apple.com/us/search?term=The%20Clark%20Howard%20Podcast",
+            apple: "https://podcasts.apple.com/us/podcast/the-clark-howard-podcast/id207724573"
           },
           {
             name: "Afford Anything",
             desc: "Paula Pant on choices, money and FIRE.",
-            url: "https://podcasts.apple.com/us/search?term=Afford%20Anything"
+            url: "https://podcasts.apple.com/us/search?term=Afford%20Anything",
+            apple: "https://podcasts.apple.com/us/podcast/afford-anything-get-smarter-with-money/id1079598542"
           },
           {
             name: "BiggerPockets Money",
             desc: "Real people, real money stories.",
-            url: "https://podcasts.apple.com/us/search?term=BiggerPockets%20Money"
+            url: "https://podcasts.apple.com/us/search?term=BiggerPockets%20Money",
+            apple: "https://podcasts.apple.com/us/podcast/biggerpockets-money/id1330225136"
           },
           {
             name: "How to Money",
             desc: "Friendly, practical personal finance.",
-            url: "https://podcasts.apple.com/us/search?term=How%20to%20Money"
+            url: "https://podcasts.apple.com/us/search?term=How%20to%20Money",
+            apple: "https://podcasts.apple.com/us/podcast/how-to-money/id1337718773"
           },
           {
             name: "Stacking Benjamins",
             desc: "Money talk that's actually fun.",
-            url: "https://podcasts.apple.com/us/search?term=Stacking%20Benjamins"
+            url: "https://podcasts.apple.com/us/search?term=Stacking%20Benjamins",
+            apple: "https://podcasts.apple.com/us/podcast/the-stacking-benjamins-show/id650045209"
           },
           {
             name: "The Ramsey Show",
@@ -4875,12 +4919,14 @@ const HOBBIES = [
           {
             name: "Frugal Friends",
             desc: "Practical frugality without deprivation.",
-            url: "https://podcasts.apple.com/us/search?term=Frugal%20Friends"
+            url: "https://podcasts.apple.com/us/search?term=Frugal%20Friends",
+            apple: "https://podcasts.apple.com/us/podcast/frugal-friends-podcast/id1374910857"
           },
           {
             name: "Planet Money",
             desc: "NPR on how money works.",
-            url: "https://podcasts.apple.com/us/search?term=Planet%20Money"
+            url: "https://podcasts.apple.com/us/search?term=Planet%20Money",
+            apple: "https://podcasts.apple.com/us/podcast/planet-money/id290783428"
           }
         ],
         youtube: [
@@ -4968,14 +5014,14 @@ const HOBBIES = [
         name: "Early Retirement",
         icon: "🌅",
         podcasts: [
-          { name: "Financial Independence (Mad Fientist)", desc: "Brandon on retiring early with tax-smart strategies.", url: "https://podcasts.apple.com/us/search?term=Financial%20Independence%20Podcast%20Mad%20Fientist" },
-          { name: "ChooseFI", desc: "Stories and tactics for reaching financial independence.", url: "https://podcasts.apple.com/us/search?term=ChooseFI" },
-          { name: "BiggerPockets Money", desc: "Real people's paths to early retirement.", url: "https://podcasts.apple.com/us/search?term=BiggerPockets%20Money" },
-          { name: "Afford Anything", desc: "Paula Pant on choices, money and freedom.", url: "https://podcasts.apple.com/us/search?term=Afford%20Anything" },
-          { name: "Earn & Invest", desc: "Doc G on retiring early and investing.", url: "https://podcasts.apple.com/us/search?term=Earn%20%26%20Invest" },
-          { name: "Catching Up to FI", desc: "Starting late and still retiring early.", url: "https://podcasts.apple.com/us/search?term=Catching%20Up%20to%20FI" },
-          { name: "Retirement Answer Man", desc: "Roger Whitney on planning a retirement you'll enjoy.", url: "https://podcasts.apple.com/us/search?term=Retirement%20Answer%20Man" },
-          { name: "Stacking Benjamins", desc: "Fun, practical money talk for getting ahead.", url: "https://podcasts.apple.com/us/search?term=Stacking%20Benjamins" }
+          { name: "Financial Independence (Mad Fientist)", desc: "Brandon on retiring early with tax-smart strategies.", url: "https://podcasts.apple.com/us/search?term=Financial%20Independence%20Podcast%20Mad%20Fientist", apple: "https://podcasts.apple.com/us/podcast/financial-independence-podcast/id540593710" },
+          { name: "ChooseFI", desc: "Stories and tactics for reaching financial independence.", url: "https://podcasts.apple.com/us/search?term=ChooseFI", apple: "https://podcasts.apple.com/us/podcast/choosefi-financial-independence-podcast/id1187770032" },
+          { name: "BiggerPockets Money", desc: "Real people's paths to early retirement.", url: "https://podcasts.apple.com/us/search?term=BiggerPockets%20Money", apple: "https://podcasts.apple.com/us/podcast/biggerpockets-money/id1330225136" },
+          { name: "Afford Anything", desc: "Paula Pant on choices, money and freedom.", url: "https://podcasts.apple.com/us/search?term=Afford%20Anything", apple: "https://podcasts.apple.com/us/podcast/afford-anything-get-smarter-with-money/id1079598542" },
+          { name: "Earn & Invest", desc: "Doc G on retiring early and investing.", url: "https://podcasts.apple.com/us/search?term=Earn%20%26%20Invest", apple: "https://podcasts.apple.com/us/podcast/earn-invest/id1440355498" },
+          { name: "Catching Up to FI", desc: "Starting late and still retiring early.", url: "https://podcasts.apple.com/us/search?term=Catching%20Up%20to%20FI", apple: "https://podcasts.apple.com/us/podcast/catching-up-to-fi/id1664430924" },
+          { name: "Retirement Answer Man", desc: "Roger Whitney on planning a retirement you'll enjoy.", url: "https://podcasts.apple.com/us/search?term=Retirement%20Answer%20Man", apple: "https://podcasts.apple.com/us/podcast/retirement-answer-man/id834314596" },
+          { name: "Stacking Benjamins", desc: "Fun, practical money talk for getting ahead.", url: "https://podcasts.apple.com/us/search?term=Stacking%20Benjamins", apple: "https://podcasts.apple.com/us/podcast/the-stacking-benjamins-show/id650045209" }
         ],
         youtube: [
           { name: "Rob Berger", desc: "Retirement planning and early retirement math.", url: "https://www.youtube.com/results?search_query=Rob+Berger+retirement" },
@@ -5001,14 +5047,14 @@ const HOBBIES = [
         name: "FIRE",
         icon: "🔥",
         podcasts: [
-          { name: "ChooseFI", desc: "The biggest FIRE community show.", url: "https://podcasts.apple.com/us/search?term=ChooseFI" },
-          { name: "BiggerPockets Money", desc: "FIRE journeys, real estate and side income.", url: "https://podcasts.apple.com/us/search?term=BiggerPockets%20Money" },
-          { name: "Financial Independence (Mad Fientist)", desc: "Deep dives with FIRE experts.", url: "https://podcasts.apple.com/us/search?term=Financial%20Independence%20Podcast%20Mad%20Fientist" },
-          { name: "Afford Anything", desc: "Saving, investing and FIRE choices.", url: "https://podcasts.apple.com/us/search?term=Afford%20Anything" },
-          { name: "Frugal Friends", desc: "Frugal living without feeling deprived.", url: "https://podcasts.apple.com/us/search?term=Frugal%20Friends%20Podcast" },
-          { name: "Bogleheads On Investing", desc: "Simple index investing, the FIRE engine.", url: "https://podcasts.apple.com/us/search?term=Bogleheads%20On%20Investing" },
-          { name: "Catching Up to FI", desc: "FIRE for people starting later.", url: "https://podcasts.apple.com/us/search?term=Catching%20Up%20to%20FI" },
-          { name: "Earn & Invest", desc: "Investing and early retirement talk.", url: "https://podcasts.apple.com/us/search?term=Earn%20%26%20Invest" }
+          { name: "ChooseFI", desc: "The biggest FIRE community show.", url: "https://podcasts.apple.com/us/search?term=ChooseFI", apple: "https://podcasts.apple.com/us/podcast/choosefi-financial-independence-podcast/id1187770032" },
+          { name: "BiggerPockets Money", desc: "FIRE journeys, real estate and side income.", url: "https://podcasts.apple.com/us/search?term=BiggerPockets%20Money", apple: "https://podcasts.apple.com/us/podcast/biggerpockets-money/id1330225136" },
+          { name: "Financial Independence (Mad Fientist)", desc: "Deep dives with FIRE experts.", url: "https://podcasts.apple.com/us/search?term=Financial%20Independence%20Podcast%20Mad%20Fientist", apple: "https://podcasts.apple.com/us/podcast/financial-independence-podcast/id540593710" },
+          { name: "Afford Anything", desc: "Saving, investing and FIRE choices.", url: "https://podcasts.apple.com/us/search?term=Afford%20Anything", apple: "https://podcasts.apple.com/us/podcast/afford-anything-get-smarter-with-money/id1079598542" },
+          { name: "Frugal Friends", desc: "Frugal living without feeling deprived.", url: "https://podcasts.apple.com/us/search?term=Frugal%20Friends%20Podcast", apple: "https://podcasts.apple.com/us/podcast/frugal-friends-podcast/id1374910857" },
+          { name: "Bogleheads On Investing", desc: "Simple index investing, the FIRE engine.", url: "https://podcasts.apple.com/us/search?term=Bogleheads%20On%20Investing", apple: "https://podcasts.apple.com/us/podcast/bogleheads-on-investing-podcast/id1436401528" },
+          { name: "Catching Up to FI", desc: "FIRE for people starting later.", url: "https://podcasts.apple.com/us/search?term=Catching%20Up%20to%20FI", apple: "https://podcasts.apple.com/us/podcast/catching-up-to-fi/id1664430924" },
+          { name: "Earn & Invest", desc: "Investing and early retirement talk.", url: "https://podcasts.apple.com/us/search?term=Earn%20%26%20Invest", apple: "https://podcasts.apple.com/us/podcast/earn-invest/id1440355498" }
         ],
         youtube: [
           { name: "FIRE explained", desc: "What financial independence, retire early means.", url: "https://www.youtube.com/results?search_query=FIRE+movement+explained" },
@@ -5036,11 +5082,11 @@ const HOBBIES = [
         icon: "🏛️",
         podcasts: [
           { name: "The Retirement and IRA Show", desc: "IRAs, Social Security timing and taxes.", url: "https://podcasts.apple.com/us/search?term=The%20Retirement%20and%20IRA%20Show" },
-          { name: "Retirement Starts Today", desc: "Benjamin Brandt on retirement income.", url: "https://podcasts.apple.com/us/search?term=Retirement%20Starts%20Today" },
+          { name: "Retirement Starts Today", desc: "Benjamin Brandt on retirement income.", url: "https://podcasts.apple.com/us/search?term=Retirement%20Starts%20Today", apple: "https://podcasts.apple.com/us/podcast/retirement-starts-today/id1052378769" },
           { name: "Your Money, Your Wealth", desc: "Retirement and Social Security Q&A.", url: "https://podcasts.apple.com/us/search?term=Your%20Money%2C%20Your%20Wealth" },
-          { name: "Stay Wealthy Retirement Podcast", desc: "Taylor Schulte on claiming and income plans.", url: "https://podcasts.apple.com/us/search?term=Stay%20Wealthy%20Retirement%20Podcast" },
-          { name: "Retirement Answer Man", desc: "Practical retirement planning.", url: "https://podcasts.apple.com/us/search?term=Retirement%20Answer%20Man" },
-          { name: "The Clark Howard Podcast", desc: "Consumer tips, Medicare and benefits.", url: "https://podcasts.apple.com/us/search?term=The%20Clark%20Howard%20Podcast" }
+          { name: "Stay Wealthy Retirement Podcast", desc: "Taylor Schulte on claiming and income plans.", url: "https://podcasts.apple.com/us/search?term=Stay%20Wealthy%20Retirement%20Podcast", apple: "https://podcasts.apple.com/us/podcast/stay-wealthy-retirement-podcast/id1260181429" },
+          { name: "Retirement Answer Man", desc: "Practical retirement planning.", url: "https://podcasts.apple.com/us/search?term=Retirement%20Answer%20Man", apple: "https://podcasts.apple.com/us/podcast/retirement-answer-man/id834314596" },
+          { name: "The Clark Howard Podcast", desc: "Consumer tips, Medicare and benefits.", url: "https://podcasts.apple.com/us/search?term=The%20Clark%20Howard%20Podcast", apple: "https://podcasts.apple.com/us/podcast/the-clark-howard-podcast/id207724573" }
         ],
         youtube: [
           { name: "Devin Carroll", desc: "Social Security rules, clearly explained.", url: "https://www.youtube.com/results?search_query=Devin+Carroll+Social+Security" },
@@ -5065,11 +5111,11 @@ const HOBBIES = [
         name: "Retirement Investing",
         icon: "📊",
         podcasts: [
-          { name: "Bogleheads On Investing", desc: "Low-cost index investing for retirement.", url: "https://podcasts.apple.com/us/search?term=Bogleheads%20On%20Investing" },
-          { name: "Rational Reminder", desc: "Evidence-based investing and planning.", url: "https://podcasts.apple.com/us/search?term=Rational%20Reminder" },
+          { name: "Bogleheads On Investing", desc: "Low-cost index investing for retirement.", url: "https://podcasts.apple.com/us/search?term=Bogleheads%20On%20Investing", apple: "https://podcasts.apple.com/us/podcast/bogleheads-on-investing-podcast/id1436401528" },
+          { name: "Rational Reminder", desc: "Evidence-based investing and planning.", url: "https://podcasts.apple.com/us/search?term=Rational%20Reminder", apple: "https://podcasts.apple.com/us/podcast/the-rational-reminder-podcast/id1426530582" },
           { name: "The Money Guy Show", desc: "Wealth building and retirement order of operations.", url: "https://podcasts.apple.com/us/search?term=The%20Money%20Guy%20Show" },
           { name: "Your Money, Your Wealth", desc: "Retirement income, Roths and taxes.", url: "https://podcasts.apple.com/us/search?term=Your%20Money%2C%20Your%20Wealth" },
-          { name: "Stay Wealthy Retirement Podcast", desc: "Withdrawal plans and tax-smart income.", url: "https://podcasts.apple.com/us/search?term=Stay%20Wealthy%20Retirement%20Podcast" },
+          { name: "Stay Wealthy Retirement Podcast", desc: "Withdrawal plans and tax-smart income.", url: "https://podcasts.apple.com/us/search?term=Stay%20Wealthy%20Retirement%20Podcast", apple: "https://podcasts.apple.com/us/podcast/stay-wealthy-retirement-podcast/id1260181429" },
           { name: "The Retirement and IRA Show", desc: "401(k), IRA and Roth strategies.", url: "https://podcasts.apple.com/us/search?term=The%20Retirement%20and%20IRA%20Show" }
         ],
         youtube: [
@@ -5097,10 +5143,10 @@ const HOBBIES = [
         icon: "🌍",
         podcasts: [
           { name: "International Living", desc: "Retiring and living well overseas.", url: "https://podcasts.apple.com/us/search?term=International%20Living" },
-          { name: "Expat Money Show", desc: "Moving money and life abroad.", url: "https://podcasts.apple.com/us/search?term=Expat%20Money%20Show" },
+          { name: "Expat Money Show", desc: "Moving money and life abroad.", url: "https://podcasts.apple.com/us/search?term=Expat%20Money%20Show", apple: "https://podcasts.apple.com/us/podcast/the-expat-money-show-with-mikkel-thorup/id1325406756" },
           { name: "Retire Overseas", desc: "Real stories of retiring abroad.", url: "https://podcasts.apple.com/us/search?term=Retire%20Overseas" },
-          { name: "Retirement Starts Today", desc: "Where and how to enjoy retirement.", url: "https://podcasts.apple.com/us/search?term=Retirement%20Starts%20Today" },
-          { name: "Afford Anything", desc: "Geo-arbitrage and lifestyle choices.", url: "https://podcasts.apple.com/us/search?term=Afford%20Anything" }
+          { name: "Retirement Starts Today", desc: "Where and how to enjoy retirement.", url: "https://podcasts.apple.com/us/search?term=Retirement%20Starts%20Today", apple: "https://podcasts.apple.com/us/podcast/retirement-starts-today/id1052378769" },
+          { name: "Afford Anything", desc: "Geo-arbitrage and lifestyle choices.", url: "https://podcasts.apple.com/us/search?term=Afford%20Anything", apple: "https://podcasts.apple.com/us/podcast/afford-anything-get-smarter-with-money/id1079598542" }
         ],
         youtube: [
           { name: "Expats Everywhere", desc: "Retiring in Mexico, Portugal and beyond.", url: "https://www.youtube.com/results?search_query=Expats+Everywhere" },
@@ -5137,7 +5183,8 @@ const HOBBIES = [
           {
             name: "The Daily",
             desc: "The New York Times' 20-minute daily story.",
-            url: "https://podcasts.apple.com/us/search?term=The%20Daily"
+            url: "https://podcasts.apple.com/us/search?term=The%20Daily",
+            apple: "https://podcasts.apple.com/us/podcast/the-daily/id1200361736"
           },
           {
             name: "Up First",
@@ -5147,7 +5194,8 @@ const HOBBIES = [
           {
             name: "Consider This",
             desc: "NPR's afternoon deep dive.",
-            url: "https://podcasts.apple.com/us/search?term=Consider%20This"
+            url: "https://podcasts.apple.com/us/search?term=Consider%20This",
+            apple: "https://podcasts.apple.com/us/podcast/consider-this-from-npr/id1503226625"
           },
           {
             name: "The Journal",
@@ -5162,12 +5210,14 @@ const HOBBIES = [
           {
             name: "Start Here",
             desc: "ABC News daily briefing.",
-            url: "https://podcasts.apple.com/us/search?term=Start%20Here"
+            url: "https://podcasts.apple.com/us/search?term=Start%20Here",
+            apple: "https://podcasts.apple.com/us/podcast/start-here/id1355180130"
           },
           {
             name: "Post Reports",
             desc: "The Washington Post's daily podcast.",
-            url: "https://podcasts.apple.com/us/search?term=Post%20Reports"
+            url: "https://podcasts.apple.com/us/search?term=Post%20Reports",
+            apple: "https://podcasts.apple.com/us/podcast/post-reports/id1444873564"
           },
           {
             name: "WSJ What's News",
@@ -5182,7 +5232,8 @@ const HOBBIES = [
           {
             name: "The Dispatch Podcast",
             desc: "Center-right takes on the news.",
-            url: "https://podcasts.apple.com/us/search?term=The%20Dispatch%20Podcast"
+            url: "https://podcasts.apple.com/us/search?term=The%20Dispatch%20Podcast",
+            apple: "https://podcasts.apple.com/us/podcast/the-dispatch-podcast/id1493229344"
           }
         ],
         youtube: [
@@ -5264,7 +5315,8 @@ const HOBBIES = [
           {
             name: "Global News Podcast",
             desc: "BBC World Service, twice a day.",
-            url: "https://podcasts.apple.com/us/search?term=Global%20News%20Podcast"
+            url: "https://podcasts.apple.com/us/search?term=Global%20News%20Podcast",
+            apple: "https://podcasts.apple.com/us/podcast/global-news-podcast/id135067274"
           },
           {
             name: "The Intelligence",
@@ -5289,12 +5341,14 @@ const HOBBIES = [
           {
             name: "FT News Briefing",
             desc: "Financial Times morning headlines.",
-            url: "https://podcasts.apple.com/us/search?term=FT%20News%20Briefing"
+            url: "https://podcasts.apple.com/us/search?term=FT%20News%20Briefing",
+            apple: "https://podcasts.apple.com/us/podcast/ft-news-briefing/id1438449989"
           },
           {
             name: "Reuters World News",
             desc: "Five-minute world roundup.",
-            url: "https://podcasts.apple.com/us/search?term=Reuters%20World%20News"
+            url: "https://podcasts.apple.com/us/search?term=Reuters%20World%20News",
+            apple: "https://podcasts.apple.com/us/podcast/reuters-world-news/id1665219519"
           },
           {
             name: "The Rest Is Politics",
@@ -5304,12 +5358,14 @@ const HOBBIES = [
           {
             name: "Front Burner",
             desc: "CBC's daily news podcast.",
-            url: "https://podcasts.apple.com/us/search?term=Front%20Burner"
+            url: "https://podcasts.apple.com/us/search?term=Front%20Burner",
+            apple: "https://podcasts.apple.com/us/podcast/front-burner/id1439621628"
           },
           {
             name: "The Globalist",
             desc: "Monocle's morning world news.",
-            url: "https://podcasts.apple.com/us/search?term=The%20Globalist"
+            url: "https://podcasts.apple.com/us/search?term=The%20Globalist",
+            apple: "https://podcasts.apple.com/us/podcast/the-globalist/id474763182"
           }
         ],
         youtube: [
@@ -5396,7 +5452,8 @@ const HOBBIES = [
           {
             name: "Talking Europe",
             desc: "France 24 on European politics.",
-            url: "https://podcasts.apple.com/us/search?term=Talking%20Europe"
+            url: "https://podcasts.apple.com/us/search?term=Talking%20Europe",
+            apple: "https://podcasts.apple.com/us/podcast/talking-europe/id1055025774"
           },
           {
             name: "DW News",
@@ -5416,7 +5473,8 @@ const HOBBIES = [
           {
             name: "Brussels Sprouts",
             desc: "Transatlantic security talk from CEPA.",
-            url: "https://podcasts.apple.com/us/search?term=Brussels%20Sprouts%20CEPA"
+            url: "https://podcasts.apple.com/us/search?term=Brussels%20Sprouts%20CEPA",
+            apple: "https://podcasts.apple.com/us/podcast/brussels-sprouts/id1238007695"
           }
         ],
         youtube: [
@@ -5508,17 +5566,20 @@ const HOBBIES = [
           {
             name: "Lage der Nation",
             desc: "Politik-Podcast mit Philip Banse und Ulf Buermeyer.",
-            url: "https://podcasts.apple.com/de/search?term=Lage%20der%20Nation"
+            url: "https://podcasts.apple.com/de/search?term=Lage%20der%20Nation",
+            apple: "https://podcasts.apple.com/us/podcast/lage-der-nation-der-politik-podcast-aus-berlin/id1092957894"
           },
           {
             name: "Apokalypse & Filterkaffee",
             desc: "Micky Beisenherz und Gäste zu den News.",
-            url: "https://podcasts.apple.com/de/search?term=Apokalypse%20%26%20Filterkaffee"
+            url: "https://podcasts.apple.com/de/search?term=Apokalypse%20%26%20Filterkaffee",
+            apple: "https://podcasts.apple.com/us/podcast/apokalypse-filterkaffee/id1505993848"
           },
           {
             name: "Auf den Punkt",
             desc: "Der Nachrichten-Podcast der Süddeutschen Zeitung.",
-            url: "https://podcasts.apple.com/de/search?term=SZ%20Auf%20den%20Punkt"
+            url: "https://podcasts.apple.com/de/search?term=SZ%20Auf%20den%20Punkt",
+            apple: "https://podcasts.apple.com/us/podcast/auf-den-punkt/id1411449986"
           },
           {
             name: "Shortcut",
@@ -5528,12 +5589,14 @@ const HOBBIES = [
           {
             name: "FAZ Podcast für Deutschland",
             desc: "Die FAZ zum Thema des Tages.",
-            url: "https://podcasts.apple.com/de/search?term=FAZ%20Podcast%20f%C3%BCr%20Deutschland"
+            url: "https://podcasts.apple.com/de/search?term=FAZ%20Podcast%20f%C3%BCr%20Deutschland",
+            apple: "https://podcasts.apple.com/us/podcast/f-a-z-podcast-f%C3%BCr-deutschland/id1494882653"
           },
           {
             name: "Das Politikteil",
             desc: "ZEIT-Politik im Gespräch.",
-            url: "https://podcasts.apple.com/de/search?term=Das%20Politikteil"
+            url: "https://podcasts.apple.com/de/search?term=Das%20Politikteil",
+            apple: "https://podcasts.apple.com/us/podcast/das-politikteil/id1501725808"
           },
           {
             name: "The Pioneer Briefing",
@@ -5543,7 +5606,8 @@ const HOBBIES = [
           {
             name: "Table.Today",
             desc: "Hintergründe aus Berlin, Brüssel und der Welt.",
-            url: "https://podcasts.apple.com/de/search?term=Table.Today"
+            url: "https://podcasts.apple.com/de/search?term=Table.Today",
+            apple: "https://podcasts.apple.com/us/podcast/table-today/id1725152123"
           }
         ],
         youtube: [
@@ -5630,22 +5694,26 @@ const HOBBIES = [
           {
             name: "Pod Save America",
             desc: "Left-leaning politics talk.",
-            url: "https://podcasts.apple.com/us/search?term=Pod%20Save%20America"
+            url: "https://podcasts.apple.com/us/search?term=Pod%20Save%20America",
+            apple: "https://podcasts.apple.com/us/podcast/pod-save-america/id1192761536"
           },
           {
             name: "The Ben Shapiro Show",
             desc: "Right-leaning politics talk.",
-            url: "https://podcasts.apple.com/us/search?term=The%20Ben%20Shapiro%20Show"
+            url: "https://podcasts.apple.com/us/search?term=The%20Ben%20Shapiro%20Show",
+            apple: "https://podcasts.apple.com/us/podcast/the-ben-shapiro-show/id1047335260"
           },
           {
             name: "Slate Political Gabfest",
             desc: "Weekly roundtable on politics.",
-            url: "https://podcasts.apple.com/us/search?term=Slate%20Political%20Gabfest"
+            url: "https://podcasts.apple.com/us/search?term=Slate%20Political%20Gabfest",
+            apple: "https://podcasts.apple.com/us/podcast/political-gabfest/id158004641"
           },
           {
             name: "Left, Right & Center",
             desc: "KCRW's balanced debate.",
-            url: "https://podcasts.apple.com/us/search?term=Left%2C%20Right%20%26%20Center"
+            url: "https://podcasts.apple.com/us/search?term=Left%2C%20Right%20%26%20Center",
+            apple: "https://podcasts.apple.com/us/podcast/kcrws-left-right-center/id73329771"
           }
         ],
         youtube: [
@@ -5707,22 +5775,26 @@ const HOBBIES = [
           {
             name: "Planet Money",
             desc: "NPR on how the economy works.",
-            url: "https://podcasts.apple.com/us/search?term=Planet%20Money"
+            url: "https://podcasts.apple.com/us/search?term=Planet%20Money",
+            apple: "https://podcasts.apple.com/us/podcast/planet-money/id290783428"
           },
           {
             name: "Marketplace",
             desc: "Daily business news.",
-            url: "https://podcasts.apple.com/us/search?term=Marketplace"
+            url: "https://podcasts.apple.com/us/search?term=Marketplace",
+            apple: "https://podcasts.apple.com/us/podcast/marketplace/id201853034"
           },
           {
             name: "Odd Lots",
             desc: "Bloomberg on markets and economics.",
-            url: "https://podcasts.apple.com/us/search?term=Odd%20Lots"
+            url: "https://podcasts.apple.com/us/search?term=Odd%20Lots",
+            apple: "https://podcasts.apple.com/us/podcast/odd-lots/id1056200096"
           },
           {
             name: "FT News Briefing",
             desc: "Financial Times headlines.",
-            url: "https://podcasts.apple.com/us/search?term=FT%20News%20Briefing"
+            url: "https://podcasts.apple.com/us/search?term=FT%20News%20Briefing",
+            apple: "https://podcasts.apple.com/us/podcast/ft-news-briefing/id1438449989"
           }
         ],
         youtube: [
@@ -5779,17 +5851,20 @@ const HOBBIES = [
           {
             name: "Hard Fork",
             desc: "NYT on tech's wild frontier.",
-            url: "https://podcasts.apple.com/us/search?term=Hard%20Fork"
+            url: "https://podcasts.apple.com/us/search?term=Hard%20Fork",
+            apple: "https://podcasts.apple.com/us/podcast/hard-fork/id1528594034"
           },
           {
             name: "Decoder with Nilay Patel",
             desc: "The Verge's interview show.",
-            url: "https://podcasts.apple.com/us/search?term=Decoder%20with%20Nilay%20Patel"
+            url: "https://podcasts.apple.com/us/search?term=Decoder%20with%20Nilay%20Patel",
+            apple: "https://podcasts.apple.com/us/podcast/decoder-with-nilay-patel/id1011668648"
           },
           {
             name: "Pivot",
             desc: "Kara Swisher and Scott Galloway.",
-            url: "https://podcasts.apple.com/us/search?term=Pivot"
+            url: "https://podcasts.apple.com/us/search?term=Pivot",
+            apple: "https://podcasts.apple.com/us/podcast/pivot/id1073226719"
           },
           {
             name: "The Vergecast",
@@ -5799,7 +5874,8 @@ const HOBBIES = [
           {
             name: "Lex Fridman Podcast",
             desc: "Long talks on AI and science.",
-            url: "https://podcasts.apple.com/us/search?term=Lex%20Fridman%20Podcast"
+            url: "https://podcasts.apple.com/us/search?term=Lex%20Fridman%20Podcast",
+            apple: "https://podcasts.apple.com/us/podcast/lex-fridman-podcast/id1434243584"
           }
         ],
         youtube: [
@@ -5856,27 +5932,32 @@ const HOBBIES = [
           {
             name: "Science Friday",
             desc: "WNYC's science hour.",
-            url: "https://podcasts.apple.com/us/search?term=Science%20Friday"
+            url: "https://podcasts.apple.com/us/search?term=Science%20Friday",
+            apple: "https://podcasts.apple.com/us/podcast/science-friday/id73329284"
           },
           {
             name: "Short Wave",
             desc: "NPR's 10-minute science.",
-            url: "https://podcasts.apple.com/us/search?term=Short%20Wave"
+            url: "https://podcasts.apple.com/us/search?term=Short%20Wave",
+            apple: "https://podcasts.apple.com/us/podcast/short-wave/id1482575855"
           },
           {
             name: "Radiolab",
             desc: "Curiosity-driven storytelling.",
-            url: "https://podcasts.apple.com/us/search?term=Radiolab"
+            url: "https://podcasts.apple.com/us/search?term=Radiolab",
+            apple: "https://podcasts.apple.com/us/podcast/radiolab/id152249110"
           },
           {
             name: "Nature Podcast",
             desc: "From the journal Nature.",
-            url: "https://podcasts.apple.com/us/search?term=Nature%20Podcast"
+            url: "https://podcasts.apple.com/us/search?term=Nature%20Podcast",
+            apple: "https://podcasts.apple.com/us/podcast/nature-podcast/id81934659"
           },
           {
             name: "StarTalk",
             desc: "Neil deGrasse Tyson on space and science.",
-            url: "https://podcasts.apple.com/us/search?term=StarTalk"
+            url: "https://podcasts.apple.com/us/search?term=StarTalk",
+            apple: "https://podcasts.apple.com/us/podcast/startalk-with-neil-degrasse-tyson/id325404506"
           }
         ],
         youtube: [
@@ -5933,17 +6014,20 @@ const HOBBIES = [
           {
             name: "Huberman Lab",
             desc: "Science-based health tools.",
-            url: "https://podcasts.apple.com/us/search?term=Huberman%20Lab"
+            url: "https://podcasts.apple.com/us/search?term=Huberman%20Lab",
+            apple: "https://podcasts.apple.com/us/podcast/huberman-lab/id1545953110"
           },
           {
             name: "The Drive",
             desc: "Peter Attia on longevity and health.",
-            url: "https://podcasts.apple.com/us/search?term=The%20Drive"
+            url: "https://podcasts.apple.com/us/search?term=The%20Drive",
+            apple: "https://podcasts.apple.com/us/podcast/the-peter-attia-drive/id1400828889"
           },
           {
             name: "Life Kit",
             desc: "NPR's practical health tips.",
-            url: "https://podcasts.apple.com/us/search?term=Life%20Kit"
+            url: "https://podcasts.apple.com/us/search?term=Life%20Kit",
+            apple: "https://podcasts.apple.com/us/podcast/life-kit/id1461493560"
           },
           {
             name: "ZOE Science & Nutrition",
@@ -5953,7 +6037,8 @@ const HOBBIES = [
           {
             name: "Health Check",
             desc: "BBC World Service health news.",
-            url: "https://podcasts.apple.com/us/search?term=Health%20Check"
+            url: "https://podcasts.apple.com/us/search?term=Health%20Check",
+            apple: "https://podcasts.apple.com/us/podcast/health-check/id261779764"
           }
         ],
         youtube: [
@@ -6010,12 +6095,14 @@ const HOBBIES = [
           {
             name: "The Bill Simmons Podcast",
             desc: "Sports and pop culture.",
-            url: "https://podcasts.apple.com/us/search?term=The%20Bill%20Simmons%20Podcast"
+            url: "https://podcasts.apple.com/us/search?term=The%20Bill%20Simmons%20Podcast",
+            apple: "https://podcasts.apple.com/us/podcast/the-bill-simmons-podcast/id1043699613"
           },
           {
             name: "Pardon My Take",
             desc: "Barstool's comedy sports show.",
-            url: "https://podcasts.apple.com/us/search?term=Pardon%20My%20Take"
+            url: "https://podcasts.apple.com/us/search?term=Pardon%20My%20Take",
+            apple: "https://podcasts.apple.com/us/podcast/pardon-my-take/id1089022756"
           },
           {
             name: "The Lowe Post",
@@ -6025,12 +6112,14 @@ const HOBBIES = [
           {
             name: "Men in Blazers",
             desc: "Soccer, American style.",
-            url: "https://podcasts.apple.com/us/search?term=Men%20in%20Blazers"
+            url: "https://podcasts.apple.com/us/search?term=Men%20in%20Blazers",
+            apple: "https://podcasts.apple.com/us/podcast/men-in-blazers/id908407811"
           },
           {
             name: "The Athletic Football Show",
             desc: "NFL breakdowns.",
-            url: "https://podcasts.apple.com/us/search?term=The%20Athletic%20Football%20Show"
+            url: "https://podcasts.apple.com/us/search?term=The%20Athletic%20Football%20Show",
+            apple: "https://podcasts.apple.com/us/podcast/the-athletic-football-show-a-show-about-the-nfl/id1528622068"
           }
         ],
         youtube: [
@@ -6097,22 +6186,26 @@ const HOBBIES = [
           {
             name: "The Bill Simmons Podcast",
             desc: "Sports and pop culture from The Ringer.",
-            url: "https://podcasts.apple.com/us/search?term=The%20Bill%20Simmons%20Podcast"
+            url: "https://podcasts.apple.com/us/search?term=The%20Bill%20Simmons%20Podcast",
+            apple: "https://podcasts.apple.com/us/podcast/the-bill-simmons-podcast/id1043699613"
           },
           {
             name: "Pardon My Take",
             desc: "Barstool's comedy sports show.",
-            url: "https://podcasts.apple.com/us/search?term=Pardon%20My%20Take"
+            url: "https://podcasts.apple.com/us/search?term=Pardon%20My%20Take",
+            apple: "https://podcasts.apple.com/us/podcast/pardon-my-take/id1089022756"
           },
           {
             name: "The Herd with Colin Cowherd",
             desc: "Daily hot takes across every league.",
-            url: "https://podcasts.apple.com/us/search?term=The%20Herd%20with%20Colin%20Cowherd"
+            url: "https://podcasts.apple.com/us/search?term=The%20Herd%20with%20Colin%20Cowherd",
+            apple: "https://podcasts.apple.com/us/podcast/the-herd-with-colin-cowherd/id1042368254"
           },
           {
             name: "The Athletic Football Show",
             desc: "NFL film and analysis.",
-            url: "https://podcasts.apple.com/us/search?term=The%20Athletic%20Football%20Show"
+            url: "https://podcasts.apple.com/us/search?term=The%20Athletic%20Football%20Show",
+            apple: "https://podcasts.apple.com/us/podcast/the-athletic-football-show-a-show-about-the-nfl/id1528622068"
           },
           {
             name: "The Lowe Post",
@@ -6122,12 +6215,14 @@ const HOBBIES = [
           {
             name: "Baseball Tonight with Buster Olney",
             desc: "ESPN's MLB podcast.",
-            url: "https://podcasts.apple.com/us/search?term=Baseball%20Tonight%20with%20Buster%20Olney"
+            url: "https://podcasts.apple.com/us/search?term=Baseball%20Tonight%20with%20Buster%20Olney",
+            apple: "https://podcasts.apple.com/us/podcast/baseball-tonight-with-buster-olney/id137699414"
           },
           {
             name: "Spittin' Chiclets",
             desc: "Hockey talk, NHL.",
-            url: "https://podcasts.apple.com/us/search?term=Spittin%20Chiclets"
+            url: "https://podcasts.apple.com/us/search?term=Spittin%20Chiclets",
+            apple: "https://podcasts.apple.com/us/podcast/spittin-chiclets/id1112425552"
           },
           {
             name: "The Mina Kimes Show",
@@ -6142,7 +6237,8 @@ const HOBBIES = [
           {
             name: "Locked On Cardinals",
             desc: "Arizona Cardinals daily.",
-            url: "https://podcasts.apple.com/us/search?term=Locked%20On%20Cardinals"
+            url: "https://podcasts.apple.com/us/search?term=Locked%20On%20Cardinals",
+            apple: "https://podcasts.apple.com/us/podcast/locked-on-cardinals-daily-podcast-on-the-arizona-cardinals/id1161791386"
           }
         ],
         youtube: [
@@ -6233,17 +6329,20 @@ const HOBBIES = [
           {
             name: "Football Weekly",
             desc: "The Guardian's football podcast.",
-            url: "https://podcasts.apple.com/us/search?term=Football%20Weekly"
+            url: "https://podcasts.apple.com/us/search?term=Football%20Weekly",
+            apple: "https://podcasts.apple.com/us/podcast/football-weekly/id188674007"
           },
           {
             name: "The Athletic FC Podcast",
             desc: "European football analysis.",
-            url: "https://podcasts.apple.com/us/search?term=The%20Athletic%20FC%20Podcast"
+            url: "https://podcasts.apple.com/us/search?term=The%20Athletic%20FC%20Podcast",
+            apple: "https://podcasts.apple.com/us/podcast/the-athletic-fc-podcast/id1488521447"
           },
           {
             name: "Men in Blazers",
             desc: "Soccer, American style.",
-            url: "https://podcasts.apple.com/us/search?term=Men%20in%20Blazers"
+            url: "https://podcasts.apple.com/us/search?term=Men%20in%20Blazers",
+            apple: "https://podcasts.apple.com/us/podcast/men-in-blazers/id908407811"
           },
           {
             name: "Total Soccer Show",
@@ -6258,17 +6357,20 @@ const HOBBIES = [
           {
             name: "F1 Nation",
             desc: "The official Formula 1 podcast.",
-            url: "https://podcasts.apple.com/us/search?term=F1%20Nation"
+            url: "https://podcasts.apple.com/us/search?term=F1%20Nation",
+            apple: "https://podcasts.apple.com/us/podcast/f1-nation/id1510367515"
           },
           {
             name: "Beyond the Grid",
             desc: "Long F1 interviews.",
-            url: "https://podcasts.apple.com/us/search?term=Beyond%20the%20Grid"
+            url: "https://podcasts.apple.com/us/search?term=Beyond%20the%20Grid",
+            apple: "https://podcasts.apple.com/us/podcast/f1-beyond-the-grid/id1405972616"
           },
           {
             name: "The Cycling Podcast",
             desc: "Tour de France and pro cycling.",
-            url: "https://podcasts.apple.com/us/search?term=The%20Cycling%20Podcast"
+            url: "https://podcasts.apple.com/us/search?term=The%20Cycling%20Podcast",
+            apple: "https://podcasts.apple.com/us/podcast/the-cycling-podcast/id665713706"
           },
           {
             name: "The Tennis Podcast",
@@ -6355,7 +6457,8 @@ const HOBBIES = [
           {
             name: "Phrasenmäher",
             desc: "Bild-Fußballpodcast mit Spaß und Insiderwissen.",
-            url: "https://podcasts.apple.com/de/search?term=Phrasenm%C3%A4her"
+            url: "https://podcasts.apple.com/de/search?term=Phrasenm%C3%A4her",
+            apple: "https://podcasts.apple.com/us/podcast/phrasenm%C3%A4her-fu%C3%9Fball-talk-mit-henning-feindt-und-andr%C3%A9/id1380718684"
           },
           {
             name: "kicker meets DAZN",
@@ -6365,22 +6468,26 @@ const HOBBIES = [
           {
             name: "Einfach mal Luppen",
             desc: "Toni und Felix Kroos über Fußball.",
-            url: "https://podcasts.apple.com/de/search?term=Einfach%20mal%20Luppen"
+            url: "https://podcasts.apple.com/de/search?term=Einfach%20mal%20Luppen",
+            apple: "https://podcasts.apple.com/us/podcast/einfach-mal-luppen/id1512229591"
           },
           {
             name: "Rasenfunk",
             desc: "Taktik und Analyse der Bundesliga.",
-            url: "https://podcasts.apple.com/de/search?term=Rasenfunk"
+            url: "https://podcasts.apple.com/de/search?term=Rasenfunk",
+            apple: "https://podcasts.apple.com/us/podcast/rasenfunk-bundesliga-m%C3%A4nner/id912736030"
           },
           {
             name: "Copa TS",
             desc: "Tommi Schmitt und Gäste über Fußball.",
-            url: "https://podcasts.apple.com/de/search?term=Copa%20TS"
+            url: "https://podcasts.apple.com/de/search?term=Copa%20TS",
+            apple: "https://podcasts.apple.com/us/podcast/copa-ts/id1703052768"
           },
           {
             name: "Bayern Insider",
             desc: "Alles über den FC Bayern.",
-            url: "https://podcasts.apple.com/de/search?term=FC%20Bayern%20Podcast"
+            url: "https://podcasts.apple.com/de/search?term=FC%20Bayern%20Podcast",
+            apple: "https://podcasts.apple.com/us/podcast/bayern-insider/id1555269000"
           },
           {
             name: "Bundesliga Inside",
