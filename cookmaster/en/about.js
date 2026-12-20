@@ -1,5 +1,6 @@
 // English "What's new" texts for about.js (loaded only in English mode). Versions without an entry stay German.
 window.CM_HISTORY_EN = {
+  "1.15.1": "🍎 New recipe: Peter's apple cake (apple crumble cake) under Desserts & sweets – typed up from Peter's recipe sheet, with his tips",
   "1.15.0": "🇺🇸 English mode complete: all 188 recipe descriptions and cooking steps, the guides (history, health, buying, herbs, saving, preserving, season), Halberstung, Helga's glossary, shopping help and the family quiz are now in English too · timers and °C/°F conversion work in the English steps · read-aloud speaks English",
   "1.14.0": "🛒 Shopping list from your recipes: pick recipes, set servings, Wulf adds it all up (sorted by aisle, with “for which recipe”) · 👨‍🍳 Cook mode: screen stays on (even after switching apps), A−/A+ for big text, big timer buttons for every step, quick timers, swipe to the next step, ingredients to check off",
   "1.13.0": "🇺🇸 English! Tap 🇩🇪 at the top until 🇺🇸 appears (Standard German → Baden dialect → English): menus, buttons, recipe names and ingredients in English",
