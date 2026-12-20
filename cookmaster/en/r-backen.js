@@ -84,6 +84,12 @@ us: "Granny Smith or Pink Lady.",
 fun: "The apples sink – but the mood rises. 🍎📈",
 p: ["Peel, halve and core the apples and score the rounded side lengthwise several times.", "Cream butter, sugar and vanilla sugar, beat in the eggs one at a time.", "Stir in flour, baking powder and milk and spread the batter into a greased 26 cm springform pan.", "Press the apple halves into the batter, rounded side up.", "Bake at 180 °C for about 45 min and dust with powdered sugar."]
 },
+"ds-peters-apfelkuchen": {
+d: "Peter's apple crumble cake for a 26 cm springform pan: crisp shortcrust, lots of apple with cinnamon and thick butter crumbles on top. Typed up from Peter's recipe sheet.",
+us: "German type 405 ≈ cake flour or pastry flour (all-purpose works too). 6 g baking powder ≈ 1½ tsp. Vanilla sugar: Dr. Oetker at Tip Top Meats (Carlsbad) or 1 tsp vanilla extract. Apples: Granny Smith, Honeycrisp or Julian apples.",
+fun: "Chef Wulf counted: 800 g apples, 0 g left. Peter, seconds please! 🍎🐺",
+p: ["Shortcrust: knead butter, sugar, vanilla sugar, egg, flour, baking powder and salt well, then chill for 1 hour.", "Press the dough into a greased 26 cm springform pan and pull up a small rim.", "Topping: peel and chop the apples. Toss with cinnamon and lemon juice.", "Mix the juice of 2 lemons with 1 packet of gelatin and sugar, fold it into the apples and spread everything over the dough.", "Crumble: rub butter, sugar, vanilla sugar, flour and salt together with your fingers into crumbles and scatter over the apples.", "Preheat the oven to 180 °C (conventional) or 160 °C (fan). Then bake for 60 minutes."]
+},
 "ds-bratapfel": {
 d: "Stuffed with marzipan, nuts and raisins – the smell of Christmas.",
 us: "Boskop apples aren't sold here – use Honeycrisp or Jonagold. Marzipan: Odense (Vons).",

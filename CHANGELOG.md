@@ -3,6 +3,11 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.76.2 (2026-12-20): Peter's Apfelkuchen
+
+- cookmaster v1.15.1: new recipe `ds-peters-apfelkuchen` (r:"ds", by:"Peter") in r-backen.js plus English text in en/r-backen.js, transcribed from Wolfgang's photo of Peter's recipe sheet. Handwritten note "2× Zitrone + 1 Pck. Gelatine + Zucker" is part of the Belag (confirmed by Wolfgang); other notes left out.
+
+
 ## 2.76.1 (2026-12-19): review of Skat and Doppelkopf
 
 - doko v1.17.1: `aiWantsAnnounce` level-0 need Re 84→94, Kontra 90→100 (solo unchanged). Sims before: Re announced in 79 % of games (83 % success), Kontra 24 % (58 %); after: Re ~53 %, Kontra ~10 % (80 %).

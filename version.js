@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.76.1";
+const APP_VERSION = "2.76.2";
 const CHANGELOG = [
+  {
+    version: "2.76.2",
+    date: "2026-12-20",
+    at: "2026-12-20T01:30:00Z",
+    title: "CookingMaster: Peter's Apfelkuchen",
+    changes: [
+      "🍎 CookingMaster v1.15.1: new recipe Peter's Apfelkuchen, an apple crumble cake for a 26 cm springform, under Süße Leckerli, typed up from Peter's recipe sheet"
+    ]
+  },
   {
     version: "2.76.1",
     date: "2026-12-19",
