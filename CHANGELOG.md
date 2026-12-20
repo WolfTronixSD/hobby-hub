@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.76.4 (2026-12-20): review tip layout and reasons
+
+- shared `06-coach-extras.js`: `.rvTip .rcs` gets its own box (no overflow upward), `revName()` colours suits and forces text glyphs (U+FE0E); new reasons “played blind with too many points” and “led into partner’s sure trick”.
+
 ## 2.76.3 (2026-12-20): review explains the AI card
 
 - shared `06-coach-extras.js`: `revReason()` compares the played and the suggested card in that trick (would it win, points given or added, earlier rounds of the suit, trump lead) and adds a `.rvWhy` sentence under each tip. One change, both games (skat v1.37.2, doko v1.17.2).
