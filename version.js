@@ -7,7 +7,7 @@ const CHANGELOG = [
     at: "2026-12-20T01:30:00Z",
     title: "CookingMaster: Peter's Apfelkuchen",
     changes: [
-      "🍎 CookingMaster v1.15.1: new recipe Peter's Apfelkuchen, an apple crumble cake for a 26 cm springform, under Süße Leckerli, typed up from Peter's recipe sheet with his handwritten tips"
+      "🍎 CookingMaster v1.15.1: new recipe Peter's Apfelkuchen, an apple crumble cake for a 26 cm springform, under Süße Leckerli, typed up from Peter's recipe sheet"
     ]
   },
   {

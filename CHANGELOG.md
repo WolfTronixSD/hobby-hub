@@ -5,7 +5,7 @@ The site shows this history on its "What's new" page (source: `version.js`).
 
 ## 2.76.2 (2026-12-20): Peter's Apfelkuchen
 
-- cookmaster v1.15.1: new recipe `ds-peters-apfelkuchen` (r:"ds", by:"Peter") in r-backen.js plus English text in en/r-backen.js, transcribed from Wolfgang's photo of Peter's recipe sheet. Handwritten notes kept as written (half sliced / half pulsed apples; "2× Zitrone + 1 Pck. Gelatine + Zucker"; "abkühlen und 12 °C").
+- cookmaster v1.15.1: new recipe `ds-peters-apfelkuchen` (r:"ds", by:"Peter") in r-backen.js plus English text in en/r-backen.js, transcribed from Wolfgang's photo of Peter's recipe sheet. Handwritten note "2× Zitrone + 1 Pck. Gelatine + Zucker" is part of the Belag (confirmed by Wolfgang); other notes left out.
 
 
 ## 2.76.1 (2026-12-19): review of Skat and Doppelkopf
