@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.76.2";
+const APP_VERSION = "2.76.3";
 const CHANGELOG = [
+  {
+    version: "2.76.3",
+    date: "2026-12-20",
+    at: "2026-12-20T18:40:00Z",
+    title: "Skat & Doppelkopf: review explains the AI's card",
+    changes: [
+      "💡 Skat v1.37.2 and Doppelkopf v1.17.2: in 'Alle Stiche', each 'Die KI hätte hier … gespielt' now says why (won the trick, saved points, second round of a suit gets trumped, pull trumps, add points for your partner …)"
+    ]
+  },
   {
     version: "2.76.2",
     date: "2026-12-20",

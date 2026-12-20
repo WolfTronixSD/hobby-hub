@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.76.3 (2026-12-20): review explains the AI card
+
+- shared `06-coach-extras.js`: `revReason()` compares the played and the suggested card in that trick (would it win, points given or added, earlier rounds of the suit, trump lead) and adds a `.rvWhy` sentence under each tip. One change, both games (skat v1.37.2, doko v1.17.2).
+
 ## 2.76.2 (2026-12-20): Peter's Apfelkuchen
 
 - cookmaster v1.15.1: new recipe `ds-peters-apfelkuchen` (r:"ds", by:"Peter") in r-backen.js plus English text in en/r-backen.js, transcribed from Wolfgang's photo of Peter's recipe sheet. Handwritten note "2× Zitrone + 1 Pck. Gelatine + Zucker" is part of the Belag (confirmed by Wolfgang); other notes left out.
