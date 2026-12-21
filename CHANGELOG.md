@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.77.1 (2026-12-21): 20 ab deals 3 + 2
+
+- `karten/` 1.0.1: 20 ab deals 3 cards, trump is chosen from them, then 2 more (as in Brostedt’s rules and the “Zwanzig Ab” app).
+
 ## 2.77.0 (2026-12-20): Schafkopf, 66, 20 ab, Mau-Mau
 
 - New page `karten/` (single file, `KARTEN_VERSION` 1.0.0): one beach table engine for 2–4 seats with card art, scene and avatars taken from Skat/Doko; games `?g=schafkopf|66|20ab|maumau`, `?auto&turbo` for computer-only test games, scores in localStorage `karten-strand-v1`.

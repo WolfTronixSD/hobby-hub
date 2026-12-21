@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.77.0";
+const APP_VERSION = "2.77.1";
 const CHANGELOG = [
+  {
+    version: "2.77.1",
+    date: "2026-12-21",
+    at: "2026-12-21T04:41:00Z",
+    title: "20 ab: trump from the first three cards",
+    changes: [
+      "🔻 20 ab: everyone first gets 3 cards, the trump maker chooses from those 3, then 2 more cards (3 + 2 instead of 2 + 3)"
+    ]
+  },
   {
     version: "2.77.0",
     date: "2026-12-20",
