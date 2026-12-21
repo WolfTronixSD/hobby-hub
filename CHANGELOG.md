@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.82.0 (2026-12-21): CookingMaster 1.17.0 realistic bells
+
+- `cookmaster/sound.js`: `realBell()` plays a recording from `cookmaster/snd/` when present, else `modelBell()`: pre-rendered strike buffers from real minor-third bell partials (detuned pairs for the bronze warble, clapper click), swinging strike patterns and a generated tower reverb. `SND.BELLS.kirche` uses it (3-bell peal), new `SND.BELLS.halberstung` (small chapel bell). `SND.stopBell()` fades out a ringing bell when another one is tapped.
+
 ## 2.81.0 (2026-12-21): undo, hint, last trick
 
 - `karten/` 1.3.0: seeded RNG per hand (`mulberry32`), every human input recorded (`S.inputs`: card/ch/swap/act); undo restarts the hand with the same seed and replays inputs instantly (`RP`). 486 automated undo checks restored the exact state. Hint (`pend.ai`), last trick overlay, `P.cfg.fast`, `P.cfg.autoOne`, `P.st` win rate.
