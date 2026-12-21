@@ -155,5 +155,11 @@ d: "Big golden pancakes with crispy bacon and chives – hut food everyone has t
 us: "Bacon: “thick-cut smoked bacon” or Tip Top Meats “German Speck”. No clarified butter? Ghee!",
 fun: "Flip the pancake in the air and you get applause. Drop it and you get Wolfi.",
 p: ["Whisk flour, eggs, milk and salt until smooth and let rest for 15 min.", "Render a quarter of the bacon in the pan until crisp.", "Pour a quarter of the batter over it and swirl the pan.", "Flip after 3 min and cook another 2 min until golden.", "Sprinkle with chives, keep warm and make the remaining pancakes."]
+},
+"heiligabend-wuerstle": {
+d: "The Baden Christmas Eve classic: Wiener sausages with lukewarm potato salad. Quick to make – so there's more time for the Christkind.",
+us: "Wiener sausages: Tip Top Meats Carlsbad, otherwise Boar's Head frankfurters. Potatoes: Yukon Gold.",
+fun: "Why sausages on Christmas Eve? Mom deserves presents too – not roast-goose stress! 🎁🌭",
+p: ["Boil the potatoes in their skins for about 25 min, let them steam dry briefly, peel and slice thinly while still warm.", "Dice the onion very finely and boil it in the broth for 2 min. Stir in vinegar, mustard, sugar, salt and pepper.", "Pour the hot broth over the warm potatoes, mix gently and let it soak in for 20 min.", "Fold in the oil until the salad is glossy and creamy. Season and sprinkle with chives.", "Let the sausages steep in hot (not boiling!) water for 8 min, otherwise they burst. Serve with mustard."]
 }
 });

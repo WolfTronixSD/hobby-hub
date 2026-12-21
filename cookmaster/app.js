@@ -917,7 +917,7 @@ routes.after_news = async () => {
 };
 routes.help = () => `<div class="hero" style="background:linear-gradient(135deg,#fde68a,#e9d5ff)"><div class="content"><h1>❓ Hilfe</h1><p>Chef Wulf erklärt alles. Und wenn nicht: bellen hilft.</p></div>${WULF("wulf-big")}</div><section class="box"><ul class="list">${window.HELP.map(([q, a]) => `<li><b>${esc(q)}</b><div>${esc(a)}</div></li>`).join("")}</ul></section>`;
 const MORE = [
-  ["🍳 Kochen", [["#/new", "➕", "Eigenes Rezept"], ["#/roulette", "🎡", "Rezept-Roulette"], ["#/mystery", "🧺", "Mystery-Korb"], ["#/fridge", "🧊", "Kühlschrank-Check"], ["#/party", "🎉", "Party-Planer"], ["#/region/helga", "👵", "Helgas Leckereien"], ["#/region/az", "🌵", "Arizona"], ["#/region/sm", "🥤", "Smoothies"], ["#/region/dog", "🦴", "Hundeleckerli"]]],
+  ["🍳 Kochen", [["#/xmas", "🎄", "Weihnachtsküche"], ["#/swipe", "💘", "Rezept-Swipe"], ["#/calc", "⚖️", "Küchen-Rechner"], ["#/new", "➕", "Eigenes Rezept"], ["#/roulette", "🎡", "Rezept-Roulette"], ["#/mystery", "🧺", "Mystery-Korb"], ["#/fridge", "🧊", "Kühlschrank-Check"], ["#/party", "🎉", "Party-Planer"], ["#/region/helga", "👵", "Helgas Leckereien"], ["#/region/az", "🌵", "Arizona"], ["#/region/sm", "🥤", "Smoothies"], ["#/region/dog", "🦴", "Hundeleckerli"]]],
   ["🛒 Einkaufen & Sparen", [["#/plan", "🗓️", "Wochenplan & Einkaufshilfe"], ["#/shop", "🇺🇸", "Einkaufen San Diego"], ["#/shop/tempe", "🌵", "Einkaufen Tempe"], ["#/shop/sinzheim", "🐸", "Einkaufen Sinzheim"], ["#/shop/family", "👨‍👩‍👧", "Familien-Orte"], ["#/save", "💰", "Spartipps"], ["#/season", "🍓", "Saisonkalender"], ["#/herbs", "🌿", "Kräutergarten"], ["#/preserve", "🫙", "Haltbar machen"], ["#/health", "🌱", "Bio & Gesund"]]],
   ["🐸 Familie & Heimat", [["#/halberstung", "🐸", "Halberstung"], ["#/album", "📸", "Fotoalbum"], ["#/bigquiz", "🧠", "Familien-Quiz"], ["#/links", "🔗", "Links & Videos"], ["#/tour", "🎬", "Vorführung"]]],
   ["🎶 Spaß & Wissen", [["#/learn", "🎓", "Kochschule"], ["#/music", "🎶", "Koch-Musik"], ["#/quiz", "🎮", "Regionen-Quiz"], ["#/history", "📜", "Geschichte"], ["#/news", "📰", "Food-News"], ["#/downloads", "📚", "Downloads & PDF"]]],
@@ -1162,7 +1162,11 @@ $("#sndbtn").onclick = soundDialog;
 SND.loadOwnBark();
 FR.autoJoin();
 document.addEventListener("click", (e) => { const j = e.target.closest("[data-jump]"); if (j) { const t = document.getElementById(j.dataset.jump); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); } });
+// Add-on pages (xmas.js, tools.js) push a setup function to window.CM_ADDONS; they run here, before the first render.
+const cmApi = { qty, convText, art, R, RG, byId, setUnits, routes, $, $$, esc, ls, ss, toast, modal, confetti, card, WULF, ico, frac, render, go, planDialog, startTimer, cookedSet, SND, FR, verLine,
+  isFav: (id) => favs.has(id), setFav: (id, on) => { on ? favs.add(id) : favs.delete(id); saveAll(); } };
+(window.CM_ADDONS || []).forEach((f) => { try { f(cmApi); } catch (e) { console.error(e); } });
 render();
 setTimeout(() => { if (!ls("welcomed", false)) { ss("welcomed", true); wulfTalk("Wuff Wuff! Ich bin Chef Wulf 🐺 Tipp mich an für Witze, Sound & um deinen eigenen Hund aufzunehmen!"); } }, 1200);
-window.CM = { qty, convText, art, R, byId, setUnits, routes };
+window.CM = cmApi;
 })();

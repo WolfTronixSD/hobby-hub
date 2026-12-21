@@ -3,6 +3,11 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.77.0 (2026-12-21): CookingMaster 1.16.0 Christmas kitchen
+
+- `cookmaster/xmas.js` (#/xmas: Advent calendar, countdown, snow canvas, menu, bake list, December home banner) and `cookmaster/tools.js` (#/calc kitchen calculator, #/swipe recipe swipe). Both register through `window.CM_ADDONS`, which `app.js` runs before the first render with a helper API.
+- 5 recipes in `r-baden.js` / `r-backen.js` with English texts in `en/`; `SND.BELLS.tannenbaum`.
+
 ## 2.76.4 (2026-12-20): review tip layout and reasons
 
 - shared `06-coach-extras.js`: `.rvTip .rcs` gets its own box (no overflow upward), `revName()` colours suits and forces text glyphs (U+FE0E); new reasons “played blind with too many points” and “led into partner’s sure trick”.
