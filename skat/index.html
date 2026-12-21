@@ -52,9 +52,9 @@ button{font-family:inherit;cursor:pointer}
 .portrait #btnBack{left:10px;top:calc(var(--sat) + 6px)}.portrait #title{left:62px;top:calc(var(--sat) + 6px)}.portrait #btnScore{right:10px;top:calc(var(--sat) + 6px)}.portrait .rbtn{width:42px;height:42px}
 .portrait #title{height:42px;font-size:17px}.portrait #gameInfo{left:50%;transform:translateX(-50%);top:auto;bottom:calc(var(--sab) + 26vw + 60px);white-space:nowrap}
 #leftIcons .rbtn{left:calc(var(--sal) + 1.5%)}
-.landscape #bLast{top:56%}.landscape #bInfo{top:70%}.landscape #bFast{top:84%}
+.landscape #bLast{top:56%}.landscape #bUndo{top:42%}#bUndo.off{opacity:.4}.landscape #bInfo{top:70%}.landscape #bFast{top:84%}
 .landscape #btnHint{right:calc(var(--sar) + 1.5%);top:84%}
-.portrait #leftIcons .rbtn{left:10px}.portrait #bLast{top:44%}.portrait #bInfo{top:51%}.portrait #bFast{top:58%}
+.portrait #leftIcons .rbtn{left:10px}.portrait #bLast{top:44%}.portrait #bUndo{top:37%}.portrait #bInfo{top:51%}.portrait #bFast{top:58%}
 .portrait #btnHint{right:10px;top:58%}
 .leadB{position:absolute;left:50%;transform:translateX(-50%);top:100%;margin-top:3px;white-space:nowrap;background:#ffc928;color:#3a2600;font:800 12px/1.5 system-ui;padding:0 8px;border-radius:9px;box-shadow:0 2px 6px rgba(0,0,0,.3);animation:leadIn .35s ease-out}@keyframes leadIn{from{opacity:0;transform:translate(-50%,-4px)}}body:has(#overlay.show) #leadTip,body.asking #leadTip,body:has(#bidUI[style*="flex"]) #leadTip{opacity:0!important}#leadTip{position:fixed;left:50%;transform:translate(-50%,6px);z-index:55;pointer-events:none;background:rgba(20,30,25,.86);color:#fff;font:700 15px/1.3 system-ui;padding:6px 14px;border-radius:16px;box-shadow:0 3px 10px rgba(0,0,0,.3);opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap}#leadTip.show{opacity:1;transform:translate(-50%,0)}#leadTip.me{background:#ffc928;color:#3a2600}.panel.cheat{max-width:min(94vw,760px)!important;width:min(94vw,760px)}.chtx{max-height:calc(100vh - 330px);overflow:auto;-webkit-overflow-scrolling:touch;text-align:left;font:15px/1.42 system-ui,-apple-system,sans-serif;padding:2px 6px 6px 2px;margin:6px 0}.landscape .chtx{max-height:calc(100vh - 170px)}.portrait .panel.cheat .row:last-child{flex-wrap:wrap;gap:8px}.chtx h4{margin:.9em 0 .25em;font:800 16px system-ui;color:#16a34a}.chtx h4:first-child{margin-top:.2em}.chtx ul{margin:.2em 0;padding-left:1.2em}.chtx li{margin:.15em 0}.chtx p{margin:.3em 0}.chtx p.sm{font-size:13px;opacity:.8}.chtx .tip{background:#fff3c4;border-radius:10px;padding:6px 10px;margin:.5em 0}.chtx table.cs{border-collapse:collapse;margin:.35em 0;font-size:13.5px;max-width:100%}.chtx table.cs td,.chtx table.cs th{border:1px solid rgba(0,0,0,.15);padding:3px 6px;text-align:left;vertical-align:middle}.chtx table.cs th{background:#16a34a;color:#fff}.chtx table.cs tr:nth-child(even) td{background:rgba(0,0,0,.035)}.chtx .ck{display:inline-block;cursor:pointer;font-size:20px;line-height:1;min-width:22px;text-align:center;user-select:none;-webkit-user-select:none}.chtx .ck.on{color:#16a34a}#askQ{width:min(72vw,520px);box-sizing:border-box;pointer-events:none}.landscape #askQ{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:clamp(220px,36vw,380px);font-size:14px;line-height:1.25;padding:.35em .75em}.landscape #bidUI.hasq{top:max(33%,128px)}#askQ{display:none;max-width:min(86vw,520px);text-align:center;color:#fff;background:rgba(20,30,25,.86);padding:.4em .9em;border-radius:14px;font:600 clamp(14px,2.6vh,18px)/1.3 system-ui;box-shadow:0 3px 10px rgba(0,0,0,.3)}
 #bidUI{position:absolute;left:50%;transform:translateX(-50%);display:none;flex-direction:column;gap:4.5vh;align-items:center;z-index:60}
@@ -334,6 +334,7 @@ body.asking #gameInfo{visibility:hidden}
  <button class="rbtn" id="bTalk" aria-label="Sprechen">🎙️</button>
  <button class="rbtn" id="btnScore" aria-label="Spielliste"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1-4 4-5.6 7.5-5.6s6.5 1.6 7.5 5.6"/></svg></button>
  <div id="leftIcons">
+  <button class="rbtn" id="bUndo" aria-label="Zug zurück"><svg viewBox="0 0 24 24"><path d="M9 6.5L4.5 11 9 15.5"/><path d="M5 11h9.5a5 5 0 0 1 0 10H12"/></svg></button>
   <button class="rbtn" id="bLast" aria-label="Letzter Stich"><svg viewBox="0 0 24 24"><path d="M5 14a7.5 7.5 0 0 1 13.5-4.5"/><path d="M19 4.5v5h-5"/><circle cx="12" cy="15" r="1.6" fill="#fff"/></svg></button>
   <button class="rbtn" id="bInfo" aria-label="Spielinfo"><svg viewBox="0 0 24 24"><path d="M12 10.5v7.5M9.5 18h5M10 10.5h2"/><circle cx="12" cy="6.3" r="1.3" fill="#fff"/></svg></button>
   <button class="rbtn" id="bFast" aria-label="Schnell"><svg viewBox="0 0 24 24"><path d="M3.5 6v12l7.5-6zM11 6v12l7.5-6zM20 6v12" fill="#fff"/></svg></button>
@@ -369,8 +370,9 @@ const CANDS0=[{type:'suit',trump:3},{type:'suit',trump:2},{type:'suit',trump:1},
 const cands0=()=>P.cfg.saxon?CANDS0.concat([{type:'saxon'}]):CANDS0;const cands=()=>S&&S.drill&&S.phase!=='play'?[{type:'saxon'}]:cands0();
 
 /* ---------- version ---------- */
-const SKAT_VERSION='1.38.0';
+const SKAT_VERSION='1.39.0';
 const SKAT_CHANGES=[
+['1.39.0','2026-12-21','↶ Neuer runder Knopf „Zug zurück“ links über dem Letzter-Stich-Knopf – geht jetzt bis zu 12 Züge zurück (vorher nur einer, versteckt im Aktionsmenü).'],
 ['1.38.0','2026-12-21','💬 Viele neue lustige Sprüche für Andy und Melli (z. B. „Zack, eingetütet!“, „Easy peasy, Zitronenpresse!“) und neuer Dialekt „Slang 😎“ im Menü: „Sheesh, meiner!“, „Digga, was für ein Stich!“, „Ich bin der GOAT!“.'],
 ['1.37.3','2026-12-20','💡 Rückblick: Die vorgeschlagene Karte überlappt nicht mehr den Stich darüber, ♥ und ♦ im Text sind rot. Zwei neue Begründungen: „Als du dran warst, konnte deine Karte den Stich nicht mehr gewinnen – lieber wenige Augen dazugeben“ und „Dein Partner hätte den Stich auch so bekommen – das Ass hättest du aufheben können“.'],
 ['1.37.2','2026-12-20','💡 Rückblick („Alle Stiche“): Unter „Die KI hätte hier … gespielt“ steht jetzt auch, warum, z. B. „Pik lief schon einmal, beim zweiten Mal wird oft gestochen – Kreuz war noch frei.“'],
@@ -1492,8 +1494,8 @@ function gameChoicePanel(hand){
   S.hands[0]=sortHand(S.hands[0],g);renderHand();draw();
   if(AUTO){closeOverlay();res(g)}})}
 /* ---------- play loop (state driven, supports undo / claim / concede / autoplay) ---------- */
-function snapshot(){return{hands:S.hands.map(h=>h.slice()),trick:S.trick.slice(),played:S.played.slice(),voids:S.voids.map(v=>Object.assign({},v)),won:S.won.map(a=>a.slice()),tricks:S.tricks.slice(),trickLog:S.trickLog.slice(),leader:S.leader,trickNo:S.trickNo,lastTrick:S.lastTrick}}
-function restoreSnap(sn){Object.assign(S,{hands:sn.hands.map(h=>h.slice()),trick:sn.trick.slice(),played:sn.played.slice(),voids:sn.voids.map(v=>Object.assign({},v)),won:sn.won.map(a=>a.slice()),tricks:sn.tricks.slice(),trickLog:sn.trickLog.slice(),leader:sn.leader,trickNo:sn.trickNo,lastTrick:sn.lastTrick});
+function snapshot(){return{moveLog:(S.moveLog||[]).slice(),hands:S.hands.map(h=>h.slice()),trick:S.trick.slice(),played:S.played.slice(),voids:S.voids.map(v=>Object.assign({},v)),won:S.won.map(a=>a.slice()),tricks:S.tricks.slice(),trickLog:S.trickLog.slice(),leader:S.leader,trickNo:S.trickNo,lastTrick:S.lastTrick}}
+function restoreSnap(sn){if(sn.moveLog)S.moveLog=sn.moveLog.slice();Object.assign(S,{hands:sn.hands.map(h=>h.slice()),trick:sn.trick.slice(),played:sn.played.slice(),voids:sn.voids.map(v=>Object.assign({},v)),won:sn.won.map(a=>a.slice()),tricks:sn.tricks.slice(),trickLog:sn.trickLog.slice(),leader:sn.leader,trickNo:sn.trickNo,lastTrick:sn.lastTrick});
  trickEls.forEach(t=>t.el.remove());trickEls=[];S.trick.forEach(t=>{const el=makeCardEl(t.card);el.style.pointerEvents='none';el.style.transition='none';layer.appendChild(el);el.style.zIndex=300+trickEls.length;const sl=L.slots[t.seat];setT(el,sl[0],sl[1],sl[2],L.ts);trickEls.push({el,seat:t.seat});requestAnimationFrame(()=>el.style.transition='')});
  S.hands[0]=sortHand(S.hands[0],S.game);renderHand();renderOpen();updateInfo();renderPile()}
 function canClaim(){const g=S.game;if(g.type==='null'||S.trick.length||S.leader!==0||!S.hands[0].length)return false;
@@ -1501,7 +1503,7 @@ function canClaim(){const g=S.game;if(g.type==='null'||S.trick.length||S.leader!
  if(oppT.length&&S.hands[0].some(c=>!T(c)))return false;
  return S.hands[0].every(c=>!opp.some(o=>eff(o,g)===eff(c,g)&&power(o,g)>power(c,g)))}
 async function playPhase(){S.inPlay=true;try{return await playPhase0()}finally{S.inPlay=false;$('#lateK').style.display='none'}}
-async function playPhase0(){S.leader=S.firstLeader!=null?S.firstLeader:(S.dealer+1)%3;S.won=[[],[],[]];S.tricks=[0,0,0];S.voids=[{},{},{}];S.trick=[];S.trickNo=0;S.undoSnap=null;S.autoPlay=false;S.endBy=null;
+async function playPhase0(){S.leader=S.firstLeader!=null?S.firstLeader:(S.dealer+1)%3;S.won=[[],[],[]];S.tricks=[0,0,0];S.voids=[{},{},{}];S.trick=[];S.trickNo=0;S.undoSnap=null;S.undoStack=[];S.autoPlay=false;S.endBy=null;
  while(true){
   if(S.trick.length===3){setTurn(-1);renderHand();await sleep(P.cfg.fast?550:1050);
    const w=S.trick[trickWinner(S.trick,S.game)].seat;S.won[w].push(...S.trick.map(x=>x.card));S.tricks[w]++;
@@ -1517,13 +1519,13 @@ async function playPhase0(){S.leader=S.firstLeader!=null?S.firstLeader:(S.dealer
   const seat=(S.leader+S.trick.length)%3;setTurn(seat);let card;
   if(seat===0&&!AUTO&&!S.autoPlay){const snap=snapshot();let __sug=null;try{if(P.cfg.lern)__sug=aiPlay(0,true)}catch(e){}S.legalSet=new Set(legalMoves(S.hands[0],S.trick,S.game).map(c=>c.id));S.mode='play';renderHand();
    card=await waitInput();S.mode=null;S.legalSet=null;S.hintId=null;
-   if(card==='undo'){if(S.undoSnap){restoreSnap(S.undoSnap);S.undoSnap=null;toast('↩️ Zug zurückgenommen',1200)}continue}
+   if(card==='undo'){const sn=S.undoStack&&S.undoStack.pop();if(sn){restoreSnap(sn);S.undoSnap=S.undoStack[S.undoStack.length-1]||null;toast('↩️ Zug zurückgenommen',1200)}continue}
    if(card==='auto'){renderHand();continue}
    if(card==='claim'){await claimRest();break}
    if(card==='end')break;
    try{if(card&&card.id){if(!__sug&&P.cfg.review!==false)__sug=aiPlay(0,true);revRec(__sug,card)}}catch(e){}
    if(__sug&&card&&card.id)lernExplain(__sug,card,S.trick.slice(),S.game);
-   S.undoSnap=snap}
+   S.undoSnap=snap;(S.undoStack=S.undoStack||[]).push(snap);if(S.undoStack.length>12)S.undoStack.shift()}
   else if(isRem(seat)){const lg=legalMoves(S.hands[seat],S.trick,S.game);const id=await rAsk(seat,'play',{legal:lg.map(c=>c.id)},()=>aiPlay(seat).id);if(S.endBy)break;card=lg.find(c=>c.id===id)||aiPlay(seat)}
   else{await think(S.trick.length===0?1.1:.9);if(S.endBy)break;card=aiPlay(seat,seat===0)}
   if(S.endBy)break;
@@ -1554,7 +1556,7 @@ async function claimRest(){if(!TURBO&&!AUTO)await showRest(0);const rest=[0,1,2]
  S.hands=[[],[],[]];renderHand();renderPile();toast('🙌 Rest zu mir!',1600);themeFx('big',0)}
 /* ---------- action panel (⏩) ---------- */
 function openActions(){const play=S.phase==='play',myTurn=S.mode==='play',d=S.declarer,amD=d===0;
- const canSchenk=play&&!S.trickLog.length&&S.game&&!S.endBy;const canUndo=myTurn&&!!S.undoSnap;const claim=myTurn&&canClaim();
+ const canSchenk=play&&!S.trickLog.length&&S.game&&!S.endBy;const canUndo=myTurn&&!!(S.undoStack&&S.undoStack.length);const claim=myTurn&&canClaim();
  openOverlay(`<div class="actp"><button class="pill" id="aSch" ${canSchenk?'':'disabled'}>${amD?'Aufgeben':'Schenken'}</button><button class="pill" id="aRest" ${claim?'':'disabled'}>Rest zu mir</button>
   <button class="pill" id="aAuto" ${play?'':'disabled'}>${S.autoPlay?'Selbst spielen':'Automatisch spielen'}</button><button class="pill" id="aUndo" ${canUndo?'':'disabled'}>Zug zurücknehmen</button>
   <button class="pill tan sm" id="aBug">🐞 Fehler melden</button><button class="pill tan sm" id="aFast">${P.cfg.fast?'🐢 Normales Tempo':'⚡ Schnelles Tempo'}</button></div>`);
@@ -2608,7 +2610,8 @@ function hint(){
  toast('Tipp gibt’s wenn du dran bist')}
 function aiDeclareFor12(all){let best=null;for(let i=0;i<12;i++)for(let j=i+1;j<12;j++){const kept=all.filter((_,k)=>k!==i&&k!==j);const disc=[all[i],all[j]];
  for(const g of cands()){if(disc.some(c=>c.r==='B'))continue;const st=strength(kept,g)+cardPts(disc)*.03-(g.type!=='suit'?6.9:7);const v=gbase(g)*(spitzen(all,g).n+1);const ev=(v>=S.bid?1000:0)+aiEV(v,st);const sc=st+(v>=S.bid?5:0);if(!best||ev>best.ev)best={sc,ev,game:g,disc}}}return best}
-$('#btnBack').onclick=openMenu;$('#btnScore').onclick=()=>openSheet(S.phase==='done'?'cur':'list');$('#bInfo').onclick=()=>openSheet(S.phase==='done'?'cur':'list');$('#bLast').onclick=showLast;$('#btnHint').onclick=hint;
+$('#btnBack').onclick=openMenu;$('#btnScore').onclick=()=>openSheet(S.phase==='done'?'cur':'list');$('#bInfo').onclick=()=>openSheet(S.phase==='done'?'cur':'list');$('#bLast').onclick=showLast;$('#bUndo').onclick=()=>{if(S.phase==='play'&&S.mode==='play'&&resolver&&S.undoStack&&S.undoStack.length&&!(typeof isRem==='function'&&(isRem(1)||isRem(2))))give('undo');else toast(typeof isRem==='function'&&(isRem(1)||isRem(2))?'Im Mehrspieler-Modus geht kein Zug zurück':'Zurücknehmen geht, wenn du am Zug bist und schon gespielt hast',1500)};
+setInterval(()=>{const b=document.getElementById('bUndo');if(!b)return;const show=S&&S.phase==='play'&&!AUTO;b.style.display=show?'':'none';b.classList.toggle('off',!(S&&S.mode==='play'&&resolver&&S.undoStack&&S.undoStack.length))},400);$('#btnHint').onclick=hint;
 function setMute(m){P.cfg.muted=m;save();$('#btnMute').classList.toggle('off',m);if(OUTB&&AC)OUTB.gain.setTargetAtTime(m?0:vol('all'),AC.currentTime,.05);if(m){stopAmbient();stopMusic();try{speechSynthesis.cancel()}catch(e){}}else{ac();startAmbient();startMusic()}}
 function setVol(k,v){P.cfg.vol=Object.assign({},P.cfg.vol||{},{[k]:v});if(k==='amb')P.cfg.ambVol=v;const a=AC;if(!a)return;const T=a.currentTime;
  if(k==='all'&&OUTB&&!P.cfg.muted)OUTB.gain.setTargetAtTime(v,T,.05);if(k==='sfx'&&MASTER&&MASTER!==OUTB)MASTER.gain.setTargetAtTime(v,T,.05);if(k==='music'&&MUS&&MUS.bus){MUS.bus.gain.cancelScheduledValues(T);MUS.bus.gain.setTargetAtTime(Math.max(.0002,.24*v),T,.08)}if(k==='amb'&&AMBBUS)AMBBUS.gain.setTargetAtTime(v*1.25,T,.08)}

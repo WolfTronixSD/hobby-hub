@@ -3,9 +3,14 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
-## 2.80.1 (2026-12-21): CookingMaster 1.16.1 Tempe weather
+## 2.81.1 (2026-12-21): CookingMaster 1.16.1 Tempe weather
 
 - `cookmaster/weather.js`: fourth place Tempe (America/Phoenix), cache key `cm.wx2`, time-difference note for Tempe; grid is 4 columns, 2 on phones.
+
+## 2.81.0 (2026-12-21): undo, hint, last trick
+
+- `karten/` 1.3.0: seeded RNG per hand (`mulberry32`), every human input recorded (`S.inputs`: card/ch/swap/act); undo restarts the hand with the same seed and replays inputs instantly (`RP`). 486 automated undo checks restored the exact state. Hint (`pend.ai`), last trick overlay, `P.cfg.fast`, `P.cfg.autoOne`, `P.st` win rate.
+- skat 1.39.0: `#bUndo` round button, `S.undoStack` (12), `moveLog` in snapshots; shared styles synced.
 
 ## 2.80.0 (2026-12-21): CookingMaster 1.16.0 Christmas kitchen
 
