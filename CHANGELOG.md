@@ -3,10 +3,29 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
-## 2.77.0 (2026-12-21): CookingMaster 1.16.0 Christmas kitchen
+## 2.80.0 (2026-12-21): CookingMaster 1.16.0 Christmas kitchen
 
 - `cookmaster/xmas.js` (#/xmas: Advent calendar, countdown, snow canvas, menu, bake list, December home banner) and `cookmaster/tools.js` (#/calc kitchen calculator, #/swipe recipe swipe). Both register through `window.CM_ADDONS`, which `app.js` runs before the first render with a helper API.
 - 5 recipes in `r-baden.js` / `r-backen.js` with English texts in `en/`; `SND.BELLS.tannenbaum`.
+
+## 2.79.0 (2026-12-21): funnier lines, Slang dialect
+
+- shared `05-dialects.js`: more `QUIPS.beach` lines for seats 1/2 and new `DIA.slang` (+ `DIALECTS` entry); skat 1.38.0, doko 1.18.0.
+- `karten/` 1.2.0: `KQ` quips per persona (andy, kalle, melli) + slang pool, `kq()` on tricks/results/greet, Mau-Mau 7/8/draw lines; menu toggles `talk`, `slang`.
+
+## 2.78.0 (2026-12-21): card games sound and look
+
+- `karten/` 1.1.0: Web-Audio core and card/shuffle/sweep/win/lose sounds from Skat, own wave+gull ambience, speechSynthesis voices per seat; `#mat` towel, `dealAnim()`, `.card.win`, `floatTxt()`, `confetti()`; menu toggles; `?bench` mode (no rendering, microtask waits) runs ~500 games/s per game.
+- 20 ab: clubs forces everyone in; Mau-Mau pass button when stack and pile are empty; Wenz/Solo thresholds lowered (Wenz 5 %, won 78 %).
+
+## 2.77.1 (2026-12-21): 20 ab deals 3 + 2
+
+- `karten/` 1.0.1: 20 ab deals 3 cards, trump is chosen from them, then 2 more (as in Brostedt’s rules and the “Zwanzig Ab” app).
+
+## 2.77.0 (2026-12-20): Schafkopf, 66, 20 ab, Mau-Mau
+
+- New page `karten/` (single file, `KARTEN_VERSION` 1.0.0): one beach table engine for 2–4 seats with card art, scene and avatars taken from Skat/Doko; games `?g=schafkopf|66|20ab|maumau`, `?auto&turbo` for computer-only test games, scores in localStorage `karten-strand-v1`.
+- Four hub buttons; `scripts/selftest.mjs` plays all four and checks invariants (120 eyes, zero-sum, legal cards, 32 cards in Mau-Mau) and overlaps at 4 screen sizes.
 
 ## 2.76.4 (2026-12-20): review tip layout and reasons
 

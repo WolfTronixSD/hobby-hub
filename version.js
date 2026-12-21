@@ -1,15 +1,59 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.77.0";
+const APP_VERSION = "2.80.0";
 const CHANGELOG = [
   {
-    version: "2.77.0",
+    version: "2.80.0",
     date: "2026-12-21",
-    at: "2026-12-21T05:00:00Z",
+    at: "2026-12-21T06:40:00Z",
     title: "CookingMaster: Christmas kitchen, calculator and recipe swipe",
     changes: [
       "🎄 CookingMaster v1.16.0: Weihnachtsküche with a 24-door Advent calendar, countdown to Christmas Eve, falling snow, holiday menu and a cookie baking checklist",
       "🍪 5 new Christmas recipes: Butterbredle, Spritzgebäck, Christstollen, Kinderpunsch (with Glühwein version) and Heiligabend-Würstle mit Kartoffelsalat",
       "⚖️ Kitchen calculator (cups ↔ grams per ingredient, °C ↔ °F, pan size converter, German → US ingredient swaps) and 💘 recipe swipe; new 🎄 „O Tannenbaum“ timer bell"
+    ]
+  },
+  {
+    version: "2.79.0",
+    date: "2026-12-21",
+    at: "2026-12-21T05:50:00Z",
+    title: "Funnier lines and a new Slang dialect",
+    changes: [
+      "💬 Skat v1.38.0 and Doppelkopf v1.18.0: lots of new funny lines for Andy and Melli, plus a new dialect 'Slang 😎' (Sheesh, Digga, GOAT …)",
+      "🃏 Schafkopf, 66, 20 ab, Mau-Mau: Andy, Kalle and Melli now talk – greetings, trick comments, wins and losses, Mau-Mau teasing on 7 and 8; switch 'Sprüche' and 'Slang' in ☰"
+    ]
+  },
+  {
+    version: "2.78.0",
+    date: "2026-12-21",
+    at: "2026-12-21T04:58:00Z",
+    title: "Card games: sound, beach towel table, 20 ab rules",
+    changes: [
+      "🔊 Schafkopf, 66, 20 ab and Mau-Mau now sound like Skat: card snaps from the player's side, shuffling, trick sweep, win/lose jingles, waves and gulls, and Andy, Kalle and Melli speak their calls (each switchable in ☰)",
+      "🎨 Beach-towel play mat, cards dealt one by one from the dealer, the winning card glows, pulsing turn ring, +/− points float up, confetti when you win",
+      "🔻 20 ab: clubs trump means everyone plays (hearts still doubles); first decide, then swap",
+      "🐞 Mau-Mau: you can pass when the stack is empty; smarter Wenz and Solo bidding; 10,000 computer test games without errors"
+    ]
+  },
+  {
+    version: "2.77.1",
+    date: "2026-12-21",
+    at: "2026-12-21T04:41:00Z",
+    title: "20 ab: trump from the first three cards",
+    changes: [
+      "🔻 20 ab: everyone first gets 3 cards, the trump maker chooses from those 3, then 2 more cards (3 + 2 instead of 2 + 3)"
+    ]
+  },
+  {
+    version: "2.77.0",
+    date: "2026-12-20",
+    at: "2026-12-21T04:34:00Z",
+    title: "Four new card games: Schafkopf, 66, 20 ab, Mau-Mau",
+    changes: [
+      "🐑 Schafkopf am Strand: Sauspiel (call an ace, secret partner), Wenz and Solo against Andy, Kalle and Melli, with Laufende, Schneider and Schwarz",
+      "6️⃣ 66 am Strand: two players against Melli – trump-9 swap, 20/40 marriages, closing the talon, Bummerl to 7",
+      "🔻 20 ab am Strand: choose trump from two cards, stay in or drop out, swap up to 3 cards, hearts doubles – first to 0 wins",
+      "🃏 Mau-Mau am Strand: 7 draw two (stackable), 8 skip, Bube wishes a suit, don't forget to tap 'Mau!'",
+      "All four on the same beach table (karten/), with rules, tips and running scores; the self-test now plays them too"
     ]
   },
   {

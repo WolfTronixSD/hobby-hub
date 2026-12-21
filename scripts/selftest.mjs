@@ -119,14 +119,52 @@ async function layout(browser, game, dir, cfg) {
   }
 }
 
+
+async function karten(browser) {
+  const out = {};
+  for (const g of ["schafkopf", "66", "20ab", "maumau"]) {
+    const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+    const errs = [];
+    page.on("pageerror", (e) => errs.push(e.message));
+    await page.goto(url("karten", `?g=${g}&auto&turbo`));
+    await page.waitForTimeout(Math.max(8, SECS / 4) * 1000);
+    const t = await page.evaluate(() => window.__T);
+    out[g] = t.hands;
+    if (!t.hands) bad(g, "keine Runde fertig (hängt?)");
+    for (const e of new Set(t.errors)) bad(g, e.slice(0, 200));
+    for (const e of new Set(errs)) bad(g, "Seitenfehler " + e.slice(0, 200));
+    await page.close();
+    for (const [w, h] of [[844, 390], [932, 430], [667, 375], [390, 844]]) {
+      const p2 = await browser.newPage({ viewport: { width: w, height: h } });
+      await p2.addInitScript(() => localStorage.setItem("karten-strand-v1", JSON.stringify({ seen_schafkopf: 1, seen_66: 1, seen_20ab: 1, seen_maumau: 1 })));
+      await p2.goto(url("karten", `?g=${g}&auto`));
+      await p2.waitForTimeout(2500);
+      const ov = await p2.evaluate(() => {
+        const r = [...document.querySelectorAll(".plate")].filter((e) => e.style.display !== "none").flatMap((e) => [e.querySelector(".av"), e.querySelector(".nm")]);
+        const inf = document.getElementById("info"); if (inf.textContent) r.push(inf);
+        const top = ["title", "score"].map((i) => document.getElementById(i)); r.push(...top);
+        const bx = r.map((e) => e.getBoundingClientRect());
+        const hit = [];
+        for (let i = 0; i < bx.length; i++) for (let j = i + 1; j < bx.length; j++) { const a = bx[i], b = bx[j];
+          if (a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2 && r[i].parentNode !== r[j].parentNode) hit.push((r[i].id || r[i].className) + "/" + (r[j].id || r[j].className)); }
+        return hit;
+      });
+      if (ov.length) bad(g, `${w}×${h} überlappt: ${ov.slice(0, 3).join(", ")}`);
+      await p2.close();
+    }
+  }
+  return out;
+}
+
 const browser = await chromium.launch();
 const t0 = Date.now();
 const nS = await playMany(browser, "Skat", "skat", SKAT_HOOK, SKAT_CFG);
 const nD = await playMany(browser, "Doppelkopf", "doko", DOKO_HOOK, null);
 await layout(browser, "Skat", "skat", SKAT_CFG);
 await layout(browser, "Doppelkopf", "doko", null);
+const nK = await karten(browser);
 await browser.close();
 
-console.log(`Selbsttest: ${nS} Skat- und ${nD} Doppelkopf-Partien, 4 Bildschirmgrößen, ${Math.round((Date.now() - t0) / 1000)} s`);
+console.log(`Selbsttest: ${nS} Skat- und ${nD} Doppelkopf-Partien, Kartenspiele ${JSON.stringify(nK)}, 4 Bildschirmgrößen, ${Math.round((Date.now() - t0) / 1000)} s`);
 if (problems.length) { console.log(`✗ ${problems.length} Probleme:\n- ` + problems.join("\n- ")); process.exit(1); }
 console.log("✓ keine Probleme gefunden");
