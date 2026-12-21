@@ -1,6 +1,18 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.77.1";
+const APP_VERSION = "2.78.0";
 const CHANGELOG = [
+  {
+    version: "2.78.0",
+    date: "2026-12-21",
+    at: "2026-12-21T04:58:00Z",
+    title: "Card games: sound, beach towel table, 20 ab rules",
+    changes: [
+      "🔊 Schafkopf, 66, 20 ab and Mau-Mau now sound like Skat: card snaps from the player's side, shuffling, trick sweep, win/lose jingles, waves and gulls, and Andy, Kalle and Melli speak their calls (each switchable in ☰)",
+      "🎨 Beach-towel play mat, cards dealt one by one from the dealer, the winning card glows, pulsing turn ring, +/− points float up, confetti when you win",
+      "🔻 20 ab: clubs trump means everyone plays (hearts still doubles); first decide, then swap",
+      "🐞 Mau-Mau: you can pass when the stack is empty; smarter Wenz and Solo bidding; 10,000 computer test games without errors"
+    ]
+  },
   {
     version: "2.77.1",
     date: "2026-12-21",

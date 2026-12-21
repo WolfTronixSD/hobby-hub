@@ -3,6 +3,11 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.78.0 (2026-12-21): card games sound and look
+
+- `karten/` 1.1.0: Web-Audio core and card/shuffle/sweep/win/lose sounds from Skat, own wave+gull ambience, speechSynthesis voices per seat; `#mat` towel, `dealAnim()`, `.card.win`, `floatTxt()`, `confetti()`; menu toggles; `?bench` mode (no rendering, microtask waits) runs ~500 games/s per game.
+- 20 ab: clubs forces everyone in; Mau-Mau pass button when stack and pile are empty; Wenz/Solo thresholds lowered (Wenz 5 %, won 78 %).
+
 ## 2.77.1 (2026-12-21): 20 ab deals 3 + 2
 
 - `karten/` 1.0.1: 20 ab deals 3 cards, trump is chosen from them, then 2 more (as in Brostedt’s rules and the “Zwanzig Ab” app).
