@@ -3,6 +3,11 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.80.0 (2026-12-21): CookingMaster 1.16.0 Christmas kitchen
+
+- `cookmaster/xmas.js` (#/xmas: Advent calendar, countdown, snow canvas, menu, bake list, December home banner) and `cookmaster/tools.js` (#/calc kitchen calculator, #/swipe recipe swipe). Both register through `window.CM_ADDONS`, which `app.js` runs before the first render with a helper API.
+- 5 recipes in `r-baden.js` / `r-backen.js` with English texts in `en/`; `SND.BELLS.tannenbaum`.
+
 ## 2.79.0 (2026-12-21): funnier lines, Slang dialect
 
 - shared `05-dialects.js`: more `QUIPS.beach` lines for seats 1/2 and new `DIA.slang` (+ `DIALECTS` entry); skat 1.38.0, doko 1.18.0.

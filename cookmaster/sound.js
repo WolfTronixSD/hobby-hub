@@ -79,6 +79,7 @@
     hotel: { name: "🛎️ Hotel-Tischglocke", play: (c, t) => [0, 0.5].forEach((d) => strike(c, t + d, 1568, HOTEL, 0.28)) },
     glockenspiel: { name: "🎶 Glockenspiel „Essen isch fertig!“", play: (c, t) => [[784, 0], [988, 0.18], [1175, 0.36], [1568, 0.54], [1175, 0.9], [1568, 1.08]].forEach(([f, d]) => strike(c, t + d, f, GLOCK, 0.3)) },
     schlitten: { name: "🛷 Schlittenglöckle (Weihnachten)", play: (c, t) => { for (let i = 0; i < 14; i++) { const d = i * 0.13 + (i % 2) * 0.03; noiseBurst(c, t + d, 0.12, 6500 + Math.random() * 1500, 8, 0.9); strike(c, t + d, 3150 + Math.random() * 300, [[1, 1, 0.15], [1.41, 0.6, 0.1]], 0.07); } } },
+    tannenbaum: { name: "🎄 Glockenspiel „O Tannenbaum“", play: (c, t) => [[587, 0], [784, 0.42], [784, 0.74], [784, 0.9], [880, 1.32], [988, 1.74], [988, 2.06], [988, 2.22], [880, 2.64], [988, 3.06], [1047, 3.48], [740, 3.9], [880, 4.32], [784, 4.74]].forEach(([f, d]) => strike(c, t + d, f, GLOCK, 0.28)) },
     schale: { name: "🧘 Klangschale (ganz entspannt)", play: (c, t) => strike(c, t, 262, BOWL, 0.3) },
     frosch: { name: "🐸 Fröschedorf-Glöckle (mit Quak)", play: (c, t) => { [0, 0.2, 0.4].forEach((d, i) => strike(c, t + d, [1047, 1319, 1568][i], GLOCK, 0.28)); setTimeout(() => S.quak(), 900); } },
   };

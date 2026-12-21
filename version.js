@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.79.0";
+const APP_VERSION = "2.80.0";
 const CHANGELOG = [
+  {
+    version: "2.80.0",
+    date: "2026-12-21",
+    at: "2026-12-21T06:40:00Z",
+    title: "CookingMaster: Christmas kitchen, calculator and recipe swipe",
+    changes: [
+      "🎄 CookingMaster v1.16.0: Weihnachtsküche with a 24-door Advent calendar, countdown to Christmas Eve, falling snow, holiday menu and a cookie baking checklist",
+      "🍪 5 new Christmas recipes: Butterbredle, Spritzgebäck, Christstollen, Kinderpunsch (with Glühwein version) and Heiligabend-Würstle mit Kartoffelsalat",
+      "⚖️ Kitchen calculator (cups ↔ grams per ingredient, °C ↔ °F, pan size converter, German → US ingredient swaps) and 💘 recipe swipe; new 🎄 „O Tannenbaum“ timer bell"
+    ]
+  },
   {
     version: "2.79.0",
     date: "2026-12-21",

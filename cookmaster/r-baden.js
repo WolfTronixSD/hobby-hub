@@ -156,5 +156,11 @@ d:"Große, goldene Pfannkuchen mit knusprigem Speck und Schnittlauch – Hütten
 i:[[250,"g","Mehl","flour"],[4,"Stk","Eier","eggs"],[500,"ml","Milch","milk"],[1,"Prise","Salz","salt"],[150,"g","Schwarzwälder Speck in Streifen","bacon strips"],[1,"Bund","Schnittlauch","chives"],[2,"EL","Butterschmalz","clarified butter"]],
 p:["Mehl, Eier, Milch und Salz glatt rühren und 15 Min. quellen lassen.","Ein Viertel des Specks in der Pfanne knusprig auslassen.","Ein Viertel des Teigs darübergießen, Pfanne schwenken.","Nach 3 Min. wenden und weitere 2 Min. goldbraun backen.","Mit Schnittlauch bestreuen, warm halten und die restlichen Pfannkuchen backen."],
 us:"Speck: „thick-cut smoked bacon“ oder Tip Top Meats „German Speck“. Kein Butterschmalz? Ghee!",
-fun:"Wer den Pfannkuchen in der Luft wendet, kriegt Applaus. Wer ihn fallen lässt, kriegt Wolfi."}
+fun:"Wer den Pfannkuchen in der Luft wendet, kriegt Applaus. Wer ihn fallen lässt, kriegt Wolfi."},
+{id:"heiligabend-wuerstle",r:"b",n:"Heiligabend-Würstle mit Kartoffelsalat",en:"Christmas Eve sausages with potato salad",a:"sausage",t:50,l:1,s:4,st:4.9,
+d:"Der badische Heiligabend-Klassiker: Saitenwürstle mit lauwarmem Kartoffelsalat. Schnell gemacht – damit mehr Zeit fürs Christkind bleibt.",
+i:[[1,"kg","festkochende Kartoffeln","waxy potatoes"],[1,"Stk","Zwiebel","onion"],[250,"ml","Fleischbrühe","beef broth"],[4,"EL","Weißweinessig","white wine vinegar"],[1,"TL","Senf","mustard"],[1,"TL","Zucker","sugar"],[5,"EL","Sonnenblumenöl","sunflower oil"],[1,"Bund","Schnittlauch","chives"],[8,"Stk","Saitenwürstle (Wiener)","Wiener sausages"],[0,"","Salz & Pfeffer","salt & pepper"]],
+p:["Kartoffeln in der Schale ca. 25 Min. kochen, kurz ausdampfen lassen, pellen und noch warm in dünne Scheiben schneiden.","Zwiebel sehr fein würfeln und in der Brühe 2 Min. aufkochen. Essig, Senf, Zucker, Salz und Pfeffer einrühren.","Die heiße Brühe über die warmen Kartoffeln gießen, vorsichtig mischen und 20 Min. ziehen lassen.","Öl unterheben, bis der Salat schön „schlotzig“ glänzt. Abschmecken und Schnittlauch drüberstreuen.","Würstle in heißem (nicht kochendem!) Wasser 8 Min. ziehen lassen, sonst platzen sie. Mit Senf servieren."],
+us:"Saitenwürstle: Tip Top Meats Carlsbad (Wiener), sonst Boar's Head Frankfurters. Kartoffeln: Yukon Gold.",
+fun:"Warum Würstle an Heiligabend? Die Mama will auch mal Bescherung – und keinen Gänsebraten-Stress! 🎁🌭"}
 ]);

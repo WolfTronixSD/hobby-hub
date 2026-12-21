@@ -125,5 +125,29 @@ d: "No packet needed: creamy chocolate pudding with real chocolate.",
 us: "Ghirardelli or Trader Joe's Pound Plus dark chocolate.",
 fun: "The skin on the pudding: family argument no. 1 in Germany. Team skin or team plastic wrap? 🤔",
 p: ["Stir starch, sugar, cocoa and salt with 100 ml of the milk until smooth.", "Bring the remaining milk to a boil and melt the chocolate in it.", "Stir in the starch mixture and cook for 1–2 min, stirring.", "Fill into bowls and let cool. Serve with whipped cream."]
+},
+"bk-christstollen": {
+d: "Moist yeast stollen with rum raisins, almonds and candied peel, thickly coated in butter and powdered sugar. Best baked 1–2 weeks before Christmas.",
+us: "Candied citrus peel: Paradise brand (Vons, Ralphs, winter only). Mix your own gingerbread spice: cinnamon, cloves, allspice, nutmeg, ginger & cardamom. Bread flour: King Arthur.",
+fun: "The stollen is supposed to look like the swaddled Christ child. Chef Wulf thinks it looks more like a very tasty pillow. 😴🍞",
+p: ["The evening before, soak the raisins in the rum.", "Knead flour, yeast, sugar, salt, milk, egg, spice and lemon zest, then work in the soft butter piece by piece. Knead for 10 min until the dough is smooth.", "Briefly knead in the raisins, candied peel and almonds. Cover and let rise in a warm place for 1 h.", "Roll the dough into an oval (about 30 cm), fold one long side over the middle and press into the classic stollen shape. Let rise for another 30 min.", "Bake at 170 °C for about 50 min. If it gets too dark, cover with foil.", "Brush with the melted butter while still hot and dust thickly with powdered sugar. Let cool, wrap in foil and let it rest for at least 1 week."]
+},
+"ds-butterbredle": {
+d: "THE Baden Christmas cookie: tender butter cut-outs brushed with egg yolk and decorated with sprinkles. Perfect for baking with kids.",
+us: "Vanilla sugar: Dr. Oetker at Tip Top Meats, otherwise 1 tsp vanilla extract. Cookie cutters: Michaels or Sur La Table.",
+fun: "The rule of Bredle baking: the baker may taste every tenth one. Chef Wulf counts very generously. 🐺⭐",
+p: ["Mix flour, sugar, vanilla sugar, salt and lemon zest. Add the cold butter in small pieces and the eggs, and quickly knead into a smooth dough.", "Wrap in plastic and chill for at least 1 h (overnight is great).", "Roll out in portions 3–4 mm thin and cut out stars, hearts, trees and moons.", "Whisk the egg yolks with the milk, brush the cookies and decorate with sprinkles.", "Bake at 180 °C for about 8–10 min until the edges are golden. Cool on a rack and keep in a tin."]
+},
+"ds-spritzgebaeck": {
+d: "Tender rings and sticks piped from a bag (or a meat grinder, like Grandma did), half dipped in chocolate.",
+us: "Large star tip: Wilton 1M (Michaels). Coating: Ghirardelli dark melting wafers.",
+fun: "Grandma used the meat-grinder attachment. Chef Wulf tried it too – now the bratwurst tastes like vanilla. 🤷",
+p: ["Beat butter with powdered sugar, vanilla sugar and salt for 5 min until creamy, then beat in the egg.", "Briefly stir in flour and almonds – not too long, or it gets tough.", "Fill the dough into a piping bag with a large star tip and pipe rings, S-shapes and sticks onto the sheet. If the dough is too firm, warm it in your hands for a moment.", "Chill the sheet for 15 min so the shapes hold, then bake at 180 °C for about 10 min until pale golden.", "Melt the chocolate, dip the cooled cookies halfway and let them dry on parchment."]
+},
+"ds-kinderpunsch": {
+d: "Smells like the Christmas market in Baden-Baden: hot fruit punch with cinnamon and orange. For grown-ups, simply use red wine instead of grape juice.",
+us: "Red grape juice: Welch's or R.W. Knudsen (Sprouts). For mulled wine: an inexpensive Pinot Noir. In December, Trader Joe's also has ready-made Winter Wassail.",
+fun: "It's called kids' punch because the grown-ups drink three cups anyway. 🎄☕",
+p: ["Brew the fruit tea and let it steep for 8 min.", "Wash the orange in hot water, slice it and stud a few slices with the cloves.", "Put grape juice, orange juice, tea, spices and orange slices in a pot and heat slowly – don't boil! Cover and let steep for 15 min.", "Sweeten with honey, fish out the spices and serve hot in mugs.", "Mulled wine version: 1 l dry red wine (e.g. Spätburgunder from Baden) instead of grape juice, and 100 ml more orange juice instead of tea. Heat to 75 °C at most, or the alcohol evaporates."]
 }
 });

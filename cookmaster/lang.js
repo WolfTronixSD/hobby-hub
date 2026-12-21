@@ -29,6 +29,7 @@
     "🕘 Kartung & Halberstung sind San Diego": "🕘 Kartung & Halberstung are", "voraus. Wetter:": "ahead of San Diego. Weather:",
     "🌟 Rezept des Tages": "🌟 Recipe of the day", "Los geht's 👨‍🍳": "Let's go 👨‍🍳",
     "Wochenplan & Einkaufshilfe": "Meal plan & shopping helper", "Einkaufen in Tempe": "Shopping in Tempe", "Rezept-Roulette": "Recipe roulette",
+    "Weihnachtsküche": "Christmas kitchen", "Rezept-Swipe": "Recipe swipe", "Küchen-Rechner": "Kitchen calculator", "🎄 Glockenspiel „O Tannenbaum“": "🎄 Glockenspiel “O Christmas Tree”",
     "Kühlschrank-Check": "Fridge check", "Spartipps": "Money-saving tips", "Saisonkalender": "Seasonal calendar", "Koch-Musik": "Cooking music",
     "Alles Weitere …": "Everything else …", "Alle Rezepte": "All recipes", "Alle": "All",
     "Jede Zeit": "Any time", "≤ 1 Std": "≤ 1 h", "⚡ ≤ 30 Min": "⚡ ≤ 30 min", "⚡ ≤ 45 Min": "⚡ ≤ 45 min",
