@@ -3,6 +3,11 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.81.0 (2026-12-21): undo, hint, last trick
+
+- `karten/` 1.3.0: seeded RNG per hand (`mulberry32`), every human input recorded (`S.inputs`: card/ch/swap/act); undo restarts the hand with the same seed and replays inputs instantly (`RP`). 486 automated undo checks restored the exact state. Hint (`pend.ai`), last trick overlay, `P.cfg.fast`, `P.cfg.autoOne`, `P.st` win rate.
+- skat 1.39.0: `#bUndo` round button, `S.undoStack` (12), `moveLog` in snapshots; shared styles synced.
+
 ## 2.80.0 (2026-12-21): CookingMaster 1.16.0 Christmas kitchen
 
 - `cookmaster/xmas.js` (#/xmas: Advent calendar, countdown, snow canvas, menu, bake list, December home banner) and `cookmaster/tools.js` (#/calc kitchen calculator, #/swipe recipe swipe). Both register through `window.CM_ADDONS`, which `app.js` runs before the first render with a helper API.

@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.80.0";
+const APP_VERSION = "2.81.0";
 const CHANGELOG = [
+  {
+    version: "2.81.0",
+    date: "2026-12-21",
+    at: "2026-12-21T06:36:00Z",
+    title: "Take back moves, hints, last trick",
+    changes: [
+      "↶ Schafkopf, 66, 20 ab, Mau-Mau: take back your move as often as you like within a hand (the hand is replayed exactly up to that point)",
+      "💡 Hint button shows the computer's card, 🕘 shows the last trick, ⏩ fast tempo and ⚡ auto-play when only one card fits (menu), win rate in the score window",
+      "↶ Skat v1.39.0: visible take-back button, up to 12 moves back"
+    ]
+  },
   {
     version: "2.80.0",
     date: "2026-12-21",
