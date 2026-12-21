@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.82.0 (2026-12-21): Schafkopf extras, review, same deal, AI level
+
+- `karten/` 1.4.0: Klopfen/Kontra/Re/Ramsch (`S.mult`, `SK.ramschAI`), Bavarian deck generated at runtime from the French SVGs (`cardSvgFor`, `setDeck`), trick log `S.tlog` + `showReview` with `revReason`, `sameAgain()` restores `P` and replays the seed, AI noise per level, Mau-Mau `mm9`/`mmA`. 11.388 computer games and 503 undo checks without errors.
+
 ## 2.81.0 (2026-12-21): undo, hint, last trick
 
 - `karten/` 1.3.0: seeded RNG per hand (`mulberry32`), every human input recorded (`S.inputs`: card/ch/swap/act); undo restarts the hand with the same seed and replays inputs instantly (`RP`). 486 automated undo checks restored the exact state. Hint (`pend.ai`), last trick overlay, `P.cfg.fast`, `P.cfg.autoOne`, `P.st` win rate.
