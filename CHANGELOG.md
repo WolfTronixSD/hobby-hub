@@ -3,6 +3,11 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.79.0 (2026-12-21): funnier lines, Slang dialect
+
+- shared `05-dialects.js`: more `QUIPS.beach` lines for seats 1/2 and new `DIA.slang` (+ `DIALECTS` entry); skat 1.38.0, doko 1.18.0.
+- `karten/` 1.2.0: `KQ` quips per persona (andy, kalle, melli) + slang pool, `kq()` on tricks/results/greet, Mau-Mau 7/8/draw lines; menu toggles `talk`, `slang`.
+
 ## 2.78.0 (2026-12-21): card games sound and look
 
 - `karten/` 1.1.0: Web-Audio core and card/shuffle/sweep/win/lose sounds from Skat, own wave+gull ambience, speechSynthesis voices per seat; `#mat` towel, `dealAnim()`, `.card.win`, `floatTxt()`, `confetti()`; menu toggles; `?bench` mode (no rendering, microtask waits) runs ~500 games/s per game.

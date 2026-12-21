@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.78.0";
+const APP_VERSION = "2.79.0";
 const CHANGELOG = [
+  {
+    version: "2.79.0",
+    date: "2026-12-21",
+    at: "2026-12-21T05:50:00Z",
+    title: "Funnier lines and a new Slang dialect",
+    changes: [
+      "💬 Skat v1.38.0 and Doppelkopf v1.18.0: lots of new funny lines for Andy and Melli, plus a new dialect 'Slang 😎' (Sheesh, Digga, GOAT …)",
+      "🃏 Schafkopf, 66, 20 ab, Mau-Mau: Andy, Kalle and Melli now talk – greetings, trick comments, wins and losses, Mau-Mau teasing on 7 and 8; switch 'Sprüche' and 'Slang' in ☰"
+    ]
+  },
   {
     version: "2.78.0",
     date: "2026-12-21",
