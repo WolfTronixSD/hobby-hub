@@ -3,6 +3,11 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.77.0 (2026-12-20): Schafkopf, 66, 20 ab, Mau-Mau
+
+- New page `karten/` (single file, `KARTEN_VERSION` 1.0.0): one beach table engine for 2–4 seats with card art, scene and avatars taken from Skat/Doko; games `?g=schafkopf|66|20ab|maumau`, `?auto&turbo` for computer-only test games, scores in localStorage `karten-strand-v1`.
+- Four hub buttons; `scripts/selftest.mjs` plays all four and checks invariants (120 eyes, zero-sum, legal cards, 32 cards in Mau-Mau) and overlaps at 4 screen sizes.
+
 ## 2.76.4 (2026-12-20): review tip layout and reasons
 
 - shared `06-coach-extras.js`: `.rvTip .rcs` gets its own box (no overflow upward), `revName()` colours suits and forces text glyphs (U+FE0E); new reasons “played blind with too many points” and “led into partner’s sure trick”.

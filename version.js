@@ -1,6 +1,19 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.76.4";
+const APP_VERSION = "2.77.0";
 const CHANGELOG = [
+  {
+    version: "2.77.0",
+    date: "2026-12-20",
+    at: "2026-12-21T04:34:00Z",
+    title: "Four new card games: Schafkopf, 66, 20 ab, Mau-Mau",
+    changes: [
+      "🐑 Schafkopf am Strand: Sauspiel (call an ace, secret partner), Wenz and Solo against Andy, Kalle and Melli, with Laufende, Schneider and Schwarz",
+      "6️⃣ 66 am Strand: two players against Melli – trump-9 swap, 20/40 marriages, closing the talon, Bummerl to 7",
+      "🔻 20 ab am Strand: choose trump from two cards, stay in or drop out, swap up to 3 cards, hearts doubles – first to 0 wins",
+      "🃏 Mau-Mau am Strand: 7 draw two (stackable), 8 skip, Bube wishes a suit, don't forget to tap 'Mau!'",
+      "All four on the same beach table (karten/), with rules, tips and running scores; the self-test now plays them too"
+    ]
+  },
   {
     version: "2.76.4",
     date: "2026-12-20",
