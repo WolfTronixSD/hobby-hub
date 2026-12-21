@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.80.1 (2026-12-21): CookingMaster 1.16.1 Tempe weather
+
+- `cookmaster/weather.js`: fourth place Tempe (America/Phoenix), cache key `cm.wx2`, time-difference note for Tempe; grid is 4 columns, 2 on phones.
+
 ## 2.80.0 (2026-12-21): CookingMaster 1.16.0 Christmas kitchen
 
 - `cookmaster/xmas.js` (#/xmas: Advent calendar, countdown, snow canvas, menu, bake list, December home banner) and `cookmaster/tools.js` (#/calc kitchen calculator, #/swipe recipe swipe). Both register through `window.CM_ADDONS`, which `app.js` runs before the first render with a helper API.

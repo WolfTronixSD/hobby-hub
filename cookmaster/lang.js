@@ -26,7 +26,7 @@
     "🌍 Wetter & Uhrzeit": "🌍 Weather & time", "lädt …": "loading …",
     "Jetzt: ein Viertele 🍷": "Now: a glass of wine 🍷", "Jetzt: alle schlafen 😴": "Now: everyone's asleep 😴",
     "Wetter gerade nicht erreichbar – Uhrzeiten stimmen trotzdem. 🐾": "Weather unavailable right now – the times are still right. 🐾",
-    "🕘 Kartung & Halberstung sind San Diego": "🕘 Kartung & Halberstung are", "voraus. Wetter:": "ahead of San Diego. Weather:",
+    "🕘 Kartung & Halberstung sind San Diego": "🕘 Kartung & Halberstung are", "voraus. Wetter:": "ahead of San Diego. Weather:", "voraus.": "ahead of San Diego.", "Tempe ist": "Tempe is", "1 Stunde": "1 hour", "Wetter:": "Weather:", "Tempe hat gerade": "Tempe currently has", "dieselbe Uhrzeit": "the same time as San Diego",
     "🌟 Rezept des Tages": "🌟 Recipe of the day", "Los geht's 👨‍🍳": "Let's go 👨‍🍳",
     "Wochenplan & Einkaufshilfe": "Meal plan & shopping helper", "Einkaufen in Tempe": "Shopping in Tempe", "Rezept-Roulette": "Recipe roulette",
     "Weihnachtsküche": "Christmas kitchen", "Rezept-Swipe": "Recipe swipe", "Küchen-Rechner": "Kitchen calculator", "🎄 Glockenspiel „O Tannenbaum“": "🎄 Glockenspiel “O Christmas Tree”",
