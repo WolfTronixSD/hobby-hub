@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.83.0";
+const APP_VERSION = "2.83.1";
 const CHANGELOG = [
+  {
+    version: "2.83.1",
+    date: "2026-12-22",
+    at: "2026-12-22T00:55:00Z",
+    title: "CookingMaster: Tempe in weather & time",
+    changes: [
+      "🌵 CookingMaster v1.17.1: the home page weather & time widget now shows Tempe, AZ next to San Diego, Kartung and Halberstung (Arizona time, no daylight saving)"
+    ]
+  },
   {
     version: "2.83.0",
     date: "2026-12-22",
