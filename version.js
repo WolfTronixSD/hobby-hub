@@ -1,13 +1,25 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.81.1";
+const APP_VERSION = "2.82.1";
 const CHANGELOG = [
   {
-    version: "2.81.1",
-    date: "2026-12-21",
-    at: "2026-12-21T06:50:00Z",
+    version: "2.82.1",
+    date: "2026-12-22",
+    at: "2026-12-22T00:50:00Z",
     title: "CookingMaster: Tempe in weather & time",
     changes: [
       "🌵 CookingMaster v1.16.1: the home page weather & time widget now shows Tempe, AZ next to San Diego, Kartung and Halberstung (Arizona time, no daylight saving)"
+    ]
+  },
+  {
+    version: "2.82.0",
+    date: "2026-12-21",
+    at: "2026-12-21T13:08:00Z",
+    title: "Schafkopf extras, Bavarian deck, review, AI level",
+    changes: [
+      "🐑 Schafkopf: Klopfen after 4 cards, Kontra (Du) and Re, Ramsch when everyone passes (Jungfrau, Durchmarsch), Bavarian deck with Eichel, Gras, Herz, Schellen, Ober and Unter",
+      "📜 'Alle Stiche' after each hand: every trick, and where the computer would have played differently – with the reason",
+      "🔁 Same cards again: replay the exact deal; the new result replaces the old one",
+      "🤖 AI strength easy / medium / hard; Mau-Mau house rules (9 reverses direction, Ace plays again)"
     ]
   },
   {

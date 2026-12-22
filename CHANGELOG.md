@@ -3,9 +3,13 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
-## 2.81.1 (2026-12-21): CookingMaster 1.16.1 Tempe weather
+## 2.82.1 (2026-12-22): CookingMaster 1.16.1 Tempe weather
 
 - `cookmaster/weather.js`: fourth place Tempe (America/Phoenix), cache key `cm.wx2`, time-difference note for Tempe; grid is 4 columns, 2 on phones.
+
+## 2.82.0 (2026-12-21): Schafkopf extras, review, same deal, AI level
+
+- `karten/` 1.4.0: Klopfen/Kontra/Re/Ramsch (`S.mult`, `SK.ramschAI`), Bavarian deck generated at runtime from the French SVGs (`cardSvgFor`, `setDeck`), trick log `S.tlog` + `showReview` with `revReason`, `sameAgain()` restores `P` and replays the seed, AI noise per level, Mau-Mau `mm9`/`mmA`. 11.388 computer games and 503 undo checks without errors.
 
 ## 2.81.0 (2026-12-21): undo, hint, last trick
 
