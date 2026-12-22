@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.82.0";
+const APP_VERSION = "2.83.0";
 const CHANGELOG = [
+  {
+    version: "2.83.0",
+    date: "2026-12-22",
+    at: "2026-12-22T00:50:00Z",
+    title: "CookingMaster: realistic Sinzheim and Halberstung bells",
+    changes: [
+      "⛪ CookingMaster v1.17.0: the Sinzheim church bell now sounds like a real tower peal – three swinging bronze bells with real bell overtones, clapper hits and church echo",
+      "🐸 New bell: the Halberstung chapel bell, a small swinging chapel bell (pick it under Koch-Musik or 🔊 as your timer bell)"
+    ]
+  },
   {
     version: "2.82.0",
     date: "2026-12-21",

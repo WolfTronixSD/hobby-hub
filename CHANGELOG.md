@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.83.0 (2026-12-22): CookingMaster 1.17.0 realistic bells
+
+- `cookmaster/sound.js`: `realBell()` plays a recording from `cookmaster/snd/` when present, else `modelBell()`: pre-rendered strike buffers from real minor-third bell partials (detuned pairs for the bronze warble, clapper click), swinging strike patterns and a generated tower reverb. `SND.BELLS.kirche` uses it (3-bell peal), new `SND.BELLS.halberstung` (small chapel bell). `SND.stopBell()` fades out a ringing bell when another one is tapped.
+
 ## 2.82.0 (2026-12-21): Schafkopf extras, review, same deal, AI level
 
 - `karten/` 1.4.0: Klopfen/Kontra/Re/Ramsch (`S.mult`, `SK.ramschAI`), Bavarian deck generated at runtime from the French SVGs (`cardSvgFor`, `setDeck`), trick log `S.tlog` + `showReview` with `revReason`, `sameAgain()` restores `P` and replays the seed, AI noise per level, Mau-Mau `mm9`/`mmA`. 11.388 computer games and 503 undo checks without errors.
