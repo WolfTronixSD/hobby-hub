@@ -1,14 +1,26 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.82.0";
+const APP_VERSION = "2.83.0";
 const CHANGELOG = [
   {
-    version: "2.82.0",
-    date: "2026-12-21",
-    at: "2026-12-21T09:10:00Z",
+    version: "2.83.0",
+    date: "2026-12-22",
+    at: "2026-12-22T00:50:00Z",
     title: "CookingMaster: realistic Sinzheim and Halberstung bells",
     changes: [
       "⛪ CookingMaster v1.17.0: the Sinzheim church bell now sounds like a real tower peal – three swinging bronze bells with real bell overtones, clapper hits and church echo",
       "🐸 New bell: the Halberstung chapel bell, a small swinging chapel bell (pick it under Koch-Musik or 🔊 as your timer bell)"
+    ]
+  },
+  {
+    version: "2.82.0",
+    date: "2026-12-21",
+    at: "2026-12-21T13:08:00Z",
+    title: "Schafkopf extras, Bavarian deck, review, AI level",
+    changes: [
+      "🐑 Schafkopf: Klopfen after 4 cards, Kontra (Du) and Re, Ramsch when everyone passes (Jungfrau, Durchmarsch), Bavarian deck with Eichel, Gras, Herz, Schellen, Ober and Unter",
+      "📜 'Alle Stiche' after each hand: every trick, and where the computer would have played differently – with the reason",
+      "🔁 Same cards again: replay the exact deal; the new result replaces the old one",
+      "🤖 AI strength easy / medium / hard; Mau-Mau house rules (9 reverses direction, Ace plays again)"
     ]
   },
   {
