@@ -81,7 +81,7 @@
     "Helgas Familienrezepte – aus ihrem handgeschriebenen Kochbuch, mit allen Tricks und Geheimzutaten. 37 Rezepte aus ihrem Kochbuch, in ihren eigenen Worten. Fehlt eins? Einfach dazuschreiben!": "Helga's family recipes – from her handwritten cookbook, with all her tricks and secret ingredients, in her own (German) words. Missing one? Just add it!",
     "🍽️ Was man in Halberstung isst": "🍽️ What people eat in Halberstung", "🛒 Einkaufen in Sinzheim": "🛒 Shopping in Sinzheim", "🐸 Zum Sinzheim-Einkaufsführer": "🐸 Sinzheim shopping guide",
     "🌴 Von San Diego nach Halberstung": "🌴 From San Diego to Halberstung", "Das Fröschedorf": "The frog village", "Wo liegt's?": "Where is it?", "Wie groß?": "How big?",
-    "Sehenswert": "Worth seeing", "Vereine": "Clubs", "Feste": "Festivals", "🐸 Quak!": "🐸 Ribbit!", "🌐 Halberstung auf sinzheim.de": "🌐 Halberstung on sinzheim.de",
+    "Sehenswert": "Worth seeing", "Vereine": "Clubs", "Feste": "Festivals", "🐸 Quak!": "🐸 Ribbit!", "🔔 Kapellenglocke": "🔔 Chapel bell", "🌐 Halberstung auf sinzheim.de": "🌐 Halberstung on sinzheim.de",
     "Ortsteil von Sinzheim bei Baden-Baden. Badische Küche, Musik, Maifest und ganz viele Frösche. Quak!": "A village in Sinzheim near Baden-Baden. Baden food, music, a May festival and lots of frogs. Ribbit!",
     // more
     "✨ Mehr": "✨ More", "Alles, was Chef Wulf sonst noch kann – nach Themen sortiert.": "Everything else Chef Wulf can do – sorted by topic.",
@@ -244,7 +244,7 @@
     "80er Italo Disco & Hi-NRG – Kochen im Disco-Takt": "80s Italo disco & Hi-NRG – cooking to the disco beat", "Schlager & Oldies aus Karlsruhe": "Schlager & oldies from Karlsruhe",
     "➕ Sender speichern": "➕ Save station", "🫘 Des Erbse-Bohne-Linse-Lied": "🫘 The pea-bean-lentil song (in Baden dialect)", "▶️ Erbse-Bohne-Linse-Lied – Video 2": "▶️ Pea-bean-lentil song – video 2",
     "🎤 Chef Wulf singt vor": "🎤 Chef Wulf sings it", "⏹ Stopp": "⏹ Stop", "▶️ Auf YouTube suchen": "▶️ Search on YouTube", "🔔 Glocken & Klingeln": "🔔 Bells & chimes",
-    "✨ Ding-Ding (Standard)": "✨ Ding-ding (default)", "⛪ Kirchenglocke Sinzheim": "⛪ Sinzheim church bell", "🕰️ Turmuhr-Gong": "🕰️ Tower clock gong", "🐄 Kuhglocke vom Schwarzwald": "🐄 Black Forest cowbell",
+    "✨ Ding-Ding (Standard)": "✨ Ding-ding (default)", "⛪ Kirchenglocke Sinzheim": "⛪ Sinzheim church bell", "🐸 Halberstunger Kapellenglocke": "🐸 Halberstung chapel bell", "🕰️ Turmuhr-Gong": "🕰️ Tower clock gong", "🐄 Kuhglocke vom Schwarzwald": "🐄 Black Forest cowbell",
     "🚲 Fahrradklingel": "🚲 Bicycle bell", "🛎️ Hotel-Tischglocke": "🛎️ Hotel desk bell", "🎶 Glockenspiel „Essen isch fertig!“": "🎶 Glockenspiel “Dinner's ready!”", "🧘 Klangschale (ganz entspannt)": "🧘 Singing bowl (totally relaxed)",
     "🐺 Chef Wulfs eigene Melodien": "🐺 Chef Wulf's own tunes", "🍺 Biergarten-Polka": "🍺 Beer garden polka", "💃 Koch-Disco-Tipps": "💃 Cooking disco tips", "Teig kneten": "Kneading dough", "Sonntagsbraten": "Sunday roast",
     "💡 Tipps": "💡 Tips", "Noch nichts hier.": "Nothing here yet.", "➕ Ort eintragen": "➕ Add a place", "🌍 Anderswo": "🌍 Elsewhere",

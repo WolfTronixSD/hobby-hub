@@ -1,6 +1,7 @@
 // English "What's new" texts for about.js (loaded only in English mode). Versions without an entry stay German.
 window.CM_HISTORY_EN = {
-  "1.16.1": "🌵 Weather & time now also for Tempe, AZ",
+  "1.17.1": "🌵 Weather & time now also for Tempe, AZ",
+  "1.17.0": "⛪ The Sinzheim church bell now sounds like a real tower peal: three swinging bronze bells with real bell overtones, clapper hits and church echo · 🐸 New bell: the Halberstung chapel bell · 🔕 Tapping a new bell stops the previous one",
   "1.16.0": "🎄 Christmas kitchen: Advent calendar with 24 doors, countdown to Christmas Eve, snow, holiday menu and cookie baking checklist · 🍪 5 new Christmas recipes (butter cut-out cookies, piped cookies, Christmas stollen, kids' punch & mulled wine, Christmas Eve sausages) · ⚖️ Kitchen calculator (cups ↔ grams, °C ↔ °F, pan sizes, US swaps) · 💘 Recipe swipe · 🔔 New bell “O Christmas Tree”",
   "1.15.1": "🍎 New recipe: Peter's apple cake (apple crumble cake) under Desserts & sweets – typed up from Peter's recipe sheet",
   "1.15.0": "🇺🇸 English mode complete: all 188 recipe descriptions and cooking steps, the guides (history, health, buying, herbs, saving, preserving, season), Halberstung, Helga's glossary, shopping help and the family quiz are now in English too · timers and °C/°F conversion work in the English steps · read-aloud speaks English",

@@ -69,9 +69,70 @@
   const GLOCK = [[1, 1, 1.2], [2.76, 0.25, 0.5], [5.4, 0.1, 0.25]];
   const BOWL = [[1, 1, 7], [2.71, 0.45, 5], [5.15, 0.2, 3], [8.4, 0.08, 2]];
   const HOTEL = [[1, 1, 2.2], [2.32, 0.5, 1.4], [4.25, 0.25, 0.8], [6.8, 0.1, 0.4]];
+  // ---------- real church bells: recordings (Wikimedia Commons, CC0) with a physical-model fallback ----------
+  // Recordings live in snd/ (credits in snd/CREDITS.md). If a file can't load, a modelled bell plays instead:
+  // real bell partials (hum, prime, minor tierce, quint, nominal, superquint …), each a slightly detuned pair that
+  // "warbles" like cast bronze, a clapper hit, swinging strikes that build up and ring out, and church-tower reverb.
+  const REAL = {
+    sinzheim: { src: "snd/kirchenglocke-sinzheim.mp3", vol: 1, room: 3.2,
+      bells: [{ f: 294, every: 1.62, start: 0, n: 7 }, { f: 349, every: 1.41, start: 0.55, n: 8 }, { f: 392, every: 1.27, start: 1.1, n: 9 }] },
+    halberstung: { src: "snd/glocke-halberstung.mp3", vol: 1, room: 1.6,
+      bells: [{ f: 784, every: 0.86, start: 0, n: 10 }] },
+  };
+  // [ratio to strike note, gain, decay seconds] – typical tuning of a German minor-third church bell
+  const BELL_PARTS = [[0.5, 0.32, 9], [1, 0.42, 6.5], [1.183, 0.55, 5], [1.506, 0.14, 2.6], [2, 1, 4.2], [2.514, 0.42, 2.6], [2.662, 0.2, 1.8], [3.011, 0.26, 2], [4.166, 0.16, 1.2], [5.433, 0.1, 0.8], [6.796, 0.06, 0.5]];
+  const bufCache = {}; let curBell = null;
+  const strikeBuf = (c, f, big) => { // one clapper strike, rendered once per pitch
+    const key = f + ":" + c.sampleRate; if (bufCache[key]) return bufCache[key];
+    const sr = c.sampleRate, len = Math.floor(sr * (big ? 9 : 5)), b = c.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = b.getChannelData(ch);
+      BELL_PARTS.forEach(([r, g, dec], k) => {
+        const fr = f * r; if (fr > sr / 2.2) return;
+        const beat = 0.35 + ((k * 7) % 5) * 0.28, ph1 = Math.random() * 6.28, ph2 = Math.random() * 6.28, w1 = 2 * Math.PI * fr / sr, w2 = 2 * Math.PI * (fr + beat) / sr;
+        const dk = (big ? dec : dec * 0.6), tau = 1 / (dk * sr / 6.9), att = Math.floor(sr * 0.002);
+        const mul = Math.exp(-tau), b2 = ch ? 0.8 : 0.6; let e = 1;
+        for (let i = 0; i < len; i++, e *= mul) { if (e < 1e-4) break; d[i] += g * e * (i < att ? i / att : 1) * (Math.sin(ph1 + w1 * i) + b2 * Math.sin(ph2 + w2 * i)); }
+      });
+      const hit = Math.floor(sr * 0.03); // metallic clapper click
+      for (let i = 0; i < hit; i++) d[i] += (Math.random() * 2 - 1) * 0.5 * Math.pow(1 - i / hit, 4);
+      let m = 0; for (let i = 0; i < len; i++) m = Math.max(m, Math.abs(d[i])); for (let i = 0; i < len; i++) d[i] /= m || 1;
+    }
+    return (bufCache[key] = b);
+  };
+  const reverb = (c, secs) => { const key = "rv" + secs; if (bufCache[key]) return bufCache[key];
+    const sr = c.sampleRate, len = Math.floor(sr * secs), b = c.createBuffer(2, len, sr);
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6) * (i < sr * 0.012 ? 0.2 : 1); }
+    return (bufCache[key] = b); };
+  const modelBell = (c, t, def, out) => {
+    const dry = c.createGain(), wet = c.createGain(), cv = c.createConvolver(), lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 5200; cv.buffer = reverb(c, def.room); dry.gain.value = 1.4; wet.gain.value = 0.8;
+    lp.connect(dry); lp.connect(cv); cv.connect(wet); dry.connect(out); wet.connect(out);
+    def.bells.forEach((bl, j) => { const buf = strikeBuf(c, bl.f, def.bells.length > 1);
+      const pan = c.createStereoPanner ? c.createStereoPanner() : null; if (pan) { pan.pan.value = def.bells.length > 1 ? (j - 1) * 0.45 : 0; pan.connect(lp); }
+      for (let i = 0; i < bl.n; i++) { // swing builds up, then the bell is stopped and rings out
+        const s = c.createBufferSource(), g = c.createGain(), up = Math.min(1, 0.35 + i * 0.22), lr = i % 2 ? 0.82 : 1;
+        s.buffer = buf; s.playbackRate.value = 1 + (Math.random() - 0.5) * 0.002; g.gain.value = 0.26 * up * lr / Math.sqrt(def.bells.length);
+        s.connect(g); g.connect(pan || lp); s.start(t + bl.start + i * bl.every + (Math.random() - 0.5) * 0.05);
+      } });
+  };
+  const realBell = (c, t, id) => {
+    const def = REAL[id], out = c.createGain(); out.connect(c.destination);
+    if (curBell) { try { curBell.gain.setTargetAtTime(0, c.currentTime, 0.15); } catch (e) {} }
+    curBell = out;
+    const fallback = () => modelBell(c, Math.max(t, c.currentTime + 0.02), def, out);
+    if (def.buf === false || !window.fetch) return fallback();
+    const go = (buf) => { if (curBell !== out) return; const s = c.createBufferSource(); s.buffer = buf; out.gain.value = def.vol; s.connect(out); s.start(Math.max(t, c.currentTime + 0.02)); };
+    if (def.buf) return go(def.buf);
+    fetch(def.src).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      .then((a) => new Promise((res, rej) => { const p = c.decodeAudioData(a, res, rej); if (p && p.then) p.then(res, rej); }))
+      .then((buf) => { def.buf = buf; go(buf); }).catch(() => { def.buf = false; fallback(); });
+  };
+  S.stopBell = () => { if (curBell && ctx) { try { curBell.gain.setTargetAtTime(0, ctx.currentTime, 0.1); } catch (e) {} curBell = null; } };
   S.BELLS = {
     ding: { name: "✨ Ding-Ding (Standard)", play: (c, t) => [880, 1320, 1760].forEach((f, i) => strike(c, t + i * 0.12, f, [[1, 1, 0.5]], 0.3)) },
-    kirche: { name: "⛪ Kirchenglocke Sinzheim", play: (c, t) => [0, 1.3, 2.6].forEach((d, i) => strike(c, t + d, i === 1 ? 196 : 220, CHURCH, 0.32)) },
+    kirche: { name: "⛪ Kirchenglocke Sinzheim", play: (c, t) => realBell(c, t, "sinzheim") },
+    halberstung: { name: "🐸 Halberstunger Kapellenglocke", play: (c, t) => realBell(c, t, "halberstung") },
     westminster: { name: "🕰️ Turmuhr-Gong", play: (c, t) => [[659, 0], [523, 0.6], [587, 1.2], [392, 1.8], [392, 2.8], [587, 3.4], [659, 4], [523, 4.6]].forEach(([f, d]) => strike(c, t + d, f, CHURCH.slice(1), 0.22)) },
     kuh: { name: "🐄 Kuhglocke vom Schwarzwald", play: (c, t) => { [0, 0.42, 0.62, 1.05, 1.25].forEach((d) => { [540, 800].forEach((f) => { const o = c.createOscillator(), bp = c.createBiquadFilter(), g = c.createGain(); o.type = "square"; o.frequency.value = f + (Math.random() - 0.5) * 6; bp.type = "bandpass"; bp.frequency.value = 2640; bp.Q.value = 1.2; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.22, t + d + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.55); o.connect(bp); bp.connect(g); g.connect(c.destination); o.start(t + d); o.stop(t + d + 0.6); }); }); } },
     wecker: { name: "⏰ Alter Küchenwecker", play: (c, t) => { for (let i = 0; i < 36; i++) strike(c, t + i * 0.055, 2350 + (i % 2) * 90, [[1, 1, 0.09], [1.48, 0.5, 0.06]], 0.18); } },
@@ -85,7 +146,7 @@
   };
   S.bellName = localStorage.getItem("cm.bell") || "ding";
   S.setBell = (k) => { if (S.BELLS[k]) { S.bellName = k; localStorage.setItem("cm.bell", k); } };
-  S.bell = (k) => { if (S.muted) return; const c = ac(); if (c.state === "suspended") c.resume(); (S.BELLS[k || S.bellName] || S.BELLS.ding).play(c, c.currentTime + 0.03); };
+  S.bell = (k) => { if (S.muted) return; const c = ac(); if (c.state === "suspended") c.resume(); S.stopBell(); (S.BELLS[k || S.bellName] || S.BELLS.ding).play(c, c.currentTime + 0.03); };
   S.pop = () => { if (S.muted) return; const c = ac(), t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(400, t); o.frequency.exponentialRampToValueAtTime(900, t + 0.08); g.gain.setValueAtTime(0.2, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.1); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.12); };
 
   // ---------- record own bark ----------

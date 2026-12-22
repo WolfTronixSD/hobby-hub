@@ -3,9 +3,13 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
-## 2.82.1 (2026-12-22): CookingMaster 1.16.1 Tempe weather
+## 2.83.1 (2026-12-22): CookingMaster 1.17.1 Tempe weather
 
 - `cookmaster/weather.js`: fourth place Tempe (America/Phoenix), cache key `cm.wx2`, time-difference note for Tempe; grid is 4 columns, 2 on phones.
+
+## 2.83.0 (2026-12-22): CookingMaster 1.17.0 realistic bells
+
+- `cookmaster/sound.js`: `realBell()` plays a recording from `cookmaster/snd/` when present, else `modelBell()`: pre-rendered strike buffers from real minor-third bell partials (detuned pairs for the bronze warble, clapper click), swinging strike patterns and a generated tower reverb. `SND.BELLS.kirche` uses it (3-bell peal), new `SND.BELLS.halberstung` (small chapel bell). `SND.stopBell()` fades out a ringing bell when another one is tapped.
 
 ## 2.82.0 (2026-12-21): Schafkopf extras, review, same deal, AI level
 

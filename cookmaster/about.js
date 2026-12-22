@@ -1,7 +1,8 @@
 // Version, Verlauf und Feedback-Box.
-window.CM_VERSION = "1.16.1";
+window.CM_VERSION = "1.17.1";
 window.CM_HISTORY = [
-  ["1.16.1", "2026-12-21", "🌵 Wetter & Uhrzeit jetzt auch für Tempe, AZ"],
+  ["1.17.1", "2026-12-22", "🌵 Wetter & Uhrzeit jetzt auch für Tempe, AZ"],
+  ["1.17.0", "2026-12-21", "⛪ Die Kirchenglocke Sinzheim klingt jetzt wie ein echtes Turmgeläut: drei schwingende Bronzeglocken mit echten Glocken-Obertönen, Klöppelschlag und Kirchenhall · 🐸 Neue Glocke: die Halberstunger Kapellenglocke · 🔕 Eine neue Glocke stoppt die vorige"],
   ["1.16.0", "2026-12-21", "🎄 Weihnachtsküche: Adventskalender mit 24 Türle, Countdown bis Heiligabend, Schnee, Festmenü und Plätzchen-Backliste · 🍪 5 neue Weihnachtsrezepte (Butterbredle, Spritzgebäck, Christstollen, Kinderpunsch & Glühwein, Heiligabend-Würstle) · ⚖️ Küchen-Rechner (Cups ↔ Gramm, °C ↔ °F, Backform, US-Ersatz) · 💘 Rezept-Swipe · 🔔 Neue Glocke „O Tannenbaum“"],
   ["1.15.1", "2026-12-20", "🍎 Neues Rezept: Peters Apfelkuchen (Apfel-Streuselkuchen) unter Süße Leckerli – abgetippt von Peters Zettel"],
   ["1.15.0", "2026-12-19", "🇺🇸 Englisch komplett: alle 188 Rezeptbeschreibungen und Kochschritte, Ratgeber, Halberstung, Helgas Lexikon, Einkaufshilfe, Haltbar machen und das Familien-Quiz gibt's jetzt auch auf Englisch · Timer und °C/°F klappen auch in den englischen Schritten · Vorlesen auf Englisch"],
