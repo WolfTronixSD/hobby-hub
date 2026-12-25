@@ -38,6 +38,8 @@ const APPS = [
     url: "karten/?g=20ab" },
   { id: "maumau", name: "Mau-Mau am Strand", sub: "7, 8 und Bube", color: "#db2777", emoji: "🎴",
     url: "karten/?g=maumau" },
+  { id: "holdem", name: "Apex Hold'em Lab", sub: "Poker & pro coach", color: "#0f7a52", emoji: "♠️",
+    url: "holdem/" },
   { id: "superlearn", name: "Superlearning", sub: "Relax & learn", color: "#46e0c8", emoji: "🧠",
     url: "superlearn/", img: "superlearn/icons/icon-192.png" },
   { id: "stepperlab", name: "Stepper Lab", sub: "13 NEMA17 sims", color: "#f5a524", emoji: "⚙️",

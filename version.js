@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.83.1";
+const APP_VERSION = "2.84.0";
 const CHANGELOG = [
+  {
+    version: "2.84.0",
+    date: "2026-12-25",
+    at: "2026-12-25T22:59:00Z",
+    title: "New: Apex Hold'em Lab, poker with a pro coach",
+    changes: [
+      "♠️ New button Apex Hold'em Lab: 6-max No-Limit Hold'em against five AI bots with their own playing styles (play money only)",
+      "🎓 Live coach with win chance, pot odds, outs, board texture, a Why? button, opening-range chart, hand history and bankroll chart",
+      "🗣️ English, Hochdeutsch, Badisch, Schwäbisch and Bairisch, with generated casino sounds, voice, lounge jazz and a cheeky 😏 mode"
+    ]
+  },
   {
     version: "2.83.1",
     date: "2026-12-22",

@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.84.0 (2026-12-25): Apex Hold'em Lab
+
+- `holdem/index.html`: single-file 6-max No-Limit Hold'em trainer. Pure engine (evaluator, min-raise, side pots, Monte Carlo equity), 5 bot profiles, coach, RFI heatmap, `TXT`/`HELP`/`BANTER` in en/de/bad/swb/bay, Web Audio synthesis, speechSynthesis, localStorage key `apexHoldemLab.v1`. Multiplayer uses Firestore once a web config is set (`FIREBASE_CONFIG` or the lobby); otherwise solo. `sw.js` skips it.
+
 ## 2.83.1 (2026-12-22): CookingMaster 1.17.1 Tempe weather
 
 - `cookmaster/weather.js`: fourth place Tempe (America/Phoenix), cache key `cm.wx2`, time-difference note for Tempe; grid is 4 columns, 2 on phones.
