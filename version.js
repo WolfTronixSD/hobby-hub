@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.84.0";
+const APP_VERSION = "2.85.0";
 const CHANGELOG = [
+  {
+    version: "2.85.0",
+    date: "2026-12-25",
+    at: "2026-12-26T02:04:00Z",
+    title: "Apex Hold'em Lab: natural voices",
+    changes: [
+      "🗣️ Every poker bot and the dealer now has its own natural AI voice, in English, Hochdeutsch, Badisch, Schwäbisch and Bairisch",
+      "🎧 Voices come from the seat of the player who is talking, and the lounge jazz gets quieter while someone speaks"
+    ]
+  },
   {
     version: "2.84.0",
     date: "2026-12-25",

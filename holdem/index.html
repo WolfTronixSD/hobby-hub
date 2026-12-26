@@ -855,8 +855,42 @@ const Lounge = {
 };
 
 /* =====================================================================
-   9. VOICE: picks the most natural system voice for English / German
+   9. VOICE: recorded neural voices, one per bot plus a dealer (voice/*.bin).
+   If the recordings can't be loaded, the best system voice speaks instead.
+   Pack format: uint32 header length, JSON {id:[offset,length]}, MP3 clips.
    ===================================================================== */
+const VOICE_BASE = ["voice/", "https://wolftronixsd.github.io/hobby-hub/holdem/voice/"], VOICE_VER = 1;
+const Clips = {
+  packs: {}, until: 0, src: [],
+  part(id) { return /^[bp]/.test(id) ? (S.cfg.naughty ? "naughty" : "nice") : "core"; },
+  load(part, lang = S.cfg.lang) {
+    const key = lang + "-" + part; if (this.packs[key]) return this.packs[key].ready;
+    const p = this.packs[key] = { state: "loading", ix: {}, buf: {} };
+    return p.ready = (async () => {
+      for (const base of VOICE_BASE) try {
+        const r = await fetch(base + key + ".bin?v=" + VOICE_VER); if (!r.ok) continue; const a = await r.arrayBuffer(), n = new DataView(a).getUint32(0, true);
+        p.ix = JSON.parse(new TextDecoder().decode(new Uint8Array(a, 4, n))); p.data = a; p.at = 4 + n; p.state = "ok"; return;
+      } catch (e) {}
+      p.state = "failed"; setTimeout(() => { if (this.packs[key] === p) delete this.packs[key]; }, 60000);         // try again later
+    })();
+  },
+  warm() { if (S.cfg.voice) { this.load("core"); this.load(S.cfg.naughty ? "naughty" : "nice"); } },
+  gen: 0,
+  stop() { this.gen++; this.src.forEach(s => { try { s.stop(); } catch (e) {} }); this.src = []; this.until = 0; },
+  /* true = handled here (or still loading); false = caller should use the system voice */
+  say(id, o = {}) {
+    const c = Sfx.ctx, part = this.part(id), lang = S.cfg.lang; this.load(part); const p = this.packs[lang + "-" + part];
+    if (p.state === "loading") { if (o.now) p.ready.then(() => { if (S.cfg.voice && S.cfg.lang === lang && this.part(id) === part) this.say(id, o); }); return true; }
+    const e = p.ix[id]; if (p.state !== "ok" || !e || !c) return false; if (c.state !== "running") return true;
+    if (o.now) this.stop(); const lag = this.until - c.currentTime; if (lag > (o.keep ? 3.2 : .25)) return true;          // never lag behind the game
+    const rate = S.cfg.turbo ? 1.12 : 1, len = e[1] * 8 / 56000 / rate, start = Math.max(c.currentTime + .02, this.until + .08); this.until = start + len; const gen = this.gen;
+    (p.buf[id] ||= new Promise((ok, no) => c.decodeAudioData(p.data.slice(p.at + e[0], p.at + e[0] + e[1]), ok, no))).then(b => {
+      if (!S.cfg.voice || gen !== this.gen) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = 1.15; s.connect(g); Sfx.bus(g, (o.pan || 0) * .7, .07);
+      s.start(Math.max(start, c.currentTime)); this.src.push(s); s.onended = () => { this.src = this.src.filter(x => x !== s); }; if (Lounge.gain) { Lounge.gain.gain.setTargetAtTime(.2, start, .08); Lounge.gain.gain.setTargetAtTime(.5, start + len, .4); }
+    }).catch(() => { delete p.buf[id]; });
+    return true;
+  }
+};
 const Voice = {
   cache: {}, q: 0, primed: false,
   prime() { if (this.primed || !("speechSynthesis" in window)) return; this.primed = true; try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} },
@@ -866,8 +900,10 @@ const Voice = {
     const rate = x => { const n = x.name; let s = 0; if (/natural|neural/i.test(n)) s += 60; if (/premium|enhanced|erweitert/i.test(n)) s += 50; if (/siri/i.test(n)) s += 40; if (/google/i.test(n)) s += 30; if (/online/i.test(n)) s += 10; if (/samantha|ava|zoe|evan|allison|anna|petra|markus|viktor|katja|conrad|seraphina|aria|jenny/i.test(n)) s += 12; if (/compact|espeak|eloquence|albert|bad news|bahh|bells|boing|bubbles|cellos|zarvox|trinoids|whisper|wobble|jester|organ|superstar|fred|junior|kathy|ralph|grandma|grandpa|flo|eddy|reed|rocko|sandy|shelley/i.test(n)) s -= 40; if (/^(en-us|de-de)/i.test(x.lang.replace("_", "-"))) s += 6; return s; };
     return this.cache[l] = v.sort((a, b) => rate(b) - rate(a))[0];
   },
+  /* o.clip = id of the recorded line; text is what the system voice would say */
   say(text, o = {}) {
-    if (!S.cfg.voice || !("speechSynthesis" in window) || document.hidden) return;
+    if (!S.cfg.voice || document.hidden) return; if (o.clip && Clips.say(o.clip, o)) return;
+    if (!("speechSynthesis" in window)) return;
     if (o.now) { speechSynthesis.cancel(); this.q = 0; } else if (this.q > (o.keep ? 2 : 0)) return;       // never lag behind the game
     const l = S.cfg.lang === "en" ? "en" : "de", u = new SpeechSynthesisUtterance(text.replace(/[\u{1F000}-\u{1FAFF}\uFE0F]/gu, "").replace(/\$([\d.,]+)/g, l === "en" ? "$1 dollars" : "$1 Dollar").replace(/([\d.,]+) \$/g, "$1 Dollar"));
     const v = this.best(l); if (v) u.voice = v; u.lang = v ? v.lang : l === "en" ? "en-US" : "de-DE";
@@ -1317,19 +1353,19 @@ const UI = {
     if (e.k === "deal") { const st = S.cfg.turbo ? .035 : .078; for (let k = 0; k < e.n * 2; k++) Sfx.card(k * st, [-.6, -.45, 0, .45, .6, 0][k % 6]); Sfx.chips(3, 0, e.n * 2 * st + .12); this.last0(); }
     if (e.k === "show") for (let k = 0; k < 4; k++) Sfx.flip(k * .09, (k - 1.5) * .3);
     if (e.k === "gather") { $$(".betspot.on").forEach(b => b.classList.add("go")); Sfx.gather(); }
-    if (e.k === "street") { for (let k = 0; k < e.n; k++) Sfx.flip(k * .13, (k - 1) * .2); Voice.say(t(STREETS[e.st]), { keep: 1 }); }
+    if (e.k === "street") { for (let k = 0; k < e.n; k++) Sfx.flip(k * .13, (k - 1) * .2); Voice.say(t(STREETS[e.st]), { keep: 1, clip: "s." + STREETS[e.st] }); }
     if (e.k === "act") {
       const p = pan(e.i); if (e.all) Sfx.allin(p); else if (e.t === "check") Sfx.knock(p); else if (e.t === "fold") Sfx.muck(p); else Sfx.chips(e.t === "call" ? 3 : 6, p);
-      if (e.say) this.say(e.i, e.say, e.bot); else if (!S.cfg.turbo || e.all || e.t === "raise") { const w = e.all ? t("allin") : t(e.t); Voice.say(w + (["raise", "bet"].includes(e.t) && !e.all ? " " + e.amt : ""), { pitch: PITCH[e.bot], keep: e.all }); }
+      if (e.say) this.say(e.i, e.say, e.bot); else if (!S.cfg.turbo || e.all || e.t === "raise") { const w = e.all ? t("allin") : t(e.t); Voice.say(w + (["raise", "bet"].includes(e.t) && !e.all ? " " + e.amt : ""), { pitch: PITCH[e.bot], keep: e.all, pan: p, clip: `a.${e.bot || "dealer"}.${e.all ? "allin" : e.t}` }); }
     }
     if (e.k === "win") {
       const me = e.got.some(g => g[0] === Game.me); Sfx.win(me, pan(e.got[0][0])); e.got.forEach(([i, a]) => this.pay(i, a));
-      const h = e.cat >= 0 ? " " + t("withH", { h: S.cfg.lang === "en" ? catName(e.cat, e.best).toLowerCase() : catName(e.cat, e.best) }) : ""; if (e.got.length > 1) Voice.say(t("split"), { keep: 1 }); else { const s = V.seats && V.seats[e.got[0][0]]; Voice.say((me ? t("youWin", { a: e.amt }) : t("wins", { n: s ? s.name : "", a: e.amt })) + h, { keep: 1 }); }
+      const h = e.cat >= 0 ? " " + t("withH", { h: S.cfg.lang === "en" ? catName(e.cat, e.best).toLowerCase() : catName(e.cat, e.best) }) : ""; if (e.got.length > 1) Voice.say(t("split"), { keep: 1, clip: "s.split" }); else { const s = V.seats && V.seats[e.got[0][0]]; Voice.say((me ? t("youWin", { a: e.amt }) : t("wins", { n: s ? s.name : "", a: e.amt })) + h, { keep: 1, clip: me || s && s.bot ? `w.${me ? "me" : s.bot}` + (e.cat < 0 ? "" : "." + (catName(e.cat, e.best) === t("c9") ? 9 : e.cat)) : "" }); }
       if (e.say) setTimeout(() => this.say(e.say.i, e.say, e.say.bot), 700);
     }
   },
   last0() { Game.last = null; $("#fbk").className = $("#fbk2").className = "fbk"; },
-  say(i, o, bot) { const pool = BANTER[S.cfg.lang][o.kind][S.cfg.naughty ? 1 : 0], x = pool[o.x % pool.length], v = this.vis(i), b = $("#seat" + v + " .say"); b.textContent = x; b.classList.add("on"); clearTimeout(this.sayT[v]); this.sayT[v] = setTimeout(() => b.classList.remove("on"), S.cfg.turbo ? 1700 : 3000); Voice.say(x, { pitch: PITCH[bot], keep: 1 }); },
+  say(i, o, bot) { const pool = BANTER[S.cfg.lang][o.kind][S.cfg.naughty ? 1 : 0], x = pool[o.x % pool.length], v = this.vis(i), b = $("#seat" + v + " .say"); b.textContent = x; b.classList.add("on"); clearTimeout(this.sayT[v]); this.sayT[v] = setTimeout(() => b.classList.remove("on"), S.cfg.turbo ? 1700 : 3000); Voice.say(x, { pitch: PITCH[bot], keep: 1, pan: [0, -.6, -.45, 0, .45, .6][v], clip: `b.${bot}.${o.kind}.${o.x % pool.length}` }); },
   pay(i, amt) {
     const v = this.vis(i), u = this.u, st = $("#stage"), [x, y] = this.pos[v], cx = this.W / 2, cy = this.by - 50, f = document.createElement("div"); f.className = "fly"; f.innerHTML = tower(amt); f.style.left = cx * u + "px"; f.style.top = cy * u + "px"; st.append(f);
     const an = f.animate ? f.animate([{ transform: "translate(-50%,-50%) scale(1.1)" }, { transform: `translate(calc(-50% + ${(x - cx) * u * .55}px),calc(-50% + ${(y - cy) * u * .5 - 26 * u}px)) scale(1.2)`, offset: .55 }, { transform: `translate(calc(-50% + ${(x - cx) * u}px),calc(-50% + ${(y - cy) * u}px)) scale(.7)`, opacity: .2 }], { duration: 720, easing: "cubic-bezier(.4,0,.2,1)" }) : null; setTimeout(() => f.remove(), 710);
@@ -1386,8 +1422,8 @@ const UI = {
   close() { const m = $(".modal.open"); if (m) { m.classList.remove("open"); if (this.back && this.back.focus) this.back.focus({ preventScroll: true }); } },
   settings() { for (const k of ["sound", "voice", "music", "deck4", "turbo", "auto", "naughty"]) { const e = $("#o-" + k); if (e) e.checked = S.cfg[k]; } $$("#oTimer button").forEach(b => { b.classList.toggle("on", +b.dataset.sec === S.cfg.timer); if (b.dataset.sec === "0") b.textContent = t("off"); }); $("#oReset").textContent = t("reset"); $("#oReset").dataset.sure = ""; },
   toggle(k) {
-    const c = S.cfg; c[k] = !c[k]; Sfx.unlock(); if (k === "voice") { if (!c.voice && "speechSynthesis" in window) speechSynthesis.cancel(); else { Voice.prime(); Voice.say(t("yourTurn"), { now: 1 }); } }
-    if (k === "music" || k === "sound") c.music && c.sound ? Lounge.start() : Lounge.stop(); if (k === "naughty") { this.paint(); const x = PREVIEW[c.lang][c.naughty ? 1 : 0]; this.toast(x); Voice.say(x, { now: 1 }); }
+    const c = S.cfg; c[k] = !c[k]; Sfx.unlock(); if (k === "voice") { if (!c.voice) { Clips.stop(); if ("speechSynthesis" in window) speechSynthesis.cancel(); } else { Voice.prime(); Voice.say(t("yourTurn"), { now: 1, clip: "s.yourTurn" }); } }
+    if (k === "music" || k === "sound") c.music && c.sound ? Lounge.start() : Lounge.stop(); if (k === "naughty") { this.paint(); const x = PREVIEW[c.lang][c.naughty ? 1 : 0]; this.toast(x); Voice.say(x, { now: 1, clip: "p" }); }
     if (k === "sound" && c.sound) setTimeout(() => Sfx.chips(5), 60); save(); this.flags(); this.settings();
   },
   flags() {
@@ -1398,7 +1434,7 @@ const UI = {
     document.documentElement.lang = S.cfg.lang === "en" ? "en" : "de"; $("#lang").value = S.cfg.lang; $$("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); }); $$("[data-tt]").forEach(e => { e.title = t(e.dataset.tt); e.setAttribute("aria-label", t(e.dataset.tt)); });
     $("#bTop").textContent = t("topup", { n: num(BUYIN) }); this.keys = {}; $$(".pill").forEach(e => e.dataset.k = ""); this.flags(); if (Game.V) { this.render(); this.coach(); if (Game.last) this.feedback(); } this.bank(); const m = $(".modal.open"); if (m) { const id = m.id.slice(2); if (id === "why") this.why(); else this.open(id); }
   },
-  begin() { $("#start").hidden = true; document.body.classList.add("on"); }
+  begin() { Clips.warm(); $("#start").hidden = true; document.body.classList.add("on"); }
 };
 const dlTip = () => { const [k, v] = pick(HELP[S.cfg.lang].strat); return `<p><b>${esc(k)}</b></p><p>${esc(v)}</p>`; };       // no hand to explain yet: show a strategy tip
 const SEAT = `<div class="hand"></div><div class="plate"><div class="in"><span class="av"></span><span class="tx1"><span class="nm"></span><span class="st"></span></span><span class="hud"></span></div></div><span class="blind"></span><span class="ps"></span><span class="pill"></span><span class="say"></span>`;
@@ -1416,7 +1452,7 @@ const SEAT = `<div class="hand"></div><div class="plate"><div class="in"><span c
   const next = () => { if (!Game.V) return; if (Game.V.phase === "bust") Game.topup(); else if (Game.V.phase === "end" && Game.go) Game.go(); }; on("#bNext", next);
   on("#range", e => { UI.size = +e.target.value; UI.dock(); }, "input"); on("#less", () => { UI.size -= BB / 2; UI.dock(); Sfx.chips(1); }); on("#more", () => { UI.size += BB / 2; UI.dock(); Sfx.chips(1); });
   $$("#quick button").forEach(b => b.addEventListener("click", () => UI.quick(b.dataset.f === "all" ? "all" : +b.dataset.f)));
-  on("#lang", e => { S.cfg.lang = e.target.value; save(); UI.lang(); }, "change");
+  on("#lang", e => { S.cfg.lang = e.target.value; save(); Clips.stop(); Clips.warm(); UI.lang(); }, "change");
   $$("[data-open]").forEach(b => b.addEventListener("click", () => UI.open(b.dataset.open))); $$("[data-toggle]").forEach(b => b.addEventListener("click", () => UI.toggle(b.dataset.toggle)));
   $$(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m || e.target.closest(".x")) UI.close(); }));
   $$(".why").forEach(b => b.addEventListener("click", e => { e.stopPropagation(); UI.why(); })); on("#bTop", () => Game.V ? Game.topup() : UI.toast(t("full")));

@@ -19,7 +19,7 @@ A car-friendly hobby dashboard with big buttons: top 10 podcasts, top 10 YouTube
 - `superlearn/` is Superlearning Alpha: relaxation (breathing orb, binaural beats, nature sounds), then flashcards with spaced repetition, memory, a Lozanov concert mode, own audio files and news read aloud. Own `sw.js` and manifest; the hub's `sw.js` skips it.
 - `cookmaster/` is Wolfs CookingMaster, a cookbook (Badisch/Schwäbisch/Bayrisch + Mexican/Spanish/French/smoothies) with Chef Wulf, unit toggle, read-aloud cook mode, cooking log and MQTT friend kitchens. Recipes are plain data in `cookmaster/r-*.js`; `sw.js` skips it.
 - `claude3d/` is the Claude 3D Print page: Box Forge plus the community tools print3d and Kiln that let Claude design parts and make Bambu print files. `sw.js` skips it.
-- `holdem/` is Apex Hold'em Lab, a single-file 6-max No-Limit Hold'em game with five AI bots, a live coach and five languages. For online tables set `FIREBASE_CONFIG` in the file (rules are in `FIRESTORE_RULES`). `sw.js` skips it.
+- `holdem/` is Apex Hold'em Lab, a single-file 6-max No-Limit Hold'em game with five AI bots, a live coach and five languages. For online tables set `FIREBASE_CONFIG` in the file (rules are in `FIRESTORE_RULES`). Its AI-generated voice clips are in `holdem/voice/`. `sw.js` skips it.
 - `checkup/` is Super Checkup, a self-contained goofy doctor's-office page (eyes, ears, reaction time, eye gym). `sw.js` skips it.
 - Lab Rodeo (cowboy lab-marker flash cards) lives in its own repo `lab-rodeo` at https://wolftronixsd.github.io/lab-rodeo/.
 - `morse/` redirects to Dit Dah Dojo, the Morse trainer, which now lives at https://wolftronixsd.github.io/morse-trainer/ (repo `morse-trainer`).

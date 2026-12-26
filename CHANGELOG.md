@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.85.0 (2026-12-25): Apex Hold'em Lab voices
+
+- `holdem/voice/{lang}-{core|nice|naughty}.bin`: pre-rendered neural speech (Supertonic 3, AI-generated; 6 speakers), loaded on demand by `Clips` in `holdem/index.html`. System voice stays as fallback. After changing a pack, raise `VOICE_VER`; after changing `BANTER`, action words or hand names in `TXT`, the clips must be re-rendered.
+
 ## 2.84.0 (2026-12-25): Apex Hold'em Lab
 
 - `holdem/index.html`: single-file 6-max No-Limit Hold'em trainer. Pure engine (evaluator, min-raise, side pots, Monte Carlo equity), 5 bot profiles, coach, RFI heatmap, `TXT`/`HELP`/`BANTER` in en/de/bad/swb/bay, Web Audio synthesis, speechSynthesis, localStorage key `apexHoldemLab.v1`. Multiplayer uses Firestore once a web config is set (`FIREBASE_CONFIG` or the lobby); otherwise solo. `sw.js` skips it.
