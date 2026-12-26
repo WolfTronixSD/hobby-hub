@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.85.0";
+const APP_VERSION = "2.86.0";
 const CHANGELOG = [
+  {
+    version: "2.86.0",
+    date: "2026-12-25",
+    at: "2026-12-26T07:18:00Z",
+    title: "Apex Hold'em Lab: Seven Card Stud and Five Card Draw",
+    changes: [
+      "🃏 Two new poker games to choose from: Seven Card Stud with open cards and fixed limit, and Five Card Draw with card swapping",
+      "🎓 The coach knows both games: win chance, outs that are still live, and which cards to swap and why",
+      "🗣️ Rules, bots, voices and multiplayer work for all three games, in all five languages"
+    ]
+  },
   {
     version: "2.85.0",
     date: "2026-12-25",

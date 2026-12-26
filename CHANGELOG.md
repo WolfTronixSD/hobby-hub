@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.86.0 (2026-12-25): Seven Card Stud and Five Card Draw
+
+- `holdem/index.html`: `G.v` = `holdem` | `stud` | `draw`. Stud: $2 ante, $5 bring-in, fixed limit 10/20, bet plus three raises. Draw: blinds 5/10, no limit, one swap of up to five cards. `winChance` simulates each variant (stud counts dead cards, draw uses the opponents' swap counts). New clips in `holdem/voice/*-extra.bin`.
+
 ## 2.85.0 (2026-12-25): Apex Hold'em Lab voices
 
 - `holdem/voice/{lang}-{core|nice|naughty}.bin`: pre-rendered neural speech (Supertonic 3, AI-generated; 6 speakers), loaded on demand by `Clips` in `holdem/index.html`. System voice stays as fallback. After changing a pack, raise `VOICE_VER`; after changing `BANTER`, action words or hand names in `TXT`, the clips must be re-rendered.
