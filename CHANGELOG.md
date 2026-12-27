@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.87.0 (2026-12-26): Poker cheat sheet
+
+- `holdem/sheets/Poker-Spickzettel-{lang}[-A4].pdf`: four pages (ranking, memory techniques, Hold'em strategy, Stud and Draw), US Letter and A4; `UI.sheetUrl()` picks the paper size. Help has a new tab from `MEMO`.
+
 ## 2.86.1 (2026-12-26): Doppelkopf 1.18.1 result screen
 
 - `doko/index.html`: `showResult` signs every line from the winner's side (Re if nobody wins), so the rows add up to the Spielwert; "Gegen die Alten" is shown under Sonderpunkte; heading left-aligned. Scoring in `settle` is unchanged.
