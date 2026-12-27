@@ -106,7 +106,7 @@ Car.loop = async function () {
     const qms = readMs(c.f + (this.opts ? this.opts.join(" ") : ""), S.car.qSec, 25); this.timer(qms);
     await this.nap(qms); if (!ok()) continue;
     this.render(c, true);
-    const ams = readMs(c.b, S.car.aSec, 30); this.timer(ams);
+    const ams = readMs(c.b, S.car.aSec, 30) + listMs(c); this.timer(ams);
     await this.nap(ams); if (!ok()) continue;
     this.advance(c, "pass");
   }

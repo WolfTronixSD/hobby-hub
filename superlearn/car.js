@@ -120,13 +120,13 @@ const Car = {
   render(c, revealed, verdict) {
     const F = $("#cF"); if (!F) return;
     F.textContent = c ? (c.e ? c.e + " " : "") + c.f : ""; F.classList.toggle("long", !!c && c.f.length > 60);
-    $("#cB").textContent = c && revealed ? c.b : ""; $("#cB").className = "ca" + (verdict === true ? " right" : verdict === false ? " wrong" : "");
+    $("#cB").innerHTML = c && revealed ? esc(c.b) + listHtml(c) : ""; $("#cB").className = "ca" + (verdict === true ? " right" : verdict === false ? " wrong" : "");
     $("#cOpts").innerHTML = c && this.opts && this.optsFor === c.f ? this.opts.map((o, k) => `<span class="${revealed && o === c.b ? "right" : ""}">${"ABCD"[k]} ${esc(o)}</span>`).join("") : "";
     $("#cOdo").textContent = `🏁 ${this.stats.done} · 👍 ${this.stats.known}`;
     $("#cProg").style.width = Math.min(100, (this.i / Math.max(1, this.q.length)) * 100) + "%";
     $("#cState").textContent = this.paused ? T("⏸ Paused · tap or say “play”", "⏸ Pause · tippen oder „weiter machen“ sagen") : `${T("Round", "Runde")} ${this.round} · ${Math.min(this.i + 1, this.q.length)}/${this.q.length}`;
     const pp = $("#cPP"); if (pp) pp.innerHTML = this.paused ? `▶<small>${T("Play", "Weiter")}</small>` : `⏸<small>${T("Pause", "Pause")}</small>`;
-    if (c && !revealed) this.meta(c.f); else if (c) this.meta(c.f, "✅ " + c.b);
+    if (c && !revealed) this.meta(c.f); else if (c) this.meta(c.f, "✅ " + c.b + (listText(c) ? ": " + listText(c) : ""));
   },
   heard(txt) { const h = $("#cH"); if (h) h.textContent = txt ? `🎙️ “${txt}”` : ""; },
 
@@ -204,6 +204,7 @@ const Car = {
       if (!ok()) continue;
       await this.say(c.b, d.bl, { tail: Car.TAIL }); if (!ok()) continue;
       if (S.car.twice) { await this.nap(600); if (!ok()) continue; await this.say(c.b, d.bl, { rate: S.rate * 0.85, tail: Car.TAIL }); if (!ok()) continue; }
+      if (listText(c)) { await this.say(listText(c), UI, { tail: Car.TAIL }); if (!ok()) continue; }
       const after = await this.waitOrListen(verdict === null ? 2600 : 1600); if (!ok()) continue;
       const cmd2 = parseCmd(after);
       if (cmd2 && cmd2 !== "next") { if (after) this.heard(after[0]); this.act(cmd2); continue; }

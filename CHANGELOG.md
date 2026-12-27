@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.90.0 (2026-12-26): Superlearning 1.13.0
+
+- `superlearn/lists.js`: `ansList(card)` names what a "How many…?" answer counts (country borders from mledoze/countries, ODbL, plus the `COUNTED` patterns). It returns a list only when its length equals the card's answer. Add new sets to `COUNTED`.
+
 ## 2.89.1 (2026-12-26): Superlearning 1.12.1
 
 - Cards with choices (`card.c`) show them in learn, type and concert (`cardOpts`, `optsHtml` in `superlearn/cards.js`); blitz takes its wrong answer from them; editing a deck keeps them.
