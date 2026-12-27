@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.90.0";
+const APP_VERSION = "2.91.0";
 const CHANGELOG = [
+  {
+    version: "2.91.0",
+    date: "2026-12-26",
+    at: "2026-12-27T07:06:00Z",
+    title: "Apex Hold'em Lab 1.6: online tables",
+    changes: [
+      "👥 Poker with friends: online tables are connected to Firebase. Host a table and share the link"
+    ]
+  },
   {
     version: "2.90.0",
     date: "2026-12-26",
