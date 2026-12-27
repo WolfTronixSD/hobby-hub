@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.92.0 (2026-12-27): WolfTronix OBD 1.2
+
+- `obd/` is the web flasher for the WolfTronix OBD car display plus its update files. Boards read `<board>.txt` (version) and fetch `<board>-<version>.bin`, which must be signed. `sw.js` skips it.
+
 ## 2.91.0 (2026-12-26): Apex Hold'em Lab 1.6.0
 
 - `FIREBASE_CONFIG` set (project `apex-poker-88308`; anonymous sign-in and Firestore with `FIRESTORE_RULES` must be on). Clearer messages when one of them is missing.

@@ -24,3 +24,4 @@ A car-friendly hobby dashboard with big buttons: top 10 podcasts, top 10 YouTube
 - Lab Rodeo (cowboy lab-marker flash cards) lives in its own repo `lab-rodeo` at https://wolftronixsd.github.io/lab-rodeo/.
 - `morse/` redirects to Dit Dah Dojo, the Morse trainer, which now lives at https://wolftronixsd.github.io/morse-trainer/ (repo `morse-trainer`).
 - `stepper-lab/` is Stepper Lab, 13 single-file stepper-motor project simulations. `plane-pointer/` is the Plane Pointer design page (3D model, BOM, wiring) plus `PlanePointer_v1.zip` (STL/STEP/CadQuery/MicroPython). `sw.js` skips both. `esp32-audio-lab/` is the ESP32-S3 Audio Lab web flasher (Web Serial, Chrome/Edge) with prebuilt firmwares in `fw/`; `sw.js` skips it too.
+- `obd/` is the WolfTronix OBD web flasher (Web Serial, Chrome/Edge) and the signed update files that the boards fetch at home. `extras.h` holds the Hyundai/Kia decoding rules adapted from OBDb (CC BY-SA 4.0). `sw.js` skips the folder.

@@ -48,6 +48,8 @@ const APPS = [
     url: "plane-pointer/" },
   { id: "audiolab", name: "Audio Lab", sub: "64 ESP32 firmwares", color: "#e8251a", emoji: "🔊",
     url: "esp32-audio-lab/" },
+  { id: "obd", name: "WolfTronix OBD", sub: "Car display flasher", color: "#0b6678", emoji: "🚗",
+    url: "obd/" },
   { id: "tidewolf", name: "Tide Wolf", sub: "Tides & snorkel", color: "#43c8ff", emoji: "🐺",
     url: "https://wolftronixsd.github.io/tide-wolf/", img: "https://wolftronixsd.github.io/tide-wolf/icons/icon-180.png" },
   { id: "boxforge", name: "Box Forge", sub: "3D-print enclosures", color: "#8b5cf6", emoji: "📦",
