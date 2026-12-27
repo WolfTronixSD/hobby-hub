@@ -34,6 +34,10 @@ function sessionCards(d, all) {
 }
 const isLong = (s) => String(s).length > 38;
 const speakSide = (d, side, card) => Voice.say(side === "f" ? card.f : card.b, side === "f" ? d.fl : d.bl);
+// quiz questions ("Which of these…") only make sense with their choices: official A-D order for exam pools, shuffled otherwise
+const cardOpts = (c) => c.c && c.c.length ? (c.ord ? c.ord.slice() : Loaders.shuffle([c.b, ...c.c])) : null;
+const optsHtml = (opts, mark, tag = "div") => opts ? `<div class="chs">${opts.map((o, i) => `<${tag} class="ch ${mark ? mark(o) : ""}" data-ch="${i}"><b>${"ABCDEFGH"[i]}</b><span>${esc(o)}</span></${tag}>`).join("")}</div>` : "";
+const frontText = (c, opts) => opts ? `${c.f} ... ${opts.map((o, i) => `${"ABCDEFGH"[i]}: ${o}`).join(". ")}` : c.f;
 const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/^(the|to|a|an|der|die|das|el|la|los|las|le|les|il|lo)\s+/, "").replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim();
 function similar(a, b) {
   a = norm(a); b = norm(b); if (!a || !b) return 0; if (a === b) return 1;
@@ -111,6 +115,7 @@ function editDeck(d) {
     $("#eCancel", s).onclick = closeSheet;
     $("#eSave", s).onclick = () => {
       const cards = Loaders.parse($("#eText", s).value); if (!cards.length) return toast(T("Add at least one line like: front ; back", "Mindestens eine Zeile wie: vorne ; hinten"));
+      if (d) { const key = (c) => Loaders.parse([c.f, c.b].join(" ; ")).map((x) => x.f + "\n" + x.b)[0], old = new Map(d.cards.filter((c) => c.c).map((c) => [key(c), c])); cards.forEach((c) => { const o = old.get(c.f + "\n" + c.b); if (o) { c.f = o.f; c.b = o.b; c.c = o.c; } }); } // the text box has no choices: keep them
       const vals = { name: $("#eName", s).value.trim() || T("My deck", "Mein Deck"), emoji: $("#eEmoji", s).value.trim() || "⭐", fl: $("#eFl", s).value, bl: $("#eBl", s).value, cards };
       let id; if (d) { Object.assign(S.decks.find((x) => x.id === d.id), vals); id = d.id; save(); } else id = addDeck(vals).id;
       closeSheet(); toast("💾 " + T("Saved", "Gespeichert")); go("deck", id);
@@ -182,17 +187,17 @@ Views.study = (el, a) => {
 
   /* --- learn: flip and rate; wrong cards are put back 3 cards later --- */
   if (a.mode === "learn") {
-    const q = pool(), seen = new Set(), wrongSet = new Map(); let right = 0, answered = 0, flipped = false, card;
+    const q = pool(), seen = new Set(), wrongSet = new Map(); let right = 0, answered = 0, flipped = false, card, opts, picked;
     const total0 = q.length;
     const draw = () => {
       if (!alive) return;
       if (!q.length) return summary(right, answered, [...wrongSet.values()], Math.round(right * 3 + answered));
-      card = q[0]; flipped = false;
+      card = q[0]; flipped = false; opts = cardOpts(card); picked = null;
       el.innerHTML = `${header("🧠 " + T(a.fails ? "Mistakes" : "Learn", a.fails ? "Fehler" : "Lernen"), `${undo.length ? `<button class="btn sm" id="sUndo" title="${T("Previous card", "Vorherige Karte")}">↩ ${T("Previous", "Zurück")}</button>` : ""}<span class="pill">📚 ${q.length}</span>`)}
         <div class="progress" style="margin-top:12px"><div class="bar"><i style="width:${Math.min(100, (seen.size / total0) * 100)}%"></i></div></div>
-        <div class="stage"><div class="flash" id="fc">
-          <div class="face front"><button class="btn sm spk" data-say="f">🔊</button>${card.e ? `<div class="em">${card.e}</div>` : ""}<div class="txt ${isLong(card.f) ? "long" : ""}">${esc(card.f)}</div><div class="hint">${T("tap to flip · space", "tippen zum Umdrehen · Leertaste")}</div></div>
-          <div class="face back"><button class="btn sm spk" data-say="b">🔊</button>${card.e ? `<div class="em">${card.e}</div>` : ""}<div class="txt ${isLong(card.b) ? "long" : ""}">${esc(card.b)}</div><div class="hint">${T("swipe ← again · good →", "wischen ← nochmal · gut →")}</div></div>
+        <div class="stage"><div class="flash ${opts ? "haschs" : ""}" id="fc">
+          <div class="face front"><button class="btn sm spk" data-say="f">🔊</button>${card.e ? `<div class="em">${card.e}</div>` : ""}<div class="txt ${isLong(card.f) ? "long" : ""}">${esc(card.f)}</div>${optsHtml(opts, null, "button")}<div class="hint">${opts ? T("tap your answer", "tipp deine Antwort an") : T("tap to flip · space", "tippen zum Umdrehen · Leertaste")}</div></div>
+          <div class="face back"><button class="btn sm spk" data-say="b">🔊</button>${card.e ? `<div class="em">${card.e}</div>` : ""}<div class="txt ${isLong(card.b) ? "long" : ""}">${esc(card.b)}</div>${optsHtml(opts, (o) => o === card.b ? "right" : "")}<div class="hint">${T("swipe ← again · good →", "wischen ← nochmal · gut →")}</div></div>
         </div></div>
         <div class="rate" id="rate" style="visibility:hidden">
           <button class="btn bad" data-g="0"><span>😵</span>${T("Again", "Nochmal")}</button><button class="btn" data-g="1"><span>😬</span>${T("Hard", "Schwer")}</button>
@@ -200,16 +205,18 @@ Views.study = (el, a) => {
       bindBack(); if ($("#sUndo")) $("#sUndo").onclick = back1;
       const fc = $("#fc");
       const flip = () => { flipped = !flipped; fc.classList.toggle("flip", flipped); Snd.sfx("flip"); if (flipped) { $("#rate").style.visibility = "visible"; if (S.autoSpeak) speakSide(d, "b", card); } };
-      fc.onclick = (e) => { if (e.target.closest("[data-say]")) return; flip(); };
-      $$("[data-say]", el).forEach((b) => b.onclick = () => speakSide(d, b.dataset.say, card));
+      const choose = (i) => { if (picked != null || flipped) return; picked = i; if (opts[i] !== card.b) $$(".back .ch", fc)[i].classList.add("wrong"); flip(); };
+      const sayFront = () => Voice.say(frontText(card, opts), d.fl);
+      fc.onclick = (e) => { if (e.target.closest("[data-say]")) return; const ch = e.target.closest(".front .ch"); if (ch && picked == null) choose(+ch.dataset.ch); else flip(); };
+      $$("[data-say]", el).forEach((b) => b.onclick = () => b.dataset.say === "f" ? sayFront() : speakSide(d, "b", card));
       $$("[data-g]", el).forEach((b) => b.onclick = () => rate(+b.dataset.g));
       // swipe
       let sx = null; fc.addEventListener("touchstart", (e) => (sx = e.touches[0].clientX), { passive: true });
       fc.addEventListener("touchmove", (e) => { if (sx == null || !flipped) return; const dx = e.touches[0].clientX - sx; fc.style.transform = `rotateY(180deg) translateX(${-dx}px) rotate(${-dx / 20}deg)`; }, { passive: true });
       fc.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; fc.style.transform = ""; sx = null; if (flipped && Math.abs(dx) > 80) rate(dx > 0 ? 2 : 0); });
-      if (S.autoSpeak) timers.push(setTimeout(() => speakSide(d, "f", card), 250));
+      if (S.autoSpeak) timers.push(setTimeout(sayFront, 250));
       keyH && document.removeEventListener("keydown", keyH);
-      onKey((e) => { if (e.code === "Space" || e.key === "Enter") { e.preventDefault(); if (!flipped) flip(); else rate(2); } else if (flipped && "1234".includes(e.key)) rate(+e.key - 1); else if (e.key === "Backspace" || (e.key === "z" && (e.ctrlKey || e.metaKey))) { e.preventDefault(); back1(); } });
+      onKey((e) => { if (e.code === "Space" || e.key === "Enter") { e.preventDefault(); if (!flipped) flip(); else rate(2); } else if (flipped && "1234".includes(e.key)) rate(+e.key - 1); else if (opts && +e.key >= 1 && +e.key <= opts.length) choose(+e.key - 1); else if (e.key === "Backspace" || (e.key === "z" && (e.ctrlKey || e.metaKey))) { e.preventDefault(); back1(); } });
     };
     const undo = [];
     const back1 = () => { const u = undo.pop(); if (!u) return; const P = progOf(d0); if (u.p) P[u.f] = u.p; else delete P[u.f]; Fails.restore(d0, u.f, u.fail);
@@ -258,13 +265,13 @@ Views.study = (el, a) => {
     const q = pool(), wrongs = new Map(); let right = 0, answered = 0;
     const draw = () => {
       if (!alive) return; if (!q.length) return summary(right, answered, [...wrongs.values()], right * 5 + answered);
-      const card = q[0];
+      const card = q[0], opts = cardOpts(card);
       el.innerHTML = `${header("⌨️ " + T("Type it", "Eintippen"), `<span class="pill">📚 ${q.length}</span>`)}
-        <div class="stage"><div class="flash" style="height:auto;min-height:180px;cursor:default"><div class="face front" style="position:relative;min-height:180px"><button class="btn sm spk" id="tSay">🔊</button>${card.e ? `<div class="em">${card.e}</div>` : ""}<div class="txt ${isLong(card.f) ? "long" : ""}">${esc(card.f)}</div></div></div></div>
+        <div class="stage"><div class="flash ${opts ? "haschs" : ""}" style="height:auto;min-height:180px;cursor:default"><div class="face front" style="position:relative;min-height:180px"><button class="btn sm spk" id="tSay">🔊</button>${card.e ? `<div class="em">${card.e}</div>` : ""}<div class="txt ${isLong(card.f) ? "long" : ""}">${esc(card.f)}</div>${optsHtml(opts)}</div></div></div>
         <div style="max-width:560px;margin:0 auto"><div class="row" style="flex-wrap:nowrap"><input type="text" id="tIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${T("Your answer…", "Deine Antwort…")}"><button class="btn pri" id="tOk">✓</button></div>
         <div class="row" style="margin-top:8px"><button class="btn sm" id="tHint">💡 ${T("Hint", "Tipp")}</button><button class="btn sm" id="tSkip">🤷 ${T("No idea", "Keine Ahnung")}</button></div><div id="tRes" style="margin-top:12px;font-size:18px"></div></div>`;
       bindBack(); const inp = $("#tIn"); setTimeout(() => inp.focus(), 100);
-      $("#tSay").onclick = () => speakSide(d, "f", card); if (S.autoSpeak) speakSide(d, "f", card);
+      const sayFront = () => Voice.say(frontText(card, opts), d.fl); $("#tSay").onclick = sayFront; if (S.autoSpeak) sayFront();
       let hint = 0, done = false;
       $("#tHint").onclick = () => { hint = Math.min(card.b.length, hint + 1); inp.value = card.b.slice(0, hint); inp.focus(); };
       const check = (skip) => {
@@ -288,16 +295,17 @@ Views.study = (el, a) => {
     const INTON = [{ rate: 1, pitch: 1, en: "normal", de: "normal" }, { rate: 0.8, pitch: 0.85, en: "soft", de: "sanft" }, { rate: 0.95, pitch: 1.2, en: "bright", de: "hell" }];
     el.innerHTML = `${header("🎻 " + T("Concert", "Konzert"))}
       <p class="mut center" style="margin-top:10px">${T("Just relax and listen. Each card is read in a calm rhythm, with three different intonations, over 60 BPM music.", "Einfach entspannen und zuhören. Jede Karte wird ruhig vorgelesen, in drei Betonungen, über Musik mit 60 BPM.")}</p>
-      <div class="stage concert"><div class="flash" style="cursor:default"><div class="face front"><div class="em" id="cEm"></div><div class="txt" id="cF"></div><div class="txt long mut" id="cB" style="margin-top:14px;opacity:0"></div><div class="hint" id="cN"></div></div></div></div>
+      <div class="stage concert"><div class="flash" id="cFl" style="cursor:default"><div class="face front"><div class="em" id="cEm"></div><div class="txt" id="cF"></div><div id="cCh"></div><div class="txt long mut" id="cB" style="margin-top:14px;opacity:0"></div><div class="hint" id="cN"></div></div></div></div>
       <div class="row" style="justify-content:center"><button class="btn big" id="cPause">⏸</button><button class="btn big" id="cNext">⏭️</button><button class="btn big pri" id="cDone">✓ ${T("Finish", "Beenden")}</button></div>`;
     bindBack();
     const wait = (ms) => new Promise((r) => timers.push(setTimeout(r, ms)));
     const loop = async () => {
       while (alive && i < q.length) {
         if (paused) { await wait(300); continue; }
-        const c = q[i], it = INTON[i % 3]; if (!$("#cF")) return;
+        const c = q[i], it = INTON[i % 3], opts = cardOpts(c); if (!$("#cF")) return;
+        $("#cCh").innerHTML = optsHtml(opts); $("#cFl").classList.toggle("haschs", !!opts);
         $("#cEm").textContent = c.e || ""; $("#cF").textContent = c.f; $("#cF").className = "txt" + (isLong(c.f) ? " long" : ""); $("#cB").style.opacity = 0; $("#cB").textContent = c.b; $("#cN").textContent = `${i + 1} / ${q.length} · ${LT(it)}`;
-        await Voice.say(c.f, d.fl, { force: true, rate: S.rate * it.rate, pitch: S.pitch * it.pitch }); if (!alive) return;
+        await Voice.say(frontText(c, opts), d.fl, { force: true, rate: S.rate * it.rate, pitch: S.pitch * it.pitch }); if (!alive) return;
         await wait(1500); if (!alive || !$("#cB")) return; $("#cB").style.opacity = 1;
         await Voice.say(c.b, d.bl, { force: true, rate: S.rate * it.rate, pitch: S.pitch * it.pitch }); if (!alive) return;
         await wait(3000); i++;
@@ -319,7 +327,7 @@ Views.study = (el, a) => {
     const wrongs = new Map();
     const next = () => {
       const c = d.cards[Math.random() * d.cards.length | 0], truth = Math.random() < 0.5, other = d.cards.filter((x) => x.b !== c.b)[Math.random() * (d.cards.length - 1) | 0] || c;
-      cur = { c, truth, shown: truth ? c.b : other.b };
+      cur = { c, truth, shown: truth ? c.b : c.c && c.c.length ? c.c[Math.random() * c.c.length | 0] : other.b }; // a wrong answer that fits the question
       $("#bF").textContent = (c.e ? c.e + " " : "") + c.f; $("#bB").textContent = "= " + cur.shown;
     };
     const ans = (yes) => {

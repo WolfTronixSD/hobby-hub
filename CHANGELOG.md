@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.89.1 (2026-12-26): Superlearning 1.12.1
+
+- Cards with choices (`card.c`) show them in learn, type and concert (`cardOpts`, `optsHtml` in `superlearn/cards.js`); blitz takes its wrong answer from them; editing a deck keeps them.
+
 ## 2.89.0 (2026-12-26): Apex Hold'em Lab 1.5.0
 
 - Quiz (`Quiz`, `QuizGen`; `holdem/?quiz` opens it), cheat-sheet reader as an overlay (`Reader`, `postMessage('apex-back')`), version list `VERSIONS` in `holdem/index.html`: add an entry with every release.
