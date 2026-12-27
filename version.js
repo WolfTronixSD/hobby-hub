@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.89.1";
+const APP_VERSION = "2.90.0";
 const CHANGELOG = [
+  {
+    version: "2.90.0",
+    date: "2026-12-26",
+    at: "2026-12-27T04:05:00Z",
+    title: "Superlearning 1.13: number answers list what they count",
+    changes: [
+      "📋 \"How many countries does Mexico border?\" now shows 3 and then names them. Works for every country's neighbours, planets, continents and many more"
+    ]
+  },
   {
     version: "2.89.1",
     date: "2026-12-26",

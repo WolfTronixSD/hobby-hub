@@ -36,7 +36,7 @@ const isLong = (s) => String(s).length > 38;
 const speakSide = (d, side, card) => Voice.say(side === "f" ? card.f : card.b, side === "f" ? d.fl : d.bl);
 // quiz questions ("Which of these…") only make sense with their choices: official A-D order for exam pools, shuffled otherwise
 const cardOpts = (c) => c.c && c.c.length ? (c.ord ? c.ord.slice() : Loaders.shuffle([c.b, ...c.c])) : null;
-const optsHtml = (opts, mark, tag = "div") => opts ? `<div class="chs">${opts.map((o, i) => `<${tag} class="ch ${mark ? mark(o) : ""}" data-ch="${i}"><b>${"ABCDEFGH"[i]}</b><span>${esc(o)}</span></${tag}>`).join("")}</div>` : "";
+const optsHtml = (opts, mark, tag = "div") => opts ? `<div class="chs ${opts.every((o) => String(o).length <= 11) ? "short" : ""}">${opts.map((o, i) => `<${tag} class="ch ${mark ? mark(o) : ""}" data-ch="${i}"><b>${"ABCDEFGH"[i]}</b><span>${esc(o)}</span></${tag}>`).join("")}</div>` : "";
 const frontText = (c, opts) => opts ? `${c.f} ... ${opts.map((o, i) => `${"ABCDEFGH"[i]}: ${o}`).join(". ")}` : c.f;
 const norm = (s) => String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/^(the|to|a|an|der|die|das|el|la|los|las|le|les|il|lo)\s+/, "").replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim();
 function similar(a, b) {
@@ -85,7 +85,7 @@ function openLoader() {
   <div class="card"><h3>🔗 ${T("From a link or file", "Aus Link oder Datei")}</h3><p class="mut small">${T("CSV, TSV or text with one card per line (front ; back). Works with Anki text exports and Google Sheets “publish as CSV” links.", "CSV, TSV oder Text, eine Karte pro Zeile (Vorderseite ; Rückseite). Klappt mit Anki-Textexporten und „Als CSV veröffentlichen“-Links aus Google Sheets.")}</p>
     <div class="row" style="flex-wrap:nowrap"><input type="url" id="uUrl" placeholder="https://…"><button class="btn" id="uGo">⬇️</button></div>
     <label class="btn wide" style="margin-top:10px">📄 ${T("Open a file", "Datei öffnen")}<input type="file" id="uFile" accept=".csv,.tsv,.txt,.json" hidden></label></div>
-  <p class="mut small">${T("Sources: Open Trivia DB (CC BY-SA), REST Countries, Wikipedia (CC BY-SA), FrequencyWords (MIT) + MyMemory translations.", "Quellen: Open Trivia DB (CC BY-SA), REST Countries, Wikipedia (CC BY-SA), FrequencyWords (MIT) + MyMemory-Übersetzungen.")}</p>`, (s) => {
+  <p class="mut small">${T("Sources: Open Trivia DB (CC BY-SA), REST Countries, Wikipedia (CC BY-SA), FrequencyWords (MIT) + MyMemory translations, mledoze/countries (ODbL).", "Quellen: Open Trivia DB (CC BY-SA), REST Countries, Wikipedia (CC BY-SA), FrequencyWords (MIT) + MyMemory-Übersetzungen, mledoze/countries (ODbL).")}</p>`, (s) => {
     const chipGroup = (id) => { const g = $(id, s); $$(".chip", g).forEach((c) => c.onclick = () => { $$(".chip", g).forEach((x) => x.classList.remove("on")); c.classList.add("on"); }); return () => $(".chip.on", g).dataset.v; };
     const lvl = chipGroup("#vLvl"), cat = chipGroup("#tCat"), diff = chipGroup("#tDiff"), reg = chipGroup("#coReg");
     const run = async (btn, fn) => {
@@ -173,7 +173,7 @@ Views.study = (el, a) => {
     el.innerHTML = `${Flow.bar()}<section class="card center fadein">${mascotSVG(pct >= 60 ? "cool" : "sad")}<h1>${pct >= 90 ? T("Legendary!", "Legendär!") : pct >= 60 ? T("Great job!", "Super gemacht!") : T("Good practice!", "Gutes Training!")}</h1>
       ${Hist.statsHtml(pct, right, total, wrongs.length, secs, xp, extra)}
       ${a.fails ? `<p class="mut">${left ? T(`🎯 ${left} mistakes left in this deck. A card leaves the list after you get it right twice.`, `🎯 Noch ${left} Fehler in diesem Deck. Eine Karte verschwindet, wenn du sie zweimal richtig hast.`) : T("🏅 All mistakes in this deck are fixed!", "🏅 Alle Fehler in diesem Deck sind behoben!")}</p>` : ""}
-      ${wrongs.length ? `<div class="card" style="text-align:left"><h3>❌ ${T("Got wrong this time", "Diesmal falsch")} (${wrongs.length})</h3>${wrongs.map((c) => `<div class="li"><span class="f">${esc(c.f)}</span><span class="b">${esc(c.b)}</span></div>`).join("")}</div>` : ""}
+      ${wrongs.length ? `<div class="card" style="text-align:left"><h3>❌ ${T("Got wrong this time", "Diesmal falsch")} (${wrongs.length})</h3>${wrongs.map((c) => `<div class="li"><span class="f">${esc(c.f)}</span><span class="b">${esc(c.b)}${listText(c) ? `<small class="mut"> (${esc(listText(c))})</small>` : ""}</span></div>`).join("")}</div>` : ""}
       <div class="row" style="justify-content:center">${wrongs.length ? `<button class="btn pri" id="smWrong">🔁 ${T("Learn only these", "Nur diese lernen")} (${wrongs.length})</button>` : ""}${left ? `<button class="btn ${wrongs.length ? "" : "pri"}" id="smFails">🎯 ${T("All my mistakes", "Alle meine Fehler")} (${left})</button>` : ""}<button class="btn" id="smAgain">🔄 ${T("Again", "Nochmal")}</button><button class="btn" id="smDone">${Flow.active ? "➡️ " + T("Next step", "Nächster Schritt") : "✓ " + T("Done", "Fertig")}</button></div></section>`;
     Flow.bindSkip(el);
     if (wrongs.length) $("#smWrong").onclick = () => go("study", { ...a, mode: a.mode === "blitz" || a.mode === "concert" ? "learn" : a.mode, only: wrongs.map((c) => c.f), fails: false });
@@ -195,20 +195,21 @@ Views.study = (el, a) => {
       card = q[0]; flipped = false; opts = cardOpts(card); picked = null;
       el.innerHTML = `${header("🧠 " + T(a.fails ? "Mistakes" : "Learn", a.fails ? "Fehler" : "Lernen"), `${undo.length ? `<button class="btn sm" id="sUndo" title="${T("Previous card", "Vorherige Karte")}">↩ ${T("Previous", "Zurück")}</button>` : ""}<span class="pill">📚 ${q.length}</span>`)}
         <div class="progress" style="margin-top:12px"><div class="bar"><i style="width:${Math.min(100, (seen.size / total0) * 100)}%"></i></div></div>
-        <div class="stage"><div class="flash ${opts ? "haschs" : ""}" id="fc">
+        <div class="stage"><div class="flash ${opts || listHtml(card) ? "haschs" : ""}" id="fc">
           <div class="face front"><button class="btn sm spk" data-say="f">🔊</button>${card.e ? `<div class="em">${card.e}</div>` : ""}<div class="txt ${isLong(card.f) ? "long" : ""}">${esc(card.f)}</div>${optsHtml(opts, null, "button")}<div class="hint">${opts ? T("tap your answer", "tipp deine Antwort an") : T("tap to flip · space", "tippen zum Umdrehen · Leertaste")}</div></div>
-          <div class="face back"><button class="btn sm spk" data-say="b">🔊</button>${card.e ? `<div class="em">${card.e}</div>` : ""}<div class="txt ${isLong(card.b) ? "long" : ""}">${esc(card.b)}</div>${optsHtml(opts, (o) => o === card.b ? "right" : "")}<div class="hint">${T("swipe ← again · good →", "wischen ← nochmal · gut →")}</div></div>
+          <div class="face back"><button class="btn sm spk" data-say="b">🔊</button>${card.e ? `<div class="em">${card.e}</div>` : ""}<div class="txt ${isLong(card.b) ? "long" : ""}">${esc(card.b)}</div>${listHtml(card)}${optsHtml(opts, (o) => o === card.b ? "right" : "")}<div class="hint">${T("swipe ← again · good →", "wischen ← nochmal · gut →")}</div></div>
         </div></div>
         <div class="rate" id="rate" style="visibility:hidden">
           <button class="btn bad" data-g="0"><span>😵</span>${T("Again", "Nochmal")}</button><button class="btn" data-g="1"><span>😬</span>${T("Hard", "Schwer")}</button>
           <button class="btn good" data-g="2"><span>🙂</span>${T("Good", "Gut")}</button><button class="btn good" data-g="3"><span>😎</span>${T("Easy", "Leicht")}</button></div>`;
       bindBack(); if ($("#sUndo")) $("#sUndo").onclick = back1;
       const fc = $("#fc");
-      const flip = () => { flipped = !flipped; fc.classList.toggle("flip", flipped); Snd.sfx("flip"); if (flipped) { $("#rate").style.visibility = "visible"; if (S.autoSpeak) speakSide(d, "b", card); } };
+      const sayBack = async () => { await speakSide(d, "b", card); if (alive && flipped && $("#fc") === fc) sayList(card); };
+      const flip = () => { flipped = !flipped; fc.classList.toggle("flip", flipped); Snd.sfx("flip"); if (flipped) { $("#rate").style.visibility = "visible"; if (S.autoSpeak) sayBack(); } };
       const choose = (i) => { if (picked != null || flipped) return; picked = i; if (opts[i] !== card.b) $$(".back .ch", fc)[i].classList.add("wrong"); flip(); };
       const sayFront = () => Voice.say(frontText(card, opts), d.fl);
       fc.onclick = (e) => { if (e.target.closest("[data-say]")) return; const ch = e.target.closest(".front .ch"); if (ch && picked == null) choose(+ch.dataset.ch); else flip(); };
-      $$("[data-say]", el).forEach((b) => b.onclick = () => b.dataset.say === "f" ? sayFront() : speakSide(d, "b", card));
+      $$("[data-say]", el).forEach((b) => b.onclick = () => b.dataset.say === "f" ? sayFront() : sayBack());
       $$("[data-g]", el).forEach((b) => b.onclick = () => rate(+b.dataset.g));
       // swipe
       let sx = null; fc.addEventListener("touchstart", (e) => (sx = e.touches[0].clientX), { passive: true });
@@ -251,7 +252,8 @@ Views.study = (el, a) => {
         if (ok) { right++; combo++; const bonus = Math.max(1, Math.round((1 - (Date.now() - t0) / lim) * 5)); xp += 3 + bonus + Math.min(combo, 10); if (combo % 5 === 0) { toast(`🔥 ${combo} ${T("in a row!", "in Folge!")}`); Confetti.burst(60); } }
         else { combo = 0; wrongs.set(card.f, card); q.splice(Math.min(3, q.length), 0, card); }
         reaction(ok); grade(d0, card, ok ? 2 : 0);
-        timers.push(setTimeout(draw, ok ? 700 : 1600));
+        const L = listHtml(card), nx = setTimeout(draw, Math.max(ok ? 700 : 1600, listMs(card))); timers.push(nx);
+        if (L) { $(".opts", el).insertAdjacentHTML("beforebegin", L); $(".alist", el).onclick = () => { clearTimeout(nx); draw(); }; } // tap the list to go on
         if (!ok && S.autoSpeak) speakSide(d, "b", card);
       };
       $$(".opt", el).forEach((b) => b.onclick = () => pick(b.dataset.o));
@@ -272,15 +274,16 @@ Views.study = (el, a) => {
         <div class="row" style="margin-top:8px"><button class="btn sm" id="tHint">💡 ${T("Hint", "Tipp")}</button><button class="btn sm" id="tSkip">🤷 ${T("No idea", "Keine Ahnung")}</button></div><div id="tRes" style="margin-top:12px;font-size:18px"></div></div>`;
       bindBack(); const inp = $("#tIn"); setTimeout(() => inp.focus(), 100);
       const sayFront = () => Voice.say(frontText(card, opts), d.fl); $("#tSay").onclick = sayFront; if (S.autoSpeak) sayFront();
-      let hint = 0, done = false;
+      let hint = 0, done = false, nx;
       $("#tHint").onclick = () => { hint = Math.min(card.b.length, hint + 1); inp.value = card.b.slice(0, hint); inp.focus(); };
       const check = (skip) => {
-        if (done) { draw(); return; }
+        if (done) { clearTimeout(nx); draw(); return; }
         const sim = skip ? 0 : similar(inp.value, card.b), ok = sim >= 0.8; done = true; answered++; q.shift();
         $("#tRes").innerHTML = ok ? `✅ ${sim < 1 ? T("Almost perfect: ", "Fast perfekt: ") : ""}<b>${esc(card.b)}</b>` : `❌ ${T("Correct:", "Richtig:")} <b>${esc(card.b)}</b>`;
+        $("#tRes").insertAdjacentHTML("beforeend", listHtml(card));
         if (ok) right++; else { wrongs.set(card.f, card); q.splice(Math.min(3, q.length), 0, card); }
         reaction(ok); grade(d0, card, ok ? (hint ? 1 : 2) : 0); speakSide(d, "b", card);
-        $("#tOk").textContent = "➡️"; timers.push(setTimeout(() => { if (alive && done && $("#tRes")) draw(); }, ok ? 1400 : 3500));
+        $("#tOk").textContent = "➡️"; timers.push(nx = setTimeout(() => { if (alive && done && $("#tRes")) draw(); }, Math.max(ok ? 1400 : 3500, listMs(card))));
       };
       $("#tOk").onclick = () => check(false); $("#tSkip").onclick = () => check(true);
       inp.onkeydown = (e) => { if (e.key === "Enter") check(false); };
@@ -302,12 +305,13 @@ Views.study = (el, a) => {
     const loop = async () => {
       while (alive && i < q.length) {
         if (paused) { await wait(300); continue; }
-        const c = q[i], it = INTON[i % 3], opts = cardOpts(c); if (!$("#cF")) return;
-        $("#cCh").innerHTML = optsHtml(opts); $("#cFl").classList.toggle("haschs", !!opts);
-        $("#cEm").textContent = c.e || ""; $("#cF").textContent = c.f; $("#cF").className = "txt" + (isLong(c.f) ? " long" : ""); $("#cB").style.opacity = 0; $("#cB").textContent = c.b; $("#cN").textContent = `${i + 1} / ${q.length} · ${LT(it)}`;
+        const c = q[i], it = INTON[i % 3], opts = cardOpts(c); if (!$("#cF")) return; const big = !!opts || !!listHtml(c);
+        $("#cCh").innerHTML = optsHtml(opts); $("#cFl").classList.toggle("haschs", big);
+        $("#cEm").textContent = c.e || ""; $("#cF").textContent = c.f; $("#cF").className = "txt" + (isLong(c.f) ? " long" : ""); $("#cB").style.opacity = 0; $("#cB").innerHTML = esc(c.b) + listHtml(c); $("#cN").textContent = `${i + 1} / ${q.length} · ${LT(it)}`;
         await Voice.say(frontText(c, opts), d.fl, { force: true, rate: S.rate * it.rate, pitch: S.pitch * it.pitch }); if (!alive) return;
         await wait(1500); if (!alive || !$("#cB")) return; $("#cB").style.opacity = 1;
         await Voice.say(c.b, d.bl, { force: true, rate: S.rate * it.rate, pitch: S.pitch * it.pitch }); if (!alive) return;
+        await sayList(c, { force: true, rate: S.rate * it.rate, pitch: S.pitch * it.pitch }); if (!alive) return;
         await wait(3000); i++;
       }
       if (alive) { badge("concert"); addXp(10 + q.length); Snd.sfx("bell"); toast(T("🎻 Bravo! Concert finished", "🎻 Bravo! Konzert beendet"), 2500); if (startedMusic && !Flow.active) { Snd.stopMusic(); updateTop(); } exit(); }

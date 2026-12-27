@@ -138,6 +138,11 @@ textarea { min-height: 120px; resize: vertical; }
 .flash.haschs .em { font-size: 38px; margin: -28px 0 4px; }
 .chs { display: grid; gap: 8px; width: 100%; margin-top: 16px; }
 .ch { display: flex; gap: 10px; align-items: center; width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); color: inherit; text-align: left; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.chs.short { grid-template-columns: 1fr 1fr; }
+.alist { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 10px auto 0; max-width: 560px; font-size: 15px; font-weight: 600; line-height: 1.3; color: var(--tx); }
+.alist span { padding: 5px 10px; border-radius: 12px; background: color-mix(in srgb, var(--acc) 18%, transparent); border: 1px solid color-mix(in srgb, var(--acc) 40%, transparent); }
+.alist.many { gap: 4px; font-size: 13px; } .alist.many span { padding: 2px 7px; border-radius: 9px; }
+.carov .alist { max-width: 900px; font-size: clamp(16px, 4.4vw, 28px); }
 .ch b { color: var(--acc); } .ch span { min-width: 0; overflow-wrap: anywhere; }
 .ch.right { background: color-mix(in srgb, var(--good) 30%, transparent); border-color: var(--good); }
 .ch.wrong { background: color-mix(in srgb, var(--bad) 30%, transparent); border-color: var(--bad); }
