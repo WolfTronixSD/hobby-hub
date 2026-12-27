@@ -128,6 +128,16 @@ details{border-top:1px solid rgba(255,255,255,.09);padding:10px 0}summary{displa
 a.ghost{color:inherit;text-decoration:none;white-space:nowrap}
 .body h3{font:700 17px/1.25 var(--serif);color:var(--gold2);margin:18px 0 6px}.body h3:first-child{margin-top:0}.story{padding-left:28px;display:grid;gap:7px}.story li::marker{color:var(--gold);font-weight:700}.story b{color:var(--gold2)}.story small{display:block;color:var(--mute);font-size:13px}.ansr{color:var(--good);font-weight:700;margin:8px 0 0!important}#hBody details summary:after{content:"?";margin-left:auto;color:var(--gold)}#hBody details[open] summary:after{content:""}
 .dl{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 12px}
+/* version, reader */
+#start .ver{color:var(--mute);font-size:13px;min-height:32px;padding:0 12px;text-decoration:underline}.verx{padding:10px 0 12px;border-bottom:1px solid rgba(255,255,255,.09)}.verx h3{margin:0 0 4px!important}.verx small{font:400 14px var(--sans);color:var(--mute);margin-left:6px}.verx ul{padding-left:20px}.verx.now h3{color:var(--gold)}
+#reader{padding:0;background:#062319}#reader iframe{width:100%;height:100%;border:0}
+/* quiz */
+#m-quiz .sheetbox{width:min(560px,100%)}.qhud{display:flex;justify-content:space-between;align-items:center;font-size:17px;margin-bottom:12px}.qhud>*{flex:1}.qhud b{font:700 28px/1 var(--serif);color:var(--gold2);text-align:center}.qhud span:first-child{color:#ff7363;letter-spacing:3px;font-size:20px}.qhud s{text-decoration:none;opacity:.22}.qhud span:last-child{text-align:right;color:var(--mute);font-size:15px}
+#quizBody h3{margin:0;font-size:21px}#quizBody .lab{margin:2px 0 10px}.qh{--u:1px;display:flex;justify-content:center;gap:5px;flex-wrap:wrap;width:100%;padding:11px 6px;border-radius:14px;background:radial-gradient(circle at 50% 30%,#17694b,#0b4330);border:2px solid transparent}.qh .card{--w:52}.qh small{width:100%;font-size:15px;font-weight:700;color:#fff;margin-top:4px}
+.qtwo{display:grid;gap:10px}.qtwo.holes{grid-template-columns:1fr 1fr}.qboard{margin-bottom:10px;text-align:center}.qboard .lab{display:block;margin:0 0 4px!important}.qh.solo{margin-bottom:12px}.qboard .solo{margin:0;background:none;padding:2px 0 6px}@media(hover:hover){.qtwo button:hover:not(:disabled){border-color:var(--gold)}}.yes{border-color:var(--good)!important;box-shadow:0 0 16px rgba(79,208,139,.45)}.no{border-color:var(--bad)!important}.rest{opacity:.6!important}.qs{margin-top:10px;opacity:1!important;min-height:44px}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:9px}.qopts button{min-height:54px;border-radius:12px;background:var(--pan2);border:2px solid var(--line);font-weight:700;font-size:16px;padding:4px 8px}.qfb{min-height:112px;padding-top:12px}.qfb p{font-size:16px}.qtime{height:6px;border-radius:9px;background:#0007;overflow:hidden}.qtime i{display:block;height:100%;background:var(--gold);animation:qt 10s linear forwards;transform-origin:0 0}@keyframes qt{to{transform:scaleX(0)}}
+.qend{text-align:center}.qpts{font:700 44px/1.1 var(--serif);color:var(--gold2)}.qend h3{margin-top:18px!important;font-size:18px!important}.qend ul{text-align:left;padding-left:20px;margin:8px 0 18px}.qend li{margin-bottom:6px}
+@media(max-width:480px){#qTabs{flex-wrap:nowrap;gap:5px}#qTabs button{flex:1;padding:0 6px;font-size:13px;white-space:nowrap}}@media(max-width:899px){.dq{display:none!important}.qh .card{--w:48}}
 /* games */
 @media(min-width:430px) and (max-width:899px){header>.brand>span{display:inline!important}.brand b span{display:none}}
 #vname{position:absolute;left:50%;top:46.2%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;white-space:nowrap}#vname b{display:block;font:700 calc(var(--u)*19)/1.15 var(--serif);color:var(--gold2);opacity:.8}#vname span{font-size:calc(var(--u)*11.5);color:#cfe3d6;opacity:.85}
@@ -173,13 +183,14 @@ body:not([data-v=holdem]) #t-ranges{display:none}
       <button class="w" id="t-ranges" data-open="ranges" data-tt="ranges"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span data-t="ranges"></span></button>
       <button data-open="history" data-tt="history"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.700L3 8M3 3v5h5M12 7v5l3 2"/></svg></button>
       <button data-open="mp" data-tt="mp"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500a6.500 6.500 0 0 1 3.500 5.500"/></svg></button>
+      <button class="w dq" data-quiz data-tt="quiz"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5H4v1a4 4 0 0 0 4 4M16 5h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8M10 17h4"/></svg><span data-t="quiz"></span></button>
       <button class="w" data-open="help" data-tt="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.300 9.300a2.800 2.800 0 1 1 3.900 2.600c-.8.4-1.200.9-1.200 1.800M12 17v.1"/></svg><span data-t="help"></span></button>
       <button data-open="settings" data-tt="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
     </div>
   </header>
   <main id="table">
     <div id="stage"><canvas id="felt"></canvas><div id="potbox"></div><div id="board"></div><div id="vname"></div><div id="dealer" hidden>D</div><div id="msg" role="status"></div></div>
-    <div id="start"><div class="fan"><div class="card s0"><b>A</b><i>♠&#xFE0E;</i><em>♠&#xFE0E;</em></div><div class="card s1"><b>A</b><i>♥&#xFE0E;</i><em>♥&#xFE0E;</em></div><div class="card s3"><b>K</b><i>♣&#xFE0E;</i><em>♣&#xFE0E;</em></div><div class="card s2"><b>K</b><i>♦&#xFE0E;</i><em>♦&#xFE0E;</em></div></div><h1>Apex Hold'em Lab</h1><div id="pick"></div><button class="gold" id="bStart" data-t="start"></button><p data-t="startSub"></p></div>
+    <div id="start"><div class="fan"><div class="card s0"><b>A</b><i>♠&#xFE0E;</i><em>♠&#xFE0E;</em></div><div class="card s1"><b>A</b><i>♥&#xFE0E;</i><em>♥&#xFE0E;</em></div><div class="card s3"><b>K</b><i>♣&#xFE0E;</i><em>♣&#xFE0E;</em></div><div class="card s2"><b>K</b><i>♦&#xFE0E;</i><em>♦&#xFE0E;</em></div></div><h1>Apex Hold'em Lab</h1><div id="pick"></div><button class="gold" id="bStart" data-t="start"></button><button class="ghost" data-quiz><span data-t="quiz"></span>: <span data-t="qWin"></span></button><p data-t="startSub"></p><button class="ver"></button></div>
   </main>
   <div id="strip"><b id="xHand">–</b><div class="meter" id="xMeter"><i id="xBar"></i><u id="xMark" hidden></u></div><span id="xEq">–</span><span id="xOdds"></span><button class="why" data-t="why"></button><button id="xMore" data-tt="coach" aria-expanded="false"><svg viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 8l6-6 6 6"/></svg></button><div class="fbk" id="fbk2"></div></div>
   <section id="dock">
@@ -200,13 +211,15 @@ body:not([data-v=holdem]) #t-ranges{display:none}
       <div class="nums" style="grid-template-columns:1fr 1.4fr"><div><span class="lab" data-t="hands"></span><b id="sHands">0</b></div><div><span class="lab" data-t="acc"></span><b id="sAcc">–</b></div></div><button class="ghost wide" id="bTop"></button></div>
   </aside>
 </div>
-<div class="modal" id="m-help" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="help"></h2><button class="x" data-tt="close">×</button></header><div class="tabs" id="hTabs"></div><div class="dl"><a class="ghost" id="hBoard" data-t="readTv" target="_blank" rel="noopener"></a><a class="ghost" id="hSheet" data-t="sheet" target="_blank" rel="noopener"></a></div><div class="body" id="hBody"></div></div></div>
+<div class="modal" id="m-help" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="help"></h2><button class="x" data-tt="close">×</button></header><div class="tabs" id="hTabs"></div><div class="dl"><button class="ghost" data-quiz data-t="quiz"></button><a class="ghost" id="hBoard" data-t="readTv" target="_blank" rel="noopener"></a><a class="ghost" id="hSheet" data-t="sheet" target="_blank" rel="noopener"></a><button class="ghost ver"></button></div><div class="body" id="hBody"></div></div></div>
+<div class="modal" id="m-version" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="version"></h2><button class="x" data-tt="close">×</button></header><div class="body" id="verBody"></div></div></div>
+<div class="modal" id="m-quiz" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="quiz"></h2><button class="x" data-tt="close">×</button></header><div class="tabs" id="qTabs"><button data-m="win" data-t="qWin"></button><button data-m="name" data-t="qName"></button></div><div class="body" id="quizBody"></div></div></div>
 <div class="modal" id="m-ranges" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="rangesT"></h2><button class="x" data-tt="close">×</button></header><div class="tabs" id="rTabs"></div><div class="body"><div class="leg"><span><i class="r"></i><span data-t="lgRaise"></span></span><span><i class="m"></i><span data-t="lgMix"></span></span><span><i></i><span data-t="lgFold"></span></span><span id="rPct"></span></div><div id="rGrid"></div><p class="lab" data-t="rangesD"></p></div></div></div>
 <div class="modal" id="m-history" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="history"></h2><button class="ghost" id="histClear" data-t="clear"></button><button class="x" data-tt="close">×</button></header><div class="body" id="histBody"></div></div></div>
 <div class="modal" id="m-why" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="why"></h2><button class="x" data-tt="close">×</button></header><div class="body" id="whyBody"></div></div></div>
 <div class="modal" id="m-settings" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="settings"></h2><button class="x" data-tt="close">×</button></header><div class="body">
   <label class="opt"><span data-t="sound"></span><input type="checkbox" id="o-sound" data-toggle="sound"></label><label class="opt"><span data-t="voice"></span><input type="checkbox" id="o-voice" data-toggle="voice"></label><label class="opt"><span data-t="music"></span><input type="checkbox" id="o-music" data-toggle="music"></label><label class="opt"><span><span data-t="naughty"></span> 😏</span><input type="checkbox" id="o-naughty" data-toggle="naughty"></label><label class="opt"><span data-t="deck4"></span><input type="checkbox" id="o-deck4" data-toggle="deck4"></label><label class="opt"><span data-t="turbo"></span><input type="checkbox" id="o-turbo" data-toggle="turbo"></label><label class="opt"><span data-t="auto"></span><input type="checkbox" id="o-auto" data-toggle="auto"></label>
-  <div class="opt"><span data-t="timer"></span><div class="tabs" id="oTimer"><button data-sec="30">30 s</button><button data-sec="60">60 s</button><button data-sec="0"></button></div></div><p style="margin-top:16px"><button class="ghost wide" id="oReset"></button></p></div></div></div>
+  <div class="opt"><span data-t="timer"></span><div class="tabs" id="oTimer"><button data-sec="30">30 s</button><button data-sec="60">60 s</button><button data-sec="0"></button></div></div><p style="margin-top:16px"><button class="ghost wide" id="oReset"></button></p><button class="ghost wide" data-open="version" data-t="version"></button></div></div></div>
 <div class="modal" id="m-mp" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="mp"></h2><button class="x" data-tt="close">×</button></header><div class="body"><p id="lMsg" role="status"></p>
   <label class="fld"><span data-t="name"></span><input id="lName" maxlength="14" autocomplete="nickname"></label><label class="opt" style="margin-bottom:14px"><span data-t="fill"></span><input type="checkbox" id="lFill"></label>
   <div id="lOpen"><button class="gold wide" id="lHost" data-t="host"></button><div class="duo" style="margin:16px 0"><label class="fld" style="margin:0"><span data-t="code"></span><input id="lCode" maxlength="4" autocomplete="off" autocapitalize="characters"></label><button class="ghost" id="lJoin" data-t="join" style="height:44px"></button></div></div>
@@ -1703,7 +1716,7 @@ const UI = {
   async copy(x) { try { await navigator.clipboard.writeText(x); } catch (e) { const a = document.createElement("textarea"); a.value = x; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); } this.toast(t("copied")); },
 
   /* ---- modals, settings, language ---- */
-  open(id) { $$(".modal.open").forEach(m => m.classList.remove("open")); this.back = document.activeElement; const m = $("#m-" + id); m.classList.add("open"); if (id === "help") this.help(); if (id === "ranges") this.ranges(); if (id === "history") this.history(); if (id === "mp") this.lobby(); if (id === "settings") this.settings(); const c = m.querySelector(".x"); if (c) c.focus({ preventScroll: true }); },
+  open(id) { $$(".modal.open").forEach(m => m.classList.remove("open")); this.back = document.activeElement; const m = $("#m-" + id); m.classList.add("open"); if (id === "help") this.help(); if (id === "ranges") this.ranges(); if (id === "history") this.history(); if (id === "mp") this.lobby(); if (id === "settings") this.settings(); if (id === "version") this.versions(); const c = m.querySelector(".x"); if (c) c.focus({ preventScroll: true }); },
   close() { const m = $(".modal.open"); if (m) { m.classList.remove("open"); if (this.back && this.back.focus) this.back.focus({ preventScroll: true }); } },
   settings() { for (const k of ["sound", "voice", "music", "deck4", "turbo", "auto", "naughty"]) { const e = $("#o-" + k); if (e) e.checked = S.cfg[k]; } $$("#oTimer button").forEach(b => { b.classList.toggle("on", +b.dataset.sec === S.cfg.timer); if (b.dataset.sec === "0") b.textContent = t("off"); }); $("#oReset").textContent = t("reset"); $("#oReset").dataset.sure = ""; },
   game(v) {                                                                               // choose Hold'em, Stud or Draw
@@ -1722,7 +1735,7 @@ const UI = {
   },
   lang() {
     document.documentElement.lang = S.cfg.lang === "en" ? "en" : "de"; $("#lang").value = S.cfg.lang; $$("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); }); $$("[data-tt]").forEach(e => { e.title = t(e.dataset.tt); e.setAttribute("aria-label", t(e.dataset.tt)); });
-    $("#bTop").textContent = t("topup", { n: num(BUYIN) }); this.keys = {}; $$(".pill").forEach(e => e.dataset.k = ""); this.flags(); if (Game.V) { this.render(); this.coach(); if (Game.last) this.feedback(); } this.bank(); const m = $(".modal.open"); if (m) { const id = m.id.slice(2); if (id === "why") this.why(); else this.open(id); }
+    $("#bTop").textContent = t("topup", { n: num(BUYIN) }); this.keys = {}; $$(".pill").forEach(e => e.dataset.k = ""); this.flags(); if (Game.V) { this.render(); this.coach(); if (Game.last) this.feedback(); } this.bank(); const m = $(".modal.open"); if (m) { const id = m.id.slice(2); if (id === "why") this.why(); else if (id === "quiz") Quiz.draw(); else this.open(id); }
   },
   begin() { Clips.warm(); $("#start").hidden = true; document.body.classList.add("on"); }
 };
@@ -1768,6 +1781,133 @@ const SEAT = `<div class="hand"></div><div class="plate"><div class="in"><span c
   const room = (new URLSearchParams(location.search).get("room") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 4), fb = location.hash.match(/fb=([\w+/=%]+)/); if (fb) try { Net.linkCfg = parseFb(atob(decodeURIComponent(fb[1]))); } catch (e) {}
   UI.games(); UI.lang(); UI.layout(); UI.coach(); if (room) { $("#lCode").value = room; UI.open("mp"); }
 })();
+/* =====================================================================
+   15. QUIZ: which hand wins? / what is it called?
+   Three levels: different hands → same hand, who is higher → Hold'em with a board.
+   ===================================================================== */
+Object.assign(TXT, {
+  quiz: ["Quiz", "Quiz", "Quiz", "Quiz", "Quiz"], qWin: ["Which hand wins?", "Welche Hand gewinnt?", "Welles Blatt gwinnt?", "Wels Blatt gwennt?", "Wejchs Blattl gwinnt?"], qName: ["What is it called?", "Wie heißt die Hand?", "Wie heißt des Blatt?", "Wia hoißt des Blatt?", "Wia hoaßt des Blattl?"],
+  qLv1: ["Different hands", "Verschiedene Hände", "Verschiedeni Blätter", "Verschiedene Blätter", "Vaschiedne Blattl"], qLv2: ["Same hand, who is higher?", "Gleiche Hand, wer ist höher?", "Gleichs Blatt, wer isch höher?", "Gleichs Blatt, wer isch höher?", "Gleichs Blattl, wer is hecha?"], qLv3: ["Hold'em: best five of seven", "Hold'em: die besten fünf aus sieben", "Hold'em: die beschte fünf us siebe", "Hold'em: dia beschte fenf aus sieba", "Hold'em: de bestn fünf aus siem"],
+  qLevel: ["Level {n}", "Level {n}", "Level {n}", "Level {n}", "Level {n}"], qSplit: ["Split pot", "Unentschieden", "Gleich guet", "Gleich guat", "Gleich guad"], qBoard: ["On the table", "Auf dem Tisch", "Uff'm Tisch", "Uffm Tisch", "Am Tisch"],
+  qYes: ["Right!", "Richtig!", "Genau!", "Genau!", "Basst!"], qNo: ["Not quite.", "Leider nein.", "Leider nit.", "Leider net.", "Leida ned."], qNext: ["Next", "Weiter", "Weiter", "Weiter", "Weida"], qAgain: ["Play again", "Nochmal", "Nomol", "Nomol", "No amoi"],
+  qOver: ["{n} points", "{n} Punkte", "{n} Punkte", "{n} Punkte", "{n} Punkte"], qRec: ["New record!", "Neuer Rekord!", "Neuer Rekord!", "Neuer Rekord!", "Neia Rekord!"], qBest: ["Record {n}", "Rekord {n}", "Rekord {n}", "Rekord {n}", "Rekord {n}"], qSum: ["{r} right, longest streak {s}", "{r} richtig, längste Serie {s}", "{r} richtig, längschti Serie {s}", "{r} richtig, längschte Serie {s}", "{r} richtig, längste Serie {s}"],
+  qRepeat: ["Practise these once more:", "Das üben wir nochmal:", "Des übe mer nomol:", "Des üabet mr nomol:", "Des üabn ma no amoi:"],
+  qCat: ["{a} beats {b}: place {x} against place {y} in the ranking.", "{a} schlägt {b}: Platz {x} gegen Platz {y} in der Rangfolge.", "{a} sticht {b}: Platz {x} gege Platz {y}.", "{a} sticht {b}: Platz {x} gega Platz {y}.", "{a} sticht {b}: Platz {x} gega Platz {y}."],
+  qMain: ["Both have the same hand: {c}. The higher one wins: {x} over {y}.", "Beide haben die gleiche Hand: {c}. Das Höhere gewinnt: {x} vor {y}.", "Beidi hän 's gleiche Blatt: {c}. 's Höhere gwinnt: {x} vor {y}.", "Boide hend 's gleiche Blatt: {c}. 's Höhere gwennt: {x} vor {y}.", "Beide ham as gleiche Blattl: {c}. As Hechane gwinnt: {x} vor {y}."],
+  qKick: ["Both have the same hand: {c}, equally high. The side card decides: {x} over {y}.", "Beide haben die gleiche Hand: {c}, gleich hoch. Die Beikarte entscheidet: {x} vor {y}.", "Beidi hän 's gleiche Blatt: {c}, gleich hoch. D'Beikart entscheidet: {x} vor {y}.", "Boide hend 's gleiche Blatt: {c}, gleich hoch. D'Beikart entscheidet: {x} vor {y}.", "Beide ham as gleiche Blattl: {c}, gleich hoch. D'Beikartn entscheidt: {x} vor {y}."],
+  qHigh: ["Both have the same hand: {c}. Compare from the top; the first different card decides: {x} over {y}.", "Beide haben die gleiche Hand: {c}. Von oben vergleichen, die erste andere Karte entscheidet: {x} vor {y}.", "Beidi hän 's gleiche Blatt: {c}. Vu obe vergleiche, die erscht andere Kart entscheidet: {x} vor {y}.", "Boide hend 's gleiche Blatt: {c}. Von oba vergleicha, dia erschte andre Kart entscheidet: {x} vor {y}.", "Beide ham as gleiche Blattl: {c}. Vo om vagleicha, de erste andre Kartn entscheidt: {x} vor {y}."],
+  qTie: ["Both have the same five ranks. Suits don't count, so the pot is split.", "Beide haben die gleichen fünf Werte. Farben zählen nicht, der Pot wird geteilt.", "Beidi hän die gleiche fünf Werte. Farbe zähle nit, de Pott wird deilt.", "Boide hend dia gleiche fenf Werte. Farba zählet net, dr Pott wird doilt.", "Beide ham de gleichn fünf Werte. Farbn zähln ned, da Pott werd doaid."],
+  qIs: ["That's {c}, place {x} in the ranking.", "Das ist {c}, Platz {x} in der Rangfolge.", "Des isch {c}, Platz {x}.", "Des isch {c}, Platz {x}.", "Des is {c}, Platz {x}."]
+});
+
+const QuizGen = {
+  deck: ban => { const d = []; for (let c = 0; c < 52; c++) if (!ban.includes(c)) d.push(c); for (let i = d.length - 1; i > 0; i--) { const j = rnd(i + 1); [d[i], d[j]] = [d[j], d[i]]; } return d; },
+  /* builds a random five-card hand of category k (0–8, 9 = royal) without the banned cards */
+  make(k, ban = []) {
+    for (let tr = 0; tr < 4000; tr++) {
+      const d = this.deck(ban), of = (r, n) => d.filter(c => rankOf(c) === r).slice(0, n), r = [...Array(13).keys()].sort(() => Math.random() - .5); let h;
+      if (k === 0) h = d.slice(0, 5); else if (k === 1) h = [...of(r[0], 2), ...of(r[1], 1), ...of(r[2], 1), ...of(r[3], 1)]; else if (k === 2) h = [...of(r[0], 2), ...of(r[1], 2), ...of(r[2], 1)]; else if (k === 3) h = [...of(r[0], 3), ...of(r[1], 1), ...of(r[2], 1)];
+      else if (k === 4) { const t = 3 + rnd(10); h = [0, 1, 2, 3, 4].flatMap(i => of((t - i + 13) % 13, 1)); } else if (k === 5) { const s = rnd(4); h = d.filter(c => suitOf(c) === s).slice(0, 5); }
+      else if (k === 6) h = [...of(r[0], 3), ...of(r[1], 2)]; else if (k === 7) h = [...of(r[0], 4), ...of(r[1], 1)]; else { const t = k === 9 ? 12 : 3 + rnd(9), s = rnd(4); h = [0, 1, 2, 3, 4].map(i => ((t - i + 13) % 13) * 4 + s).filter(c => !ban.includes(c)); }
+      if (h.length === 5 && cat(h) === Math.min(k, 8)) return this.sort(h);
+    }
+    return null;
+  },
+  /* pairs and trips first, then high to low; the wheel ends with the ace */
+  sort(h) { const n = {}; h.forEach(c => n[rankOf(c)] = (n[rankOf(c)] || 0) + 1); const wheel = (cat(h) === 4 || cat(h) === 8) && score(h) % 16 === 3; return h.slice().sort((a, b) => n[rankOf(b)] - n[rankOf(a)] || (wheel ? (rankOf(b) + 1) % 13 - (rankOf(a) + 1) % 13 : b - a)); },
+  k: h => cat(h) === 8 && score(h) % 16 === 12 ? 9 : cat(h),
+  question(lv, mode, pairHint) {
+    if (mode === "name") { const k = pick([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8, 9]), h = this.make(k), o = new Set([k]); while (o.size < 4) o.add(clamp(k + rnd(7) - 3, 0, 9)); return { mode, h: [h.sort(() => Math.random() - .5)], opts: [...o].sort((a, b) => b - a), right: k }; }
+    for (;;) {
+      if (lv === 1) {
+        let a = pairHint ? pairHint[0] : rnd(10), b = pairHint ? pairHint[1] : clamp(a + pick([-3, -2, -1, -1, 1, 1, 2, 3]), 0, 9); if (a === b) continue; if (Math.random() < .5) [a, b] = [b, a];
+        const A = this.make(a), B = A && this.make(b, A); if (B) return this.fin([A, B], [], lv);
+      } else if (lv === 2) {
+        const k = pick([0, 1, 1, 1, 2, 2, 3, 4, 5, 6, 7]), A = this.make(k); let B = null;
+        if (Math.random() < .12 && [0, 1, 4, 5].includes(k)) { const s = pick([[1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0]]); B = this.sort(A.map(c => rankOf(c) * 4 + s[suitOf(c)])); if (B.some(c => A.includes(c))) continue; }
+        else if (k === 1 && Math.random() < .5) { const r = rankOf(A[0]), p = this.deck(A).filter(c => rankOf(c) === r); B = p.length === 2 ? this.sort([...p, ...this.deck(A).filter(c => rankOf(c) !== r).slice(0, 3)]) : null; if (!B || cat(B) !== 1 || score(A) === score(B)) continue; }   // same pair, kicker decides
+        else { B = this.make(k, A); if (!B || score(A) === score(B)) continue; }
+        return this.fin([A, B], [], lv);
+      } else {
+        const d = this.deck([]), board = d.slice(0, 5), A = d.slice(5, 7), B = d.slice(7, 9), sa = score([...A, ...board]), sb = score([...B, ...board]);
+        if (Math.max(sa, sb) >> 20 < 1 || (sa === sb && Math.random() > .12) || (sa >> 20 === sb >> 20 && Math.random() > .45) || (Math.max(sa, sb) >> 20 < 3 && Math.random() > .5)) continue;
+        return this.fin([A, B], board, lv);
+      }
+    }
+  },
+  fin(h, board, lv) { const s = h.map(x => score([...x, ...board])); return { mode: "win", lv, h, board, right: s[0] === s[1] ? 2 : s[0] > s[1] ? 0 : 1, best: h.map(x => best5([...x, ...board])) }; },
+  why(q) {
+    const R = r => r === 8 ? "10" : RANKS[r], nm = k => t("c" + k); if (q.mode === "name") return t("qIs", { c: nm(q.right), x: 10 - q.right });
+    if (q.right === 2) return t("qTie"); const w = q.best[q.right], l = q.best[1 - q.right], a = this.k(w), b = this.k(l); if (a !== b) return t("qCat", { a: nm(a), b: nm(b), x: 10 - a, y: 10 - b });
+    const len = [5, 4, 3, 3, 1, 5, 2, 2, 1][Math.min(a, 8)], main = [0, 1, 2, 1, 1, 0, 2, 1, 1][Math.min(a, 8)], nib = (h, i) => score(h) >> 4 * (len - 1 - i) & 15; let i = 0; while (nib(w, i) === nib(l, i)) i++;
+    return t(!main ? "qHigh" : i < main ? "qMain" : "qKick", { c: nm(a), x: R(nib(w, i)), y: R(nib(l, i)) });
+  }
+};
+
+const Quiz = {
+  mode: "win", q: null, timer: 0,
+  open() { S.quiz ||= { win: 0, name: 0 }; UI.open("quiz"); if (!this.q || this.over) this.start(); else this.draw(); },
+  start(mode) { if (mode) this.mode = mode; Object.assign(this, { pts: 0, lives: 3, streak: 0, top: 0, right: 0, n: 0, over: false, again: [], missed: new Map(), rec: false }); this.next(); },
+  level() { return this.right < 6 ? 1 : this.right < 14 ? 2 : 3; },
+  next() {
+    if (this.lives <= 0) { this.over = true; this.rec = this.pts > (S.quiz[this.mode] || 0); if (this.rec) { S.quiz[this.mode] = this.pts; save(); Sfx.win(true); } this.draw(); return; }
+    this.n++; this.pickd = null; const due = this.again.findIndex(x => x.at <= this.n);                                      // missed pairs come back a little later
+    this.q = due >= 0 ? QuizGen.question(1, "win", this.again.splice(due, 1)[0].p) : QuizGen.question(this.level(), this.mode); this.t0 = performance.now(); this.draw(); const c = this.q.h.flat().length + (this.q.board || []).length; for (let i = 0; i < Math.min(c, 10); i++) Sfx.card(i * .045, i % 2 ? .3 : -.3);
+  },
+  answer(a) {
+    if (this.over || this.pickd != null || !this.q) return; const q = this.q, ok = a === q.right; this.pickd = a; const quick = Math.max(0, Math.ceil(10 - (performance.now() - this.t0) / 1000));
+    if (ok) { this.right++; this.streak++; this.top = Math.max(this.top, this.streak); this.gain = 10 + quick + Math.min(10, (this.streak - 1) * 2); this.pts += this.gain; Sfx.good(); if (this.streak % 5 === 0) Sfx.chips(9); }
+    else { this.streak = 0; this.lives--; Sfx.bad(); const ks = q.mode === "win" && q.right !== 2 ? q.best.map(QuizGen.k) : null; if (ks && ks[0] !== ks[1]) { this.again.push({ at: this.n + 3, p: ks }); this.missed.set(ks.slice().sort((x, y) => y - x).join(), QuizGen.why(q)); } else this.missed.set(this.n + "x", QuizGen.why(q)); }
+    this.draw(); const b = $("#qNext"); if (b) b.focus({ preventScroll: true });
+  },
+  draw() {
+    const q = this.q, B = $("#quizBody"), done = this.pickd != null, best = S.quiz[this.mode] || 0; $$("#qTabs button").forEach(b => b.classList.toggle("on", b.dataset.m === this.mode)); const all = a => a.map(c => cardEl(c)).join("");
+    if (this.over) { B.innerHTML = `<div class="qend"><p class="qpts">${esc(t("qOver", { n: num(this.pts) }))}</p><p>${esc(this.rec ? t("qRec") : t("qBest", { n: num(best) }))}</p><p>${esc(t("qSum", { r: this.right, s: this.top }))}</p>${this.missed.size ? `<h3>${esc(t("qRepeat"))}</h3><ul>${[...this.missed.values()].map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<button class="gold wide" id="qNext">${esc(t("qAgain"))}</button></div>`; $("#qNext").onclick = () => this.start(); return; }
+    const cards = (h, i) => h.map(c => cardEl(c, done && q.best ? (q.best[i].includes(c) ? (i === q.right || q.right === 2 ? "win" : "") : "dim") : "")).join("");
+    const cls = v => done ? (v === q.right ? " yes" : v === this.pickd ? " no" : " rest") : "";
+    const hud = `<div class="qhud"><span aria-label="${this.lives}/3">${"♥".repeat(this.lives)}<s>${"♥".repeat(3 - this.lives)}</s></span><b>${num(this.pts)}</b><span>${this.streak > 1 ? "🔥 " + this.streak : esc(t("qBest", { n: num(best) }))}</span></div>`;
+    const lv = q.lv || 0, head = `${lv ? `<p class="lab">${esc(t("qLevel", { n: lv }))} · ${esc(t("qLv" + lv))}</p>` : ""}`; let main;
+    if (q.mode === "name") main = `<div class="qh solo">${all(q.h[0])}</div><div class="qopts">${q.opts.map((k, i) => `<button data-a="${k}" class="${cls(k)}"><kbd>${i + 1}</kbd> ${esc(t("c" + k))}</button>`).join("")}</div>`;
+    else main = (q.board.length ? `<div class="qboard"><span class="lab">${esc(t("qBoard"))}</span><div class="qh solo">${q.board.map(c => cardEl(c, done && q.right !== 2 ? (q.best[q.right].includes(c) ? "win" : "dim") : "")).join("")}</div></div>` : "") + `<div class="qtwo${q.board.length ? " holes" : ""}">${q.h.map((h, i) => `<button class="qh${cls(i)}" data-a="${i}">${cards(h, i)}${done ? `<small>${esc(t("c" + QuizGen.k(q.best[i])))}</small>` : ""}</button>`).join("")}</div><button class="ghost wide qs${cls(2)}" data-a="2">${esc(t("qSplit"))}</button>`;
+    const ok = done && this.pickd === q.right; B.innerHTML = hud + head + main + `<div class="qfb" role="status">${done ? `<p><b class="${ok ? "up" : "down"}">${esc(t(ok ? "qYes" : "qNo"))}${ok ? " +" + this.gain : ""}</b> ${esc(QuizGen.why(q))}</p><button class="gold wide" id="qNext">${esc(t("qNext"))}</button>` : `<div class="qtime"><i></i></div>`}</div>`;
+    B.querySelectorAll("[data-a]").forEach(b => { b.disabled = done; b.onclick = () => this.answer(+b.dataset.a); }); if (done) { $("#qNext").onclick = () => this.next(); $("#qNext").scrollIntoView({ block: "nearest" }); } else B.scrollTop = 0;
+  },
+  key(k) {
+    if (k === " " || k === "enter") { const b = $("#qNext"); if (b) b.click(); return true; } if (this.pickd != null || this.over) return false;
+    if (this.q.mode === "name") { if (/^[1-4]$/.test(k)) { this.answer(this.q.opts[k - 1]); return true; } } else { const a = { 1: 0, a: 0, arrowleft: 0, 2: 1, b: 1, arrowright: 1, 3: 2, s: 2, arrowdown: 2 }[k]; if (a != null) { this.answer(a); return true; } } return false;
+  }
+};
+$$("[data-quiz]").forEach(b => b.addEventListener("click", () => { Sfx.unlock(); Quiz.open(); }));
+$("#qTabs").addEventListener("click", e => { if (e.target.dataset.m) Quiz.start(e.target.dataset.m); });
+document.addEventListener("keydown", e => { if ($("#m-quiz").classList.contains("open") && !e.metaKey && !e.ctrlKey && !e.altKey && Quiz.key(e.key.toLowerCase())) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+if (/[?&]quiz\b/.test(location.search)) setTimeout(() => Quiz.open(), 0);
+/* =====================================================================
+   16. VERSION AND HISTORY: newest first, [version, date, English[], Deutsch[]]
+   ===================================================================== */
+const VERSIONS = [
+  ["1.5.0", "2026-12-26", ["New quiz: which hand wins, and what is it called? With levels, streaks and a record", "Cheat sheet opens inside the game and has a clear Back button", "Version and history"], ["Neues Quiz: Welche Hand gewinnt, und wie heißt sie? Mit Leveln, Serie und Rekord", "Der Spickzettel öffnet sich im Spiel und hat einen deutlichen Zurück-Knopf", "Version und Verlauf"]],
+  ["1.4.0", "2026-12-26", ["Read the whole cheat sheet without a download, on the TV or the phone"], ["Ganzer Spickzettel ohne Download lesbar, am Fernseher und am Handy"]],
+  ["1.3.1", "2026-12-26", ["Board for the TV: poker at a glance"], ["Tafel für den Fernseher: Poker auf einen Blick"]],
+  ["1.3.0", "2026-12-26", ["Cheat sheet as a PDF to print", "Memory tricks in the help"], ["Spickzettel als PDF zum Ausdrucken", "Merktechnik in der Hilfe"]],
+  ["1.2.0", "2026-12-25", ["Two new games: Seven Card Stud and Five Card Draw"], ["Zwei neue Spiele: Seven Card Stud und Five Card Draw"]],
+  ["1.1.0", "2026-12-25", ["Natural voices for the dealer and every bot"], ["Natürliche Stimmen für den Dealer und jeden Bot"]],
+  ["1.0.0", "2026-12-25", ["First version: Texas Hold'em, five bots, coach, five languages, multiplayer"], ["Erste Version: Texas Hold'em, fünf Bots, Coach, fünf Sprachen, Mehrspieler"]]
+];
+Object.assign(TXT, { version: ["Version and history", "Version und Verlauf", "Version un was neu isch", "Version ond was nei isch", "Version und wos nei is"], back: ["Back", "Zurück", "Zruck", "Zrick", "Zruck"] });
+$$(".ver").forEach(b => { b.textContent = "v" + VERSIONS[0][0]; b.addEventListener("click", () => UI.open("version")); });
+UI.versions = function () {
+  const en = S.cfg.lang === "en"; $("#verBody").innerHTML = VERSIONS.map(([v, d, e, g], i) => `<section class="verx${i ? "" : " now"}"><h3>v${v} <small>${new Date(d + "T12:00:00").toLocaleDateString(en ? "en-US" : "de-DE", { day: "numeric", month: "long", year: "numeric" })}</small></h3><ul>${(en ? e : g).map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>`).join("");
+};
+/* cheat sheet inside the game: Back button, Escape and the phone's back gesture all close it */
+const Reader = {
+  open(url) { let f = $("#reader"); if (!f) { f = document.createElement("div"); f.id = "reader"; f.className = "modal"; document.body.append(f); } $$(".modal.open").forEach(m => m.classList.remove("open")); f.innerHTML = `<iframe title="${esc(t("sheet"))}" allow="fullscreen" allowfullscreen></iframe>`; f.firstChild.src = url; f.firstChild.onload = e => { try { e.target.contentWindow.focus(); } catch (x) {} }; f.classList.add("open"); try { history.pushState({ reader: 1 }, ""); } catch (e) {} },
+  hide() { const f = $("#reader"); if (f && f.classList.contains("open")) { f.classList.remove("open"); f.innerHTML = ""; UI.open("help"); return true; } return false; },
+  back() { if (this.hide() && history.state && history.state.reader) history.back(); }
+};
+window.addEventListener("popstate", () => Reader.hide()); window.addEventListener("message", e => { if (e.data === "apex-back") Reader.back(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#reader.open")) { e.stopImmediatePropagation(); Reader.back(); } }, true);
+$("#hBoard").addEventListener("click", e => { e.preventDefault(); Reader.open(e.currentTarget.href); });
+UI.lang();
 </script>
 </body>
 </html>

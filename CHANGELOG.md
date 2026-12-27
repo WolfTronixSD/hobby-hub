@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.89.0 (2026-12-26): Apex Hold'em Lab 1.5.0
+
+- Quiz (`Quiz`, `QuizGen`; `holdem/?quiz` opens it), cheat-sheet reader as an overlay (`Reader`, `postMessage('apex-back')`), version list `VERSIONS` in `holdem/index.html`: add an entry with every release.
+
 ## 2.88.0 (2026-12-26): Poker cheat sheet reader
 
 - `holdem/tv/{lang}.html`: four boards (`{lang}-1..4.jpg`) with arrow keys, taps and full screen on wide screens; text view on phones (`?view=tv|txt`). `holdem/tv/` picks the language. Replaces `holdem/sheets/Poker-Tafel-*.jpg`.
