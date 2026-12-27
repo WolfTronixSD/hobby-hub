@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.87.1 (2026-12-26): Poker TV board
+
+- `holdem/sheets/Poker-Tafel-{lang}.jpg` (2560×1440), linked in the help next to the cheat sheet.
+
 ## 2.87.0 (2026-12-26): Poker cheat sheet
 
 - `holdem/sheets/Poker-Spickzettel-{lang}[-A4].pdf`: four pages (ranking, memory techniques, Hold'em strategy, Stud and Draw), US Letter and A4; `UI.sheetUrl()` picks the paper size. Help has a new tab from `MEMO`.
