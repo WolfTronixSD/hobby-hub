@@ -200,7 +200,7 @@ body:not([data-v=holdem]) #t-ranges{display:none}
       <div class="nums" style="grid-template-columns:1fr 1.4fr"><div><span class="lab" data-t="hands"></span><b id="sHands">0</b></div><div><span class="lab" data-t="acc"></span><b id="sAcc">–</b></div></div><button class="ghost wide" id="bTop"></button></div>
   </aside>
 </div>
-<div class="modal" id="m-help" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="help"></h2><button class="x" data-tt="close">×</button></header><div class="tabs" id="hTabs"></div><div class="dl"><a class="ghost" id="hSheet" data-t="sheet" target="_blank" rel="noopener"></a><a class="ghost" id="hBoard" data-t="board1" target="_blank" rel="noopener"></a></div><div class="body" id="hBody"></div></div></div>
+<div class="modal" id="m-help" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="help"></h2><button class="x" data-tt="close">×</button></header><div class="tabs" id="hTabs"></div><div class="dl"><a class="ghost" id="hBoard" data-t="readTv" target="_blank" rel="noopener"></a><a class="ghost" id="hSheet" data-t="sheet" target="_blank" rel="noopener"></a></div><div class="body" id="hBody"></div></div></div>
 <div class="modal" id="m-ranges" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="rangesT"></h2><button class="x" data-tt="close">×</button></header><div class="tabs" id="rTabs"></div><div class="body"><div class="leg"><span><i class="r"></i><span data-t="lgRaise"></span></span><span><i class="m"></i><span data-t="lgMix"></span></span><span><i></i><span data-t="lgFold"></span></span><span id="rPct"></span></div><div id="rGrid"></div><p class="lab" data-t="rangesD"></p></div></div></div>
 <div class="modal" id="m-history" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="history"></h2><button class="ghost" id="histClear" data-t="clear"></button><button class="x" data-tt="close">×</button></header><div class="body" id="histBody"></div></div></div>
 <div class="modal" id="m-why" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="why"></h2><button class="x" data-tt="close">×</button></header><div class="body" id="whyBody"></div></div></div>
@@ -941,7 +941,7 @@ const RANK_CARDS = ["As Ks Qs Js Ts", "9h 8h 7h 6h 5h", "Qs Qh Qd Qc 4s", "Js Jh
 const VNAME = { holdem: "Texas Hold'em", stud: "Seven Card Stud", draw: "Five Card Draw" };
 Object.assign(TXT, {
   sheet: ["Cheat sheet (PDF)", "Spickzettel (PDF)", "Spickzettel (PDF)", "Spickzettel (PDF)", "Spickzettel (PDF)"],
-  board1: ["TV board (picture)", "TV-Tafel (Bild)", "TV-Tafel (Bild)", "TV-Tafel (Bild)", "TV-Tafel (Bild)"],
+  readTv: ["Read here or on TV", "Lesen, auch am TV", "Lese, au am TV", "Lesa, au am TV", "Lesn, aa am TV"],
   game: ["Game", "Spiel", "Spiel", "Spiel", "Spui"],
   st0: ["Third street", "Dritte Karte", "Dritti Kart", "Dritte Kart", "Dritte Kartn"], st1: ["Fourth street", "Vierte Karte", "Vierti Kart", "Vierte Kart", "Vierte Kartn"], st2: ["Fifth street", "Fünfte Karte", "Fünfti Kart", "Fenfte Kart", "Fünfte Kartn"], st3: ["Sixth street", "Sechste Karte", "Sechsti Kart", "Sechste Kart", "Sechste Kartn"], st4: ["Seventh street", "Letzte Karte", "Letschti Kart", "Letschte Kart", "Letzte Kartn"],
   dr0: ["Before the draw", "Vor dem Tausch", "Vor'm Dausche", "Vorm Dauscha", "Vorm Tauschn"], dr1: ["After the draw", "Nach dem Tausch", "Noch'm Dausche", "Nochm Dauscha", "Nachm Tauschn"], swapping: ["The draw", "Kartentausch", "Karte dausche", "Karta dauscha", "Kartn tauschn"],
@@ -1678,7 +1678,7 @@ const UI = {
   },
   /* ---- help ---- */
   help(tab) {
-    const l = S.cfg.lang, H = HELP[l]; this.ht = tab = tab ?? this.ht ?? 0; const sh = $("#hSheet"); sh.href = this.sheetUrl(); sh.download = "Poker-Spickzettel.pdf"; $("#hBoard").href = sh.href.replace(/Spickzettel-(\w+?)(-A4)?\.pdf$/, "Tafel-$1.jpg"); $("#hTabs").innerHTML = HELP_TABS[l].map((x, i) => `<button class="${i === tab ? "on" : ""}" data-tab="${i}">${esc(x)}</button>`).join("");
+    const l = S.cfg.lang, H = HELP[l]; this.ht = tab = tab ?? this.ht ?? 0; const sh = $("#hSheet"); sh.href = this.sheetUrl(); sh.download = "Poker-Spickzettel.pdf"; $("#hBoard").href = sh.href.replace(/sheets\/Poker-Spickzettel-(\w+?)(-A4)?\.pdf$/, "tv/$1.html"); $("#hTabs").innerHTML = HELP_TABS[l].map((x, i) => `<button class="${i === tab ? "on" : ""}" data-tab="${i}">${esc(x)}</button>`).join("");
     const dl = a => `<dl>${a.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
     $("#hBody").innerHTML = tab === 2 ? `<ol class="ranks">${H.rank.map((x, i) => { const c = parseCards(RANK_CARDS[i]), k = [5, 5, 4, 5, 5, 5, 3, 4, 2, 1][i]; return `<li><span class="mini">${c.map((q, j) => cardEl(q, j < k ? "" : "dim")).join("")}</span><div><b>${esc(t("c" + (9 - i)))}</b><span>${esc(x)}</span></div></li>`; }).join("")}</ol>` : tab === 6 ? this.memo(MEMO[l]) : dl([H.play, H.games, 0, H.pos, H.strat, H.glos][tab]); $("#hBody").scrollTop = 0;
   },

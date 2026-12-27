@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.88.0 (2026-12-26): Poker cheat sheet reader
+
+- `holdem/tv/{lang}.html`: four boards (`{lang}-1..4.jpg`) with arrow keys, taps and full screen on wide screens; text view on phones (`?view=tv|txt`). `holdem/tv/` picks the language. Replaces `holdem/sheets/Poker-Tafel-*.jpg`.
+
 ## 2.87.1 (2026-12-26): Poker TV board
 
 - `holdem/sheets/Poker-Tafel-{lang}.jpg` (2560×1440), linked in the help next to the cheat sheet.
