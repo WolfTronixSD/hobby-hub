@@ -355,7 +355,7 @@ body.asking #gameInfo{visibility:hidden}
 .panel.res .ey.re{background:#ffe9a8}.panel.res .ey.ko{background:#cdeeff}
 table.rt{width:100%;border-collapse:collapse;margin:6px 0;font-size:15px}
 table.rt td{padding:3px 6px;border-bottom:1px solid rgba(0,0,0,.08)}table.rt td:last-child{text-align:right;font-weight:700;width:3em}
-table.rt tr.sum td{border-top:2px solid rgba(0,0,0,.3);font-weight:800}table.rt td.sh{font-weight:700;opacity:.7;padding-top:8px}
+table.rt tr.sum td{border-top:2px solid rgba(0,0,0,.3);font-weight:800}table.rt td.sh{text-align:left;font-weight:700;opacity:.7;padding-top:8px}
 table.pt{width:100%;border-collapse:collapse;margin:8px 0;text-align:center;font-size:15px}
 table.pt td{padding:4px 2px;border:1px solid rgba(0,0,0,.1)}table.pt td.re{background:#fff3c9}table.pt td.ko{background:#e4f6ff}
 .pos{color:#1b8a3a;font-weight:700}.neg{color:#c62828;font-weight:700}
@@ -450,8 +450,9 @@ window.__errors=[];addEventListener('error',e=>window.__errors.push(String(e.mes
    Plätze: 0 = du (unten), 1 = links (Andy), 2 = oben (Kalle), 3 = rechts (Melli)
    Spielreihenfolge im Uhrzeigersinn: 0 → 1 → 2 → 3
    ========================================================================== */
-const DOKO_VERSION='1.18.0';
+const DOKO_VERSION='1.18.1';
 const DOKO_CHANGES=[
+['1.18.1','2026-12-26','🧮 Abrechnung klarer: Sonderpunkte der Verlierer (z. B. ein gefangener Fuchs) stehen jetzt mit −1 da, „Gegen die Alten“ steht bei den Sonderpunkten, und die Überschrift ist linksbündig.'],
 ['1.18.0','2026-12-21','💬 Viele neue lustige Sprüche für Andy und Melli (z. B. „Zack, eingetütet!“, „Easy peasy, Zitronenpresse!“) und neuer Dialekt „Slang 😎“ im Menü: „Sheesh, meiner!“, „Digga, was für ein Stich!“, „Ich bin der GOAT!“.'],
 ['1.17.3','2026-12-20','💡 Rückblick: Die vorgeschlagene Karte überlappt nicht mehr den Stich darüber, ♥ und ♦ im Text sind rot. Zwei neue Begründungen: „Als du dran warst, konnte deine Karte den Stich nicht mehr gewinnen – lieber wenige Augen dazugeben“ und „Dein Partner hätte den Stich auch so bekommen – das Ass hättest du aufheben können“.'],['1.17.2','2026-12-20','💡 Rückblick („Alle Stiche“): Unter „Die KI hätte hier … gespielt“ steht jetzt auch, warum, z. B. „Pik lief schon einmal, beim zweiten Mal wird oft gestochen – Kreuz war noch frei.“'],['1.17.1','2026-12-19','🧠 Andy, Kalle und Melli sagen Re und Kontra nur noch mit wirklich starkem Blatt an: Re etwa in jedem zweiten statt in vier von fünf Spielen, Kontra selten, geht dann aber meistens auf. 1️⃣ Vor der ersten Runde steht „Spiel 1“ statt „Spiel 0“.'],['1.17.0','2026-12-18','🎯 Solo üben (Menü): Damensolo, Bubensolo, Fleischloser oder abwechselnd, mit passendem Blatt. Du spielst es selbst, verteidigst oder es geht reihum. Übungsspiele zählen nicht. 🧮 Mitzähl-Training (Menü): Nach dem 4. und 8. Stich kommt eine kurze Frage zu Trümpfen oder Augen, mit Trefferquote.'],['1.16.2','2026-12-18','🤝 Dein Partner bekommt auf seinem Namensschild ein 🤝, sobald bekannt ist, wer zu wem gehört.'],['1.16.1','2026-12-16','👥 Oben links steht jetzt, mit wem du spielst (z. B. „Kontra mit Melli“), sobald es bekannt ist. Die Zeile wird nicht mehr zu „Wolf …“ abgeschnitten: Bei wenig Platz fällt zuerst dein Name weg, dann rückt sie unter die Spielanzeige.'],['1.16.0','2026-12-15','🧠 KI „Schwer“ spielt klüger: Sie rechnet mit, was die Ansagen verraten (wer „Re“ sagt, hat eine Kreuz-Dame, wer „Kontra“ sagt, keine) und probiert pro Zug fast doppelt so viele mögliche Kartenverteilungen durch.'],
 ['1.15.3','2026-12-09','ⓘ Spielname in der Mitte antippen (z. B. „Bubensolo · Stich 1/12“): Ein Fenster erklärt das Spiel mit Trümpfen und Farben. 🏷️ Oben links steht das Spiel nicht mehr doppelt und nichts überlappt mehr Andys Schild.'],
@@ -2373,12 +2374,14 @@ function emoPop(seat,kind){const el=$('#av'+seat);if(!el)return;const e=document
 function showResult(r){return new Promise(res=>{const g=S.game;const me=r.delta[0];const myP=partyOf(0);
  const title=r.win?(r.win===myP?T('🎉 Gewonnen!','🎉 You won!'):T('😕 Verloren','😕 Lost')):T('🤝 Keiner gewinnt','🤝 Nobody wins');
  const who=SEATS.map(i=>`<td class="${S.re.has(i)?'re':'ko'}">${NM(i)}<br><small>${S.re.has(i)?(isSoloGame(g)?'Solo':'Re'):'Kontra'}</small></td>`).join('');
- const rows=r.lines.map(([t,n])=>`<tr><td>${t}</td><td>${n>0?'+':''}${n}</td></tr>`).join('');
- const xrows=r.xl.map(x=>`<tr><td>${x.party==='re'?'Re':'Kontra'}: ${x.t}</td><td>+1</td></tr>`).join('');
+ /* Vorzeichen aus Sicht des Gewinners (ohne Gewinner: aus Sicht von Re), damit die Zeilen den Spielwert ergeben */
+ const sg=n=>typeof n!=='number'?n:(n>0?'+':n<0?'−':'')+Math.abs(n),rowH=([t,n])=>`<tr><td>${t}</td><td>${sg(n)}</td></tr>`,ALTE=['Gegen die Alten','Against the old ones'],refP=r.win||'re';
+ const rows=r.lines.filter(l=>!ALTE.includes(l[0])).map(rowH).join('');
+ const xrows=r.lines.filter(l=>ALTE.includes(l[0])).map(([t,n])=>rowH(['Kontra: '+t,n])).join('')+r.xl.map(x=>rowH([(x.party==='re'?'Re':'Kontra')+': '+x.t,x.party===refP?1:-1])).join('');
  openOverlay(`<div class="panel res"><h2>${title}</h2><p style="text-align:center;margin:.2em 0 .5em">${gameName(g)}${g.silent?' ('+NM(S.soloist)+')':''}</p>
   <div class="eyes"><div class="ey re"><b>${r.E.re}</b><span>Re</span></div><div class="ey ko"><b>${r.E.ko}</b><span>Kontra</span></div></div>
   <table class="rt">${rows||`<tr><td>${T('Keine Partei hat ihre Ansage erfüllt','Neither party made its announcement')}</td><td>0</td></tr>`}${xrows?`<tr><td colspan="2" class="sh">${T('Sonderpunkte','Extra points')}</td></tr>`+xrows:''}
-  <tr class="sum"><td>${T('Spielwert','Game value')}${r.solo?T(' (Solist ×3)',' (soloist ×3)'):''}</td><td>${Math.abs(r.total)}</td></tr></table>
+  <tr class="sum"><td>${T('Spielwert','Game value')}${r.solo?T(' (Solist ×3)',' (soloist ×3)'):''}</td><td>${(v=>v<0?'−'+-v:v)(refP==='re'?r.total:-r.total)}</td></tr></table>
   <table class="pt"><tr>${who}</tr><tr>${SEATS.map(i=>`<td class="${r.delta[i]>0?'pos':r.delta[i]<0?'neg':''}">${r.delta[i]>0?'+':''}${r.delta[i]}</td>`).join('')}</tr><tr>${SEATS.map(i=>`<td><b>${P.scores[i]}</b></td>`).join('')}</tr></table>
   <div class="row"><button class="pill sm" id="rNext">${T('Nächstes Spiel','Next game')}</button><button class="pill sm tan" id="rTr">🔍 ${T('Rückblick','Review')}</button><button class="pill sm tan" id="rList">${T('Spielliste','Score sheet')}</button></div></div>`);
  $('#rNext').onclick=()=>{closeOverlay();res()};$('#rTr').onclick=()=>showTricks(()=>showResult(r).then(res));$('#rList').onclick=()=>openSheet(()=>showResult(r).then(res));

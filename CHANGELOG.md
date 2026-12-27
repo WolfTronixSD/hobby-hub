@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.86.1 (2026-12-26): Doppelkopf 1.18.1 result screen
+
+- `doko/index.html`: `showResult` signs every line from the winner's side (Re if nobody wins), so the rows add up to the Spielwert; "Gegen die Alten" is shown under Sonderpunkte; heading left-aligned. Scoring in `settle` is unchanged.
+
 ## 2.86.0 (2026-12-25): Seven Card Stud and Five Card Draw
 
 - `holdem/index.html`: `G.v` = `holdem` | `stud` | `draw`. Stud: $2 ante, $5 bring-in, fixed limit 10/20, bet plus three raises. Draw: blinds 5/10, no limit, one swap of up to five cards. `winChance` simulates each variant (stud counts dead cards, draw uses the opponents' swap counts). New clips in `holdem/voice/*-extra.bin`.

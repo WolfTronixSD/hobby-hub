@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.86.0";
+const APP_VERSION = "2.86.1";
 const CHANGELOG = [
+  {
+    version: "2.86.1",
+    date: "2026-12-26",
+    at: "2026-12-27T00:44:01Z",
+    title: "Doppelkopf 1.18.1: clearer result screen",
+    changes: [
+      "🧮 Extra points for the losing side now show as −1, so the lines add up to the game value",
+      "👵 \"Gegen die Alten\" is listed under Sonderpunkte, and that heading is left-aligned"
+    ]
+  },
   {
     version: "2.86.0",
     date: "2026-12-25",
