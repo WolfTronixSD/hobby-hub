@@ -165,6 +165,27 @@ body:not([data-v=holdem]) #t-ranges{display:none}
 @media(min-aspect-ratio:1/1) and (min-width:560px){#board .card{--w:62}#board{height:calc(var(--u)*87);gap:calc(var(--u)*7)}.seat{--pw:124}.seat .hand{height:calc(var(--u)*57)}.seat .card{--w:46}.seat .card.back{--w:42}.seat.hero{--pw:150}.hero .hand{height:calc(var(--u)*100)}.hero .card{--w:72!important}.plate .in{height:calc(var(--u)*42)}.av{width:calc(var(--u)*30);height:calc(var(--u)*30);font-size:calc(var(--u)*16)}.nm{font-size:calc(var(--u)*13)}.st{font-size:calc(var(--u)*16)}.hud,.blind,.ps{font-size:calc(var(--u)*11);line-height:calc(var(--u)*16);bottom:calc(var(--u)*-8)}.pill{font-size:calc(var(--u)*13);line-height:calc(var(--u)*23);top:calc(var(--u)*24)}.tower i{width:calc(var(--u)*22);height:calc(var(--u)*10);margin-top:calc(var(--u)*-5)}.betspot>span:last-child{font-size:calc(var(--u)*15)}#potbox{font-size:calc(var(--u)*18)}#msg b{font-size:calc(var(--u)*21)}#msg span{font-size:calc(var(--u)*15)}.say{font-size:calc(var(--u)*15);max-width:calc(var(--u)*230)}.v3 .say{max-width:calc(var(--u)*210)}#dealer{width:calc(var(--u)*24);height:calc(var(--u)*24);font-size:calc(var(--u)*14);line-height:calc(var(--u)*24)}.plus{font-size:calc(var(--u)*30)}}
 @media(min-aspect-ratio:1/1) and (min-width:560px){#stage[data-v=stud] .seat .card,#stage[data-v=draw] .seat .card{--w:39}#stage[data-v=stud] .hero .card{--w:64!important}#stage[data-v=draw] .hero .card{--w:68!important}#vname b{font-size:calc(var(--u)*30)}#vname span{font-size:calc(var(--u)*16)}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.plus{animation-duration:2s!important}}
+/* four and three hole cards (Omaha, Pineapple) */
+#stage[data-v=oma] .seat .card{--w:30;--ov:-.62}#stage[data-v=oma] .hero .card{--w:52!important;--ov:-.2!important}#stage[data-v=oma] .hero .hand .card{cursor:pointer}
+@media(min-aspect-ratio:1/1) and (min-width:560px){#stage[data-v=oma] .seat .card{--w:40}#stage[data-v=oma] .hero .card{--w:68!important}}
+#dock.pl #quick [data-f=all]{display:none}
+/* start screen game picker */
+#pick{flex-direction:column;align-items:center;gap:4px}#pickS{appearance:none;-webkit-appearance:none;height:48px;min-width:250px;padding:0 40px 0 20px;border-radius:99px;border:0;font:700 18px/1 var(--serif);color:#241604;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23241604' stroke-width='1.600'/%3E%3C/svg%3E") no-repeat right 18px center/12px}#pickS option,#qMode option{color:#eee;background:#1c2421}#pickD{font-size:14px;color:#cfe3d6;text-align:center}
+/* coach tip before the move */
+.tip:not(#tip){box-shadow:0 0 0 3px #fff3c4,0 0 22px 4px rgba(255,226,130,.75)!important;position:relative}.tip:not(#tip):not(.card)::after{content:"💡";position:absolute;right:-5px;top:-13px;font-size:19px}#tip{margin-top:12px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--gold) 15%,transparent);font-size:14px}#tip b{display:block;color:var(--gold2);font-size:16px}
+/* learning centre */
+#m-learn .sheetbox,#m-leaks .sheetbox,#m-calc .sheetbox{width:min(560px,100%)}.bk{width:36px;height:36px;font-size:30px;line-height:1;color:var(--gold2);margin-left:-8px}
+#learnBody h3,#leakBody h3,.bh{font:700 18px/1.25 var(--serif);color:var(--gold2);margin:18px 0 8px}.tipbox{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 11%,transparent)}.tipbox h3{margin:0 0 8px!important}.tipbox p{font-size:14px;margin-top:8px;color:var(--mute)}
+.seg{display:flex!important;gap:4px;padding:0!important;flex-wrap:nowrap!important}.seg button{flex:1;min-width:38px;padding:0 6px!important;white-space:normal!important;line-height:1.15;font-size:14px}.tipo{flex-wrap:wrap}.tipo .seg{width:100%}
+.lrow{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;gap:12px;min-height:52px;padding:7px 14px;margin-bottom:6px;border-radius:12px;background:var(--pan2)}.lrow b{display:block;font-size:16px}.lrow small{color:var(--mute);font-size:13px}.lrow i{font-style:normal;font-size:24px;color:var(--gold)}@media(hover:hover){.lrow:hover{background:color-mix(in srgb,var(--gold) 16%,var(--pan2))}}.lchips{display:flex;flex-wrap:wrap;gap:8px}
+.leakx{padding:12px 0;border-top:1px solid var(--line)}.leakx h3{margin:0!important;display:flex;justify-content:space-between;gap:10px}.leakx h3 b{color:var(--ink)}.leakx p{margin:6px 0}.leakx .ghost{margin:4px 0}.leakx summary{padding:8px 0;color:var(--mute);cursor:pointer}.lex{display:flex;gap:14px;flex-wrap:wrap}.lsum{font-size:17px}
+.beats{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;font-size:14px;margin-top:8px}.beats i{height:9px;border-radius:9px;background:var(--pan2);overflow:hidden}.beats u{display:block;height:100%;min-width:3px;border-radius:9px;background:var(--bad)}.beats b{text-align:right;font-variant-numeric:tabular-nums}
+.crow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}#cGame,#qMode{appearance:none;-webkit-appearance:none;font-size:16px;height:40px;padding:0 28px 0 12px;border-radius:10px;border:1px solid var(--line);background:var(--pan2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23cdb27a' stroke-width='1.500'/%3E%3C/svg%3E") no-repeat right 10px center/11px}#qMode{width:100%;height:44px;font-weight:700}.crow .ghost{padding:0 10px;height:40px}
+.cslots{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}.cs{--u:1px;display:flex;gap:4px;margin-top:4px}.cs .card{--w:40}.cs .hole{width:40px;height:56px;border-radius:5px;border:2px dashed var(--line)}.cres{display:flex;gap:16px;align-items:center;margin:4px 0 8px}.cres .big{font:700 40px/1 var(--serif);color:var(--gold2);white-space:nowrap}.cres span{font-size:15px}
+.cgrid{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;margin-top:14px}.cgrid button{height:44px;border-radius:5px;background:#f6efe0;color:#15181d;font:700 15px/1.1 var(--serif);padding:0}.cgrid i{display:block;font-style:normal;font-size:13px}.cgrid .s1{color:#c62128}.cgrid .s2{color:#c62128}.deck4 .cgrid .s2{color:#1762c4}.deck4 .cgrid .s3{color:#137a3c}.cgrid .on{background:var(--gold);outline:2px solid #fff}.cgrid :disabled{opacity:.18}
+.qq{font-size:18px;line-height:1.4;margin:2px 0 12px}.qpot{align-items:center;gap:14px!important}.qpot b{font:700 30px/1 var(--serif);color:var(--gold2)}
+@media(max-width:899px){#t-music,#t-deck4{display:none}}
+@media(max-height:480px) and (min-width:560px){#dock.pl #quick{width:100%}}
 </style>
 </head>
 <body>
@@ -183,14 +204,14 @@ body:not([data-v=holdem]) #t-ranges{display:none}
       <button class="w" id="t-ranges" data-open="ranges" data-tt="ranges"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span data-t="ranges"></span></button>
       <button data-open="history" data-tt="history"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.700L3 8M3 3v5h5M12 7v5l3 2"/></svg></button>
       <button data-open="mp" data-tt="mp"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0 1 13 0M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.500a6.500 6.500 0 0 1 3.500 5.500"/></svg></button>
-      <button class="w dq" data-quiz data-tt="quiz"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5H4v1a4 4 0 0 0 4 4M16 5h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8M10 17h4"/></svg><span data-t="quiz"></span></button>
+      <button class="w" data-open="learn" data-tt="learn"><svg viewBox="0 0 24 24"><path d="M12 4L2 9l10 5 10-5zM6 11.500V16c0 1.500 3 3 6 3s6-1.500 6-3v-4.500M22 9v6"/></svg><span data-t="learn"></span></button>
       <button class="w" data-open="help" data-tt="help"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.300 9.300a2.800 2.800 0 1 1 3.900 2.600c-.8.4-1.200.9-1.200 1.800M12 17v.1"/></svg><span data-t="help"></span></button>
       <button data-open="settings" data-tt="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
     </div>
   </header>
   <main id="table">
     <div id="stage"><canvas id="felt"></canvas><div id="potbox"></div><div id="board"></div><div id="vname"></div><div id="dealer" hidden>D</div><div id="msg" role="status"></div></div>
-    <div id="start"><div class="fan"><div class="card s0"><b>A</b><i>♠&#xFE0E;</i><em>♠&#xFE0E;</em></div><div class="card s1"><b>A</b><i>♥&#xFE0E;</i><em>♥&#xFE0E;</em></div><div class="card s3"><b>K</b><i>♣&#xFE0E;</i><em>♣&#xFE0E;</em></div><div class="card s2"><b>K</b><i>♦&#xFE0E;</i><em>♦&#xFE0E;</em></div></div><h1>Apex Hold'em Lab</h1><div id="pick"></div><button class="gold" id="bStart" data-t="start"></button><button class="ghost" data-quiz><span data-t="quiz"></span>: <span data-t="qWin"></span></button><p data-t="startSub"></p><button class="ver"></button></div>
+    <div id="start"><div class="fan"><div class="card s0"><b>A</b><i>♠&#xFE0E;</i><em>♠&#xFE0E;</em></div><div class="card s1"><b>A</b><i>♥&#xFE0E;</i><em>♥&#xFE0E;</em></div><div class="card s3"><b>K</b><i>♣&#xFE0E;</i><em>♣&#xFE0E;</em></div><div class="card s2"><b>K</b><i>♦&#xFE0E;</i><em>♦&#xFE0E;</em></div></div><h1>Apex Hold'em Lab</h1><div id="pick"><select id="pickS" data-tt="game"></select><p id="pickD"></p></div><button class="gold" id="bStart" data-t="start"></button><button class="ghost" data-open="learn">🎓 <span data-t="learnGo"></span></button><p data-t="startSub"></p><button class="ver"></button></div>
   </main>
   <div id="strip"><b id="xHand">–</b><div class="meter" id="xMeter"><i id="xBar"></i><u id="xMark" hidden></u></div><span id="xEq">–</span><span id="xOdds"></span><button class="why" data-t="why"></button><button id="xMore" data-tt="coach" aria-expanded="false"><svg viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 8l6-6 6 6"/></svg></button><div class="fbk" id="fbk2"></div></div>
   <section id="dock">
@@ -206,25 +227,28 @@ body:not([data-v=holdem]) #t-ranges{display:none}
       <div class="row"><span class="big" id="cHand">–</span><span class="lab" id="cName"></span></div>
       <div class="row" style="margin-top:12px"><span class="lab" data-t="equity"></span><b id="cEq">–</b></div><div class="meter" id="cMeter"><i id="cBar"></i><u id="cMark" hidden></u></div>
       <div class="nums"><div><span class="lab" data-t="potOdds"></span><b id="cOdds">–</b><small id="cNeed"></small></div><div><span class="lab" data-t="outs"></span><b id="cOuts">–</b><small id="cOutsD"></small></div><div><span class="lab" data-t="spr"></span><b id="cSpr">–</b></div></div>
-      <div id="cTex"></div><div class="fbk" id="fbk"></div></div>
+      <div id="tip" hidden></div><div id="cTex"></div><div class="fbk" id="fbk"></div></div>
     <div class="box"><h2 data-t="bankroll"></h2><div class="row"><span class="big" id="bTot"></span><b id="bNet"></b></div><div id="spark"></div>
       <div class="nums" style="grid-template-columns:1fr 1.4fr"><div><span class="lab" data-t="hands"></span><b id="sHands">0</b></div><div><span class="lab" data-t="acc"></span><b id="sAcc">–</b></div></div><button class="ghost wide" id="bTop"></button></div>
   </aside>
 </div>
-<div class="modal" id="m-help" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="help"></h2><button class="x" data-tt="close">×</button></header><div class="tabs" id="hTabs"></div><div class="dl"><button class="ghost" data-quiz data-t="quiz"></button><a class="ghost" id="hBoard" data-t="readTv" target="_blank" rel="noopener"></a><a class="ghost" id="hSheet" data-t="sheet" target="_blank" rel="noopener"></a><button class="ghost ver"></button></div><div class="body" id="hBody"></div></div></div>
+<div class="modal" id="m-help" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="help"></h2><button class="x" data-tt="close">×</button></header><div class="tabs" id="hTabs"></div><div class="dl"><button class="ghost" data-open="learn" data-t="learn"></button><a class="ghost" id="hBoard" data-t="readTv" target="_blank" rel="noopener"></a><a class="ghost" id="hSheet" data-t="sheet" target="_blank" rel="noopener"></a><button class="ghost ver"></button></div><div class="body" id="hBody"></div></div></div>
 <div class="modal" id="m-version" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="version"></h2><button class="x" data-tt="close">×</button></header><div class="body" id="verBody"></div></div></div>
-<div class="modal" id="m-quiz" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="quiz"></h2><button class="x" data-tt="close">×</button></header><div class="tabs" id="qTabs"><button data-m="win" data-t="qWin"></button><button data-m="name" data-t="qName"></button></div><div class="body" id="quizBody"></div></div></div>
+<div class="modal" id="m-quiz" role="dialog" aria-modal="true"><div class="sheetbox"><header><button class="bk" data-open="learn" data-tt="back">‹</button><h2 data-t="quiz"></h2><button class="x" data-tt="close">×</button></header><div class="tabs"><select id="qMode" data-tt="practise"></select></div><div class="body" id="quizBody"></div></div></div>
 <div class="modal" id="m-ranges" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="rangesT"></h2><button class="x" data-tt="close">×</button></header><div class="tabs" id="rTabs"></div><div class="body"><div class="leg"><span><i class="r"></i><span data-t="lgRaise"></span></span><span><i class="m"></i><span data-t="lgMix"></span></span><span><i></i><span data-t="lgFold"></span></span><span id="rPct"></span></div><div id="rGrid"></div><p class="lab" data-t="rangesD"></p></div></div></div>
 <div class="modal" id="m-history" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="history"></h2><button class="ghost" id="histClear" data-t="clear"></button><button class="x" data-tt="close">×</button></header><div class="body" id="histBody"></div></div></div>
 <div class="modal" id="m-why" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="why"></h2><button class="x" data-tt="close">×</button></header><div class="body" id="whyBody"></div></div></div>
 <div class="modal" id="m-settings" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="settings"></h2><button class="x" data-tt="close">×</button></header><div class="body">
-  <label class="opt"><span data-t="sound"></span><input type="checkbox" id="o-sound" data-toggle="sound"></label><label class="opt"><span data-t="voice"></span><input type="checkbox" id="o-voice" data-toggle="voice"></label><label class="opt"><span data-t="music"></span><input type="checkbox" id="o-music" data-toggle="music"></label><label class="opt"><span><span data-t="naughty"></span> 😏</span><input type="checkbox" id="o-naughty" data-toggle="naughty"></label><label class="opt"><span data-t="deck4"></span><input type="checkbox" id="o-deck4" data-toggle="deck4"></label><label class="opt"><span data-t="turbo"></span><input type="checkbox" id="o-turbo" data-toggle="turbo"></label><label class="opt"><span data-t="auto"></span><input type="checkbox" id="o-auto" data-toggle="auto"></label>
+  <div class="opt tipo"><span data-t="tip"></span><div class="tabs seg" data-tip></div></div><label class="opt"><span data-t="sound"></span><input type="checkbox" id="o-sound" data-toggle="sound"></label><label class="opt"><span data-t="voice"></span><input type="checkbox" id="o-voice" data-toggle="voice"></label><label class="opt"><span data-t="music"></span><input type="checkbox" id="o-music" data-toggle="music"></label><label class="opt"><span><span data-t="naughty"></span> 😏</span><input type="checkbox" id="o-naughty" data-toggle="naughty"></label><label class="opt"><span data-t="deck4"></span><input type="checkbox" id="o-deck4" data-toggle="deck4"></label><label class="opt"><span data-t="turbo"></span><input type="checkbox" id="o-turbo" data-toggle="turbo"></label><label class="opt"><span data-t="auto"></span><input type="checkbox" id="o-auto" data-toggle="auto"></label>
   <div class="opt"><span data-t="timer"></span><div class="tabs" id="oTimer"><button data-sec="30">30 s</button><button data-sec="60">60 s</button><button data-sec="0"></button></div></div><p style="margin-top:16px"><button class="ghost wide" id="oReset"></button></p><button class="ghost wide" data-open="version" data-t="version"></button></div></div></div>
 <div class="modal" id="m-mp" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="mp"></h2><button class="x" data-tt="close">×</button></header><div class="body"><p id="lMsg" role="status"></p>
   <label class="fld"><span data-t="name"></span><input id="lName" maxlength="14" autocomplete="nickname"></label><label class="opt" style="margin-bottom:14px"><span data-t="fill"></span><input type="checkbox" id="lFill"></label>
   <div id="lOpen"><button class="gold wide" id="lHost" data-t="host"></button><div class="duo" style="margin:16px 0"><label class="fld" style="margin:0"><span data-t="code"></span><input id="lCode" maxlength="4" autocomplete="off" autocapitalize="characters"></label><button class="ghost" id="lJoin" data-t="join" style="height:44px"></button></div></div>
   <div id="lIn" hidden><div id="lShow"></div><div id="lWho"></div><div class="duo"><button class="ghost" id="lCopy" data-t="copy"></button><button class="ghost" id="lShare" data-t="share"></button><button class="ghost" id="lLeave" data-t="leave"></button></div></div>
   <details id="lFb"><summary data-t="fbSetup"></summary><p style="margin-top:10px" data-t="fbSteps"></p><pre id="lRules"></pre><button class="ghost" id="fbCopy" style="margin-bottom:12px">Copy rules</button><textarea id="fbTxt" spellcheck="false" placeholder='const firebaseConfig = { apiKey: "…", projectId: "…" }'></textarea><button class="ghost wide" id="fbSave" data-t="fbSave" style="margin-top:8px"></button></details></div></div></div>
+<div class="modal" id="m-learn" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2>🎓 <span data-t="learnGo"></span></h2><button class="x" data-tt="close">×</button></header><div class="body" id="learnBody"></div></div></div>
+<div class="modal" id="m-leaks" role="dialog" aria-modal="true"><div class="sheetbox"><header><button class="bk" data-open="learn" data-tt="back">‹</button><h2 data-t="leaks"></h2><button class="x" data-tt="close">×</button></header><div class="body" id="leakBody"></div></div></div>
+<div class="modal" id="m-calc" role="dialog" aria-modal="true"><div class="sheetbox"><header><button class="bk" data-open="learn" data-tt="back">‹</button><h2 data-t="calc"></h2><button class="x" data-tt="close">×</button></header><div class="body" id="calcBody"></div></div></div>
 <div id="toast" role="status"></div>
 <script>
 "use strict";
@@ -408,15 +432,15 @@ function startHand(G, deck) {
   const live = G.seats.filter(s => s && !s.out).length;
   if (live < 2) return false;
   G.hand++; G.street = 0; G.board = []; G.result = null; G.pots = []; G.raises = 0; G.log = [];
-  G.deck = deck ? deck.slice() : Array.from({ length: 52 }, (_, i) => i);
-  if (!deck) for (let i = 51; i > 0; i--) { const j = rnd(i + 1); [G.deck[i], G.deck[j]] = [G.deck[j], G.deck[i]]; }
+  G.deck = deck ? deck.slice() : deckOf(G.v); G.disc = false;
+  if (!deck) for (let i = G.deck.length - 1; i > 0; i--) { const j = rnd(i + 1); [G.deck[i], G.deck[j]] = [G.deck[j], G.deck[i]]; }
   const on = s => !s.out;
   G.btn = nextSeat(G, G.btn, on);
   G.sbSeat = live === 2 ? G.btn : nextSeat(G, G.btn, on);
   G.bbSeat = nextSeat(G, G.sbSeat, on);
   positions(G); G.drawing = false; G.lim = 0; G.bring = -1;
-  if (G.v === "stud") { startStud(G); return true; }
-  for (const s of G.seats) if (s && !s.out) { s.cards = Array.from({ length: G.v === "draw" ? 5 : 2 }, () => G.deck.pop()); s.n = s.cards.length; }
+  if (isStud(G.v)) { startStud(G); return true; }
+  for (const s of G.seats) if (s && !s.out) { s.cards = Array.from({ length: HOLE[G.v] || 2 }, () => G.deck.pop()); s.n = s.cards.length; }
   post(G, G.sbSeat, SB); post(G, G.bbSeat, BB);
   G.curBet = BB; G.minRaise = BB; G.aggr = G.bbSeat;
   advance(G, G.bbSeat);
@@ -441,7 +465,7 @@ function advance(G, from) {
 
 /* what the player to act may do. Raise sizes are "raise TO" totals for this street. */
 function legal(G, i) {
-  const s = G.seats[i], toCall = Math.min(G.curBet - s.bet, s.stack), max = s.bet + s.stack;
+  const s = G.seats[i], toCall = Math.min(G.curBet - s.bet, s.stack), all = s.bet + s.stack, max = G.v === "omaha" ? Math.min(all, G.curBet + potTotal(G) + toCall) : all;   // omaha: raise at most the pot
   const others = G.seats.some(o => o && o !== s && canAct(o));
   // an all-in smaller than a full raise does not reopen the betting for players who already acted
   if (G.lim) {                                                                            // fixed limit: one size, at most bet + three raises
@@ -451,7 +475,7 @@ function legal(G, i) {
   const open = !s.acted || G.curBet - s.actBet >= G.minRaise;
   const canRaise = others && open && max > G.curBet;
   const min = Math.min(max, G.curBet + G.minRaise);
-  return { toCall, canCheck: toCall <= 0, canRaise, min, max, all: max, pot: potTotal(G) };
+  return { toCall, canCheck: toCall <= 0, canRaise, min, max, all, pl: G.v === "omaha", pot: potTotal(G) };
 }
 
 /* act = {t:'fold'|'check'|'call'|'raise', to} → returns the normalised action that was applied */
@@ -481,7 +505,7 @@ function applyAction(G, i, act) {
 }
 
 function nextStreet(G) {
-  if (G.v === "stud") return Array(studStreet(G)).fill(0);
+  if (isStud(G.v)) return Array(studStreet(G)).fill(0);
   for (const s of G.seats) if (s) { s.bet = 0; s.acted = false; s.actBet = 0; if (canAct(s)) s.last = null; }
   G.street++; G.curBet = 0; G.minRaise = BB;
   const n = G.street === 1 ? 3 : 1; G.deck.pop();                               // burn
@@ -511,13 +535,13 @@ function buildPots(G) {
 /* pays every pot; odd chips go to the first winner left of the button */
 function settle(G) {
   const refund = refundUncalled(G), pots = buildPots(G), live = G.seats.filter(inHand), show = live.length > 1, wins = [];
-  const sc = G.seats.map(s => show && inHand(s) ? score([...s.cards, ...G.board]) : 0);
+  const sc = G.seats.map(s => show && inHand(s) ? strong(G.v, s.cards, G.board) : 0);
   for (const p of pots) {
     const best = Math.max(...p.who.map(i => sc[i])), w = p.who.filter(i => sc[i] === best);
     w.sort((a, b) => (a - G.btn - 1 + 12) % G.seats.length - (b - G.btn - 1 + 12) % G.seats.length);
     const share = Math.floor(p.amt / w.length); let odd = p.amt - share * w.length;
     const got = w.map(i => { const a = share + (odd-- > 0 ? 1 : 0); G.seats[i].stack += a; return [i, a]; });
-    wins.push({ amt: p.amt, got, cat: show ? best >> 20 : -1, best: show ? [...new Set(w.flatMap(i => best5([...G.seats[i].cards, ...G.board])))] : [] });
+    wins.push({ amt: p.amt, got, cat: show ? kind(G.v, best) : -1, best: show ? [...new Set(w.flatMap(i => bestOf(G.v, G.seats[i].cards, G.board)))] : [] });
   }
   G.toAct = -1; G.street = 5; G.drawing = false; G.result = { show, wins, refund };
   return G.result;
@@ -542,7 +566,7 @@ const oppsOf = (G, i) => G.seats.filter((s, k) => k !== i && inHand(s)).map(s =>
 
 function botDecide(G, i) {
   const s = G.seats[i], B = BOTS[s.bot] || BOTS.tag, L = legal(G, i), fold = () => ({ t: L.canCheck ? "check" : "fold" }), raise = to => ({ t: "raise", to: to > s.bet + s.stack * .7 ? L.max : Math.round(to / 5) * 5 });
-  if (G.v === "stud" && G.street === 0) {                                                 // third street
+  if (isStud(G.v) && G.street === 0) {                                                 // third street
     const p = pctStart(G, s) * (.88 + Math.random() * .24), w = { tag: 17, lag: 26, nit: 10, stn: 7, gto: 20 }[s.bot] || 17, c = { tag: 30, lag: 42, nit: 17, stn: 66, gto: 33 }[s.bot] || 30, hot = G.bets > 1 ? .4 : 1;
     if (L.canRaise && p <= w * hot * (G.bets ? .5 : 1)) return raise(L.max);
     return L.canCheck ? { t: "check" } : p <= c * hot * (G.bets ? .8 : 1) ? { t: "call" } : { t: "fold" };
@@ -551,14 +575,14 @@ function botDecide(G, i) {
     const pct = pctStart(G, s) * (.9 + Math.random() * .2), limpers = G.seats.filter((o, k) => inHand(o) && k !== i && k !== G.bbSeat && o.bet === BB && o.vp).length;
     if (!G.raises) {
       let open = pct <= (B.open || 21) * (POS_W[s.pos] || 1);
-      if (s.bot === "gto" && G.v !== "draw" && s.pos !== "BB" && !limpers) { const g = gridIdx(...s.cards), R = RFI[s.pos] || RFI.BTN; open = R.raise.has(g) || (R.mix.has(g) && Math.random() < .5); }
+      if (s.bot === "gto" && (!G.v || G.v === "holdem") && s.pos !== "BB" && !limpers) { const g = gridIdx(...s.cards), R = RFI[s.pos] || RFI.BTN; open = R.raise.has(g) || (R.mix.has(g) && Math.random() < .5); }
       if (s.bot === "gto" && limpers) open = pct < 16;
       if (open && L.canRaise) return raise(BB * (s.pos === "SB" ? 3 : 2.5) * (s.bot === "lag" ? 1.2 : 1) + limpers * BB);
       if (pct <= B.limp || (s.pos === "SB" && limpers && pct < 45)) return { t: "call" };
       return fold();
     }
     const deep = G.raises > 1 || G.curBet > BB * 11, big = L.toCall > s.stack * .4;
-    const t = deep ? B.t4 : B.t3 * (s.pos === "BTN" || s.pos === "BB" ? 1.25 : 1), c = (deep ? B.c4 : B.cc * (s.pos === "BB" ? 2 : s.pos === "BTN" ? 1.3 : 1)) * (big ? .6 : 1) * Math.min(1, Math.sqrt(3 * BB / Math.max(G.curBet, 1)) + .1 + (deep ? .5 : 0));
+    const t = deep ? B.t4 : B.t3 * (s.pos === "BTN" || s.pos === "BB" ? 1.25 : 1), c = (deep ? B.c4 : B.cc * (s.pos === "BB" ? 2 : s.pos === "BTN" ? 1.3 : 1) * (G.v === "omaha" || G.v === "pine" || G.v === "short" ? 1.35 : 1)) * (big ? .6 : 1) * Math.min(1, Math.sqrt(3 * BB / Math.max(G.curBet, 1)) + .1 + (deep ? .5 : 0));
     if (pct <= t && L.canRaise) return raise(G.curBet * (deep ? 2.3 : s.pos === "SB" || s.pos === "BB" ? 3.8 : 3));
     if (pct <= c) return { t: "call" };
     return fold();
@@ -584,20 +608,20 @@ function botDecide(G, i) {
 function analyse(G, i) {
   const s = G.seats[i]; if (!s || !s.cards || !inHand(s)) return null;
   const L = legal(G, i), opp = oppsOf(G, i), pot = L.pot, eff = Math.min(s.stack, Math.max(0, ...G.seats.filter((o, k) => k !== i && inHand(o)).map(o => o.stack + o.bet - s.bet)));
-  const A = { street: G.street, pot, toCall: L.toCall, pos: s.pos, opps: opp.length, v: G.v, eq: winChance(G, i, G.v === "stud" || G.v === "draw" ? 600 : G.street === 0 ? 700 : 1100), odds: L.toCall > 0 ? L.toCall / (pot + L.toCall) : 0,
-    spr: pot ? eff / pot : 0, outs: outsOf(G, i), tex: boardTexture(G.board), cat: G.board.length || s.cards.length > 2 ? cat([...s.cards, ...G.board]) : -1, name: s.cards.length === 2 ? gridName(gridIdx(...s.cards)) : "", pct: pctStart(G, s) };
+  const A = { street: G.street, pot, toCall: L.toCall, pos: s.pos, opps: opp.length, v: G.v, eq: winChance(G, i, G.v === "omaha" ? 1000 : G.v && G.v !== "holdem" ? 600 : G.street === 0 ? 700 : 1100), odds: L.toCall > 0 ? L.toCall / (pot + L.toCall) : 0,
+    spr: pot ? eff / pot : 0, outs: outsOf(G, i), tex: boardTexture(G.board), cat: G.board.length || !hasBoard(G.v || "holdem") ? kind(G.v, strong(G.v, s.cards, G.board)) : -1, name: G.v === "omaha" || G.v === "pine" ? s.cards.slice().sort((a, b) => b - a).map(c => RANKS[rankOf(c)]).join("") : s.cards.length === 2 ? gridName(gridIdx(...s.cards)) : "", pct: pctStart(G, s) };
   A.evCall = A.eq * (pot + L.toCall) - L.toCall;
   if (G.drawing) {                                                                        // which cards to swap?
-    if (s.drew != null) Object.assign(A, { rec: "draw", why: "", ok: [], plan: s.swapped || [] }); else { A.plan = drawPlan(s.cards); A.kind = A.cat >= 1 ? "" : (drawToFour(s.cards) || {}).kind || "high"; Object.assign(A, { rec: "draw", why: "vdraw", ok: [] }); }
+    if (s.drew != null) Object.assign(A, { rec: "draw", why: "", ok: [], plan: s.swapped || [] }); else { A.plan = swapPlan(G, i, 500); A.kind = G.v === "pine" ? "toss" : A.cat >= 1 ? "" : (drawToFour(s.cards) || {}).kind || "high"; Object.assign(A, { rec: "draw", why: "vdraw", ok: [] }); }
     return A;
   }
-  Object.assign(A, G.v === "stud" && !G.street || G.v === "draw" && !G.street ? adviseStart(G, i, L, A) : advise(G, i, L, A));
+  Object.assign(A, G.v && G.v !== "holdem" && !G.street ? adviseStart(G, i, L, A) : advise(G, i, L, A));
   return A;
 }
-const outsOf = (G, i) => G.v === "stud" ? studOuts(G, i) : G.v === "draw" ? { flush: 0, straight: 0, other: 0, total: 0 } : countOuts(G.seats[i].cards, G.board);
+const outsOf = (G, i) => hasBoard(G.v || "holdem") && G.v && G.v !== "holdem" ? boardOuts(G.v, G.seats[i].cards, G.board) : isStud(G.v) ? studOuts(G, i) : G.v === "draw" ? { flush: 0, straight: 0, other: 0, total: 0 } : countOuts(G.seats[i].cards, G.board);
 /* first betting round in stud and draw: judged by starting-hand strength */
 function adviseStart(G, i, L, A) {
-  const s = G.seats[i], stud = G.v === "stud", bets = stud ? G.bets : G.raises, go = stud ? 20 : ({ UTG: 14, HJ: 18, CO: 22, BTN: 32, SB: 26, BB: 16 }[s.pos] || 18), stay = stud ? 36 : 0;
+  const s = G.seats[i], stud = isStud(G.v), bets = stud ? G.bets : G.raises, go = stud ? 20 : ({ UTG: 14, HJ: 18, CO: 22, BTN: 32, SB: 26, BB: 16 }[s.pos] || 18), stay = stud ? 36 : 0;
   const a = bets ? (stud ? 7 : 5.5) : go, c = bets > 1 ? (stud ? 14 : 6) : bets ? (stud ? 26 : 15) : stay;
   if (A.pct <= a) return { rec: L.canRaise ? "raise" : L.canCheck ? "check" : "call", why: "vgo", ok: ["call", "check"] };
   if (L.canCheck) return { rec: "check", why: "vfree", ok: [] };
@@ -657,12 +681,12 @@ function grade(A, t) {
    3b. VARIANTS: Seven Card Stud (fixed limit 10/20) and Five Card Draw (no limit)
    Stud card order: 0,1 down · 2..5 up · 6 down.  G.v = 'holdem' | 'stud' | 'draw'
    ===================================================================== */
-const VARIANTS = ["holdem", "stud", "draw"], ANTE = 2, BRING = 5, STUD_CAP = 4;
-const lastStreet = G => G.v === "stud" ? 4 : G.v === "draw" ? 1 : 3;
+const VARIANTS = ["holdem", "omaha", "short", "pine", "stud", "razz", "draw"], ANTE = 2, BRING = 5, STUD_CAP = 4;
+const lastStreet = G => isStud(G.v) ? 4 : G.v === "draw" ? 1 : 3;
 
 /* turns a strength function into "top x % of dealt hands" by sampling once */
-const percentile = (size, strength) => { let tab = null; return h => {
-  if (!tab) { tab = new Float64Array(12000); const d = Array.from({ length: 52 }, (_, i) => i); for (let n = 0; n < tab.length; n++) { for (let i = 0; i < size; i++) { const j = i + rnd(52 - i); [d[i], d[j]] = [d[j], d[i]]; } tab[n] = strength(d.slice(0, size)); } tab.sort(); }
+const percentile = (size, strength, deck) => { let tab = null; return h => {
+  if (!tab) { tab = new Float64Array(12000); const d = deck ? deck.slice() : Array.from({ length: 52 }, (_, i) => i); for (let n = 0; n < tab.length; n++) { for (let i = 0; i < size; i++) { const j = i + rnd(d.length - i); [d[i], d[j]] = [d[j], d[i]]; } tab[n] = strength(d.slice(0, size)); } tab.sort(); }
   const v = strength(h); let a = 0, b = tab.length; while (a < b) { const m = a + b >> 1; if (tab[m] < v) a = m + 1; else b = m; } return Math.max(.1, (1 - a / tab.length) * 100);
 }; };
 /* starting strength in stud: trips > pairs > three to a flush > three to a straight > high cards */
@@ -690,14 +714,14 @@ function drawPlan(h) {
   const top = h.map((c, i) => [rankOf(c), i]).sort((a, b) => b[0] - a[0]), keep = top[0][0] === 12 && top[1][0] < 10 ? [top[0][1]] : [top[0][1], top[1][1]];
   return idx((c, i) => !keep.includes(i));
 }
-const pctStart = (G, s) => G.v === "stud" ? pctStud(s.cards.slice(0, 3)) : G.v === "draw" ? pctDraw(s.first || s.cards) : pctOf(s.cards);
+const pctStart = (G, s) => G.v === "omaha" || G.v === "short" ? PCT[G.v](s.cards) : G.v === "pine" ? PCT.pine(s.first || s.cards) : G.v === "razz" ? PCT.razz(s.cards.slice(0, 3)) : G.v === "stud" ? pctStud(s.cards.slice(0, 3)) : G.v === "draw" ? pctDraw(s.first || s.cards) : pctOf(s.cards);
 
 /* win chance of seat i for any variant. plan = optional list of swapped cards (draw) */
 function winChance(G, i, iters, plan) {
   const s = G.seats[i], opp = oppsOf(G, i);
-  if (G.v !== "stud" && G.v !== "draw") return equity(s.cards, G.board, opp, iters);
+  if (hasBoard(G.v || "holdem")) return G.v && G.v !== "holdem" ? boardChance(G, i, iters, plan) : equity(s.cards, G.board, opp, iters);
   if (!opp.length) return 1;
-  const stud = G.v === "stud", seen = new Uint8Array(52), see = a => { for (const c of a || []) if (c != null) seen[c] = 1; };
+  const stud = isStud(G.v), razz = G.v === "razz", seen = new Uint8Array(52), see = a => { for (const c of a || []) if (c != null) seen[c] = 1; };
   see(s.cards); see(s.toss); if (stud) G.seats.forEach((o, k) => { if (o && k !== i) see(o.up); });
   const base = []; for (let c = 0; c < 52; c++) if (!seen[c]) base.push(c);
   const swap = !stud && s.drew == null && G.street === 0 ? plan || drawPlan(s.cards) : null; let win = 0, runs = 0;
@@ -709,8 +733,8 @@ function winChance(G, i, iters, plan) {
       for (let tr = 0; tr < 30; tr++) {
         n = mark;
         if (stud) {
-          h = [take(), take(), ...o.up]; if (o.rng < 95 && pctStud(h.slice(0, 3)) > o.rng) continue;
-          if (o.agg && o.up.length > 1 && cat(h) <= cat(o.up) && Math.random() > .45 / o.agg) continue;
+          h = [take(), take(), ...o.up]; if (o.rng < 95 && (razz ? PCT.razz : pctStud)(h.slice(0, 3)) > o.rng) continue;
+          if (!razz && o.agg && o.up.length > 1 && cat(h) <= cat(o.up) && Math.random() > .45 / o.agg) continue;
         } else {
           h = [take(), take(), take(), take(), take()]; if (o.rng < 95 && pctDraw(h) > o.rng) continue;
           const p = drawPlan(h); if (o.drew != null && p.length !== o.drew) continue;
@@ -724,15 +748,15 @@ function winChance(G, i, iters, plan) {
     let me = s.cards; if (stud) { me = me.slice(); while (me.length < 7 && n) me.push(take()); for (const h of hands) while (h.length < 7 && n) h.push(take()); }
     else { if (swap) { me = me.filter((_, k) => !swap.includes(k)); while (me.length < 5 && n) me.push(take()); } for (const h of hands) while (h.length < 5 && n) h.push(take()); }
     if (hands.some(h => h.length !== me.length)) continue;                              // deck ran dry in this deal
-    const mine = score(me); let ties = 1, lost = false; runs++;
-    for (const h of hands) { const v = score(h); if (v > mine) { lost = true; break; } if (v === mine) ties++; }
+    const val = razz ? h => lowBest(h)[0] : score, mine = val(me); let ties = 1, lost = false; runs++;
+    for (const h of hands) { const v = val(h); if (v > mine) { lost = true; break; } if (v === mine) ties++; }
     if (!lost) win += 1 / ties;
   }
   return runs ? win / runs : 1 / (opp.length + 1);
 }
 /* stud outs: live cards that lift your hand to straight, flush or a better category */
 function studOuts(G, i) {
-  const s = G.seats[i], res = { flush: 0, straight: 0, other: 0, total: 0 }, n = s.cards.length; if (n < 4 || n > 6) return res;
+  const s = G.seats[i], res = { flush: 0, straight: 0, other: 0, total: 0 }, n = s.cards.length; if (n < 4 || n > 6 || G.v === "razz") return res;
   const used = new Set(s.cards); G.seats.forEach(o => o && o !== s && (o.up || []).forEach(c => used.add(c))); const now = cat(s.cards);
   for (let c = 0; c < 52; c++) { if (used.has(c)) continue; const k = cat([...s.cards, c]); if (k <= now) continue; if (k === 5 || k === 8) res.flush++; else if (k === 4) res.straight++; else res.other++; res.total++; }
   return res;
@@ -751,7 +775,7 @@ function startStud(G) {
   G.lim = BB; G.sbSeat = G.bbSeat = G.bring = -1; G.curBet = 0; G.minRaise = BB; G.bets = 0; G.aggr = -1;
   for (const s of G.seats) if (s && !s.out) { s.pos = ""; const a = Math.min(ANTE, s.stack); s.stack -= a; s.total += a; if (!s.stack) s.allin = true; s.cards = [G.deck.pop(), G.deck.pop(), G.deck.pop()]; setUp(s); }
   if (G.seats.filter(canAct).length < 2) { G.toAct = -1; G.turn++; return; }
-  const low = c => rankOf(c) * 4 + [3, 2, 1, 0][suitOf(c)];                               // lowest door card, clubs lowest suit
+  const low = c => G.v === "razz" ? -(lowRank(c) * 4 + [3, 2, 1, 0][suitOf(c)]) : rankOf(c) * 4 + [3, 2, 1, 0][suitOf(c)];                               // lowest door card, clubs lowest suit
   G.seats.forEach((s, i) => { if (canAct(s) && (G.bring < 0 || low(s.up[0]) < low(G.seats[G.bring].up[0]))) G.bring = i; });
   const b = G.seats[G.bring]; post(G, G.bring, BRING); G.curBet = BRING; b.acted = true; b.actBet = BRING; b.last = { t: "bring", amt: b.bet }; G.log.push([0, G.bring, "bring", b.bet]);
   advance(G, G.bring);
@@ -760,18 +784,108 @@ function clearBets(G) { for (const s of G.seats) if (s) { s.bet = 0; s.acted = f
 function studStreet(G) {
   clearBets(G); G.street++; G.lim = G.street >= 2 ? BB * 2 : BB; G.minRaise = G.lim; G.deck.pop();
   let k = 0; for (let j = 1; j <= G.seats.length; j++) { const s = G.seats[(G.btn + j) % G.seats.length]; if (inHand(s)) { s.cards.push(G.deck.pop()); setUp(s); k++; } }
-  let first = -1, best = -1; for (let j = 1; j <= G.seats.length; j++) { const i = (G.btn + j) % G.seats.length, s = G.seats[i]; if (inHand(s) && score(s.up) > best) { best = score(s.up); first = i; } }
+  let first = -1, best = -1; for (let j = 1; j <= G.seats.length; j++) { const i = (G.btn + j) % G.seats.length, s = G.seats[i]; const x = inHand(s) ? strong(G.v, s.up) : -1; if (x > best) { best = x; first = i; } }
   G.high = first; advance(G, (first - 1 + G.seats.length) % G.seats.length); return k;
 }
 /* five card draw: everybody still in swaps 0–5 cards, starting left of the button */
 const nextDraw = (G, from) => { G.turn++; G.toAct = nextSeat(G, from, s => inHand(s) && s.drew == null); };
 function beginDraw(G) { clearBets(G); G.drawing = true; nextDraw(G, G.btn); }
 function applyDraw(G, i, idx) {
+  if (G.v === "pine") {                                                                   // throw one of three away, nothing comes back
+    const s = G.seats[i], k = (idx || []).map(Number).filter(x => x === 0 || x === 1 || x === 2)[0] ?? tossPlan(G, i)[0]; s.first = s.cards.slice(); s.toss = [s.cards[k]]; s.swapped = [k]; s.cards = s.cards.filter((_, j) => j !== k);
+    s.n = 2; s.drew = 1; s.last = { t: "draw", amt: 1 }; G.log.push([G.street, i, "draw", 1]); nextDraw(G, i); return 1;
+  }
   const s = G.seats[i], out = [...new Set((idx || []).map(Number))].filter(k => k >= 0 && k < 5 && Number.isInteger(k)); s.first = s.cards.slice(); s.toss = out.map(k => s.cards[k]); const old = s.cards.slice();
   s.cards = s.cards.slice(); for (const k of out) s.cards[k] = takeCard(G, [...old, ...s.cards]);
   s.drew = out.length; s.swapped = out; s.last = { t: "draw", amt: out.length }; G.log.push([1, i, "draw", out.length]); nextDraw(G, i); return out.length;
 }
-function endDraw(G) { G.drawing = false; G.street = 1; clearBets(G); for (const s of G.seats) if (inHand(s)) s.last = { t: "draw", amt: s.drew }; advance(G, G.btn); }
+function endDraw(G) { G.drawing = false; if (G.v === "pine") { G.disc = true; clearBets(G); G.toAct = -1; return; } G.street = 1; clearBets(G); for (const s of G.seats) if (inHand(s)) s.last = { t: "draw", amt: s.drew }; advance(G, G.btn); }
+/* =====================================================================
+   3c. MORE GAMES: Omaha (pot limit), Short Deck, Crazy Pineapple, Razz
+   strong() gives a comparable number for any game, kind() its hand name code:
+   0–8 as in score(); 20+x = razz low with x as highest card (0 = ace … 12 = king)
+   ===================================================================== */
+const isStud = v => v === "stud" || v === "razz", hasBoard = v => !isStud(v) && v !== "draw";
+const deckOf = v => Array.from({ length: v === "short" ? 36 : 52 }, (_, i) => v === "short" ? i + 16 : i);
+const HOLE = { holdem: 2, short: 2, omaha: 4, pine: 3, draw: 5, stud: 3, razz: 3 };
+const combos5 = (c, f) => { const n = c.length; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) for (let d = b + 1; d < n; d++) for (let e = d + 1; e < n; e++) for (let g = e + 1; g < n; g++) f([c[a], c[b], c[d], c[e], c[g]]); };
+
+/* short deck: 6 to ace, A-6-7-8-9 is a straight, a flush beats a full house */
+const SDW = 1 << 12 | 0xF0;
+function shortScore(cards) {
+  let s = score(cards), all = 0; const su = [0, 0, 0, 0]; for (const c of cards) { all |= 1 << rankOf(c); su[suitOf(c)] |= 1 << rankOf(c); }
+  if (s >> 20 < 8 && su.some(m => (m & SDW) === SDW)) s = 8 << 20 | 7; else if (s >> 20 < 4 && (all & SDW) === SDW) s = 4 << 20 | 7;
+  const k = s >> 20; return k === 5 ? s + (1 << 20) : k === 6 ? s - (1 << 20) : s;
+}
+/* omaha: exactly two of your four cards plus exactly three from the table */
+function omahaBest(h, b) {
+  let top = -1, best = null; if (b.length < 3) return [score(h.slice(0, 2)), h.slice(0, 2)];
+  for (let i = 0; i < h.length; i++) for (let j = i + 1; j < h.length; j++) for (let x = 0; x < b.length; x++) for (let y = x + 1; y < b.length; y++) for (let z = y + 1; z < b.length; z++) { const c = [h[i], h[j], b[x], b[y], b[z]], s = score(c); if (s > top) { top = s; best = c; } }
+  return [top, best];
+}
+/* razz: lowest five cards win; straights and flushes don't count, the ace is a one */
+const lowRank = c => (rankOf(c) + 1) % 13;
+function lowKey(c) {
+  const n = new Array(13).fill(0); c.forEach(x => n[lowRank(x)]++); const g = n.map((k, r) => [k, r]).filter(x => x[0]).sort((a, b) => b[0] - a[0] || b[1] - a[1]), m = g[0][0], m2 = g[1] ? g[1][0] : 0;
+  const k = m === 4 ? 7 : m === 3 ? (m2 >= 2 ? 6 : 3) : m === 2 ? (m2 === 2 ? 2 : 1) : 0; let v = 0; for (let i = 0; i < 5; i++) v = v << 4 | (g[i] ? g[i][1] : 0); return k << 20 | v;
+}
+function lowBest(c) {
+  const seen = new Set(), d = c.slice().sort((a, b) => lowRank(a) - lowRank(b)).filter(x => !seen.has(lowRank(x)) && seen.add(lowRank(x)));
+  if (d.length >= 5) return [(8 << 20) - lowKey(d.slice(0, 5)), d.slice(0, 5)]; if (c.length <= 5) return [(8 << 20) - lowKey(c), c.slice()];
+  let best = null, key = Infinity; combos5(c, h => { const k = lowKey(h); if (k < key) { key = k; best = h; } }); return [(8 << 20) - key, best];
+}
+function strong(v, h, b = []) {
+  if (v === "omaha") return omahaBest(h, b)[0]; if (v === "razz") return lowBest(h)[0]; if (v === "short") return shortScore([...h, ...b]);
+  if (v === "pine" && h.length === 3) return Math.max(score([h[0], h[1], ...b]), score([h[0], h[2], ...b]), score([h[1], h[2], ...b]));
+  return score([...h, ...b]);
+}
+function kind(v, n) { if (v === "razz") { const key = (8 << 20) - n, k = key >> 20; return k || 20 + (key >> 16 & 15); } const k = n >> 20; return v === "short" && (k === 5 || k === 6) ? 11 - k : k; }
+function bestOf(v, h, b = []) {
+  if (v === "omaha") return omahaBest(h, b)[1]; if (v === "razz") return lowBest(h)[1];
+  if (v === "pine" && h.length === 3) { const p = [[0, 1], [0, 2], [1, 2]].map(x => x.map(i => h[i])).sort((x, y) => score([...y, ...b]) - score([...x, ...b])); return best5([...p[0], ...b]); }
+  if (v !== "short") return best5([...h, ...b]); const all = [...h, ...b]; if (all.length <= 5) return all; const goal = shortScore(all); let r = null; combos5(all, c => { if (!r && shortScore(c) === goal) r = c; }); return r;
+}
+
+/* starting hands: top x % of what can be dealt */
+const omahaStart = h => {
+  const r = h.map(rankOf).sort((a, b) => b - a), n = {}; r.forEach(x => n[x] = (n[x] || 0) + 1); let v = r.reduce((a, x) => a + x / 3, 0);
+  for (const x in n) v += n[x] === 2 ? (+x === 12 ? 30 : +x >= 8 ? 6 + x * 1.5 : +x / 2) : n[x] > 2 ? -10 : 0;
+  for (let s = 0; s < 4; s++) { const f = h.filter(c => suitOf(c) === s).map(rankOf), m = Math.max(...f, 0); if (f.length >= 2) v += (m === 12 ? 9 : 3 + m / 4) - (f.length - 2) * 3; }
+  const d = [...new Set(r)]; for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) { const g = d[i] - d[j]; if (g <= 4) v += (5 - g) * (d[j] >= 4 ? 1.4 : .5); } return v;
+};
+const shortStart = h => { const a = Math.max(...h.map(rankOf)), b = Math.min(...h.map(rankOf)), g = a - b; return a === b ? 30 + a * 3 : a * 1.6 + b * 1.4 + [0, 7, 5, 3, 1][Math.min(g, 4)] + (suitOf(h[0]) === suitOf(h[1]) ? 4 : 0) + (a === 12 ? 6 : 0); };
+const pineStart = h => { const p = [[0, 1], [0, 2], [1, 2]].map(x => pctOf([h[x[0]], h[x[1]]])).sort((a, b) => a - b); return -p[0] - p[1] * .15; };
+const razzStart = h => { const n = new Set(h.map(lowRank)).size, l = h.map(lowRank).sort((a, b) => b - a); return n < 3 ? -100 - l[0] : -(l[0] * 3 + l[1] + l[2] * .4); };
+const PCT = { omaha: percentile(4, omahaStart), short: percentile(2, shortStart, deckOf("short")), pine: percentile(3, pineStart), razz: percentile(3, razzStart) };
+
+/* win chance with shared cards. plan = card thrown away (pineapple) */
+function boardChance(G, i, iters, plan) {
+  const s = G.seats[i], v = G.v, opp = oppsOf(G, i); if (!opp.length) return 1;
+  const hero = plan && plan.length ? s.cards.filter((_, k) => !plan.includes(k)) : s.cards, used = new Set([...s.cards, ...G.board, ...(s.toss || [])]), base = deckOf(v).filter(c => !used.has(c)), need = 5 - G.board.length;
+  const hc = v === "pine" && (G.disc || plan || G.board.length > 3) ? 2 : HOLE[v], bk = G.board.length ? cat(G.board) : 0; let win = 0;
+  if (v === "omaha") iters = Math.ceil(iters * 1.5 / (opp.length + 1));
+  for (let it = 0; it < iters; it++) {
+    const d = base.slice(); let n = d.length; const take = () => { const j = rnd(n), c = d[j]; d[j] = d[--n]; d[n] = c; return c; }, hands = [];
+    for (const o of opp) { let h; const mark = n; for (let tr = 0; tr < 24; tr++) { n = mark; h = []; for (let k = 0; k < hc; k++) h.push(take()); if (o.rng < 95 && hc === HOLE[v] && PCT[v](h) > o.rng) continue; if (o.agg && G.board.length && kind(v, strong(v, h, G.board)) <= bk && Math.random() > .45 / o.agg) continue; break; } hands.push(h); }
+    const b = G.board.slice(); for (let k = 0; k < need; k++) b.push(take()); const me = strong(v, hero, b); let ties = 1, lost = false;
+    for (const h of hands) { const x = strong(v, h, b); if (x > me) { lost = true; break; } if (x === me) ties++; } if (!lost) win += 1 / ties;
+  }
+  return win / iters;
+}
+function boardOuts(v, h, board) {
+  const r = { flush: 0, straight: 0, other: 0, total: 0 }; if (board.length < 3 || board.length > 4) return r; const now = strong(v, h, board), nk = now >> 20, used = new Set([...h, ...board]);
+  for (const c of deckOf(v)) { if (used.has(c)) continue; const nb = [...board, c], x = strong(v, h, nb); if (x >> 20 <= nk || x >> 20 <= (v === "short" ? shortScore(nb) : score(nb)) >> 20) continue; const k = kind(v, x); if (k === 5 || k === 8) r.flush++; else if (k === 4) r.straight++; else r.other++; r.total++; } return r;
+}
+/* crazy pineapple: throw away the card that costs the least */
+function tossPlan(G, i, iters = 90) { let best = 0, top = -1; for (let k = 0; k < 3; k++) { const e = boardChance(G, i, iters, [k]); if (e > top) { top = e; best = k; } } return [best]; }
+const swapPlan = (G, i, iters) => G.v === "pine" ? tossPlan(G, i, iters) : drawPlan(G.seats[i].cards);
+
+/* which hands beat you right now? every possible opponent hand is checked */
+function beatenBy(v, h, board) {
+  const used = new Set([...h, ...board]), d = deckOf(v).filter(c => !used.has(c)), me = strong(v, h, board), by = {}; let n = 0, all = 0;
+  if (v === "omaha") { for (all = 0; all < 1500; all++) { for (let i = 0; i < 4; i++) { const j = i + rnd(d.length - i); [d[i], d[j]] = [d[j], d[i]]; } const x = strong(v, d.slice(0, 4), board); if (x > me) { n++; const k = kind(v, x); by[k] = (by[k] || 0) + 1; } } return { n, all, by }; }   // too many combinations: sample
+  for (let a = 0; a < d.length; a++) for (let b = a + 1; b < d.length; b++) { all++; const x = strong(v, [d[a], d[b]], board); if (x > me) { n++; const k = kind(v, x); by[k] = (by[k] || 0) + 1; } } return { n, all, by };
+}
 /* =====================================================================
    7. LANGUAGES: every row is [English, Hochdeutsch, Badisch, Schwäbisch, Bairisch]
    {x} = placeholder
@@ -982,6 +1096,54 @@ HELP.de.games = [["Seven Card Stud: die Idee", "Jeder bekommt sieben eigene Kart
 HELP.bad.games = [["Seven Card Stud: um was goht's", "Jeder kriegt siebe eigene Karte: drei verdeckt, vier offe. In de Mitt liegt nix. Dei beschte fünf zähle."], ["Ante un Bring-in", "Alli zahle 2 $ Ante. Wer die niedrigscht offe Kart hat, muss mit 5 $ aafange, des isch de Bring-in."], ["Fünf Runde", "Du fangsch mit zwei verdeckte un einere offene Kart aa. No kumme noch drei offeni un die letscht verdeckt, un jedes Mol wird gsetzt."], ["Wer fangt aa", "Ab de vierte Kart fangt der aa, wo offe 's bescht Blatt liege hat."], ["Fescht's Limit", "Erscht goht's um 10 $, ab de fünfte Kart um 20 $. Pro Rund derf mer eimol setze un dreimol nuffgeh."], ["Kniff fir Stud", "Gugg uff die offene Karte. Wenn zwei vun deine Ass scho bei de andere liege, wird us deim Paar nimmi viel."], ["Five Card Draw: um was goht's", "Jeder kriegt fünf verdeckte Karte. Setze, eimol dausche, nomol setze, uffdecke."], ["Blinds un Eisätz", "Blinds vun 5 $ un 10 $ un kei Limit, wie do beim Hold'em."], ["'s Dausche", "Tipp die Karte aa, wo du nit willsch. Mit eim Paar dausch mer meischt drei, mit'm Drilling zwei, mit zwei Paar eini."], ["Kniff fir Draw", "Zähl mit, wie viel die andere dausche. Eini heißt zwei Paar oder fascht ebbes, drei meischt ei Paar, keini heißt fertig oder gschwindelt."]];
 HELP.swb.games = [["Seven Card Stud: om was goht's", "Jeder kriagt sieba eigene Karta: drei verdeckt, vier offa. En dr Mitte liegt nix. Deine beschte fenf zählet."], ["Ante ond Bring-in", "Älle zahlet 2 $ Ante. Wer dia niedrigschte offene Kart hot, muass mit 5 $ aafanga, des isch dr Bring-in."], ["Fenf Ronda", "Du fangsch mit zwoi verdeckte ond oinra offena Kart aa. No kommet no drei offene ond dia letschte verdeckt, ond jeds Mol wird gsetzt."], ["Wer fangt aa", "Ab dr vierta Kart fangt der aa, wo offa 's beschte Blatt liega hot."], ["Feschts Limit", "Erscht goht's om 10 $, ab dr fenfta Kart om 20 $. Pro Ronde derf mr oimol setza ond dreimol nuffganga. So bleibt dr Schada überschaubar."], ["Kniff für Stud", "Gugg uf dia offene Karta. Wenn zwoi von deine Ass scho bei de andre lieget, wird aus deim Paar nemme viel."], ["Five Card Draw: om was goht's", "Jeder kriagt fenf verdeckte Karta. Setza, oimol dauscha, nomol setza, uffdecka."], ["Blinds ond Eisätz", "Blinds von 5 $ ond 10 $ ond koi Limit, wia do beim Hold'em."], ["'s Dauscha", "Tipp dia Karta aa, wo du net willsch. Mit oim Paar dauscht mr moischt drei, mitm Drilleng zwoi, mit zwoi Paar oine."], ["Kniff für Draw", "Zähl mit, wia viel dia andre dauschet. Oine hoißt zwoi Paar oder fascht ebbes, drei moischt oi Paar, koine hoißt fertig oder gschwindelt."]];
 HELP.bay.games = [["Seven Card Stud: um wos geht's", "Jeda kriagt siem eigne Kartn: drei vadeckt, vier offn. In da Mittn liegt nix. Deine bestn fünf zähln."], ["Ante und Bring-in", "Olle zoin 2 $ Ante. Wer de niadrigste offne Kartn hod, muass mit 5 $ ofanga, des is da Bring-in."], ["Fünf Rundn", "Du fangst mit zwoa vadecktn und oana offnen Kartn o. Dann kemman no drei offne und de letzte vadeckt, und jeds Moi werd gsetzt."], ["Wer fangt o", "Ab da viertn Kartn fangt der o, wo offn as beste Blattl liegn hod."], ["Fests Limit", "Erst geht's um 10 $, ab da fünftn Kartn um 20 $. Pro Rundn derf ma oamoi setzn und dreimoi aufigeh."], ["Kniff fia Stud", "Schaug auf de offnen Kartn. Wenn zwoa vo deine Ass scho bei de andan liegn, werd aus deim Paarl nimma vui."], ["Five Card Draw: um wos geht's", "Jeda kriagt fünf vadeckte Kartn. Setzn, oamoi tauschn, no amoi setzn, aufdecka."], ["Blinds und Eisätz", "Blinds vo 5 $ und 10 $ und koa Limit, wia do beim Hold'em."], ["As Tauschn", "Tipp de Kartn o, de wost ned wuist. Mit oam Paarl tauscht ma meistns drei, mitm Drilling zwoa, mit zwoa Paarl oane."], ["Kniff fia Draw", "Zähl mit, wia vui de andan tauschn. Oane hoaßt zwoa Paarl oda fast wos, drei meistns oa Paarl, koane hoaßt fertig oda gschwindelt."]];
+/* ---- texts for Omaha, Short Deck, Pineapple, Razz and the learning centre ---- */
+Object.assign(VNAME, { omaha: "Omaha", short: "Short Deck", pine: "Crazy Pineapple", razz: "Razz" });
+Object.assign(TXT, {
+  g_holdem: ["Two cards of your own, five shared", "Zwei eigene Karten, fünf gemeinsame", "Zwei eigene Karte, fünf fir alli", "Zwoi eigene Karta, fenf für älle", "Zwoa eigne Kartn, fünf fia olle"],
+  g_omaha: ["Four cards of your own, exactly two count", "Vier eigene Karten, genau zwei zählen", "Vier eigene Karte, genau zwei zähle", "Vier eigene Karta, genau zwoi zählet", "Vier eigne Kartn, genau zwoa zähln"],
+  g_short: ["Only 6 to ace, and a flush beats a full house", "Nur 6 bis Ass, und Flush schlägt Full House", "Numme 6 bis Ass, un Flush sticht Full House", "Bloß 6 bis Ass, ond Flush sticht Full House", "Bloß 6 bis Ass, und Flush sticht Full House"],
+  g_pine: ["Three cards, one goes after the flop", "Drei Karten, eine fliegt nach dem Flop raus", "Drei Karte, eini fliegt noch'm Flop naus", "Drei Karta, oine fliegt nochm Flop naus", "Drei Kartn, oane fliagt nachm Flop aussi"],
+  g_stud: ["Seven cards of your own, four of them open", "Sieben eigene Karten, vier davon offen", "Siebe eigene Karte, vier devu offe", "Sieba eigene Karta, vier drvo offa", "Siem eigne Kartn, vier davo offn"],
+  g_razz: ["Stud upside down: the lowest hand wins", "Stud verkehrt herum: Die niedrigste Hand gewinnt", "Stud verkehrt rum: 's niedrigscht Blatt gwinnt", "Stud verkehrt rom: 's niedrigschte Blatt gwennt", "Stud vakehrt umma: As niadrigste Blattl gwinnt"],
+  g_draw: ["Five hidden cards, swap once", "Fünf verdeckte Karten, einmal tauschen", "Fünf verdeckte Karte, eimol dausche", "Fenf verdeckte Karta, oimol dauscha", "Fünf vadeckte Kartn, oamoi tauschn"],
+  potlimit: ["Pot limit", "Pot Limit", "Pot Limit", "Pot Limit", "Pot Limit"],
+  low: ["{h} low", "{h} low", "{h} low", "{h} low", "{h} low"],
+  tossing: ["Throw one away", "Eine Karte weg", "Ei Kart fort", "Oi Kart fort", "Oa Kartn weg"], tapToss: ["Tap the card you want to throw away.", "Tippe die Karte an, die weg soll.", "Tipp die Kart aa, wo fort soll.", "Tipp dia Kart aa, wo fort soll.", "Tipp de Kartn o, de weg soi."], toss1: ["Throw away", "Wegwerfen", "Fortschmeiße", "Fortschmeißa", "Wegschmeißn"], tossed: ["Tosses one", "Eine weg", "Eini fort", "Oine fort", "Oane weg"],
+  w_toss: ["Simulated all three choices: without this card you win most often.", "Alle drei Möglichkeiten durchgerechnet: Ohne diese Karte gewinnst du am häufigsten.", "Alli drei Möglichkeite durchgrechnet: Ohni die Kart gwinnsch am öftschte.", "Älle drei Möglichkeita durchgrechnet: Ohne dia Kart gwennsch am öftschta.", "Olle drei Möglichkeitn durchgrechnt: Ohne de Kartn gwinnst am öftan."],
+  // learning centre
+  learn: ["Learn", "Lernen", "Lerne", "Lerna", "Lerna"], learnGo: ["Learn & practise", "Lernen & üben", "Lerne & übe", "Lerna & üaba", "Lerna & üabn"], practise: ["Practise", "Üben", "Übe", "Üaba", "Üabn"], tools: ["Tools", "Werkzeuge", "Werkzeug", "Werkzeug", "Werkzeig"], readUp: ["Look it up", "Nachlesen", "Nooglese", "Nochlesa", "Nachlesn"],
+  tip: ["Coach helps me", "Coach hilft mir", "De Trainer hilft", "Dr Trainer hilft", "Da Trainer huift"], tip_before: ["Before my move", "Vor dem Zug", "Vor'm Zug", "Vorm Zug", "Vorm Zug"], tip_after: ["After my move", "Nach dem Zug", "Noch'm Zug", "Nochm Zug", "Nachm Zug"], tip_off: ["Not at all", "Gar nicht", "Gar nit", "Gar net", "Gar ned"],
+  tipD_before: ["The best button glows, and the coach panel says why.", "Der beste Knopf leuchtet, und beim Coach steht, warum.", "De bescht Knopf leuchtet, un beim Trainer steht, warum.", "Dr beschte Knopf leuchtet, ond beim Trainer stoht, worom.", "Da beste Knopf leicht, und beim Trainer steht, warum."],
+  tipD_after: ["You decide first, then the coach says whether it was good.", "Du entscheidest zuerst, dann sagt der Coach, ob es gut war.", "Du entscheidsch zuerscht, no sait de Trainer, ob's guet war.", "Du entscheidsch zerscht, no sait dr Trainer, ob's guat war.", "Du entscheidst zerst, dann sogt da Trainer, obs guad war."],
+  tipD_off: ["No hints. Mistakes are still collected under “My leaks”.", "Keine Hinweise. Fehler landen trotzdem unter „Meine Leaks“.", "Kei Hinweis. D'Fehler lande trotzdem unter „Mei Schlampereie“.", "Koine Hinweis. D'Fehler landet trotzdem onter „Meine Schlampereia“.", "Koane Hinweis. D'Fehla landn trotzdem unta „Meine Schlampereien“."],
+  leaks: ["My leaks", "Meine Leaks", "Mei Schlampereie", "Meine Schlampereia", "Meine Schlampereien"], leaksD: ["Where you lose chips, and how to stop it", "Wo du Chips verlierst und was dagegen hilft", "Wo du Chips verliersch un was hilft", "Wo du Chips verliersch ond was hilft", "Wo du Chips valierst und wos huift"],
+  leaksNo: ["Nothing yet. Play a few hands and your typical mistakes show up here.", "Noch nichts da. Spiel ein paar Hände, dann stehen hier deine typischen Fehler.", "No nix do. Spiel e paar Händ, no stehe do dei typische Fehler.", "No nix do. Spiel a paar Händ, no standet do deine typische Fehler.", "No nix do. Spui a paar Händ, dann stehn do deine typischn Fehla."],
+  leaksSum: ["{g} of {t} decisions were good.", "{g} von {t} Entscheidungen waren gut.", "{g} vun {t} Entscheidunge ware guet.", "{g} von {t} Entscheidonga waret guat.", "{g} vo {t} Entscheidunga warn guad."], times: ["{n}×", "{n}×", "{n}×", "{n}×", "{n}×"], lastOne: ["Last time", "Zuletzt", "'s letscht Mol", "'s letschte Mol", "As letzte Moi"],
+  l_loose: ["Playing too many hands", "Zu viele Hände gespielt", "Z'viel Händ gspielt", "Z'viel Händ gspielt", "Z'vui Händ gspuit"], a_loose: ["Fold weak starting hands, above all in early position. Waiting costs almost nothing.", "Wirf schwache Starthände weg, vor allem in früher Position. Warten kostet fast nichts.", "Schmeiß schwachi Händ fort, bsunders vorne. Warte koschtet fascht nix.", "Schmeiß schwache Händ fort, bsonders vorna. Warta koschtet fascht nix.", "Schmeiß schwache Händ weg, bsundas vorn. Wartn kost fast nix."],
+  l_tight: ["Folding good starting hands", "Gute Starthände weggeworfen", "Gueti Händ fortgschmisse", "Guate Händ fortgschmissa", "Guade Händ weggschmissn"], a_tight: ["These hands earn money. The practice “Raise or fold?” trains exactly that.", "Diese Hände bringen Gewinn. Die Übung „Raise oder Fold?“ trainiert genau das.", "Die Händ bringe Gwinn. D'Übung „Raise oder Fold?“ trainiert genau des.", "Dia Händ brenget Gwenn. D'Üabung „Raise oder Fold?“ trainiert genau des.", "De Händ bringan Gwinn. D'Üabung „Raise oder Fold?“ trainiert genau des."],
+  l_passive: ["Too timid with strong hands", "Mit starken Händen zu zahm", "Mit starke Händ z'zahm", "Mit starke Händ z'zahm", "Mit starke Händ z'zahm"], a_passive: ["When you're ahead, bet or raise. Otherwise weaker hands see the next card for free.", "Wenn du vorn liegst, setze oder erhöhe. Sonst sehen Schwächere die nächste Karte gratis.", "Wenn vorne liegsch, no setz odder geh nuff. Sunsch sehe die andere d'nägscht Kart umsunscht.", "Wenn vorna liegsch, no setz oder gang nuff. Sonscht sehet dia andre d'nägschte Kart omsonscht.", "Wennst vorn liegst, setz oda geh aufi. Sunst sehng de andan de nächste Kartn umasunst."],
+  l_paid: ["Paying too much for a call", "Zu teuer mitgegangen", "Z'teuer mitgange", "Z'teuer mitganga", "Z'deia mitganga"], a_paid: ["Compare your win chance with the pot odds. If the price is higher than the chance, let it go.", "Vergleiche Gewinnchance und Pot Odds. Ist der Preis höher als die Chance, lass los.", "Vergleich Gwinnchance un Pot Odds. Isch de Preis höher, no loss los.", "Vergleich Gwinnchance ond Pot Odds. Isch dr Preis höher, no lass los.", "Vagleich Gwinnchance und Pot Odds. Is da Preis hecha, dann lass los."],
+  l_gave: ["Folding although the price was right", "Aufgegeben, obwohl der Preis stimmte", "Uffgeh, obwohl de Preis gstimmt het", "Uffgeba, obwohl dr Preis gstimmt hot", "Aufgem, obwoi da Preis gstimmt hod"], a_gave: ["You don't have to be ahead to call. A good price is enough. Practise with “Call or fold?”.", "Für einen Call musst du nicht vorn liegen, ein guter Preis reicht. Übe das mit „Call oder Fold?“.", "Zum Mitgehe musch nit vorne liege, e gueter Preis langt. Üb's mit „Call oder Fold?“.", "Zom Mitganga muasch net vorna liega, a guater Preis langt. Üab's mit „Call oder Fold?“.", "Zum Mitgeh muasst ned vorn liegn, a guada Preis glangt. Üab's mit „Call oder Fold?“."],
+  l_wild: ["Raising without a good reason", "Erhöht ohne guten Grund", "Nuffgange ohni Grund", "Nuffganga ohne Grond", "Aufiganga ohne Grund"], a_wild: ["Bet when worse hands pay you, or when a draw could still hit. In between, keep the pot small.", "Setze, wenn Schwächere zahlen oder wenn dein Draw noch treffen kann. Dazwischen: Pot klein halten.", "Setz, wenn Schwächere zahle odder wenn no ebbes kumme kann. Sunsch: Pott klei halte.", "Setz, wenn Schwächere zahlet oder wenn no ebbes komma ko. Sonscht: Pott kloi halta.", "Setz, wenn Schwächane zoin oda wenn no wos kemma ko. Sunst: Pott kloa hoitn."],
+  l_swap: ["Swapping the wrong cards", "Falsche Karten getauscht", "Falschi Karte dauscht", "Falsche Karta dauscht", "Foische Kartn tauscht"], a_swap: ["Keep pairs and four-card draws together, and let the rest go.", "Halte Paare und Vierer-Draws zusammen und gib den Rest her.", "Paar un vier Passendi bhalte, de Rescht fort.", "Paar ond vier Passende bhalta, dr Rescht fort.", "Paarl und vier Passende bhoitn, an Rest weg."],
+  calc: ["Odds calculator", "Chancen-Rechner", "Chance-Rechner", "Chanca-Rechner", "Chancen-Rechna"], calcD: ["Any cards, any board: how often do you win?", "Beliebige Karten: Wie oft gewinnst du?", "Egal welli Karte: Wie oft gwinnsch?", "Egal welche Karta: Wia oft gwennsch?", "Egal wejche Kartn: Wia oft gwinnst?"],
+  cMine: ["Your cards", "Deine Karten", "Dei Karte", "Deine Karta", "Deine Kartn"], cVs: ["Opponents", "Gegner", "Gegner", "Gegner", "Gegna"], cRnd: ["Random", "Zufall", "Zufall", "Zufall", "Zufoi"], cNow: ["My hand now", "Meine Hand jetzt", "Mei Blatt jetzt", "Mei Blatt jetzt", "Mei Blattl jetz"], cPick: ["Pick your cards below.", "Wähle unten deine Karten.", "Such dir unte dei Karte us.", "Such dr onta deine Karta raus.", "Suach da unt deine Kartn aus."], cFlop: ["Add three cards for the flop.", "Für den Flop brauchst du drei Karten.", "Fir de Flop bruchsch drei Karte.", "Für dr Flop brauchsch drei Karta.", "Fia an Flop brauchst drei Kartn."],
+  beat: ["What beats you now?", "Was schlägt dich gerade?", "Was sticht dich grad?", "Was sticht di grad?", "Wos sticht di grad?"], beatN: ["{p}% of all possible hands are better than yours right now.", "{p} % aller möglichen Hände sind gerade besser als deine.", "{p} % vun alle mögliche Händ sin grad besser wie deini.", "{p} % von älle mögliche Händ send grad besser wia deine.", "{p} % vo olle meglichn Händ san grad bessa wia deine."], beat0: ["Nothing. You hold the best possible hand.", "Nichts. Du hast die bestmögliche Hand.", "Nix. Du hesch 's bescht Blatt, wo's git.", "Nix. Du hosch 's beschte Blatt, wo's geit.", "Nix. Du host as beste Blattl, des geht."],
+  // new exercises
+  qOuts: ["Count the outs", "Outs zählen", "Outs zähle", "Outs zähla", "Outs zähln"], qPrice: ["Call or fold?", "Call oder Fold?", "Call oder Fold?", "Call oder Fold?", "Call oder Fold?"], qStart: ["Raise or fold?", "Raise oder Fold?", "Raise oder Fold?", "Raise oder Fold?", "Raise oder Fold?"],
+  qOutsQ: ["How many cards give you a straight or a flush?", "Wie viele Karten bringen dir eine Straße oder einen Flush?", "Wie viel Karte bringe dir e Stroß odder en Flush?", "Wia viel Karta brenget dir a Stroß oder en Flush?", "Wia vui Kartn bringan da a Straß oda an Flush?"],
+  qOutsF: ["{n} for the flush", "{n} für den Flush", "{n} fir de Flush", "{n} für dr Flush", "{n} fia an Flush"], qOutsS: ["{n} for the straight", "{n} für die Straße", "{n} fir d'Stroß", "{n} für d'Stroß", "{n} fia d'Straß"], qOutsS2: ["{n} more for the straight", "dazu {n} für die Straße", "dezue {n} fir d'Stroß", "drzua {n} für d'Stroß", "dazua {n} fia d'Straß"],
+  qRule4: ["Two cards to come: {n} × 4, so about {r}% by the river (exactly {e}%).", "Noch zwei Karten: {n} × 4, also etwa {r} % bis zum River (genau: {e} %).", "No zwei Karte: {n} × 4, also so {r} % bis zum River (genau: {e} %).", "No zwoi Karta: {n} × 4, also so {r} % bis zom River (genau: {e} %).", "No zwoa Kartn: {n} × 4, oiso so {r} % bis zum River (genau: {e} %)."], qRule2: ["One card to come: {n} × 2, so about {r}% (exactly {e}%).", "Noch eine Karte: {n} × 2, also etwa {r} % (genau: {e} %).", "No ei Kart: {n} × 2, also so {r} % (genau: {e} %).", "No oi Kart: {n} × 2, also so {r} % (genau: {e} %).", "No oa Kartn: {n} × 2, oiso so {r} % (genau: {e} %)."],
+  qPriceQ: ["There's {p} in the pot, and calling costs {c}.", "Im Pot liegen {p}, der Call kostet {c}.", "Im Pott liege {p}, 's Mitgehe koschtet {c}.", "Em Pott lieget {p}, 's Mitganga koschtet {c}.", "Im Pott liegn {p}, as Mitgeh kost {c}."], qPriceE: ["You win {e}% of the time.", "Du gewinnst in {e} % der Fälle.", "Du gwinnsch in {e} % vun de Fäll.", "Du gwennsch en {e} % von de Fäll.", "Du gwinnst in {e} % vo de Fäll."], qPriceO1: ["You have {n} outs and one card to come.", "Du hast {n} Outs und es kommt noch eine Karte.", "Du hesch {n} Outs un 's kummt no ei Kart.", "Du hosch {n} Outs ond 's kommt no oi Kart.", "Du host {n} Outs und es kimmt no oa Kartn."], qPriceO2: ["You have {n} outs, two cards to come and no more betting.", "Du hast {n} Outs, es kommen noch zwei Karten und niemand setzt mehr.", "Du hesch {n} Outs, 's kumme no zwei Karte un keiner setzt meh.", "Du hosch {n} Outs, 's kommet no zwoi Karta ond koiner setzt meh.", "Du host {n} Outs, es kemman no zwoa Kartn und koana setzt mehra."],
+  qPriceW: ["You pay {c} to win a pot of {t}, so you need {c} ÷ {t} = {q}%. You have about {e}%.", "Du zahlst {c} für einen Pot von {t}, brauchst also {c} ÷ {t} = {q} %. Du hast etwa {e} %.", "Du zahlsch {c} fir en Pott vun {t}, bruchsch also {c} ÷ {t} = {q} %. Du hesch so {e} %.", "Du zahlsch {c} für en Pott von {t}, brauchsch also {c} ÷ {t} = {q} %. Du hosch so {e} %.", "Du zoist {c} fia an Pott vo {t}, brauchst oiso {c} ÷ {t} = {q} %. Du host so {e} %."],
+  qStartQ: ["Everybody folded to you. You're {p}.", "Alle vor dir haben gefoldet. Du bist {p}.", "Alli vor dir sin drusse. Du bisch {p}.", "Älle vor dir send draußa. Du bisch {p}.", "Olle vor dir san draußn. Du bist {p}."], qStartP: ["From {p} you raise about {n}% of all hands.", "Von {p} erhöhst du etwa {n} % aller Hände.", "Vun {p} gehsch mit so {n} % vun de Händ nuff.", "Von {p} gohsch mit so {n} % von de Händ nuff.", "Vo {p} gehst mit so {n} % vo de Händ aufi."]
+});
+{ const T = ["Games", "Spiele", "Spiele", "Spiele", "Spui"]; LANGS.forEach((l, i) => HELP_TABS[l[0]][1] = T[i]); }
+HELP.en.games.unshift(["Omaha", "You get four cards. Your hand is always exactly two of them plus exactly three from the table. Raises go up to the size of the pot."], ["Omaha tip", "Everybody has more to work with, so one pair rarely wins. Look for four cards that fit together, best with an ace of a shared suit, and draw to the top flush or straight."], ["Short Deck", "The 2s to 5s are gone, 36 cards remain. A flush is rarer here and beats a full house. A-6-7-8-9 counts as a straight."], ["Short Deck tip", "Straights come easily, so high connected cards like J-10 gain a lot. An open-ended draw on the flop hits almost every second time."], ["Crazy Pineapple", "Like Hold'em, but you start with three cards and throw one away after the betting on the flop."], ["Pineapple tip", "Three cards that work together are best, such as A-K with a second suited card. Expect stronger hands than in Hold'em."], ["Razz", "Seven Card Stud where the lowest hand wins. Aces are low, straights and flushes don't count. The best hand is 5-4-3-2-A."], ["Razz tip", "Start only with three different low cards, ideally all 8 or lower. The highest open card has to pay the bring-in."]);
+HELP.de.games.unshift(["Omaha", "Du bekommst vier Karten. Deine Hand besteht immer aus genau zwei davon und genau drei vom Tisch. Erhöht wird höchstens um den Pot."], ["Tipp für Omaha", "Alle haben mehr Möglichkeiten, ein Paar gewinnt selten. Gut sind vier Karten, die zusammenpassen, am besten mit Ass in passender Farbe. Zieh auf den höchsten Flush oder die höchste Straße."], ["Short Deck", "Die 2er bis 5er fehlen, 36 Karten bleiben. Ein Flush ist hier seltener und schlägt das Full House. A-6-7-8-9 zählt als Straße."], ["Tipp für Short Deck", "Straßen kommen leicht, darum sind hohe Nachbarn wie J-10 viel wert. Ein offener Straßendraw am Flop trifft fast jedes zweite Mal."], ["Crazy Pineapple", "Wie Hold'em, aber du startest mit drei Karten und wirfst nach der Setzrunde am Flop eine weg."], ["Tipp für Pineapple", "Am besten sind drei Karten, die zusammenpassen, etwa A-K mit einer zweiten Karte in gleicher Farbe. Rechne mit stärkeren Händen als beim Hold'em."], ["Razz", "Seven Card Stud, bei dem die niedrigste Hand gewinnt. Asse sind niedrig, Straßen und Flushes zählen nicht. Die beste Hand ist 5-4-3-2-A."], ["Tipp für Razz", "Steig nur mit drei verschiedenen niedrigen Karten ein, am besten alle 8 oder kleiner. Wer die höchste offene Karte hat, zahlt den Bring-in."]);
+HELP.bad.games.unshift(["Omaha", "Du kriegsch vier Karte. Zähle dun immer genau zwei devu un genau drei vum Tisch. Nuffgeh derfsch höchschtens um de Pott."], ["Kniff fir Omaha", "Alli hän meh zum Schaffe, ei Paar gwinnt selte. Guet sin vier Karte, wo zamme passe, am beschte mit'm Ass in de gleiche Farb."], ["Short Deck", "Die 2er bis 5er fehle, 36 Karte bliebe. De Flush isch seltener un sticht 's Full House. A-6-7-8-9 isch e Stroß."], ["Kniff fir Short Deck", "Stroße kumme leicht, drum sin hochi Nochbere wie J-10 viel wert."], ["Crazy Pineapple", "Wie Hold'em, aber du fangsch mit drei Karte aa un schmeißsch noch'm Setze uff'm Flop eini fort."], ["Kniff fir Pineapple", "Am beschte sin drei Karte, wo zamme passe. Rechn mit stärkere Blätter wie beim Hold'em."], ["Razz", "Stud, wo 's niedrigscht Blatt gwinnt. 's Ass isch niedrig, Stroße un Flush zähle nit. 's Bescht isch 5-4-3-2-A."], ["Kniff fir Razz", "Geh numme mit drei verschiedene niedrige Karte nei, am beschte alli 8 odder drunter. Wer die höchscht offe Kart het, zahlt de Bring-in."]);
+HELP.swb.games.unshift(["Omaha", "Du kriagsch vier Karta. Zähla dent emmer genau zwoi drvo ond genau drei vom Tisch. Nuffganga derfsch höchschtens om dr Pott."], ["Kniff für Omaha", "Älle hend meh zom Schaffa, oi Paar gwennt selta. Guat send vier Karta, wo zammapasset, am beschta mitma Ass en dr gleicha Farb."], ["Short Deck", "Dia 2er bis 5er fehlet, 36 Karta bleibet. Dr Flush isch seltener ond sticht 's Full House. A-6-7-8-9 isch a Stroß."], ["Kniff für Short Deck", "Stroßa kommet leicht, drom send hohe Nochber wia J-10 viel wert."], ["Crazy Pineapple", "Wia Hold'em, aber du fangsch mit drei Karta aa ond schmeißsch nochm Setza ufm Flop oine fort."], ["Kniff für Pineapple", "Am beschta send drei Karta, wo zammapasset. Rechn mit stärkere Blätter wia beim Hold'em."], ["Razz", "Stud, wo 's niedrigschte Blatt gwennt. 's Ass isch niedrig, Stroßa ond Flush zählet net. 's Beschte isch 5-4-3-2-A. Des isch 's Spiel für Sparsame."], ["Kniff für Razz", "Gang bloß mit drei verschiedene niedrige Karta nei, am beschta älle 8 oder dronter. Wer dia höchschte offene Kart hot, zahlt dr Bring-in."]);
+HELP.bay.games.unshift(["Omaha", "Du kriagst vier Kartn. Zähln dan oiwei genau zwoa davo und genau drei vom Tisch. Aufigeh derfst hechstns um an Pott."], ["Kniff fia Omaha", "Olle ham mehra zum Schaffn, oa Paarl gwinnt säitn. Guad san vier Kartn, de zsammpassn, am bestn mitm Ass in da gleichn Farb."], ["Short Deck", "De 2er bis 5er feihn, 36 Kartn bleim. Da Flush is seltna und sticht as Full House. A-6-7-8-9 is a Straß."], ["Kniff fia Short Deck", "Straßn kemman leicht, drum san hohe Nachbarn wia J-10 vui wert."], ["Crazy Pineapple", "Wia Hold'em, aba du fangst mit drei Kartn o und schmeißt nachm Setzn am Flop oane weg."], ["Kniff fia Pineapple", "Am bestn san drei Kartn, de zsammpassn. Rechn mit stärkane Blattl wia beim Hold'em."], ["Razz", "Stud, wo as niadrigste Blattl gwinnt. As Ass is niadrig, Straßn und Flush zähln ned. As Beste is 5-4-3-2-A."], ["Kniff fia Razz", "Geh bloß mit drei vaschiedne niadrige Kartn eini, am bestn olle 8 oda drunta. Wer de hechste offne Kartn hod, zoit an Bring-in."]);
 /* ---- memory techniques: story for the ranking (weakest → strongest), tricks, self-test ---- */
 const MEMO = {
   en: { tab: "Memory", title: "How to remember it", h1: "The walk home: ten stops from weakest to strongest", intro: "Picture it and tell it aloud. The order of the story is the order of the hands.",
@@ -1099,7 +1261,7 @@ const Lounge = {
    If the recordings can't be loaded, the best system voice speaks instead.
    Pack format: uint32 header length, JSON {id:[offset,length]}, MP3 clips.
    ===================================================================== */
-const VOICE_BASE = ["voice/", "https://wolftronixsd.github.io/hobby-hub/holdem/voice/"], VOICE_VER = 1;
+const VOICE_BASE = ["voice/", "https://wolftronixsd.github.io/hobby-hub/holdem/voice/"], VOICE_VER = 2;
 const Clips = {
   packs: {}, until: 0, src: [],
   part(id) { return id[0] === "x" ? "extra" : /^[bp]/.test(id) ? (S.cfg.naughty ? "naughty" : "nice") : "core"; },
@@ -1239,11 +1401,12 @@ const Net = {
    ===================================================================== */
 const KEY = "apexHoldemLab.v1", START_BANK = 10000;
 const freshState = () => ({
-  cfg: { lang: (navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en", sound: true, voice: true, music: false, naughty: false, deck4: false, turbo: false, auto: true, timer: 60, variant: "holdem" },
-  bank: START_BANK - BUYIN, stack: BUYIN, series: [START_BANK], stats: { hands: 0, good: 0, total: 0, leak: 0 }, seen: {}, hist: [], name: "", fill: true, fb: null
+  cfg: { lang: (navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en", sound: true, voice: true, music: false, naughty: false, deck4: false, turbo: false, auto: true, timer: 60, variant: "holdem", tip: "after" },
+  bank: START_BANK - BUYIN, stack: BUYIN, series: [START_BANK], stats: { hands: 0, good: 0, total: 0, leak: 0 }, seen: {}, hist: [], leaks: {}, name: "", fill: true, fb: null
 });
 const S = freshState();
 try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) { const cfg = { ...S.cfg, ...o.cfg }; Object.assign(S, o, { cfg }); if (!VARIANTS.includes(cfg.variant)) cfg.variant = "holdem"; if (!TXT.fold || !BANTER[cfg.lang]) cfg.lang = "en"; } } catch (e) {}
+if (!S.v17) { S.v17 = 1; S.stats.good = S.stats.total = S.stats.leak = 0; }                    // before 1.7 a check was graded as a call, so those numbers were wrong
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
@@ -1255,7 +1418,7 @@ const cash = n => S.cfg.lang === "en" ? "$" + num(n) : num(n) + " $";
 const signed = n => (n < 0 ? "−" : "+") + cash(Math.abs(n));
 const pc = x => Math.round(x * 100);
 const STREETS = ["preflop", "flop", "turn", "river", "showdown"];
-const catName = (k, best) => t(k === 8 && best && best.some(c => rankOf(c) === 12) && best.some(c => rankOf(c) === 11) ? "c9" : "c" + k);
+const catName = (k, best) => k >= 20 ? t("low", { h: RANKS[(k - 8) % 13] === "T" ? "10" : RANKS[(k - 8) % 13] }) : t(k === 8 && best && best.some(c => rankOf(c) === 12) && best.some(c => rankOf(c) === 11) ? "c9" : "c" + k);
 
 /* =====================================================================
    12. GAME CONTROLLER: solo, host and guest share the same view object V
@@ -1301,16 +1464,16 @@ const Game = {
         G.reveal = false; G.hl = null; G.win = null; G.phase = "play"; G.tl = 0; G.v = S.cfg.variant;
         if (!startHand(G)) { G.phase = "need"; G.toAct = -1; for (const s of G.seats) if (s) { s.cards = null; s.last = null; s.up = []; s.n = 0; s.drew = null; } G.board = []; this.show(); await this.wait(1200, my); continue; }
         this.sendCards();
-        const act = G.toAct; G.toAct = -1; { const c = G.v === "stud" ? 3 : G.v === "draw" ? 5 : 2; this.emit({ k: "deal", n: G.seats.filter(inHand).length, c, v: G.v }); this.show(); await this.wait(650 + c * 250, my); } G.toAct = act;
+        const act = G.toAct; G.toAct = -1; { const c = HOLE[G.v] || 2; this.emit({ k: "deal", n: G.seats.filter(inHand).length, c, v: G.v }); this.show(); await this.wait(650 + c * 250, my); } G.toAct = act;
         for (;;) {
           while (G.toAct >= 0) await this.oneTurn(my);
           this.show(); await this.wait(420, my);
           if (G.seats.filter(inHand).length < 2) break;
-          if (G.seats.filter(canAct).length < 2 && !G.reveal && !(G.v === "draw" && !G.street)) { const rf = refundUncalled(G); G.reveal = true; this.emit({ k: "show" }); this.show(); await this.wait(rf ? 1100 : 900, my); }
+          if (G.seats.filter(canAct).length < 2 && !G.reveal && !(G.v === "draw" && !G.street) && !(G.v === "pine" && !G.disc)) { const rf = refundUncalled(G); G.reveal = true; this.emit({ k: "show" }); this.show(); await this.wait(rf ? 1100 : 900, my); }
           if (G.seats.some(s => s && s.bet)) { this.emit({ k: "gather" }); await this.wait(430, my); }
           if (G.street >= lastStreet(G)) break;
-          if (G.v === "draw") { await this.drawPhase(my); continue; }
-          const n = nextStreet(G).length, next = G.toAct; G.toAct = -1; if (G.v === "stud") this.sendCards(); this.emit({ k: "street", st: G.street, n, v: G.v }); this.show(); await this.wait(G.reveal ? 1500 : 850, my); G.toAct = next;
+          if (G.v === "draw" || G.v === "pine" && G.street === 1 && !G.disc) { await this.drawPhase(my); continue; }
+          const n = nextStreet(G).length, next = G.toAct; G.toAct = -1; if (isStud(G.v)) this.sendCards(); this.emit({ k: "street", st: G.street, n, v: G.v }); this.show(); await this.wait(G.reveal ? 1500 : 850, my); G.toAct = next;
         }
         await this.payout(my);
       }
@@ -1338,12 +1501,12 @@ const Game = {
   },
   /* five card draw: the swap between the two betting rounds */
   async drawPhase(my) {
-    const G = this.G; beginDraw(G); this.emit({ k: "swap" });
+    const G = this.G; beginDraw(G); this.emit({ k: "swap", v: G.v });
     while (G.toAct >= 0) {
       const i = G.toAct, s = G.seats[i]; let d;
-      if (s.bot) { G.tl = 0; this.show(); d = drawPlan(s.cards); await this.wait(620 + Math.random() * 520, my); } else { const a = await this.ask(my, s, true); d = a && a.d || []; }
+      if (s.bot) { G.tl = 0; this.show(); d = swapPlan(G, i); await this.wait(620 + Math.random() * 520, my); } else { const a = await this.ask(my, s, true); d = a && a.d || []; }
       const n = applyDraw(G, i, d); this.left = 0; if (s.uid && !s.hero) Net.deal(s.uid, G.hand, s.cards);
-      this.emit({ k: "drew", i, n, bot: s.bot }); const nx = G.toAct; G.toAct = -1; this.show(); await this.wait(s.hero ? 1100 : 480, my); G.toAct = nx;
+      this.emit({ k: "drew", i, n, v: G.v, bot: s.bot }); const nx = G.toAct; G.toAct = -1; this.show(); await this.wait(s.hero ? 1100 : 480, my); G.toAct = nx;
     }
     endDraw(G); const nx = G.toAct; G.toAct = -1; this.show(); await this.wait(450, my); G.toAct = nx;
   },
@@ -1408,9 +1571,9 @@ const Game = {
   myTurn() { const V = this.V; return !!V && this.me >= 0 && V.toAct === this.me && V.phase === "play" && !this.sent; },
   act(a) {
     if (!this.myTurn() || this.V.drawing) return; const V = this.V, L = legal(V, this.me);
-    if (a.t === "fold" && L.canCheck) a = { t: "check" };
+    if (L.canCheck && (a.t === "fold" || a.t === "call")) a = { t: "check" };
     if (a.t === "raise" && !L.canRaise) return;
-    if (this.A) { const g = grade(this.A, a.t); this.last = { ...g, A: this.A, did: a.t }; const q = S.stats; q.total++; if (g.g !== "leak") q.good++; else q.leak += g.cost; UI.feedback(); if (g.g === "leak") Sfx.bad(); else if (g.g === "ev") Sfx.good(); }
+    if (this.A) { const g = grade(this.A, a.t); this.last = { ...g, A: this.A, did: a.t }; this.leak(this.last); const q = S.stats; q.total++; if (g.g !== "leak") q.good++; else q.leak += g.cost; UI.feedback(); if (S.cfg.tip !== "off") g.g === "leak" ? Sfx.bad() : g.g === "ev" && Sfx.good(); }
     this.reply(a, { t: a.t, to: a.to || 0 });
   },
   reply(a, msg) {
@@ -1419,8 +1582,13 @@ const Game = {
   },
   draw(d) {
     if (!this.myTurn() || !this.V.drawing) return; const A = this.A;
-    if (A && A.plan) { const g = gradeDraw(this.V, this.me, A, d); this.last = { ...g, A: { ...A, cards: this.V.seats[this.me].cards.slice() }, did: "draw", d }; const q = S.stats; q.total++; if (g.g !== "leak") q.good++; else q.leak += g.cost; UI.feedback(); if (g.g === "leak") Sfx.bad(); else if (g.g === "ev") Sfx.good(); }
+    if (A && A.plan) { const g = gradeDraw(this.V, this.me, A, d); this.last = { ...g, A: { ...A, cards: this.V.seats[this.me].cards.slice() }, did: "draw", d }; this.leak(this.last); const q = S.stats; q.total++; if (g.g !== "leak") q.good++; else q.leak += g.cost; UI.feedback(); if (S.cfg.tip !== "off") g.g === "leak" ? Sfx.bad() : g.g === "ev" && Sfx.good(); }
     this.reply({ d }, { t: "draw", d });
+  },
+  /* remember the kind of mistake for "My leaks" */
+  leak(f) {
+    if (f.g !== "leak") return; const A = f.A, d = f.did, k = d === "draw" ? "swap" : d === "fold" ? (A.street ? "gave" : "tight") : d === "raise" ? "wild" : A.rec === "raise" ? "passive" : A.street ? "paid" : "loose";
+    const q = S.leaks[k] ||= { n: 0, c: 0 }; q.n++; q.c += f.cost; q.x = { did: d, d: f.d, A: { ...A, tex: undefined } };
   },
   /* coach numbers: recalculated when the situation changes */
   think() {
@@ -1429,7 +1597,7 @@ const Game = {
     if (V.phase === "end" && V.hand && this.recorded !== V.hand && s && !s.out && s.start != null) { this.recorded = V.hand; UI.record(V); }
     if (!s || !s.cards || !inHand(s) || V.street > 4) { if (V.street > 4 || !s || !s.cards) this.A = null; UI.coach(); return; }
     const key = [V.hand, V.turn, V.street, V.toAct === this.me, V.drawing, s.cards.join()].join(); if (key === this.Akey) return; this.Akey = key;
-    this.A = analyse(V, this.me); UI.coach();
+    this.A = analyse(V, this.me); if (this.A) Object.assign(this.A, { cards: s.cards.slice(), board: V.board.slice() }); UI.coach();
   },
   tick(dt) {
     const V = this.V; if (!V || V.toAct < 0 || !this.max || this.paused()) return;
@@ -1448,13 +1616,13 @@ const STOP = Symbol("stop");
 function cleanView(v) {                                                   // never trust data that arrives over the network
   const n = x => Number.isFinite(+x) ? +x : 0, cards = a => Array.isArray(a) ? a.slice(0, 7).map(c => clamp(c | 0, 0, 51)) : [], T = ["fold", "check", "call", "bet", "raise", "allin", "draw", "bring"];
   const say = s => s && ["raise", "call", "fold", "win", "allin"].includes(s.kind) ? { kind: s.kind, x: clamp(s.x | 0, 0, 2), i: clamp(s.i | 0, 0, 5), bot: BOTS[s.bot] ? s.bot : "tag" } : null, got = g => (Array.isArray(g) ? g : []).slice(0, 6).map(x => [clamp(x[0] | 0, 0, 5), n(x[1])]);
-  const o = { v: VARIANTS.includes(v.v) ? v.v : "holdem", drawing: !!v.drawing, phase: ["play", "end", "need"].includes(v.phase) ? v.phase : "play", full: !!v.full, reveal: !!v.reveal, board: cards(v.board).slice(0, 5), hl: v.hl ? cards(v.hl) : null, evs: [], log: [], result: null };
+  const o = { v: VARIANTS.includes(v.v) ? v.v : "holdem", drawing: !!v.drawing, disc: !!v.disc, phase: ["play", "end", "need"].includes(v.phase) ? v.phase : "play", full: !!v.full, reveal: !!v.reveal, board: cards(v.board).slice(0, 5), hl: v.hl ? cards(v.hl) : null, evs: [], log: [], result: null };
   for (const k of ["hand", "btn", "street", "toAct", "turn", "sbSeat", "bbSeat", "curBet", "minRaise", "raises", "aggr", "tl", "lim", "bets", "bring"]) o[k] = n(v[k]);
   o.seats = Array.from({ length: 6 }, (_, i) => { const s = (v.seats || [])[i]; if (!s) return null; const r = { name: String(s.name || "").slice(0, 14), uid: s.uid ? String(s.uid) : "", bot: BOTS[s.bot] ? s.bot : "", pos: POS_W[s.pos] ? s.pos : "", cards: s.cards ? cards(s.cards) : null, up: cards(s.up).slice(0, 4), n: clamp(s.n | 0, 0, 7), drew: s.drew == null ? null : clamp(s.drew | 0, 0, 5), last: s.last && T.includes(s.last.t) ? { t: s.last.t, amt: n(s.last.amt) } : null, st: s.st ? { n: n(s.st.n), v: n(s.st.v), p: n(s.st.p) } : null }; for (const k of ["stack", "bet", "total", "actBet", "rng", "agg", "start"]) r[k] = n(s[k]); for (const k of ["folded", "allin", "out", "acted", "vp", "pf", "has"]) r[k] = !!s[k]; return r; });
   o.log = (Array.isArray(v.log) ? v.log : []).slice(0, 80).filter(l => T.includes(l[2])).map(l => [clamp(l[0] | 0, 0, 4), clamp(l[1] | 0, 0, 5), l[2], n(l[3])]);
-  o.evs = (Array.isArray(v.evs) ? v.evs : []).map(e => ({ id: n(e.id), k: String(e.k), v: VARIANTS.includes(e.v) ? e.v : "holdem", c: clamp(e.c | 0, 0, 7), n: clamp(n(e.n), 0, 6), i: clamp(e.i | 0, 0, 5), t: T.includes(e.t) ? e.t : "check", amt: n(e.amt), all: !!e.all, st: clamp(e.st | 0, 0, 4), cat: clamp(e.cat | 0, -1, 8), best: cards(e.best), got: got(e.got), bot: BOTS[e.bot] ? e.bot : "", say: say(e.say) }));
-  if (v.win) o.win = { seats: got((v.win.seats || []).map(i => [i, 0])).map(x => x[0]), amt: n(v.win.amt), cat: clamp(v.win.cat | 0, -1, 8), best: cards(v.win.best), side: !!v.win.side, split: !!v.win.split };
-  if (v.result) o.result = { show: !!v.result.show, refund: null, wins: (v.result.wins || []).slice(0, 6).map(w => ({ amt: n(w.amt), got: got(w.got), cat: clamp(w.cat | 0, -1, 8), best: cards(w.best) })) };
+  o.evs = (Array.isArray(v.evs) ? v.evs : []).map(e => ({ id: n(e.id), k: String(e.k), v: VARIANTS.includes(e.v) ? e.v : "holdem", c: clamp(e.c | 0, 0, 7), n: clamp(n(e.n), 0, 6), i: clamp(e.i | 0, 0, 5), t: T.includes(e.t) ? e.t : "check", amt: n(e.amt), all: !!e.all, st: clamp(e.st | 0, 0, 4), cat: clamp(e.cat | 0, -1, 32), best: cards(e.best), got: got(e.got), bot: BOTS[e.bot] ? e.bot : "", say: say(e.say) }));
+  if (v.win) o.win = { seats: got((v.win.seats || []).map(i => [i, 0])).map(x => x[0]), amt: n(v.win.amt), cat: clamp(v.win.cat | 0, -1, 32), best: cards(v.win.best), side: !!v.win.side, split: !!v.win.split };
+  if (v.result) o.result = { show: !!v.result.show, refund: null, wins: (v.result.wins || []).slice(0, 6).map(w => ({ amt: n(w.amt), got: got(w.got), cat: clamp(w.cat | 0, -1, 32), best: cards(w.best) })) };
   return o;
 }
 /* =====================================================================
@@ -1478,8 +1646,8 @@ const AVA = {                                                              // bo
 };
 const PITCH = { tag: .95, lag: 1.12, nit: .82, stn: 1.2, gto: .88 };
 const hudTxt = q => q && q.n ? `${pc(q.v / q.n)}/${pc(q.p / q.n)}` : "–/–";
-const stName = (v, st) => st > 4 ? t("showdown") : v === "stud" ? t("st" + st) : v === "draw" ? t("dr" + Math.min(st, 1)) : t(STREETS[st]);
-const actLbl = (a, n) => a === "draw" ? (n ? t("drew", { n }) : t("pat")) : t(a).replace(/ (to|auf|uff|uf)$/i, "") + (n && a !== "allin" ? " " + num(n) : "");
+const stName = (v, st) => st > 4 ? t("showdown") : isStud(v) ? t("st" + st) : v === "draw" ? t("dr" + Math.min(st, 1)) : t(STREETS[st]);
+const actLbl = (a, n, v) => a === "draw" ? v === "pine" ? t("tossed") : (n ? t("drew", { n }) : t("pat")) : t(a).replace(/ (to|auf|uff|uf)$/i, "") + (n && a !== "allin" ? " " + num(n) : "");
 const nameOf = i => { const s = Game.V.seats[i]; return !s ? "" : i === Game.me ? t("you") : s.name; };
 
 const UI = {
@@ -1533,9 +1701,9 @@ const UI = {
   /* the cards a seat shows, in display order: k = position in the hand, c = card or null (face down) */
   items(V, s, i) {
     const own = i === Game.me; if (V.phase !== "play" && V.phase !== "end" || !(own ? s.cards : s.has)) return [];
-    if (V.v === "stud") return (own ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 6, 2, 3, 4, 5]).filter(k => k < (s.cards ? s.cards.length : s.n)).map(k => ({ k, dn: k < 2 || k === 6, c: s.cards ? s.cards[k] : k > 1 && k < 6 ? s.up[k - 2] ?? null : null }));
+    if (isStud(V.v)) return (own ? [0, 1, 2, 3, 4, 5, 6] : [0, 1, 6, 2, 3, 4, 5]).filter(k => k < (s.cards ? s.cards.length : s.n)).map(k => ({ k, dn: k < 2 || k === 6, c: s.cards ? s.cards[k] : k > 1 && k < 6 ? s.up[k - 2] ?? null : null }));
     if (V.v === "draw") return [0, 1, 2, 3, 4].map(k => ({ k, c: s.cards ? s.cards[k] ?? null : null, tag: s.drew != null && k < s.drew ? "d" : "" }));
-    return [0, 1].map(k => ({ k, c: s.cards ? s.cards[k] : null }));
+    return Array.from({ length: s.cards ? s.cards.length : V.v === "pine" && s.drew != null ? 2 : HOLE[V.v] || 2 }, (_, k) => ({ k, c: s.cards ? s.cards[k] : null }));
   },
   hand(h, V, s, i) {
     const list = this.items(V, s, i), fresh = h.dataset.h !== String(V.hand); if (fresh) { h.innerHTML = ""; h.dataset.h = V.hand; }
@@ -1543,10 +1711,10 @@ const UI = {
     delete h.dataset.m; const old = new Map([...h.children].map(e => [e.dataset.k, e])), ord = (i - V.btn - 1 + 12) % 6, st = S.cfg.turbo ? 35 : 78; let changed = old.size !== list.length;
     const els = list.map(({ k, c, dn, tag }) => {
       const key = c == null ? "x" + (tag || "") : String(c), e = old.get(String(k)); if (e && e.dataset.c === key) return e; changed = true;
-      const tmp = document.createElement("div"); tmp.innerHTML = cardEl(c, e && e.dataset.c[0] === "x" && c != null ? "flip" : "deal"); const n = tmp.firstChild; n.dataset.k = k; n.dataset.c = key; if (dn) n.classList.add("dn"); if (n.classList.contains("deal")) n.style.animationDelay = (fresh ? ord + k * 6 : V.v === "stud" ? ord : k) * st + "ms"; n.isNew = true; return n;
+      const tmp = document.createElement("div"); tmp.innerHTML = cardEl(c, e && e.dataset.c[0] === "x" && c != null ? "flip" : "deal"); const n = tmp.firstChild; n.dataset.k = k; n.dataset.c = key; if (dn) n.classList.add("dn"); if (n.classList.contains("deal")) n.style.animationDelay = (fresh ? ord + k * 6 : isStud(V.v) ? ord : k) * st + "ms"; n.isNew = true; return n;
     });
     if (changed) { els.forEach(e => { if (!e.isNew) { e.classList.remove("deal", "flip"); } e.isNew = false; }); h.replaceChildren(...els); }
-    h.classList.toggle("tight", V.v === "stud" && list.every(x => x.c != null));
+    h.classList.toggle("tight", isStud(V.v) && list.every(x => x.c != null));
   },
   vis(i) { return (i - Math.max(0, Game.me) + 6) % 6; },
   render() {
@@ -1561,20 +1729,20 @@ const UI = {
       [...h.children].forEach(e => { const c = +e.dataset.c, w = !!hl && !s.folded && hl.has(c); e.classList.toggle("win", w && V.win.seats.includes(i)); e.classList.toggle("dim", !!hl && !isNaN(c) && !(w && V.win.seats.includes(i))); e.classList.toggle("sel", pickable && this.sel.has(+e.dataset.k)); });
       const set = (n, x) => { const e = q(n); if (e.textContent !== x) e.textContent = x; };
       set(".nm", nm); set(".st", s.allin && V.phase === "play" ? t("allin") : cash(s.stack)); set(".hud", hudTxt(s.st)); q(".hud").title = "VPIP / PFR";
-      const bl = V.phase === "play" || V.phase === "end" ? (V.v === "stud" ? "" : i === V.sbSeat && V.sbSeat !== V.btn ? "SB" : i === V.bbSeat ? "BB" : "") : ""; const b = q(".blind"); const sw = V.v === "draw" && s.drew != null && !s.folded ? " ⇄" + s.drew : ""; b.textContent = bl && bl + sw; b.className = "blind " + bl.toLowerCase(); set(".ps", s.pos && !bl ? s.pos + sw : "");
+      const bl = V.phase === "play" || V.phase === "end" ? (isStud(V.v) ? "" : i === V.sbSeat && V.sbSeat !== V.btn ? "SB" : i === V.bbSeat ? "BB" : "") : ""; const b = q(".blind"); const sw = V.v === "draw" && s.drew != null && !s.folded ? " ⇄" + s.drew : ""; b.textContent = bl && bl + sw; b.className = "blind " + bl.toLowerCase(); set(".ps", s.pos && !bl ? s.pos + sw : "");
       const av = q(".av"), ak = s.bot || "h"; if (av.dataset.k !== ak + nm) { av.dataset.k = ak + nm; av.style.background = ""; av.style.setProperty("--c", s.bot ? AVA[s.bot][0] : "#b98a3a"); av.innerHTML = s.bot ? `<svg viewBox="0 0 24 24" fill="#fff">${AVA[s.bot][1]}</svg>` : esc([...nm][0] || "?").toUpperCase(); }
-      const pl = q(".pill"), la = V.phase === "play" && s.last; const pk = la ? la.t + la.amt + V.street + S.cfg.lang : ""; if (pl.dataset.k !== pk) { pl.dataset.k = pk; pl.className = "pill" + (la ? " on p-" + la.t : ""); if (la) pl.textContent = actLbl(la.t, la.amt); }
+      const pl = q(".pill"), la = V.phase === "play" && s.last; const pk = la ? la.t + la.amt + V.street + S.cfg.lang : ""; if (pl.dataset.k !== pk) { pl.dataset.k = pk; pl.className = "pill" + (la ? " on p-" + la.t : ""); if (la) pl.textContent = actLbl(la.t, la.amt, V.v); }
       const be = $("#bet" + v), bk = s.bet > 0 ? String(s.bet) : ""; if (be.dataset.k !== bk) { be.dataset.k = bk; be.className = "betspot" + (bk ? " on" : ""); if (bk) be.innerHTML = tower(s.bet) + `<span>${num(s.bet)}</span>`; else be.innerHTML = ""; }
     }
-    $("#stage").dataset.v = document.body.dataset.v = V.v || "holdem"; const gs = $("#game"); gs.disabled = Net.role === "guest"; gs.value = Net.role === "guest" ? V.v : S.cfg.variant;
-    const vn = $("#vname"), vt = V.v === "holdem" || !live ? "" : `<b>${esc(VNAME[V.v])}</b><span>${esc(V.drawing ? t("swapping") : stName(V.v, V.street))} · ${esc(t(V.v === "stud" ? "limit" : "nolimit"))}</span>`; this.set(vn, vt, vt);
+    document.body.dataset.v = V.v || "holdem"; $("#stage").dataset.v = { short: "holdem", razz: "stud", omaha: "oma", pine: "oma" }[V.v] || V.v || "holdem"; const gs = $("#game"); gs.disabled = Net.role === "guest"; gs.value = Net.role === "guest" ? V.v : S.cfg.variant;
+    const vn = $("#vname"), vt = V.v === "holdem" || !live || V.board.length ? "" : `<b>${esc(VNAME[V.v])}</b><span>${esc(V.drawing ? t("swapping") : stName(V.v, V.street))} · ${esc(t(isStud(V.v) ? "limit" : V.v === "omaha" ? "potlimit" : "nolimit"))}</span>`; this.set(vn, vt, vt);
     // community cards
     const B = $("#board"), bk = V.board.join(); if (!live) { B.innerHTML = ""; B.dataset.k = ""; }
     else if (B.dataset.k !== bk) { const old = (B.dataset.k || "").split(",").filter(Boolean); B.dataset.k = bk; if (!V.board.length || old.some((c, k) => +c !== V.board[k])) { B.innerHTML = ""; old.length = 0; } V.board.slice(old.length).forEach((c, k) => { B.insertAdjacentHTML("beforeend", cardEl(c, "flip")); B.lastChild.style.animationDelay = k * 130 + "ms"; }); }
     [...B.children].forEach((e, k) => { e.classList.toggle("win", !!hl && hl.has(V.board[k])); e.classList.toggle("dim", !!hl && !hl.has(V.board[k])); });
     // pot, button, message
     const pot = V.seats.reduce((a, s) => a + (s ? s.total : 0), 0), done = V.phase === "end" && !V.win; const pb = $("#potbox"); pb.classList.toggle("on", live && pot > 0 && !done); this.set(pb, pot + S.cfg.lang, tower(pot) + `<span><small>${t("pot")}</small> ${cash(pot)}</span>`); pb.classList.toggle("pulse", !!V.win);
-    const D = $("#dealer"); if (V.btn >= 0 && V.hand && this.btn && V.v !== "stud") { const v0 = this.vis(V.btn), p = v0 || V.v !== "draw" ? this.btn[v0] : [this.W / 2 - (this.land ? 100 : 72), this.H - (this.land ? 48 : 34)]; D.style.left = p[0] * this.u + "px"; D.style.top = p[1] * this.u + "px"; D.hidden = false; } else D.hidden = true;
+    const D = $("#dealer"); if (V.btn >= 0 && V.hand && this.btn && !isStud(V.v)) { const v0 = this.vis(V.btn), p = v0 || V.v !== "draw" && V.v !== "omaha" ? this.btn[v0] : [this.W / 2 - (this.land ? 100 : 72), this.H - (this.land ? 48 : 34)]; D.style.left = p[0] * this.u + "px"; D.style.top = p[1] * this.u + "px"; D.hidden = false; } else D.hidden = true;
     let m = ""; if (V.win && V.street > 3) { const w = V.win, h = w.cat >= 0 ? catName(w.cat, w.best) : ""; m = `<b>${w.split ? esc(t("split")) + " · " + cash(w.amt) : esc(w.seats[0] === Game.me ? t("youWin", { a: num(w.amt) }) : t("wins", { n: nameOf(w.seats[0]), a: num(w.amt) }))}</b>${h ? `<span>${w.side ? esc(t("sidepot")) + " · " : ""}${esc(h)}</span>` : ""}`; }
     const M = $("#msg"); this.set(M, m, m); M.classList.toggle("on", !!m);
     if (Game.myTurn() && this.turnKey !== V.hand + "." + V.turn) { this.turnKey = V.hand + "." + V.turn; this.size = 0; this.sel = new Set(); Sfx.turn(); }
@@ -1594,40 +1762,53 @@ const UI = {
       if (V.phase !== "end") st.className = "";
       if (st.textContent !== txt) st.textContent = txt; const N = $("#bNext"); N.hidden = !btn; if (N.textContent !== btn) N.textContent = btn; return;
     }
-    if (V.drawing) { const n = this.sel.size; $("#bSwap").textContent = n ? t("swapN", { n }) : t("keepAll"); return; }
-    const L = legal(V, Game.me), s = V.seats[Game.me]; this.L = L; D.classList.toggle("fixed", !!L.fixed);
+    if (V.drawing) { const n = this.sel.size, p = V.v === "pine"; $("#swap p").textContent = t(p ? "tapToss" : "tapSwap"); $("#bSwap").textContent = p ? t("toss1") : n ? t("swapN", { n }) : t("keepAll"); $("#bSwap").disabled = p && !n; return; }
+    const L = legal(V, Game.me), s = V.seats[Game.me]; this.L = L; D.classList.toggle("fixed", !!L.fixed); D.classList.toggle("pl", !!L.pl);
     if (!this.size) this.size = clamp(V.street === 0 ? (V.raises ? V.curBet * 3 : BB * 2.5) : V.curBet + (L.pot + L.toCall) * .5, L.min, L.max); this.size = Math.round(clamp(this.size, L.min, L.max));
     const R = $("#range"); R.min = L.min; R.max = L.max; R.step = 1; R.value = this.size; R.disabled = !L.canRaise || L.min >= L.max; R.style.setProperty("--f", (L.max > L.min ? (this.size - L.min) / (L.max - L.min) * 100 : 100) + "%");
     $("#bFold").disabled = false; $("#bCall").innerHTML = L.canCheck ? esc(t("check")) : `${esc(t(L.toCall >= s.stack ? "allin" : "call"))} <b>${cash(L.toCall)}</b>`;
     const all = this.size >= L.all; $("#bRaise").disabled = !L.canRaise; $("#bRaise").innerHTML = `${esc(t(all ? "allin" : V.curBet ? "raise" : "bet"))} <b>${cash(this.size)}</b>`; $$("#quick button").forEach(b => b.disabled = !L.canRaise);
   },
-  swapToggle(k) { if (!Game.myTurn() || !Game.V.drawing || k > 4) return; this.sel.has(k) ? this.sel.delete(k) : this.sel.add(k); Sfx.flip(); this.render(); },
+  swapToggle(k) { if (!Game.myTurn() || !Game.V.drawing || k > (Game.V.v === "pine" ? 2 : 4)) return; if (Game.V.v === "pine" && !this.sel.has(k)) this.sel.clear(); this.sel.has(k) ? this.sel.delete(k) : this.sel.add(k); Sfx.flip(); this.render(); },
   quick(f) { if (!Game.myTurn() || Game.V.drawing) return; const V = Game.V, L = this.L; this.size = f === "all" ? L.max : V.curBet + (L.pot + L.toCall) * f; this.dock(); Sfx.chips(f === "all" ? 5 : 2); },
 
   /* ---- coach ---- */
   coach() {
     const A = Game.A, V = Game.V; const s = V && Game.me >= 0 ? V.seats[Game.me] : null;
-    const eq = A ? A.eq : null, hand = A ? (A.cat >= 0 ? catName(A.cat, best5([...s.cards, ...V.board])) : A.name) : "–";
+    const eq = A ? A.eq : null, hand = A ? (A.cat >= 0 ? catName(A.cat, bestOf(A.v, s.cards, V.board)) : A.name) : "–";
     $("#cHand").textContent = hand; $("#cName").textContent = A ? [A.name || stName(A.v, A.street), A.pos].filter(Boolean).join(" · ") : ""; $("#xHand").textContent = hand;
     for (const p of ["c", "x"]) { $("#" + p + "Bar").style.width = (eq == null ? 0 : eq * 100) + "%"; $("#" + p + "Eq").textContent = eq == null ? "–" : "≈ " + pc(eq) + "%"; const m = $("#" + p + "Mark"), on = A && A.odds > 0; m.hidden = !on; if (on) m.style.left = A.odds * 100 + "%"; $("#" + p + "Meter").className = "meter " + (on ? (A.eq >= A.odds ? "good" : "bad") : ""); }
     $("#cOdds").textContent = A ? A.odds ? (A.odds * 100).toFixed(1) + "%" : "–" : "–"; $("#cNeed").textContent = A ? A.odds ? `${cash(A.toCall)} → ${cash(A.pot + A.toCall)}` : t("noBet") : ""; $("#xOdds").textContent = A && A.odds ? t("need", { n: pc(A.odds) }) : "";
-    $("#cSpr").textContent = A ? A.spr.toFixed(1) : "–"; const o = A && A.outs; $("#cOuts").textContent = o && A.v !== "draw" && A.street > 0 && A.street < (A.v === "stud" ? 4 : 3) ? o.total : "–"; $("#cOutsD").textContent = o && o.total ? [["oFlush", o.flush], ["oStraight", o.straight], ["oOther", o.other]].filter(x => x[1]).map(x => t(x[0]) + " " + x[1]).join(" · ") : "";
-    $("#cTex").innerHTML = V && V.board.length >= 3 ? boardTexture(V.board).map(k => `<span class="tx t-${k}">${esc(t(k))}</span>`).join("") : `<span class="tx off">${esc(!V || V.v === "holdem" || !V.v ? t("preflop") : VNAME[V.v] + " · " + stName(V.v, V.street))}</span>`;
+    $("#cSpr").textContent = A ? A.spr.toFixed(1) : "–"; const o = A && A.outs; $("#cOuts").textContent = o && A.v !== "draw" && A.v !== "razz" && A.street > 0 && A.street < (A.v === "stud" ? 4 : 3) ? o.total : "–"; $("#cOutsD").textContent = o && o.total ? [["oFlush", o.flush], ["oStraight", o.straight], ["oOther", o.other]].filter(x => x[1]).map(x => t(x[0]) + " " + x[1]).join(" · ") : "";
+    $("#cTex").innerHTML = V && V.board.length >= 3 ? boardTexture(V.board).map(k => `<span class="tx t-${k}">${esc(t(k))}</span>`).join("") : `<span class="tx off">${esc(!V || V.v === "holdem" || !V.v ? t("preflop") : VNAME[V.v] + " · " + stName(V.v, V.street))}</span>`; this.tip();
+  },
+  /* helper before the move: the best button or card glows, the reason stands in the coach panel */
+  tip() {
+    const A = Game.A, on = S.cfg.tip === "before" && Game.myTurn() && A && A.why, r = on ? A.rec : "", dr = on && Game.V.drawing;
+    $("#bFold").classList.toggle("tip", r === "fold"); $("#bCall").classList.toggle("tip", r === "check" || r === "call"); $("#bRaise").classList.toggle("tip", r === "raise"); $("#bSwap").classList.toggle("tip", !!dr && !A.plan.length);
+    $$("#seat0 .hand .card").forEach(e => e.classList.toggle("tip", !!dr && A.plan.includes(+e.dataset.k)));
+    const e = $("#tip"); e.hidden = !on; if (on) e.innerHTML = `<b>💡 ${esc(this.actName(A.rec, A, A.plan))}</b> ${esc(this.whyTxt(A))}`;
   },
   feedback() {
-    const f = Game.last; for (const id of ["#fbk", "#fbk2"]) { const e = $(id); if (!f) { e.className = "fbk"; e.textContent = ""; continue; } const k = f.g === "ev" ? "ev" : f.g === "ok" ? "okay" : "leak"; e.className = "fbk"; void e.offsetWidth; e.className = "fbk on " + f.g; e.textContent = (f.g === "leak" ? "⚠ " : "✓ ") + t(k) + (id === "#fbk" && f.g === "leak" ? ". " + t("leakMsg", { a: this.actName(f.did, f.A, f.d), b: this.actName(f.A.rec, f.A, f.A.plan) }) + (f.cost > 0 ? " (" + t("cost", { n: num(f.cost) }) + ")" : "") : ""); }
+    const f = Game.last; for (const id of ["#fbk", "#fbk2"]) { const e = $(id); if (!f || S.cfg.tip === "off") { e.className = "fbk"; e.textContent = ""; continue; } const k = f.g === "ev" ? "ev" : f.g === "ok" ? "okay" : "leak"; e.className = "fbk"; void e.offsetWidth; e.className = "fbk on " + f.g; e.textContent = (f.g === "leak" ? "⚠ " : "✓ ") + t(k) + (id === "#fbk" && f.g === "leak" ? ". " + t("leakMsg", { a: this.actName(f.did, f.A, f.d), b: this.actName(f.A.rec, f.A, f.A.plan) }) + (f.cost > 0 ? " (" + t("cost", { n: num(f.cost) }) + ")" : "") : ""); }
     this.bank(); save();
   },
-  actName(a, A, d) { if (a === "draw") return d && d.length ? t("swapN", { n: d.map(k => { const c = (A.cards || Game.V.seats[Game.me].cards)[k]; return (rankOf(c) === 8 ? "10" : RANKS[rankOf(c)]) + SUITCH[suitOf(c)]; }).join(" ") }) : t("keepAll"); return t(a === "raise" ? (A.street > 0 && !A.toCall ? "bet" : "raise") : a).replace(/ (to|auf|uff|uf)$/i, ""); },
+  actName(a, A, d) { if (a === "draw") return d && d.length ? (A.v === "pine" ? t("toss1") + " " : "") + (A.v === "pine" ? "{n}" : t("swapN")).replace("{n}", d.map(k => { const c = (A.cards || Game.V.seats[Game.me].cards)[k]; return (rankOf(c) === 8 ? "10" : RANKS[rankOf(c)]) + SUITCH[suitOf(c)]; }).join(" ")) : t("keepAll"); return t(a === "raise" ? (A.street > 0 && !A.toCall ? "bet" : "raise") : a).replace(/ (to|auf|uff|uf)$/i, ""); },
   whyTxt(A) {
-    const c = A.name || catName(Math.max(0, A.cat)), key = A.why !== "vdraw" ? A.why : !A.plan.length ? "vpat" : !A.kind ? "vmade" : A.kind === "high" ? "vhigh" : "vfour";
+    const c = A.name || catName(Math.max(0, A.cat)), key = A.why !== "vdraw" ? A.why : A.kind === "toss" ? "toss" : !A.plan.length ? "vpat" : !A.kind ? "vmade" : A.kind === "high" ? "vhigh" : "vfour";
     return t("w_" + key, { t: Math.max(1, Math.round(A.pct)), h: key === "vmade" && S.cfg.lang === "en" ? c.toLowerCase() : c, p: A.pos, e: pc(A.eq), q: pc(A.odds), n: A.plan ? A.plan.length : A.outs.flush + A.outs.straight, o: A.opps });
   },
   why() {
     const mine = Game.myTurn() && Game.A && Game.A.why && Game.A, f = Game.last, A = mine ? Game.A : f && f.A; let h;
     if (!A) h = dlTip();
-    else h = `<p class="rec"><small>${esc(mine ? t("tryThis") : t(f.g === "ev" ? "ev" : f.g === "ok" ? "okay" : "leak"))}</small><b class="r-${A.rec}">${esc(this.actName(A.rec, A, A.plan))}</b></p>${!mine && f.g === "leak" ? `<p>${esc(t("leakMsg", { a: this.actName(f.did, A, f.d), b: this.actName(A.rec, A, A.plan) }))}</p>` : ""}<p>${esc(this.whyTxt(A))}</p>`;
+    else h = `<p class="rec"><small>${esc(mine ? t("tryThis") : t(f.g === "ev" ? "ev" : f.g === "ok" ? "okay" : "leak"))}</small><b class="r-${A.rec}">${esc(this.actName(A.rec, A, A.plan))}</b></p>${!mine && f.g === "leak" ? `<p>${esc(t("leakMsg", { a: this.actName(f.did, A, f.d), b: this.actName(A.rec, A, A.plan) }))}</p>` : ""}<p>${esc(this.whyTxt(A))}</p>${this.beats(A)}`;
     $("#whyBody").innerHTML = h; this.open("why");
+  },
+
+  /* every hand an opponent could hold right now, sorted by what beats you */
+  beats(A) {
+    if (!A.board || A.board.length < 3 || !hasBoard(A.v || "holdem") || A.cards.length === 3) return ""; const b = A.beat ||= beatenBy(A.v || "holdem", A.cards, A.board), h = `<h3 class="bh">${esc(t("beat"))}</h3>`; if (!b.n) return h + `<p>${esc(t("beat0"))}</p>`;
+    const m = Math.max(...Object.values(b.by)), p = x => x * 100 / b.all; return h + `<p>${esc(t("beatN", { p: p(b.n) < 1 ? "< 1" : Math.round(p(b.n)) }))}</p><div class="beats">${Object.entries(b.by).sort((x, y) => y[1] - x[1]).map(([k, n]) => `<span>${esc(t("c" + k))}</span><i><u style="width:${n / m * 100}%"></u></i><b>${p(n) < 1 ? "< 1" : Math.round(p(n))}%</b>`).join("")}</div>`;
   },
 
   /* ---- bankroll sparkline ---- */
@@ -1643,9 +1824,9 @@ const UI = {
     if (e.k === "deal") { const st = S.cfg.turbo ? .035 : .078; const all = e.n * (e.c || 2); for (let k = 0; k < all; k++) Sfx.card(k * st, [-.6, -.45, 0, .45, .6, 0][k % 6]); Sfx.chips(3, 0, all * st + .12); this.last0(); }
     if (e.k === "show") for (let k = 0; k < 4; k++) Sfx.flip(k * .09, (k - 1.5) * .3);
     if (e.k === "gather") { $$(".betspot.on").forEach(b => b.classList.add("go")); Sfx.gather(); }
-    if (e.k === "swap") Voice.say(t("swapping"), { keep: 1, clip: "x.dr" });
-    if (e.k === "drew") { const p = pan(e.i); if (e.n) { Sfx.muck(p); for (let k = 0; k < e.n; k++) Sfx.card(.25 + k * .09, p); } else Sfx.knock(p); Voice.say(t("sw" + e.n), { pitch: PITCH[e.bot], pan: p, clip: `x.${e.bot || "dealer"}.${e.n}` }); }
-    if (e.k === "street" && e.v === "stud") { for (let k = 0; k < e.n; k++) Sfx.card(k * .08, [-.6, -.45, 0, .45, .6, 0][k % 6]); Voice.say(t("st" + e.st), { keep: 1, clip: "x.st" + e.st }); }
+    if (e.k === "swap") e.v === "pine" ? Voice.say(t("tossing"), { keep: 1, clip: "x.toss" }) : Voice.say(t("swapping"), { keep: 1, clip: "x.dr" });
+    if (e.k === "drew" && e.v === "pine") Sfx.muck(pan(e.i)); else if (e.k === "drew") { const p = pan(e.i); if (e.n) { Sfx.muck(p); for (let k = 0; k < e.n; k++) Sfx.card(.25 + k * .09, p); } else Sfx.knock(p); Voice.say(t("sw" + e.n), { pitch: PITCH[e.bot], pan: p, clip: `x.${e.bot || "dealer"}.${e.n}` }); }
+    if (e.k === "street" && isStud(e.v)) { for (let k = 0; k < e.n; k++) Sfx.card(k * .08, [-.6, -.45, 0, .45, .6, 0][k % 6]); Voice.say(t("st" + e.st), { keep: 1, clip: "x.st" + e.st }); }
     else if (e.k === "street") { for (let k = 0; k < e.n; k++) Sfx.flip(k * .13, (k - 1) * .2); Voice.say(t(STREETS[e.st]), { keep: 1, clip: "s." + STREETS[e.st] }); }
     if (e.k === "act") {
       const p = pan(e.i); if (e.all) Sfx.allin(p); else if (e.t === "check") Sfx.knock(p); else if (e.t === "fold") Sfx.muck(p); else Sfx.chips(e.t === "call" ? 3 : 6, p);
@@ -1653,7 +1834,7 @@ const UI = {
     }
     if (e.k === "win") {
       const me = e.got.some(g => g[0] === Game.me); Sfx.win(me, pan(e.got[0][0])); e.got.forEach(([i, a]) => this.pay(i, a));
-      const h = e.cat >= 0 ? " " + t("withH", { h: S.cfg.lang === "en" ? catName(e.cat, e.best).toLowerCase() : catName(e.cat, e.best) }) : ""; if (e.got.length > 1) Voice.say(t("split"), { keep: 1, clip: "s.split" }); else { const s = V.seats && V.seats[e.got[0][0]]; Voice.say((me ? t("youWin", { a: e.amt }) : t("wins", { n: s ? s.name : "", a: e.amt })) + h, { keep: 1, clip: me || s && s.bot ? `w.${me ? "me" : s.bot}` + (e.cat < 0 ? "" : "." + (catName(e.cat, e.best) === t("c9") ? 9 : e.cat)) : "" }); }
+      const h = e.cat >= 0 ? " " + t("withH", { h: S.cfg.lang === "en" ? catName(e.cat, e.best).toLowerCase() : catName(e.cat, e.best) }) : ""; if (e.got.length > 1) Voice.say(t("split"), { keep: 1, clip: "s.split" }); else { const s = V.seats && V.seats[e.got[0][0]]; Voice.say((me ? t("youWin", { a: e.amt }) : t("wins", { n: s ? s.name : "", a: e.amt })) + h, { keep: 1, clip: me || s && s.bot ? `w.${me ? "me" : s.bot}` + (e.cat < 0 || e.cat > 8 ? "" : "." + (catName(e.cat, e.best) === t("c9") ? 9 : e.cat)) : "" }); }
       if (e.say) setTimeout(() => this.say(e.say.i, e.say, e.say.bot), 700);
     }
   },
@@ -1674,7 +1855,7 @@ const UI = {
   },
   history() {
     const n = (r, i) => i === r.i ? t("you") : r.n[i];
-    $("#histBody").innerHTML = S.hist.length ? S.hist.map((r, k) => `<details${k ? "" : " open"}><summary><span class="mini${r.me.length > 5 ? " many" : ""}">${r.me.map(c => cardEl(c)).join("")}</span><span>#${r.h}${r.pos ? " · " + esc(r.pos) : ""}${r.v && r.v !== "holdem" ? " · " + (r.v === "stud" ? "Stud" : "Draw") : ""}</span><b class="${r.net >= 0 ? "up" : "down"}">${signed(r.net)}</b></summary>${(r.v === "stud" ? [0, 1, 2, 3, 4] : r.v === "draw" ? [0, 1] : [0, 1, 2, 3]).map(st => { const l = r.log.filter(x => x[0] === st), b = st ? r.b.slice(st === 1 ? 0 : st + 1, st + 2) : []; return l.length || b.length ? `<div class="str"><h4>${esc(stName(r.v, st))} <span class="mini">${b.map(c => cardEl(c)).join("")}</span></h4><p>${l.map(x => `<span class="${x[1] === r.i ? "me" : ""}">${esc(n(r, x[1]))} <b class="k-${x[2]}">${esc(actLbl(x[2] === "allin" ? "allin" : x[2], x[3]))}${x[2] === "allin" && x[3] ? " " + num(x[3]) : ""}</b></span>`).join("")}</p></div>` : ""; }).join("")}<div class="str">${r.show ? `<h4>${esc(t("showdown"))}</h4>` : ""}${r.show ? `<p>${r.show.map((c, i) => c ? `<span>${esc(n(r, i))} <span class="mini${c.length > 5 ? " many" : ""}">${c.map(q => cardEl(q)).join("")}</span></span>` : "").join("")}</p>` : ""}<p>${r.w.map(w => w[1].map(g => `<span>${esc(n(r, g[0]))} <b class="up">+${num(g[1])}</b> ${w[2] >= 0 ? esc(catName(w[2], w[3])) : ""}</span>`).join("")).join("")}</p></div></details>`).join("") : `<p class="empty">${esc(t("noHist"))}</p>`;
+    $("#histBody").innerHTML = S.hist.length ? S.hist.map((r, k) => `<details${k ? "" : " open"}><summary><span class="mini${r.me.length > 3 ? " many" : ""}">${r.me.map(c => cardEl(c)).join("")}</span><span>#${r.h}${r.pos ? " · " + esc(r.pos) : ""}${r.v && r.v !== "holdem" ? " · " + esc({ stud: "Stud", draw: "Draw", pine: "Pineapple" }[r.v] || VNAME[r.v] || "") : ""}</span><b class="${r.net >= 0 ? "up" : "down"}">${signed(r.net)}</b></summary>${(isStud(r.v) ? [0, 1, 2, 3, 4] : r.v === "draw" ? [0, 1] : [0, 1, 2, 3]).map(st => { const l = r.log.filter(x => x[0] === st), b = st ? r.b.slice(st === 1 ? 0 : st + 1, st + 2) : []; return l.length || b.length ? `<div class="str"><h4>${esc(stName(r.v, st))} <span class="mini">${b.map(c => cardEl(c)).join("")}</span></h4><p>${l.map(x => `<span class="${x[1] === r.i ? "me" : ""}">${esc(n(r, x[1]))} <b class="k-${x[2]}">${esc(actLbl(x[2] === "allin" ? "allin" : x[2], x[3], r.v))}${x[2] === "allin" && x[3] ? " " + num(x[3]) : ""}</b></span>`).join("")}</p></div>` : ""; }).join("")}<div class="str">${r.show ? `<h4>${esc(t("showdown"))}</h4>` : ""}${r.show ? `<p>${r.show.map((c, i) => c ? `<span>${esc(n(r, i))} <span class="mini${c.length > 3 ? " many" : ""}">${c.map(q => cardEl(q)).join("")}</span></span>` : "").join("")}</p>` : ""}<p>${r.w.map(w => w[1].map(g => `<span>${esc(n(r, g[0]))} <b class="up">+${num(g[1])}</b> ${w[2] >= 0 ? esc(catName(w[2], w[3])) : ""}</span>`).join("")).join("")}</p></div></details>`).join("") : `<p class="empty">${esc(t("noHist"))}</p>`;
   },
 
   /* ---- 13×13 range chart ---- */
@@ -1720,14 +1901,14 @@ const UI = {
   async copy(x) { try { await navigator.clipboard.writeText(x); } catch (e) { const a = document.createElement("textarea"); a.value = x; document.body.append(a); a.select(); document.execCommand("copy"); a.remove(); } this.toast(t("copied")); },
 
   /* ---- modals, settings, language ---- */
-  open(id) { $$(".modal.open").forEach(m => m.classList.remove("open")); this.back = document.activeElement; const m = $("#m-" + id); m.classList.add("open"); if (id === "help") this.help(); if (id === "ranges") this.ranges(); if (id === "history") this.history(); if (id === "mp") this.lobby(); if (id === "settings") this.settings(); if (id === "version") this.versions(); const c = m.querySelector(".x"); if (c) c.focus({ preventScroll: true }); },
+  open(id) { $$(".modal.open").forEach(m => m.classList.remove("open")); this.back = document.activeElement; const m = $("#m-" + id); m.classList.add("open"); if (id === "help") this.help(); if (id === "ranges") this.ranges(); if (id === "history") this.history(); if (id === "mp") this.lobby(); if (id === "settings") this.settings(); if (id === "version") this.versions(); if (id === "learn") Learn.hub(); if (id === "leaks") Learn.leaks(); const c = m.querySelector(".x"); if (c) c.focus({ preventScroll: true }); },
   close() { const m = $(".modal.open"); if (m) { m.classList.remove("open"); if (this.back && this.back.focus) this.back.focus({ preventScroll: true }); } },
   settings() { for (const k of ["sound", "voice", "music", "deck4", "turbo", "auto", "naughty"]) { const e = $("#o-" + k); if (e) e.checked = S.cfg[k]; } $$("#oTimer button").forEach(b => { b.classList.toggle("on", +b.dataset.sec === S.cfg.timer); if (b.dataset.sec === "0") b.textContent = t("off"); }); $("#oReset").textContent = t("reset"); $("#oReset").dataset.sure = ""; },
-  game(v) {                                                                               // choose Hold'em, Stud or Draw
+  game(v) {                                                                               // choose the game
     if (!VARIANTS.includes(v) || Net.role === "guest") return; const same = S.cfg.variant === v; S.cfg.variant = v; save(); this.games(); Sfx.unlock(); if (same) return;
     Voice.say(VNAME[v], { now: 1, clip: "x.v." + v }); if (Net.role === "host") this.toast(t("gameNext", { g: VNAME[v] })); else if (Game.V) Game.solo();
   },
-  games() { $("#game").value = S.cfg.variant; $$("#pick button").forEach(b => { b.classList.toggle("on", b.dataset.v === S.cfg.variant); b.setAttribute("aria-pressed", b.dataset.v === S.cfg.variant); }); if (!Game.V) document.body.dataset.v = S.cfg.variant; },
+  games() { $("#game").value = $("#pickS").value = S.cfg.variant; $("#pickD").textContent = t("g_" + S.cfg.variant); if (!Game.V) document.body.dataset.v = S.cfg.variant; },
   toggle(k) {
     const c = S.cfg; c[k] = !c[k]; Sfx.unlock(); if (k === "voice") { if (!c.voice) { Clips.stop(); if ("speechSynthesis" in window) speechSynthesis.cancel(); } else { Voice.prime(); Voice.say(t("yourTurn"), { now: 1, clip: "s.yourTurn" }); } }
     if (k === "music" || k === "sound") c.music && c.sound ? Lounge.start() : Lounge.stop(); if (k === "naughty") { this.paint(); const x = PREVIEW[c.lang][c.naughty ? 1 : 0]; this.toast(x); Voice.say(x, { now: 1, clip: "p" }); }
@@ -1738,8 +1919,8 @@ const UI = {
     for (const k of ["sound", "voice", "naughty", "deck4", "turbo", "music"]) { const e = $("#t-" + k); if (e) { e.setAttribute("aria-pressed", c[k]); e.title = e.ariaLabel = t(k) + (k === "naughty" ? (c.naughty ? " 😏" : ": " + t("classic") + " 😇") : ""); } } $("#t-naughty .em").textContent = c.naughty ? "😏" : "😇"; $("#nLbl").textContent = c.naughty ? t("naughty") : t("classic");
   },
   lang() {
-    document.documentElement.lang = S.cfg.lang === "en" ? "en" : "de"; $("#lang").value = S.cfg.lang; $$("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); }); $$("[data-tt]").forEach(e => { e.title = t(e.dataset.tt); e.setAttribute("aria-label", t(e.dataset.tt)); });
-    $("#bTop").textContent = t("topup", { n: num(BUYIN) }); this.keys = {}; $$(".pill").forEach(e => e.dataset.k = ""); this.flags(); if (Game.V) { this.render(); this.coach(); if (Game.last) this.feedback(); } this.bank(); const m = $(".modal.open"); if (m) { const id = m.id.slice(2); if (id === "why") this.why(); else if (id === "quiz") Quiz.draw(); else this.open(id); }
+    document.documentElement.lang = S.cfg.lang === "en" ? "en" : "de"; $("#lang").value = S.cfg.lang; $$("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); }); this.games(); $$("[data-tt]").forEach(e => { e.title = t(e.dataset.tt); e.setAttribute("aria-label", t(e.dataset.tt)); });
+    $("#bTop").textContent = t("topup", { n: num(BUYIN) }); this.keys = {}; $$(".pill").forEach(e => e.dataset.k = ""); this.flags(); if (Game.V) { this.render(); this.coach(); if (Game.last) this.feedback(); } this.bank(); const m = $(".modal.open"); if (m) { const id = m.id.slice(2); if (id === "why") this.why(); else if (id === "quiz") Quiz.draw(); else if (id === "calc") Calc.draw(); else this.open(id); }
   },
   begin() { Clips.warm(); $("#start").hidden = true; document.body.classList.add("on"); }
 };
@@ -1750,7 +1931,7 @@ const SEAT = `<div class="hand"></div><div class="plate"><div class="in"><span c
    14. START
    ===================================================================== */
 (function init() {
-  $("#game").innerHTML = VARIANTS.map(v => `<option value="${v}">${VNAME[v]}</option>`).join(""); $("#pick").innerHTML = VARIANTS.map(v => `<button data-v="${v}">${VNAME[v]}</button>`).join("");
+  $("#game").innerHTML = VARIANTS.map(v => `<option value="${v}">${VNAME[v]}</option>`).join(""); $("#pickS").innerHTML = $("#game").innerHTML;
   $("#lang").innerHTML = LANGS.map(l => `<option value="${l[0]}">${l[1]}</option>`).join("");
   $("#stage").insertAdjacentHTML("beforeend", [0, 1, 2, 3, 4, 5].map(i => `<div class="betspot" id="bet${i}"></div>`).join("") + [3, 2, 4, 1, 5, 0].map(i => `<div class="seat" id="seat${i}">${SEAT}</div>`).join(""));
   const on = (q, f, ev = "click") => $(q).addEventListener(ev, f);
@@ -1761,7 +1942,7 @@ const SEAT = `<div class="hand"></div><div class="plate"><div class="in"><span c
   on("#range", e => { UI.size = +e.target.value; UI.dock(); }, "input"); on("#less", () => { UI.size -= BB / 2; UI.dock(); Sfx.chips(1); }); on("#more", () => { UI.size += BB / 2; UI.dock(); Sfx.chips(1); });
   $$("#quick button").forEach(b => b.addEventListener("click", () => UI.quick(b.dataset.f === "all" ? "all" : +b.dataset.f)));
   on("#lang", e => { S.cfg.lang = e.target.value; save(); Clips.stop(); Clips.warm(); UI.lang(); }, "change");
-  on("#game", e => UI.game(e.target.value), "change"); on("#pick", e => { if (e.target.dataset.v) UI.game(e.target.dataset.v); }); on("#bSwap", () => Game.draw([...UI.sel]));
+  on("#game", e => UI.game(e.target.value), "change"); on("#pickS", e => UI.game(e.target.value), "change"); on("#bSwap", () => Game.draw([...UI.sel]));
   on("#stage", e => { const c = e.target.closest(".hero .card"); if (c) UI.swapToggle(+c.dataset.k); });
   $$("[data-open]").forEach(b => b.addEventListener("click", () => UI.open(b.dataset.open))); $$("[data-toggle]").forEach(b => b.addEventListener("click", () => UI.toggle(b.dataset.toggle)));
   $$(".modal").forEach(m => m.addEventListener("click", e => { if (e.target === m || e.target.closest(".x")) UI.close(); }));
@@ -1769,14 +1950,14 @@ const SEAT = `<div class="hand"></div><div class="plate"><div class="in"><span c
   on("#strip", e => { if (!e.target.closest(".why")) { const o = document.body.classList.toggle("sheet"); $("#xMore").setAttribute("aria-expanded", o); } });
   on("#rTabs", e => { const p = e.target.dataset.pos; if (p) UI.ranges(p); }); on("#hTabs", e => { const p = e.target.dataset.tab; if (p) UI.help(+p); });
   on("#histClear", () => { S.hist = []; save(); UI.history(); }); $$("#oTimer button").forEach(b => b.addEventListener("click", () => { S.cfg.timer = +b.dataset.sec; save(); UI.settings(); }));
-  on("#oReset", e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = t("resetSure"); return; } const f = freshState(); S.bank = f.bank; S.stack = f.stack; S.series = f.series; S.stats = f.stats; S.seen = {}; S.hist = []; save(); if (!Net.role && Game.V) Game.solo(); UI.bank(); UI.close(); });
+  on("#oReset", e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = t("resetSure"); return; } const f = freshState(); S.bank = f.bank; S.stack = f.stack; S.series = f.series; S.stats = f.stats; S.seen = {}; S.hist = []; S.leaks = {}; save(); if (!Net.role && Game.V) Game.solo(); UI.bank(); UI.close(); });
   on("#lHost", () => UI.online("host")); on("#lJoin", () => UI.online("join")); on("#lLeave", () => { Net.leave(); Game.solo(); UI.lobby(); }); on("#lCopy", () => UI.copy(Net.code));
   on("#lShare", async () => { const url = UI.link(); if (navigator.share) { try { await navigator.share({ title: "Apex Hold'em Lab", text: t("code") + ": " + Net.code, url }); return; } catch (e) { if (e.name === "AbortError") return; } } UI.copy(url); });
   on("#lFill", e => { S.fill = e.target.checked; save(); }, "change"); on("#fbSave", () => { const c = parseFb($("#fbTxt").value); if (!c) return UI.lobby(t("fbBad")); S.fb = c; Net.linkCfg = null; save(); UI.lobby(t("fbOk")); }); on("#fbCopy", () => UI.copy(FIRESTORE_RULES));
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") { UI.close(); document.body.classList.remove("sheet"); return; } if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target.type !== "range") return;
     const k = e.key.toLowerCase(); if (k === "h") { $("#m-help").classList.contains("open") ? UI.close() : UI.open("help"); return; } if ($(".modal.open")) return;
-    if (Game.myTurn() && Game.V.drawing) { if (/^[1-5]$/.test(k)) UI.swapToggle(k - 1); else if (k === " " || k === "c") { e.preventDefault(); Game.draw([...UI.sel]); } return; }
+    if (Game.myTurn() && Game.V.drawing) { if (/^[1-5]$/.test(k)) UI.swapToggle(k - 1); else if (k === " " || k === "c") { e.preventDefault(); if (!$("#bSwap").disabled) Game.draw([...UI.sel]); } return; }
     if (k === "f") Game.act({ t: "fold" }); else if (k === "c") Game.act({ t: "call" }); else if (k === "r") Game.act({ t: "raise", to: UI.size }); else if (k === " " && e.target.tagName !== "SUMMARY") { e.preventDefault(); if (!$("#start").hidden) $("#bStart").click(); else next(); }
   });
   let last = Date.now(); setInterval(() => { const n = Date.now(); Game.tick(Math.min(n - last, 5000)); last = n; }, 100);
@@ -1821,7 +2002,8 @@ const QuizGen = {
   sort(h) { const n = {}; h.forEach(c => n[rankOf(c)] = (n[rankOf(c)] || 0) + 1); const wheel = (cat(h) === 4 || cat(h) === 8) && score(h) % 16 === 3; return h.slice().sort((a, b) => n[rankOf(b)] - n[rankOf(a)] || (wheel ? (rankOf(b) + 1) % 13 - (rankOf(a) + 1) % 13 : b - a)); },
   k: h => cat(h) === 8 && score(h) % 16 === 12 ? 9 : cat(h),
   question(lv, mode, pairHint) {
-    if (mode === "name") { const k = pick([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8, 9]), h = this.make(k), o = new Set([k]); while (o.size < 4) o.add(clamp(k + rnd(7) - 3, 0, 9)); return { mode, h: [h.sort(() => Math.random() - .5)], opts: [...o].sort((a, b) => b - a), right: k }; }
+    if (this[mode]) return this[mode](lv);
+    if (mode === "name") { const k = pick([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 8, 9]), h = this.make(k), o = new Set([k]); while (o.size < 4) o.add(clamp(k + rnd(7) - 3, 0, 9)); return { mode, h: [h.sort(() => Math.random() - .5)], opts: [...o].sort((a, b) => b - a).map(x => [x, "c" + x]), right: k }; }
     for (;;) {
       if (lv === 1) {
         let a = pairHint ? pairHint[0] : rnd(10), b = pairHint ? pairHint[1] : clamp(a + pick([-3, -2, -1, -1, 1, 1, 2, 3]), 0, 9); if (a === b) continue; if (Math.random() < .5) [a, b] = [b, a];
@@ -1839,18 +2021,45 @@ const QuizGen = {
       }
     }
   },
+  /* how many cards complete the straight or flush? checked card by card */
+  outs(lv) {
+    for (;;) {
+      const d = this.deck([]), h = d.slice(0, 2), board = d.slice(2, lv > 1 && Math.random() < .5 ? 6 : 5), o = countOuts(h, board), n = o.flush + o.straight, c = cat([...h, ...board]); if (c > 3 || !n || lv === 1 && (o.flush && o.straight || c > 0) || lv > 1 && !(o.flush && o.straight) && Math.random() < .55) continue;
+      if (Math.random() > (n === 4 || n === 9 ? .35 : 1)) continue; const s = new Set([n]), near = [2, 3, 4, 6, 8, 9, 10, 12, 13, 15].filter(x => x !== n).sort((a, b) => Math.abs(a - n) - Math.abs(b - n)).slice(0, 5); while (s.size < 4) s.add(pick(near));
+      return { mode: "outs", lv, h: [h], board, right: n, opts: [...s].sort((a, b) => a - b).map(x => [x, String(x)]), o };
+    }
+  },
+  /* pot odds; hands too close to call are left out */
+  price(lv) {
+    for (const want = Math.random() < .5; ;) {
+      const bet = pick([20, 30, 40, 50, 60, 80, 100, 150, 200]), pot = Math.round(bet * pick([1.33, 1.5, 2, 2.5, 3, 4, 5]) / 10) * 10 + bet, need = bet / (pot + bet) * 100, two = lv > 1 && Math.random() < .4, n = pick([4, 6, 8, 9, 12, 15]), real = two ? (1 - (47 - n) * (46 - n) / 2162) * 100 : n / 46 * 100, rule = n * (two ? 4 : 2), e = lv > 1 ? Math.round(real) : 6 + rnd(50), gap = lv === 1 ? 7 : 3.5;
+      if (Math.abs(e - need) < gap || Math.abs(e - need) > (lv === 1 ? 25 : 16) || lv > 1 && (rule > need) !== (real > need) || (e > need) !== want) continue;
+      return { mode: "price", lv, h: [], pot, bet, need, e, n, two, right: e > need ? 1 : 0, opts: [[0, "fold"], [1, "call"]] };
+    }
+  },
+  /* first to act: raise or fold, straight from the range chart (borderline hands are left out) */
+  start(lv) {
+    for (const want = Math.random() < .5; ;) {
+      const p = pick(Object.keys(RFI)), R = RFI[p], d = this.deck([]), h = d.slice(0, 2), g = gridIdx(...h), x = pctOf(h); if (R.mix.has(g) || R.raise.has(g) !== want || lv > 1 && (x < 6 || x > 60) || lv > 2 && (x < 10 || x > 48)) continue;
+      return { mode: "start", lv, h: [h.sort((a, b) => b - a)], p, g, right: want ? 1 : 0, opts: [[0, "fold"], [1, "raise"]] };
+    }
+  },
   fin(h, board, lv) { const s = h.map(x => score([...x, ...board])); return { mode: "win", lv, h, board, right: s[0] === s[1] ? 2 : s[0] > s[1] ? 0 : 1, best: h.map(x => best5([...x, ...board])) }; },
   why(q) {
     const R = r => r === 8 ? "10" : RANKS[r], nm = k => t("c" + k); if (q.mode === "name") return t("qIs", { c: nm(q.right), x: 10 - q.right });
+    if (q.mode === "outs") { const { flush: f, straight: s } = q.o, two = q.board.length === 3, n = q.right, e = two ? (1 - (47 - n) * (46 - n) / 2162) * 100 : n / 46 * 100; return [f && t("qOutsF", { n: f }), s && t(f ? "qOutsS2" : "qOutsS", { n: s })].filter(Boolean).join(", ") + ". " + t(two ? "qRule4" : "qRule2", { n, r: n * (two ? 4 : 2), e: Math.round(e) }); }
+    if (q.mode === "price") return t("qPriceW", { c: cash(q.bet), t: cash(q.pot + q.bet), q: Math.round(q.need), e: q.e });
+    if (q.mode === "start") { const R = RFI[q.p]; let n = 0; for (let i = 0; i < 169; i++) n += (R.raise.has(i) ? 1 : R.mix.has(i) ? .5 : 0) * gridCombos(i); return t(q.right ? "w_open" : "w_nopen", { h: gridName(q.g), p: q.p }) + " " + t("qStartP", { p: q.p, n: Math.round(n / 13.26) }); }
     if (q.right === 2) return t("qTie"); const w = q.best[q.right], l = q.best[1 - q.right], a = this.k(w), b = this.k(l); if (a !== b) return t("qCat", { a: nm(a), b: nm(b), x: 10 - a, y: 10 - b });
     const len = [5, 4, 3, 3, 1, 5, 2, 2, 1][Math.min(a, 8)], main = [0, 1, 2, 1, 1, 0, 2, 1, 1][Math.min(a, 8)], nib = (h, i) => score(h) >> 4 * (len - 1 - i) & 15; let i = 0; while (nib(w, i) === nib(l, i)) i++;
     return t(!main ? "qHigh" : i < main ? "qMain" : "qKick", { c: nm(a), x: R(nib(w, i)), y: R(nib(l, i)) });
   }
 };
 
+const QMODES = [["win", "qWin"], ["name", "qName"], ["outs", "qOuts"], ["price", "qPrice"], ["start", "qStart"]];
 const Quiz = {
   mode: "win", q: null, timer: 0,
-  open() { S.quiz ||= { win: 0, name: 0 }; UI.open("quiz"); if (!this.q || this.over) this.start(); else this.draw(); },
+  open(mode) { S.quiz ||= { win: 0, name: 0 }; UI.open("quiz"); if (mode ? mode !== this.mode || !this.q || this.over : !this.q || this.over) this.start(mode); else this.draw(); },
   start(mode) { if (mode) this.mode = mode; Object.assign(this, { pts: 0, lives: 3, streak: 0, top: 0, right: 0, n: 0, over: false, again: [], missed: new Map(), rec: false }); this.next(); },
   level() { return this.right < 6 ? 1 : this.right < 14 ? 2 : 3; },
   next() {
@@ -1865,30 +2074,78 @@ const Quiz = {
     this.draw(); const b = $("#qNext"); if (b) b.focus({ preventScroll: true });
   },
   draw() {
-    const q = this.q, B = $("#quizBody"), done = this.pickd != null, best = S.quiz[this.mode] || 0; $$("#qTabs button").forEach(b => b.classList.toggle("on", b.dataset.m === this.mode)); const all = a => a.map(c => cardEl(c)).join("");
+    const q = this.q, B = $("#quizBody"), done = this.pickd != null, best = S.quiz[this.mode] || 0; $("#qMode").innerHTML = QMODES.map(([m, k]) => `<option value="${m}">${esc(t(k))}</option>`).join(""); $("#qMode").value = this.mode; const all = a => a.map(c => cardEl(c)).join("");
     if (this.over) { B.innerHTML = `<div class="qend"><p class="qpts">${esc(t("qOver", { n: num(this.pts) }))}</p><p>${esc(this.rec ? t("qRec") : t("qBest", { n: num(best) }))}</p><p>${esc(t("qSum", { r: this.right, s: this.top }))}</p>${this.missed.size ? `<h3>${esc(t("qRepeat"))}</h3><ul>${[...this.missed.values()].map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}<button class="gold wide" id="qNext">${esc(t("qAgain"))}</button></div>`; $("#qNext").onclick = () => this.start(); return; }
     const cards = (h, i) => h.map(c => cardEl(c, done && q.best ? (q.best[i].includes(c) ? (i === q.right || q.right === 2 ? "win" : "") : "dim") : "")).join("");
     const cls = v => done ? (v === q.right ? " yes" : v === this.pickd ? " no" : " rest") : "";
     const hud = `<div class="qhud"><span aria-label="${this.lives}/3">${"♥".repeat(this.lives)}<s>${"♥".repeat(3 - this.lives)}</s></span><b>${num(this.pts)}</b><span>${this.streak > 1 ? "🔥 " + this.streak : esc(t("qBest", { n: num(best) }))}</span></div>`;
-    const lv = q.lv || 0, head = `${lv ? `<p class="lab">${esc(t("qLevel", { n: lv }))} · ${esc(t("qLv" + lv))}</p>` : ""}`; let main;
-    if (q.mode === "name") main = `<div class="qh solo">${all(q.h[0])}</div><div class="qopts">${q.opts.map((k, i) => `<button data-a="${k}" class="${cls(k)}"><kbd>${i + 1}</kbd> ${esc(t("c" + k))}</button>`).join("")}</div>`;
+    const lv = q.lv || 0, head = `${lv ? `<p class="lab">${esc(t("qLevel", { n: lv }))} ${q.mode === "win" ? " · " + esc(t("qLv" + lv)) : ""}</p>` : ""}`; let main;
+    const oc = k => esc(k === "raise" ? t(k).replace(/ (to|auf|uff|uf)$/i, "") : t(k)), opts = q.opts && `<div class="qopts">${q.opts.map(([v, k], i) => `<button data-a="${v}" class="${cls(v)}"><kbd>${i + 1}</kbd> ${oc(k)}</button>`).join("")}</div>`;
+    if (q.mode === "name") main = `<div class="qh solo">${all(q.h[0])}</div>` + opts;
+    else if (q.mode === "outs") main = `<p class="qq">${esc(t("qOutsQ"))}</p><div class="qboard"><span class="lab">${esc(t("qBoard"))}</span><div class="qh solo">${all(q.board)}</div></div><div class="qh solo">${all(q.h[0])}</div>` + opts;
+    else if (q.mode === "price") main = `<div class="qh solo qpot">${tower(q.pot)}<b>${cash(q.pot)}</b></div><p class="qq">${esc(t("qPriceQ", { p: cash(q.pot), c: cash(q.bet) }))} ${esc(q.lv === 1 ? t("qPriceE", { e: q.e }) : t(q.two ? "qPriceO2" : "qPriceO1", { n: q.n }))}</p>` + opts;
+    else if (q.mode === "start") main = `<p class="qq">${esc(t("qStartQ", { p: q.p }))}</p><div class="qh solo">${all(q.h[0])}</div>` + opts;
     else main = (q.board.length ? `<div class="qboard"><span class="lab">${esc(t("qBoard"))}</span><div class="qh solo">${q.board.map(c => cardEl(c, done && q.right !== 2 ? (q.best[q.right].includes(c) ? "win" : "dim") : "")).join("")}</div></div>` : "") + `<div class="qtwo${q.board.length ? " holes" : ""}">${q.h.map((h, i) => `<button class="qh${cls(i)}" data-a="${i}">${cards(h, i)}${done ? `<small>${esc(t("c" + QuizGen.k(q.best[i])))}</small>` : ""}</button>`).join("")}</div><button class="ghost wide qs${cls(2)}" data-a="2">${esc(t("qSplit"))}</button>`;
     const ok = done && this.pickd === q.right; B.innerHTML = hud + head + main + `<div class="qfb" role="status">${done ? `<p><b class="${ok ? "up" : "down"}">${esc(t(ok ? "qYes" : "qNo"))}${ok ? " +" + this.gain : ""}</b> ${esc(QuizGen.why(q))}</p><button class="gold wide" id="qNext">${esc(t("qNext"))}</button>` : `<div class="qtime"><i></i></div>`}</div>`;
     B.querySelectorAll("[data-a]").forEach(b => { b.disabled = done; b.onclick = () => this.answer(+b.dataset.a); }); if (done) { $("#qNext").onclick = () => this.next(); $("#qNext").scrollIntoView({ block: "nearest" }); } else B.scrollTop = 0;
   },
   key(k) {
     if (k === " " || k === "enter") { const b = $("#qNext"); if (b) b.click(); return true; } if (this.pickd != null || this.over) return false;
-    if (this.q.mode === "name") { if (/^[1-4]$/.test(k)) { this.answer(this.q.opts[k - 1]); return true; } } else { const a = { 1: 0, a: 0, arrowleft: 0, 2: 1, b: 1, arrowright: 1, 3: 2, s: 2, arrowdown: 2 }[k]; if (a != null) { this.answer(a); return true; } } return false;
+    if (this.q.opts) { if (/^[1-4]$/.test(k) && this.q.opts[k - 1]) { this.answer(this.q.opts[k - 1][0]); return true; } } else { const a = { 1: 0, a: 0, arrowleft: 0, 2: 1, b: 1, arrowright: 1, 3: 2, s: 2, arrowdown: 2 }[k]; if (a != null) { this.answer(a); return true; } } return false;
   }
 };
-$$("[data-quiz]").forEach(b => b.addEventListener("click", () => { Sfx.unlock(); Quiz.open(); }));
-$("#qTabs").addEventListener("click", e => { if (e.target.dataset.m) Quiz.start(e.target.dataset.m); });
+$$("[data-quiz]").forEach(b => b.addEventListener("click", () => { Sfx.unlock(); Quiz.open(b.dataset.quiz || undefined); }));
+$("#qMode").addEventListener("change", e => Quiz.start(e.target.value));
 document.addEventListener("keydown", e => { if ($("#m-quiz").classList.contains("open") && !e.metaKey && !e.ctrlKey && !e.altKey && Quiz.key(e.key.toLowerCase())) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 if (/[?&]quiz\b/.test(location.search)) setTimeout(() => Quiz.open(), 0);
+/* =====================================================================
+   15b. LEARNING CENTRE: coach setting, my leaks, odds calculator, exercises
+   ===================================================================== */
+const Learn = {
+  seg() { const h = ["before", "after", "off"].map(k => `<button data-tipset="${k}" class="${S.cfg.tip === k ? "on" : ""}" aria-pressed="${S.cfg.tip === k}">${esc(t("tip_" + k))}</button>`).join(""); $$("[data-tip]").forEach(e => e.innerHTML = h); $$("[data-tipd]").forEach(e => e.textContent = t("tipD_" + S.cfg.tip)); },
+  hub() {
+    const row = (attr, k, d) => `<button class="lrow" ${attr}><span><b>${esc(t(k))}</b>${d ? `<small>${esc(d)}</small>` : ""}</span><i>›</i></button>`, h = k => `<h3>${esc(t(k))}</h3>`, bad = Object.values(S.leaks).reduce((a, x) => a + x.n, 0);
+    $("#learnBody").innerHTML = `<div class="tipbox"><h3>💡 ${esc(t("tip"))}</h3><div class="tabs seg" data-tip></div><p data-tipd></p></div>`
+      + h("practise") + QMODES.map(([m, k]) => row(`data-go="quiz:${m}"`, k, t("qBest", { n: num((S.quiz || {})[m] || 0) }))).join("")
+      + h("tools") + row('data-go="calc"', "calc", t("calcD")) + row('data-go="leaks"', "leaks", t("leaksD") + (bad ? ` (${bad})` : ""))
+      + h("readUp") + `<div class="lchips"><button class="ghost" data-go="read">${esc(t("readTv"))}</button>${[1, 6, 4, 3, 5].map(i => `<button class="ghost" data-go="help:${i}">${esc(HELP_TABS[S.cfg.lang][i])}</button>`).join("")}<button class="ghost" data-go="ranges">${esc(t("ranges"))}</button></div>`;
+    $("#learnBody").scrollTop = 0; this.seg();
+  },
+  go(x) { const [k, a] = x.split(":"); if (k === "quiz") Quiz.open(a); else if (k === "calc") Calc.open(); else if (k === "read") { UI.help(); Reader.open($("#hBoard").href); } else if (k === "help") { UI.ht = +a; UI.open("help"); } else UI.open(k); },
+  leaks() {
+    const L = Object.entries(S.leaks).filter(([k]) => TXT["l_" + k]).sort((a, b) => b[1].c - a[1].c || b[1].n - a[1].n), q = S.stats, link = { tight: "start", loose: "start", paid: "price", gave: "price" };
+    $("#leakBody").innerHTML = (q.total ? `<p class="lsum">${esc(t("leaksSum", { g: num(q.good), t: num(q.total) }))}</p>` : "") + (L.length ? L.map(([k, v]) => { const x = v.x, A = x && x.A; let ex = ""; if (A && A.cards) { const m = c => `<span class="mini many">${c.map(z => cardEl(z)).join("")}</span>`; ex = `<details><summary>${esc(t("lastOne"))}</summary><div class="lex">${m(A.cards)}${A.board && A.board.length ? m(A.board) : ""}</div><p>${esc(t("leakMsg", { a: UI.actName(x.did, A, x.d), b: UI.actName(A.rec, A, A.plan) }))}</p><p>${esc(UI.whyTxt(A))}</p></details>`; }
+      return `<section class="leakx"><h3>${esc(t("l_" + k))} <b>${esc(t("times", { n: v.n }))}</b></h3>${v.c ? `<small class="down">${esc(t("cost", { n: num(v.c) }))}</small>` : ""}<p>${esc(t("a_" + k))}</p>${link[k] ? `<button class="ghost" data-go="quiz:${link[k]}">${esc(t("practise"))}: ${esc(t(QMODES.find(z => z[0] === link[k])[1]))}</button>` : ""}${ex}</section>`; }).join("") : `<p class="empty">${esc(t("leaksNo"))}</p>`);
+  }
+};
+const Calc = {
+  v: "holdem", h: [], b: [], n: 1, need() { return HOLE[this.v]; },
+  open() { UI.open("calc"); if (!this.h.length && !this.b.length) this.mine() || this.random(); this.draw(); },
+  mine() { const V = Game.V, s = V && Game.me >= 0 && V.seats[Game.me]; if (!s || !s.cards || !["holdem", "short", "omaha"].includes(V.v) || !V.hand) return false; this.v = V.v; this.h = s.cards.slice(); this.b = V.board.slice(); this.n = clamp(V.seats.filter((o, i) => i !== Game.me && inHand(o)).length, 1, 5); return true; },
+  random() { const d = deckOf(this.v); for (let i = d.length - 1; i > 0; i--) { const j = rnd(i + 1); [d[i], d[j]] = [d[j], d[i]]; } this.h = d.slice(0, this.need()); this.b = d.slice(10, 10 + pick([0, 3, 3, 4, 5])); },
+  tap(c) { for (const k of ["h", "b"]) if (this[k].includes(c)) { this[k] = this[k].filter(x => x !== c); return this.draw(); } if (this.h.length < this.need()) this.h.push(c); else if (this.b.length < 5) this.b.push(c); else return; Sfx.card(0, 0); this.draw(); },
+  result() {
+    if (this.h.length < this.need()) return `<p class="empty">${esc(t("cPick"))}</p>`; if (this.b.length === 1 || this.b.length === 2) return `<p class="empty">${esc(t("cFlop"))}</p>`;
+    const o = { rng: 100, agg: 0, up: [], folded: false, out: false, stack: 100, cards: [0] }, G = { v: this.v, hand: 1, board: this.b, street: Math.max(0, this.b.length - 2), seats: [{ ...o, cards: this.h }, ...Array.from({ length: this.n }, () => ({ ...o }))] }, e = winChance(G, 0, this.v === "omaha" ? 2500 : 6000), A = { v: this.v, cards: this.h, board: this.b }, ou = this.b.length === 3 || this.b.length === 4 ? this.v === "holdem" ? countOuts(this.h, this.b) : boardOuts(this.v, this.h, this.b) : null;
+    return `<div class="cres"><b class="big">≈ ${pc(e)}%</b><span>${esc(t("equity"))}${this.b.length ? "<br>" + esc(catName(kind(this.v, strong(this.v, this.h, this.b)), bestOf(this.v, this.h, this.b))) : ""}${ou ? "<br>Outs: " + ou.total : ""}</span></div><div class="meter"><i style="width:${e * 100}%"></i></div>${UI.beats(A)}`;
+  },
+  draw() {
+    const slot = (a, n) => Array.from({ length: n }, (_, i) => a[i] != null ? `<button data-c="${a[i]}">${cardEl(a[i])}</button>` : `<span class="hole"></span>`).join(""), on = new Set([...this.h, ...this.b]), ok = new Set(deckOf(this.v)), top = $("#calcBody").scrollTop, name = c => (rankOf(c) === 8 ? "10" : RANKS[rankOf(c)]) + SUITCH[suitOf(c)];
+    $("#calcBody").innerHTML = `<div class="crow"><select id="cGame" aria-label="${esc(t("game"))}">${["holdem", "omaha", "short"].map(v => `<option value="${v}"${v === this.v ? " selected" : ""}>${VNAME[v]}</option>`).join("")}</select><button class="ghost" data-calc="random">${esc(t("cRnd"))}</button>${Game.V && Game.me >= 0 ? `<button class="ghost" data-calc="mine">${esc(t("cNow"))}</button>` : ""}<button class="ghost" data-calc="clear">${esc(t("clear"))}</button></div>
+      <div class="cslots"><div><span class="lab">${esc(t("cMine"))}</span><div class="cs">${slot(this.h, this.need())}</div></div><div><span class="lab">${esc(t("qBoard"))}</span><div class="cs">${slot(this.b, 5)}</div></div></div>
+      <div class="crow"><span class="lab">${esc(t("cVs"))}</span><div class="tabs seg">${[1, 2, 3, 4, 5].map(n => `<button data-n="${n}" class="${n === this.n ? "on" : ""}">${n}</button>`).join("")}</div></div><div id="cres">${this.result()}</div>
+      <div class="cgrid">${[0, 1, 2, 3].map(s => [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0].map(r => { const c = r * 4 + s; return `<button data-c="${c}" class="s${s}${on.has(c) ? " on" : ""}" aria-label="${name(c)}"${ok.has(c) ? "" : " disabled"}>${r === 8 ? "10" : RANKS[r]}<i>${SUITCH[s]}</i></button>`; }).join("")).join("")}</div>`; $("#calcBody").scrollTop = top;
+  }
+};
+$("#calcBody").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset; if (d.c) Calc.tap(+d.c); else if (d.n) { Calc.n = +d.n; Calc.draw(); } else if (d.calc) { if (d.calc === "random") Calc.random(); else if (d.calc === "clear") { Calc.h = []; Calc.b = []; } else if (!Calc.mine()) return; Calc.draw(); } });
+$("#calcBody").addEventListener("change", e => { if (e.target.id === "cGame") { Calc.v = e.target.value; Calc.h = []; Calc.b = []; Calc.random(); Calc.draw(); } });
+document.addEventListener("click", e => { const b = e.target.closest("[data-go],[data-tipset]"); if (!b) return; if (b.dataset.go) return Learn.go(b.dataset.go); S.cfg.tip = b.dataset.tipset; save(); Learn.seg(); if (Game.V) UI.coach(); });
+{ const f = UI.settings; UI.settings = function () { f.call(this); Learn.seg(); }; }
 /* =====================================================================
    16. VERSION AND HISTORY: newest first, [version, date, English[], Deutsch[]]
    ===================================================================== */
 const VERSIONS = [
+  ["1.7.0", "2026-12-28", ["Four new games: Omaha, Short Deck, Crazy Pineapple and Razz", "Learning centre: coach tips before your move, my leaks, odds calculator", "Three new exercises: count the outs, call or fold, raise or fold", "“Why?” also shows which hands beat you right now", "Fixed: a check was wrongly graded as a call. The count of good decisions starts again"], ["Vier neue Spiele: Omaha, Short Deck, Crazy Pineapple und Razz", "Lern-Zentrum: Coach-Tipps vor dem Zug, meine Leaks, Chancen-Rechner", "Drei neue Übungen: Outs zählen, Call oder Fold, Raise oder Fold", "„Warum?“ zeigt auch, welche Hände dich gerade schlagen", "Behoben: Ein Check wurde fälschlich als Call bewertet. Die Zählung guter Entscheidungen beginnt neu"]],
   ["1.6.0", "2026-12-26", ["Online tables are connected: host a table and share the link with friends"], ["Online-Tische sind verbunden: Tisch eröffnen und den Link an Freunde schicken"]],
   ["1.5.0", "2026-12-26", ["New quiz: which hand wins, and what is it called? With levels, streaks and a record", "Cheat sheet opens inside the game and has a clear Back button", "Version and history"], ["Neues Quiz: Welche Hand gewinnt, und wie heißt sie? Mit Leveln, Serie und Rekord", "Der Spickzettel öffnet sich im Spiel und hat einen deutlichen Zurück-Knopf", "Version und Verlauf"]],
   ["1.4.0", "2026-12-26", ["Read the whole cheat sheet without a download, on the TV or the phone"], ["Ganzer Spickzettel ohne Download lesbar, am Fernseher und am Handy"]],

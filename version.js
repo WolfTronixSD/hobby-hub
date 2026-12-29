@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.93.3";
+const APP_VERSION = "2.94.0";
 const CHANGELOG = [
+  {
+    version: "2.94.0",
+    date: "2026-12-28",
+    at: "2026-12-29T06:49:00Z",
+    title: "Apex Hold'em Lab 1.7: seven poker games",
+    changes: [
+      "Omaha, Short Deck, Crazy Pineapple and Razz join the table. The new learning centre has coach tips, your typical mistakes, an odds calculator and five exercises."
+    ]
+  },
   {
     version: "2.93.3",
     date: "2026-12-28",
