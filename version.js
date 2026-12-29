@@ -1,6 +1,18 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.92.1";
+const APP_VERSION = "2.93.0";
 const CHANGELOG = [
+  {
+    version: "2.93.0",
+    date: "2026-12-28",
+    at: "2026-12-29T04:05:00Z",
+    title: "WolfTronix OBD 2.6",
+    changes: [
+      "New look with more pages: Service reminders, fuel cost, fuel mixture, last drive and a Check-up of the car's health.",
+      "Drive log on a memory card, with extra detail when the car is at full power.",
+      "Fixes for the phone page in Safari, for home WiFi and for the gear display.",
+      "Boards with version 1.x need one flash by USB. After that, updates come over WiFi again."
+    ]
+  },
   {
     version: "2.92.1",
     date: "2026-12-28",

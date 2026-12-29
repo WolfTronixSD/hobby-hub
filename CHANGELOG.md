@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.93.0 (2026-12-28): WolfTronix OBD 2.6
+
+- New look and pages (Service, cost, mixture, last drive, Check-up), drive log on a memory card, fixes for Safari, home WiFi and the gear display. New files `obd/*-2.6.bin`. Boards with version 1.x need one flash by USB, because the updater itself changed.
+
 ## 2.92.1 (2026-12-28): WolfTronix OBD 1.3
 
 - Display setting for panels with red and blue exchanged. New files `obd/*-1.3.bin`; the 1.2 files stay for repairs.

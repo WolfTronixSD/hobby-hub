@@ -7,14 +7,15 @@
 #include <math.h>
 #include <string.h>
 
-enum { G_BATT, G_HEALTH, G_MOTOR, G_TIRES, G_TRANS, G_ODO, G_OIL, G_AWD, G_CABIN, GROUPS };
+enum { G_BATT, G_HEALTH, G_MOTOR, G_TIRES, G_TRANS, G_ODO, G_OIL, G_AWD, G_CABIN, G_VENT, G_CELL1, G_CELL2, G_CELL3, G_COOL, G_BOOST, G_MISS, G_WHEEL, G_BODY, G_LOCK, GROUPS };
 struct ExCmd { uint8_t group; uint16_t header; const char *cmd; };
 static const ExCmd EXC[] = {                       // the first one in a group that answers is kept
   {G_BATT, 0x7E4, "220101"}, {G_BATT, 0x7E4, "2101"}, {G_HEALTH, 0x7E4, "220105"}, {G_MOTOR, 0x7E3, "22E002"}, {G_TIRES, 0x7A0, "22C00B"},
-  {G_TRANS, 0x7E1, "2201A0"}, {G_TRANS, 0x7E1, "21A0"}, {G_ODO, 0x7C6, "22B002"}, {G_OIL, 0x7E0, "22E001"}, {G_AWD, 0x740, "2201A1"}, {G_CABIN, 0x7B3, "220101"}};
+  {G_TRANS, 0x7E1, "2201A0"}, {G_TRANS, 0x7E1, "21A0"}, {G_ODO, 0x7C6, "22B002"}, {G_OIL, 0x7E0, "22E001"}, {G_AWD, 0x740, "2201A1"}, {G_CABIN, 0x7B3, "220100"}, {G_VENT, 0x7B3, "220101"},
+  {G_CELL1, 0x7E4, "220102"}, {G_CELL2, 0x7E4, "220103"}, {G_CELL3, 0x7E4, "220104"}, {G_COOL, 0x7E4, "220106"}, {G_BOOST, 0x7E0, "22E003"}, {G_MISS, 0x7E0, "22E00D"}, {G_WHEEL, 0x7E7, "22C101"}, {G_BODY, 0x770, "22BC03"}, {G_LOCK, 0x770, "22BC04"}};
 static const int NCMD = sizeof EXC / sizeof *EXC;
 
-enum { X_SOC, X_AMPS, X_VOLTS, X_BTEMP, X_SOH, X_MRPM, X_MTORQUE, X_MTEMP, X_TFL, X_TFR, X_TRL, X_TRR, X_ATF, X_GEAR, X_LEVER, X_ODO, X_OIL, X_AWD, X_CABIN, X_BKW, X_MKW, NEX };
+enum { X_SOC, X_AMPS, X_VOLTS, X_BTEMP, X_SOH, X_MRPM, X_MTORQUE, X_MTEMP, X_TFL, X_TFR, X_TRL, X_TRR, X_ATF, X_GEAR, X_LEVER, X_ODO, X_OIL, X_AWD, X_CABIN, X_BKW, X_MKW, X_VENT, X_CLO, X_CHI, X_CDIFF, X_FAN, X_COMP, X_BOOST, X_MISS, X_WFL, X_WFR, X_WRL, X_WRR, X_DFL, X_DFR, X_DRL, X_DRR, X_TRUNK, X_PBRAKE, X_BELTD, X_BELTP, X_LOCKL, X_LOCKR, NEX };   // new ones go at the end: the numbers are saved as picks
 struct ExDef { uint8_t group; const char *name, *unit; uint16_t bit; uint8_t len; bool sign, little, zeroIsNone; float mul, add, lo, hi; };
 static const ExDef EXD[NEX] = {
   {G_BATT, "Hybrid battery", "%", 32, 8, 0, 0, 1, .5f, 0, 0, 100}, {G_BATT, "Battery current", "A", 80, 16, 1, 0, 0, .1f, 0, -400, 400},
@@ -25,11 +26,19 @@ static const ExDef EXD[NEX] = {
   {G_TIRES, "Tire rear left", "psi", 112, 8, 0, 0, 1, .2f, 0, 1, 51}, {G_TIRES, "Tire rear right", "psi", 152, 8, 0, 0, 1, .2f, 0, 1, 51},
   {G_TRANS, "Gearbox temp", "C", 104, 8, 0, 0, 1, 1, -40, -39, 170}, {G_TRANS, "Gear", "gear", 168, 8, 0, 0, 0, 1, 0, 0, 10}, {G_TRANS, "Lever", "lever", 160, 8, 0, 0, 0, 1, 0, 0, 20},
   {G_ODO, "Odometer", "km", 48, 24, 0, 0, 1, 1, 0, 1, 2000000}, {G_OIL, "Engine oil", "C", 272, 8, 0, 0, 1, .75f, -48, -47, 143},
-  {G_AWD, "All-wheel torque", "Nm", 128, 16, 1, 0, 0, .125f, 0, -4000, 4000}, {G_CABIN, "Cabin temp", "C", 64, 8, 0, 0, 1, .5f, -40, -39, 85},
-  {G_BATT, "Battery power", "kW", 0, 0, 0, 0, 0, 0, 0, 0, 0}, {G_MOTOR, "Motor power", "kW", 0, 0, 0, 0, 0, 0, 0, 0, 0}};
+  {G_AWD, "All-wheel torque", "Nm", 128, 16, 1, 0, 0, .125f, 0, -4000, 4000}, {G_CABIN, "Cabin temp", "C", 40, 8, 0, 0, 1, .5f, -40, -39, 85},
+  {G_BATT, "Battery power", "kW", 0, 0, 0, 0, 0, 0, 0, 0, 0}, {G_MOTOR, "Motor power", "kW", 0, 0, 0, 0, 0, 0, 0, 0, 0}, {G_VENT, "AC vent air", "C", 64, 8, 0, 0, 1, .5f, -40, -39, 85},
+  {G_CELL1, "Lowest cell", "V2", 0, 0, 0, 0, 0, 0, 0, 0, 0}, {G_CELL1, "Highest cell", "V2", 0, 0, 0, 0, 0, 0, 0, 0, 0}, {G_CELL1, "Cell difference", "mV", 0, 0, 0, 0, 0, 0, 0, 0, 0},
+  {G_COOL, "Battery fan", "%", 64, 8, 0, 0, 0, 1, 0, 0, 100}, {G_COOL, "AC compressor", "rpm", 96, 8, 0, 0, 0, 20, 0, 0, 5100},
+  {G_BOOST, "Turbo boost", "boost", 280, 16, 0, 1, 1, .0011313f, -14.7f, -14.6f, 45}, {G_MISS, "Misfires counted", "", 432, 16, 0, 1, 0, 1, 0, 0, 65000},
+  {G_WHEEL, "Wheel front left", "km/h", 88, 8, 0, 0, 0, 1, 0, 0, 254}, {G_WHEEL, "Wheel front right", "km/h", 96, 8, 0, 0, 0, 1, 0, 0, 254}, {G_WHEEL, "Wheel rear left", "km/h", 104, 8, 0, 0, 0, 1, 0, 0, 254}, {G_WHEEL, "Wheel rear right", "km/h", 112, 8, 0, 0, 0, 1, 0, 0, 254},
+  {G_BODY, "Door front left", "open", 34, 1, 0, 0, 0, 1, 0, 0, 1}, {G_BODY, "Door front right", "open", 35, 1, 0, 0, 0, 1, 0, 0, 1}, {G_BODY, "Door rear left", "open", 39, 1, 0, 0, 0, 1, 0, 0, 1}, {G_BODY, "Door rear right", "open", 37, 1, 0, 0, 0, 1, 0, 0, 1},
+  {G_BODY, "Trunk", "open", 32, 1, 0, 0, 0, 1, 0, 0, 1}, {G_BODY, "Parking brake", "on", 36, 1, 0, 0, 0, 1, 0, 0, 1}, {G_BODY, "Belt driver", "on", 46, 1, 0, 0, 0, 1, 0, 0, 1}, {G_BODY, "Belt passenger", "on", 45, 1, 0, 0, 0, 1, 0, 0, 1},
+  {G_LOCK, "Lock front left", "on", 36, 1, 0, 0, 0, 1, 0, 0, 1}, {G_LOCK, "Lock front right", "on", 37, 1, 0, 0, 0, 1, 0, 0, 1}};
 
 struct Extras {
-  float v[NEX]; uint32_t at[NEX] = {0}; uint16_t ok = 0; bool probed = false;   // ok: one bit per command that answered
+  uint8_t raw[8] = {}; bool newBody = false;          // from about 2024/25 the body computer uses another layout: what it means is not known yet
+  float v[NEX]; uint32_t at[NEX] = {0}; uint8_t cell[3][2] = {{0}}; uint32_t ok = 0; bool probed = false;   // ok: one bit per command that answered
   bool fresh(int i, uint32_t now, uint32_t max = 90000) const { return at[i] && now - at[i] < max; }
   bool group(int g) const { for (int i = 0; i < NCMD; i++) if (EXC[i].group == g && ok >> i & 1) return true; return false; }
   void set(int i, float x, uint32_t now) { v[i] = x; at[i] = now ? now : 1; }
@@ -42,14 +51,30 @@ static bool decodeExtra(Extras &e, const char *cmd, const std::vector<uint8_t> &
   return g >= 0;
 }
 static void decodeGroup(Extras &e, int g, size_t skip, const std::vector<uint8_t> &d, uint32_t now) {
+  if (g == G_BODY || g == G_LOCK) {
+    bool nw = g == G_BODY ? d.size() < 11 : d.size() > skip && d[skip] == 0xBF; if (nw) e.newBody = true;
+    for (int i = 0; i < 4; i++) e.raw[(g == G_LOCK) * 4 + i] = skip + 4 + i < d.size() ? d[skip + 4 + i] : 0;
+    if (nw || e.newBody) { for (int i = X_DFL; i <= X_LOCKR; i++) e.at[i] = 0; return; }
+  }
   for (int i = 0; i < NEX; i++) {
     const ExDef &x = EXD[i]; if (x.group != g || !x.len) continue;
+    if (x.len == 1) { size_t a = skip + x.bit / 8; if (a < d.size()) e.set(i, d[a] >> (7 - x.bit % 8) & 1, now); continue; }      // one switch
     size_t a = skip + x.bit / 8, n = x.len / 8; if (a + n > d.size()) continue;
     uint32_t r = 0; for (size_t j = 0; j < n; j++) r |= (uint32_t)d[a + j] << 8 * (x.little ? j : n - 1 - j);
     if (x.zeroIsNone && !r) continue;
     int32_t s = x.sign && r >> (x.len - 1) & 1 ? (int32_t)r - (1 << x.len) : (int32_t)r;
     float f = s * x.mul + x.add; if (f < x.lo || f > x.hi) continue;
     e.set(i, f, now);
+  }
+  if (g >= G_CELL1 && g <= G_CELL3) {                // hybrid battery cells, 32 per answer, 20 mV steps; unused places are 0
+    uint8_t lo = 255, hi = 0, n = 0; for (size_t a = skip + 4; a < d.size() && n < 32; a++, n++) if (d[a] >= 100 && d[a] <= 220) { if (d[a] < lo) lo = d[a]; if (d[a] > hi) hi = d[a]; }
+    e.cell[g - G_CELL1][0] = hi ? lo : 0; e.cell[g - G_CELL1][1] = hi; lo = 255; hi = 0;
+    for (auto &c : e.cell) if (c[1]) { if (c[0] < lo) lo = c[0]; if (c[1] > hi) hi = c[1]; }
+    if (hi) { e.set(X_CLO, lo * .02f, now); e.set(X_CHI, hi * .02f, now); e.set(X_CDIFF, (hi - lo) * 20, now); }
+  }
+  if (g == G_ODO && d.size() >= skip + 12) {         // US cars leave the km field at zero and send miles behind it
+    const uint8_t *q = &d[skip]; uint32_t km = q[6] << 16 | q[7] << 8 | q[8], mi = q[9] << 16 | q[10] << 8 | q[11];
+    if (!km && mi && mi < 1200000) e.set(X_ODO, mi * 1.609344f, now);
   }
   if (g == G_BATT && e.at[X_VOLTS] && e.at[X_AMPS]) e.set(X_BKW, e.v[X_AMPS] * e.v[X_VOLTS] / 1000, now);       // + = battery is giving
   if (g == G_MOTOR && e.at[X_MRPM] && e.at[X_MTORQUE]) e.set(X_MKW, e.v[X_MRPM] * e.v[X_MTORQUE] * 6.2832f / 60000, now);
