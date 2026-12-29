@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.95.2 (2026-12-29): WolfTronix OBD 3.1
+
+- Screen pictures on the card, fuel pressure page, Prius v readings, model names in log files, mirror display on a long press. New files `obd/*-3.1.bin`.
+
 ## 2.95.1 (2026-12-29): WolfTronix OBD 3.0
 
 - No false alarm from the hybrid cell check, fair turns for special readings, no clearing of codes while driving, recovery from lost reader answers. New files `obd/*-3.0.bin`.
