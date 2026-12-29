@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.93.3 (2026-12-28): WolfTronix OBD 2.9
+
+- Reliable sending of drive logs to the garage display, numbering goes on when a card moves to another board, fast flashing by default. New files `obd/*-2.9.bin`.
+
 ## 2.93.2 (2026-12-28): WolfTronix OBD 2.8
 
 - Drive log with fuel pressure, mixture at full gas, and real date and time. New files `obd/*-2.8.bin`.

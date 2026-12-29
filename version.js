@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.93.2";
+const APP_VERSION = "2.93.3";
 const CHANGELOG = [
+  {
+    version: "2.93.3",
+    date: "2026-12-28",
+    at: "2026-12-29T06:38:00Z",
+    title: "WolfTronix OBD 2.9",
+    changes: [
+      "Drive logs reach the garage display reliably, and a memory card can move to another board. The flash page now uses the fast speed by default."
+    ]
+  },
   {
     version: "2.93.2",
     date: "2026-12-28",
