@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.95.1 (2026-12-29): WolfTronix OBD 3.0
+
+- No false alarm from the hybrid cell check, fair turns for special readings, no clearing of codes while driving, recovery from lost reader answers. New files `obd/*-3.0.bin`.
+
 ## 2.95.0 (2026-12-28): Apex 21: Blackjack and 17+4
 
 - New `21/`: Blackjack (split, double, surrender, insurance) and 17+4 with an exact coach, strategy table, practice drills and Hi-Lo counting trainer.

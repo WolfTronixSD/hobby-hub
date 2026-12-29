@@ -41,7 +41,7 @@ static const ExDef EXD[NEX] = {
 
 struct Extras {
   uint8_t raw[8] = {}; bool newBody = false;          // from about 2024/25 the body computer uses another layout: what it means is not known yet
-  float v[NEX]; uint32_t at[NEX] = {0}; uint8_t cell[3][2] = {{0}}; uint32_t ok = 0; bool probed = false;   // ok: one bit per command that answered
+  float v[NEX]; uint32_t at[NEX] = {0}; uint8_t cell[3][2] = {{0}}, cellGroups = 0; uint32_t cellAt[3] = {0}; bool cellRest[3] = {0}, still = false; uint32_t ok = 0; bool probed = false;   // ok: one bit per command that answered
   bool fresh(int i, uint32_t now, uint32_t max = 90000) const { return at[i] && now - at[i] < max; }
   bool group(int g) const { for (int i = 0; i < NCMD; i++) if (EXC[i].group == g && ok >> i & 1) return true; return false; }
   void set(int i, float x, uint32_t now) { v[i] = x; at[i] = now ? now : 1; }
@@ -71,8 +71,11 @@ static void decodeGroup(Extras &e, int g, size_t skip, const std::vector<uint8_t
   }
   if (g >= G_CELL1 && g <= G_CELL3) {                // hybrid battery cells, 32 per answer, 20 mV steps; unused places are 0
     uint8_t lo = 255, hi = 0, n = 0; for (size_t a = skip + 4; a < d.size() && n < 32; a++, n++) if (d[a] >= 100 && d[a] <= 220) { if (d[a] < lo) lo = d[a]; if (d[a] > hi) hi = d[a]; }
-    e.cell[g - G_CELL1][0] = hi ? lo : 0; e.cell[g - G_CELL1][1] = hi; lo = 255; hi = 0;
-    for (auto &c : e.cell) if (c[1]) { if (c[0] < lo) lo = c[0]; if (c[1] > hi) hi = c[1]; }
+    int me = g - G_CELL1; e.cell[me][0] = hi ? lo : 0; e.cell[me][1] = hi; e.cellAt[me] = now ? now : 1;
+    // Every cell moves when current flows, so cells from two answers may only be compared when both were measured standing and without load.
+    e.cellRest[me] = e.still && e.at[X_AMPS] && now - e.at[X_AMPS] < 15000 && fabsf(e.v[X_AMPS]) < 6;
+    lo = 255; hi = 0; e.cellGroups = 0;
+    for (int i = 0; i < 3; i++) { if (!e.cellAt[i] || now - e.cellAt[i] > 40000 || (i != me && !(e.cellRest[i] && e.cellRest[me]))) continue; if (e.cellRest[i]) e.cellGroups++; auto &c = e.cell[i]; if (!c[1]) continue; if (c[0] < lo) lo = c[0]; if (c[1] > hi) hi = c[1]; }
     if (hi) { e.set(X_CLO, lo * .02f, now); e.set(X_CHI, hi * .02f, now); e.set(X_CDIFF, (hi - lo) * 20, now); }
   }
   if (g == G_ODO && d.size() >= skip + 12) {         // US cars leave the km field at zero and send miles behind it
@@ -81,6 +84,11 @@ static void decodeGroup(Extras &e, int g, size_t skip, const std::vector<uint8_t
   }
   if (g == G_BATT && e.at[X_VOLTS] && e.at[X_AMPS]) e.set(X_BKW, e.v[X_AMPS] * e.v[X_VOLTS] / 1000, now);       // + = battery is giving
   if (g == G_MOTOR && e.at[X_MRPM] && e.at[X_MTORQUE]) e.set(X_MKW, e.v[X_MRPM] * e.v[X_MTORQUE] * 6.2832f / 60000, now);
+}
+
+// Which question is the most overdue? want = how often each group should be asked, 0 = not now. With a fixed order the last ones hardly ever got a turn.
+static int mostOverdue(const uint32_t *last, const uint32_t *want, uint32_t ok, uint32_t now) {
+  int best = -1; float top = 1; for (int i = 0; i < NCMD; i++) { int g = EXC[i].group; if (!(ok >> i & 1) || !want[g]) continue; if (!last[g]) return i; float x = (float)(now - last[g]) / want[g]; if (x > top) { top = x; best = i; } } return best;
 }
 
 // ---- which car is it? ----
