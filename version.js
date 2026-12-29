@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.94.0";
+const APP_VERSION = "2.95.0";
 const CHANGELOG = [
+  {
+    version: "2.95.0",
+    date: "2026-12-28",
+    at: "2026-12-29T07:55:00Z",
+    title: "Apex 21: Blackjack and 17+4",
+    changes: [
+      "New card table with Blackjack and the German classic 17+4. An exact coach explains every move, with a strategy table and a card counting trainer, in five languages."
+    ]
+  },
   {
     version: "2.94.0",
     date: "2026-12-28",

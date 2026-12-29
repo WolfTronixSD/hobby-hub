@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Apex 21: Blackjack &amp; 17+4</title>
+<meta name="description" content="Blackjack and 17+4 with an exact coach, strategy table and card counting trainer. Five languages, play money only.">
+<meta name="theme-color" content="#0a0d0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Apex 21">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c5a40'/%3E%3Ctext x='32' y='46' font-family='Georgia' font-weight='700' font-size='38' text-anchor='middle' fill='%23e3b85c'%3E21%3C/text%3E%3C/svg%3E">
+<style>
+:root{--gold:#e3b85c;--gold2:#ffe9ae;--ink:#f4ecdc;--mute:#a8b0a6;--bg:#0a0d0c;--pan:#141a18;--pan2:#1c2421;--line:rgba(227,184,92,.2);--good:#4fd08b;--bad:#ff7363;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg)}
+body{font:15px/1.45 var(--sans);color:var(--ink);-webkit-text-size-adjust:100%;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:radial-gradient(90% 60% at 50% 30%,#1c2a24,transparent),var(--bg)}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+.up{color:var(--good)}.down{color:var(--bad)}
+/* header */
+header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 8px 2px;z-index:5}
+.brand{display:flex;align-items:center;gap:7px;color:inherit;text-decoration:none;margin-right:auto;min-width:0}
+.brand svg{width:24px;height:24px;flex:none}.brand b{font:700 18px/1.1 var(--serif);letter-spacing:.01em;white-space:nowrap;color:var(--gold2)}.brand small{display:none;color:var(--mute);font-size:12px}
+#lang,#game{appearance:none;-webkit-appearance:none;font-size:16px;height:34px;padding:0 26px 0 10px;border-radius:9px;border:1px solid var(--line);background:var(--pan2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23cdb27a' stroke-width='1.500'/%3E%3C/svg%3E") no-repeat right 9px center/10px}
+.tools{display:flex;gap:4px;width:100%}
+.tools button{flex:1 1 0;min-width:0;height:36px;border-radius:9px;background:rgba(255,255,255,.045);display:flex;align-items:center;justify-content:center;gap:6px;color:var(--mute);transition:background .15s,color .15s}
+.tools svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}.tools span{display:none;font-size:13px}.tools .em{display:inline;font-size:18px}
+.tools button[aria-pressed=true]{color:var(--gold2);background:color-mix(in srgb,var(--gold) 20%,transparent)}.tools #t-sound[aria-pressed=false] svg,.tools #t-voice[aria-pressed=false] svg{opacity:.35}
+.card{--w:42;position:relative;width:calc(var(--u)*var(--w));height:calc(var(--u)*var(--w)*1.4);border-radius:calc(var(--u)*var(--w)*.11);background:linear-gradient(155deg,#fff,#f3ecdd 85%);color:#15181d;box-shadow:0 calc(var(--u)*2) calc(var(--u)*5) rgba(0,0,0,.45),inset 0 0 0 calc(var(--u)*.7) rgba(0,0,0,.12);flex:none;transition:transform .3s,filter .3s,opacity .3s,box-shadow .3s;font-family:var(--serif);backface-visibility:hidden}
+.card b{position:absolute;left:8%;top:3%;font-size:calc(var(--u)*var(--w)*.47);line-height:1;font-weight:700;letter-spacing:-.06em}
+.card i{position:absolute;left:9%;top:36%;font-style:normal;font-size:calc(var(--u)*var(--w)*.3);line-height:1}
+.card em{position:absolute;right:6%;bottom:2%;font-style:normal;font-size:calc(var(--u)*var(--w)*.68);line-height:1}
+.s1,.s2{color:#cf2230}.deck4 .s2{color:#1b67cf}.deck4 .s3{color:#15803c}
+.card.back{background:repeating-linear-gradient(45deg,rgba(255,226,160,.2) 0 calc(var(--u)*1),transparent 0 calc(var(--u)*4)),repeating-linear-gradient(-45deg,rgba(255,226,160,.2) 0 calc(var(--u)*1),transparent 0 calc(var(--u)*4)),radial-gradient(circle,#8d2436,#4d0f1d);box-shadow:0 calc(var(--u)*2) calc(var(--u)*4) rgba(0,0,0,.45),inset 0 0 0 calc(var(--u)*2) #f7efdf}
+.card.win{box-shadow:0 0 0 calc(var(--u)*2.2) #ffd566,0 0 calc(var(--u)*16) calc(var(--u)*3) rgba(255,205,90,.75);transform:translateY(calc(var(--u)*-5));z-index:2}
+.card.dim{filter:brightness(.5) saturate(.5)}
+.deal{animation:deal .42s cubic-bezier(.2,.8,.25,1) backwards}@keyframes deal{from{transform:translate(var(--dx,0),var(--dy,0)) rotate(200deg) scale(.55);opacity:0}}
+.flip{animation:flip .42s ease-out backwards}@keyframes flip{0%{transform:perspective(500px) rotateY(95deg) scale(1.08);filter:brightness(.4)}}
+.turbo .deal,.turbo .flip,.turbo .muck{animation-duration:.22s}
+.tower{display:inline-flex;align-items:flex-end;gap:calc(var(--u)*1)}.tower>span{display:flex;flex-direction:column-reverse}.tower i{display:block;width:calc(var(--u)*15);height:calc(var(--u)*7);margin-top:calc(var(--u)*-3.6);border-radius:50%;background:radial-gradient(ellipse at 50% 45%,var(--c) 0 38%,#fff8 40% 44%,var(--c) 46%),var(--c);box-shadow:0 calc(var(--u)*2.4) 0 color-mix(in srgb,var(--c) 60%,#000),0 calc(var(--u)*3) calc(var(--u)*2) rgba(0,0,0,.4)}
+.tower i{background-image:repeating-conic-gradient(from 10deg,#fffc 0 16deg,transparent 0 60deg);background-color:var(--c);position:relative}.tower i:after{content:"";position:absolute;inset:18% 17%;border-radius:50%;background:var(--c)}
+.ch-w{--c:#cfd3d6}.ch-r{--c:#c8303a}.ch-g{--c:#1f8f57}.ch-b{--c:#2c3138}.ch-p{--c:#6d3fb8}.ch-k{--c:#d59a26}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:20;text-align:center;padding:16px}
+#start h1{font:700 clamp(30px,9vw,54px)/1.02 var(--serif);color:var(--gold2);text-shadow:0 3px 14px #000a;text-wrap:balance}#start p{max-width:24em;color:#fff;font-size:14px;padding:4px 14px;border-radius:99px;background:rgba(5,12,9,.8)}
+.fan{display:flex;--u:1.250px}.fan .card{--w:50;margin:0 calc(var(--u)*-8)}.fan .card:nth-child(1){transform:rotate(-16deg) translateY(10px)}.fan .card:nth-child(2){transform:rotate(-6deg)}.fan .card:nth-child(3){transform:rotate(6deg)}.fan .card:nth-child(4){transform:rotate(16deg) translateY(10px)}
+.gold{background:linear-gradient(#ffe6a0,#d9a441 60%,#b67d22);color:#2a1702;font-weight:800;border-radius:12px;padding:13px 26px;font-size:17px;box-shadow:0 5px 16px rgba(0,0,0,.45),inset 0 1px 0 #fff8}.naughty .gold{background:linear-gradient(#ffd9cc,#e59b87 60%,#bd6a5a)}.gold:active{transform:translateY(1px)}.gold:disabled{opacity:.4}
+.meter{position:relative;height:10px;border-radius:9px;background:#0007;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}.meter>i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#b98a35,#ffe09a);transition:width .4s}.meter.good>i{background:linear-gradient(90deg,#1f8f57,#66e3a0)}.meter.bad>i{background:linear-gradient(90deg,#a02f2a,#ff8371)}.meter>u{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.500px;background:#fff;border-radius:2px;box-shadow:0 0 0 1px #000a}
+.why{flex:none;padding:0 11px;height:28px;border-radius:99px;background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--gold2);font-weight:700;font-size:13px}
+#acts{display:grid;grid-template-columns:1fr 1.25fr 1.5fr;gap:8px}#acts button{height:56px;border-radius:13px;font-weight:700;font-size:16px;line-height:1.15;color:#fff;box-shadow:inset 0 1px 0 #fff4,0 3px 0 #0006;padding:0 4px}#acts button b{display:block;font-size:15px;font-variant-numeric:tabular-nums}#acts button:active{transform:translateY(2px);box-shadow:inset 0 1px 0 #fff3}#acts button:disabled,#quick button:disabled{opacity:.35}#bFold{background:linear-gradient(#68737b,#444d54)}#bCall{background:linear-gradient(#28a06b,#15694a)}#bRaise{background:linear-gradient(#eaa034,#b9660f)}
+.box h2{font:700 17px/1.2 var(--serif);color:var(--gold2);display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.lab{color:var(--mute);font-size:13px}.big{font:700 21px/1.15 var(--serif)}.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.box .meter{height:14px;margin:6px 0 12px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.nums>div{background:var(--pan2);border-radius:10px;padding:8px 10px;min-width:0}.nums b{display:block;font-size:18px;font-variant-numeric:tabular-nums}.nums small{color:var(--mute);font-size:12px;display:block;overflow-wrap:anywhere}
+.ghost{border:1px solid var(--line);border-radius:10px;padding:9px 14px;background:var(--pan2);font-weight:600;font-size:14px}.ghost:disabled{opacity:.4}.wide{width:100%}
+.modal{display:none;position:fixed;inset:0;z-index:50;background:rgba(3,6,5,.78);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}.modal.open{display:flex}
+.sheetbox{width:min(640px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--pan);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 70px #000c;animation:rise .2s ease-out;overflow:hidden}@keyframes rise{from{transform:translateY(14px);opacity:0}}
+.sheetbox>header{padding:12px 8px 8px 18px;flex-wrap:nowrap}.sheetbox h2{font:700 21px/1.2 var(--serif);color:var(--gold2);margin-right:auto}.x{width:44px;height:44px;font-size:24px;color:var(--mute);border-radius:10px;flex:none}
+.body{padding:4px 18px 20px;overflow:auto;-webkit-overflow-scrolling:touch;user-select:text;-webkit-user-select:text}.body p{margin-bottom:10px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px 10px}.tabs button{padding:0 12px;height:36px;border-radius:99px;background:var(--pan2);font-weight:600;font-size:14px;color:var(--mute)}.tabs .on{background:var(--gold);color:#241604}
+dl{display:grid;gap:12px}dt{font-weight:700;color:var(--gold2)}dd{margin:0;color:#dfe5dc}
+.mini{display:inline-flex;gap:2px;--u:1px;vertical-align:middle}.mini .card{--w:27;box-shadow:inset 0 0 0 1px #0003}.ranks{list-style:none;padding:0;display:grid;gap:12px}.ranks li{display:flex;gap:12px;align-items:center}.ranks .mini .card{--w:29}.ranks div>b{display:block;color:var(--gold2)}.ranks div>span{color:#dfe5dc;font-size:14px;line-height:1.35;display:block}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;border-bottom:1px solid rgba(255,255,255,.07)}.opt input[type=checkbox]{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:99px;background:#0008;box-shadow:inset 0 0 0 1px #fff3;position:relative;flex:none;cursor:pointer;transition:.2s}.opt input:after{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;border-radius:50%;background:#cfd6cf;transition:.2s}.opt input:checked{background:#1f8f57}.opt input:checked:after{left:23px;background:#fff}.opt .tabs{padding:0}
+#toast{position:fixed;left:50%;top:calc(92px + env(safe-area-inset-top));transform:translate(-50%,-12px);opacity:0;pointer-events:none;transition:.25s;background:#fff8e8;color:#1d1a14;padding:9px 16px;border-radius:12px;font-weight:600;z-index:60;width:max-content;max-width:88vw;text-align:center;box-shadow:0 8px 24px #0009}#toast.on{opacity:1;transform:translate(-50%,0)}
+.body h3{font:700 17px/1.25 var(--serif);color:var(--gold2);margin:18px 0 6px}.body h3:first-child{margin-top:0}.story{padding-left:28px;display:grid;gap:7px}.story li::marker{color:var(--gold);font-weight:700}.story b{color:var(--gold2)}.story small{display:block;color:var(--mute);font-size:13px}.ansr{color:var(--good);font-weight:700;margin:8px 0 0!important}#hBody details summary:after{content:"?";margin-left:auto;color:var(--gold)}#hBody details[open] summary:after{content:""}
+#start .ver{color:var(--mute);font-size:13px;min-height:32px;padding:0 12px;text-decoration:underline}.verx{padding:10px 0 12px;border-bottom:1px solid rgba(255,255,255,.09)}.verx h3{margin:0 0 4px!important}.verx small{font:400 14px var(--sans);color:var(--mute);margin-left:6px}.verx ul{padding-left:20px}.verx.now h3{color:var(--gold)}
+.mini.many .card+.card{margin-left:-9px}
+#learnBody h3,#leakBody h3,.bh{font:700 18px/1.25 var(--serif);color:var(--gold2);margin:18px 0 8px}.tipbox{padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 11%,transparent)}.tipbox h3{margin:0 0 8px!important}.tipbox p{font-size:14px;margin-top:8px;color:var(--mute)}
+.seg{display:flex!important;gap:4px;padding:0!important;flex-wrap:nowrap!important}.seg button{flex:1;min-width:38px;padding:0 6px!important;white-space:normal!important;line-height:1.15;font-size:14px}.tipo{flex-wrap:wrap}.tipo .seg{width:100%}
+.lrow{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;gap:12px;min-height:52px;padding:7px 14px;margin-bottom:6px;border-radius:12px;background:var(--pan2)}.lrow b{display:block;font-size:16px}.lrow small{color:var(--mute);font-size:13px}.lrow i{font-style:normal;font-size:24px;color:var(--gold)}@media(hover:hover){.lrow:hover{background:color-mix(in srgb,var(--gold) 16%,var(--pan2))}}.lchips{display:flex;flex-wrap:wrap;gap:8px}.meter{position:relative;height:10px;border-radius:9px;background:#0007;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}.meter>i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#e8a24a,#ff6a55);transition:width .4s}
+#app{height:100vh;height:100dvh;display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#table{--u:1px;position:relative;min-height:0;overflow:hidden;display:grid;grid-template-rows:minmax(0,.9fr) auto minmax(0,1.25fr);justify-items:center;isolation:isolate}
+#felt{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+body:not(.on) #top,body:not(.on) .zone,body:not(.on) #arc{visibility:hidden}
+#top{position:absolute;left:12px;right:12px;top:8px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:4}#top button{pointer-events:auto}
+#shoe{width:calc(var(--u)*46);height:calc(var(--u)*32);border-radius:6px;background:#1d1210;box-shadow:inset 0 0 0 2px #7a4a2c,0 3px 8px #0008;position:relative;overflow:hidden}#shoe span{position:absolute;left:4px;bottom:4px;top:4px;border-radius:3px;background:repeating-linear-gradient(90deg,#f7efdf 0 1.500px,#8d2436 0 3px);transition:width .4s}
+#cnt{padding:4px 12px;min-height:34px;border-radius:99px;background:rgba(0,0,0,.45);font-size:13px;color:#dfe5dc;text-align:right;line-height:1.2}#cnt b{color:var(--gold2);font-size:16px;font-variant-numeric:tabular-nums}
+.zone{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*12);width:100%;padding:0 8px;min-height:0}
+.hnd{position:relative;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*5);transition:opacity .3s,filter .3s}.cards{display:flex}.hnd .card{--w:62;--dy:-160px;--dx:-120px}.hnd .card+.card{margin-left:calc(var(--u)*var(--ov,-34))}.n2 .hnd .card{--w:52;--ov:-32}.n3 .hnd .card{--w:44;--ov:-29}.n4 .hnd .card{--w:38;--ov:-27}.n3 .zone,.n4.zone,.n3.zone{gap:calc(var(--u)*6)}
+#bank .card{--w:56}.badge{font:800 calc(var(--u)*16)/calc(var(--u)*24) var(--sans);min-width:calc(var(--u)*34);padding:0 calc(var(--u)*10);border-radius:99px;background:#0b100e;color:#fff;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.500px var(--line);white-space:nowrap}.lbl{font-size:calc(var(--u)*12);color:#cfe3d6}
+.hnd.cur .badge{background:var(--gold);color:#241604;box-shadow:0 0 calc(var(--u)*14) rgba(255,213,102,.7)}.hnd.off{opacity:.62}.hnd.won .badge{background:#1f9360}.hnd.lost{filter:brightness(.62)}.hnd.lost .badge{background:#8f2a22}.hnd.fire .card{box-shadow:0 0 0 2px #ffd566,0 0 24px 5px rgba(255,120,40,.85)}
+.stake{display:flex;align-items:center;gap:5px;font-weight:700;font-size:calc(var(--u)*12.5);height:calc(var(--u)*20);font-variant-numeric:tabular-nums}.res{position:absolute;top:calc(var(--u)*-14);left:50%;transform:translateX(-50%);font:800 calc(var(--u)*17)/1.1 var(--serif);white-space:nowrap;z-index:5;padding:3px 11px;border-radius:99px;background:rgba(4,14,10,.9);animation:pop .25s}.res.up{box-shadow:0 0 0 1.500px var(--good)}.res.down{box-shadow:0 0 0 1.500px var(--bad)}@keyframes pop{from{transform:translateX(-50%) scale(.4)}}
+#arc{text-align:center;color:var(--gold2);opacity:.75;line-height:1.3;padding:0 10px}#arc b{display:block;font:700 calc(var(--u)*15)/1.2 var(--serif);letter-spacing:.09em}#arc span{font-size:calc(var(--u)*11.5);color:#cfe3d6}
+#msg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%) scale(.85);opacity:0;transition:.22s;pointer-events:none;text-align:center;padding:8px 22px;border-radius:14px;background:rgba(4,14,10,.93);box-shadow:0 0 0 1.500px var(--line),0 8px 30px #000a;z-index:6;white-space:nowrap}#msg.on{opacity:1;transform:translate(-50%,-50%)}#msg b{display:block;font:700 calc(var(--u)*23)/1.15 var(--serif);color:var(--gold2)}#msg span{font-weight:700}
+#start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;z-index:20;text-align:center;padding:12px}#start p{line-height:1.35;border-radius:14px}#pick{display:flex;gap:8px}#pick button{min-width:118px;height:48px;padding:0 18px;border-radius:99px;font:700 18px/1 var(--serif);background:rgba(5,18,13,.8);box-shadow:inset 0 0 0 1.500px var(--line)}#pick .on{background:var(--gold);color:#241604}.fan{height:84px}.fan .card{--w:54}.fan .card:nth-child(1){transform:rotate(-10deg)}.fan .card:nth-child(2){transform:rotate(9deg) translateY(4px)}
+#strip{position:relative;display:flex;align-items:center;gap:10px;padding:5px 12px;height:42px;background:var(--pan);border-top:1px solid var(--line);font-size:14px;white-space:nowrap}#strip .meter{flex:1;min-width:30px}#sTot{font-weight:700}#sBust{color:var(--mute)}
+.why{flex:none;padding:0 14px;height:30px;border-radius:99px;background:color-mix(in srgb,var(--gold) 22%,transparent);color:var(--gold2);font-weight:700;font-size:13px}
+.fbk{position:absolute;right:10px;bottom:calc(100% + 6px);max-width:calc(100vw - 20px);white-space:normal;font-weight:700;font-size:14px;padding:6px 13px;border-radius:10px;opacity:0;pointer-events:none;z-index:7}.fbk.on{animation:fb 3.400s forwards}@keyframes fb{0%{opacity:0}6%,82%{opacity:1}100%{opacity:0}}.fbk.ev{background:#114a31;color:#8df0b9}.fbk.ok{background:#463a17;color:#ffe09a}.fbk.leak{background:#571f1b;color:#ffb3a8}
+#dock{padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:var(--pan);min-height:calc(172px + env(safe-area-inset-bottom));display:grid;align-items:center}#dock>div{display:none}
+[data-ph=bet] #dBet,[data-ph=end] #dBet,[data-ph=play] #dPlay,[data-ph=ins] #dIns{display:grid!important;gap:9px;width:100%;max-width:620px;margin:0 auto}#dWait{text-align:center;color:var(--mute)}
+.brow{display:flex;justify-content:space-between;align-items:center}.brow small{color:var(--mute);margin-right:8px}.brow b{font:700 21px/1 var(--serif);font-variant-numeric:tabular-nums}.brow .mid b{color:var(--gold2)}
+#chips{display:flex;justify-content:space-between;gap:6px;max-width:400px;margin:0 auto;width:100%}.cp{--c:#c8303a;width:54px;height:54px;border-radius:50%;background:repeating-conic-gradient(from 9deg,#fff 0 18deg,transparent 0 45deg),var(--c);position:relative;box-shadow:0 4px 0 color-mix(in srgb,var(--c) 55%,#000),0 7px 12px #0008;font-weight:800;font-size:16px;color:#fff;transition:transform .1s}.cp::before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1.500px #fff9}.cp span{position:relative}.cp:active{transform:translateY(3px)}.cp:disabled{opacity:.28}
+.bbtn{display:grid;grid-template-columns:1fr 2fr;gap:9px}.bbtn button{height:50px;padding:0 8px}
+.acts{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.acts button{grid-column:span 2;height:52px;border-radius:13px;font-weight:700;font-size:15px;color:#fff;box-shadow:inset 0 1px 0 #fff4,0 3px 0 #0006;padding:0 4px;position:relative}.acts button:nth-child(-n+2){grid-column:span 3;height:64px;font-size:19px}.acts button:active{transform:translateY(2px)}.acts button:disabled{opacity:.3}.a-hit{background:linear-gradient(#28a06b,#15694a)}.a-stand{background:linear-gradient(#c54a3c,#8a2a22)}.a-double{background:linear-gradient(#eaa034,#b9660f)}.a-split{background:linear-gradient(#4a8fd0,#28609a)}.a-surrender{background:linear-gradient(#68737b,#444d54)}
+.acts .tip,.bbtn .tip{box-shadow:0 0 0 3px #fff3c4,0 0 22px 4px rgba(255,226,130,.75)}.tip::after{content:"💡";position:absolute;right:-3px;top:-13px;font-size:19px}.bbtn button{position:relative}
+#dIns p{text-align:center;font-size:16px}
+#side{display:none}.nums{grid-template-columns:1fr 1fr}
+.sm{width:min(440px,100%)!important}.bk{width:36px;height:36px;font-size:30px;line-height:1;color:var(--gold2);margin-left:-8px}.body h3{font:700 18px/1.25 var(--serif);color:var(--gold2);margin:18px 0 8px}.body h3:first-child{margin-top:0}
+.big1{font:700 30px/1.15 var(--serif);display:block;margin-bottom:6px}.c-hit{color:#6fdda4}.c-stand{color:#ff8f80}.c-double{color:#f3b557}.c-split{color:#86c6ef}.c-surrender{color:#b8c2c9}
+.evs{display:grid;grid-template-columns:auto 1fr auto;gap:7px 10px;align-items:center;font-size:15px;margin:10px 0 4px}.evs i{height:12px;border-radius:9px;background:var(--pan2);position:relative}.evs i::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#fff5}.evs u{position:absolute;top:0;bottom:0;border-radius:9px}.evs b{text-align:right;font-variant-numeric:tabular-nums}.evs .bst{color:var(--gold2);font-weight:700}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid rgba(255,255,255,.07)}.kv b{font-variant-numeric:tabular-nums}
+.stbl{display:grid;grid-template-columns:auto repeat(10,1fr);gap:2px;font-size:clamp(11px,3.200vw,15px);text-align:center;font-weight:700}.stbl span,.stbl b{padding:5px 0;border-radius:4px;min-width:0}.stbl b{color:var(--mute);padding-right:6px}.stbl .q{color:#fff}.q-hit{background:#1d7d54}.q-stand{background:#a03a2f}.q-double{background:#c9821f}.q-split{background:#3677b5}.q-surrender{background:#56616a}.stbl .me{outline:3px solid #fff;z-index:1}.leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px;font-size:14px}.leg i{font-style:normal;color:#fff;font-weight:700;border-radius:4px;padding:1px 7px;margin-right:5px}
+.dh{--u:1px;display:grid;justify-items:center;gap:8px;padding:12px;border-radius:14px;background:radial-gradient(circle at 50% 30%,#17694b,#0b4330);margin-bottom:12px}.dh>div{display:flex;gap:6px}.dh .card{--w:52}.qopts{display:grid;grid-template-columns:1fr 1fr;gap:9px}.qopts button{min-height:52px;border-radius:12px;background:var(--pan2);border:2px solid var(--line);font-weight:700;font-size:16px;padding:4px 8px}.yes{border-color:var(--good)!important;box-shadow:0 0 16px rgba(79,208,139,.45)}.no{border-color:var(--bad)!important}.rest{opacity:.55}.qfb{min-height:104px;padding-top:12px}.qpts{font:700 44px/1.1 var(--serif);color:var(--gold2);text-align:center}.qend{text-align:center}.qhud{display:flex;justify-content:space-between;align-items:center;font-size:17px;margin-bottom:12px}.qhud>*{flex:1}.qhud b{font:700 28px/1 var(--serif);color:var(--gold2);text-align:center}.qhud span:first-child{color:#ff7363;letter-spacing:3px;font-size:20px}.qhud s{text-decoration:none;opacity:.22}.qhud span:last-child{text-align:right;color:var(--mute);font-size:15px}.flash{min-height:180px;align-content:center}.flash .card{--w:96}
+.ms{padding:0 0 10px;color:var(--mute)}.wide{width:100%}.tabs{padding-left:0;padding-right:0}
+@media(max-width:899px){.brand small{display:none}header>.brand{margin-right:auto}}
+@media(max-height:600px) and (max-width:899px){#dock{min-height:calc(152px + env(safe-area-inset-bottom))}.cp{width:46px;height:46px;font-size:14px}.bbtn button{height:42px;padding:0}.acts button{height:44px}.acts button:nth-child(-n+2){height:54px}}
+@media(min-width:900px) and (min-height:481px){#app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 340px}header{grid-column:1/-1;flex-wrap:nowrap;padding:10px 16px}.brand small{display:block}.brand svg{width:34px;height:34px}.brand b{font-size:22px}.tools{width:auto}.tools button{flex:0 0 auto;padding:0 12px;height:38px}.tools .w span{display:inline}#strip{position:absolute;right:360px;bottom:190px;height:0;padding:0;border:0;background:none}#strip>:not(.fbk){display:none}#table{grid-area:2/1}#dock{grid-area:3/1}#side{display:grid;align-content:start;gap:20px;grid-area:2/2/4/3;background:var(--pan);border-left:1px solid var(--line);padding:18px;overflow:auto}}
+@media(max-height:480px) and (min-width:560px){#app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 270px}header{grid-column:1/-1;flex-wrap:nowrap}.tools{width:auto;flex:1.300}#table{grid-row:2/4}#strip{grid-area:2/2;align-self:end;border-top:0}#dock{grid-area:3/2;min-height:200px}.cp{width:42px;height:42px;font-size:13px}#start h1,.fan{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.fbk.on{animation-duration:3.400s!important}}
+.pr{margin-bottom:12px;display:flex;align-items:center;gap:8px;min-height:38px;flex-wrap:wrap}
+body:not(.on) #dock,body:not(.on) #strip{display:none}#cnt{line-height:1.35}
+@media(max-width:384px){header>.brand>span{display:none}}@media(max-height:480px) and (min-width:560px){#sTot,#strip .meter{display:none}#strip{justify-content:flex-end}.acts button{font-size:13px}.fbk{right:4px;width:max-content;max-width:262px}}
+@media(max-height:600px) and (max-width:899px){.fan{display:none}}
+@media(min-width:900px) and (min-height:481px){#strip{right:356px;width:0}.fbk{width:max-content;max-width:420px;right:0}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <a class="brand" href="https://wolftronixsd.github.io/hobby-hub/" data-tt="hub"><svg viewBox="0 0 64 64"><rect x="8" y="10" width="30" height="42" rx="5" fill="#f7efdf" transform="rotate(-12 23 31)"/><rect x="26" y="12" width="30" height="42" rx="5" fill="#e3b85c" transform="rotate(10 41 33)"/><path d="M41 23c4 8 11 11 10 19-1 5-7 5-9 1l2 7h-8l2-7c-3 4-8 3-9-1-1-8 8-11 12-19z" fill="#241604"/></svg><span><b>Apex 21</b><small>Blackjack &amp; 17+4</small></span></a>
+    <select id="game" data-tt="game"></select><select id="lang" aria-label="Language"></select>
+    <div class="tools">
+      <button id="t-sound" data-toggle="sound"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.500 8.500a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12"/></svg></button>
+      <button id="t-voice" data-toggle="voice"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+      <button id="t-music" data-toggle="music"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+      <button id="t-turbo" data-toggle="turbo"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button>
+      <button class="w" data-open="table" data-tt="table"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></button>
+      <button class="w" data-open="learn" data-tt="learn"><svg viewBox="0 0 24 24"><path d="M12 4L2 9l10 5 10-5zM6 11.500V16c0 1.500 3 3 6 3s6-1.500 6-3v-4.500M22 9v6"/></svg><span data-t="learn"></span></button>
+      <button data-open="settings" data-tt="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+    </div>
+  </header>
+  <main id="table">
+    <svg id="felt" viewBox="0 0 400 430" preserveAspectRatio="none" aria-hidden="true"><defs><radialGradient id="fg" cx=".5" cy=".32" r=".8"><stop stop-color="#1c8a60"/><stop offset=".55" stop-color="#0e5c40"/><stop offset="1" stop-color="#052a1e"/></radialGradient><linearGradient id="wd" x2="1" y2="1"><stop stop-color="#8a3d22"/><stop offset=".5" stop-color="#46170d"/><stop offset="1" stop-color="#7a321d"/></linearGradient></defs><path d="M-20-20H420V190C420 340 300 424 200 424S-20 340-20 190Z" fill="url(#wd)"/><path d="M-4-20H404V188C404 326 292 408 200 408S-4 326-4 188Z" fill="url(#fg)" stroke="#e3b85c" stroke-width="2.200"/><path d="M12-20V186C12 314 116 393 200 393S388 314 388 186V-20" fill="none" stroke="#e3b85c" stroke-opacity=".35"/></svg>
+    <div id="top"><div id="shoe"><span></span></div><button id="cnt"></button></div>
+    <div id="bank" class="zone"></div>
+    <div id="arc"><b></b><span></span></div>
+    <div id="hands" class="zone"></div>
+    <div id="msg" role="status"></div>
+    <div id="start"><div class="fan"><div class="card s0"><b>A</b><i>♠&#xFE0E;</i><em>♠&#xFE0E;</em></div><div class="card s1"><b>J</b><i>♥&#xFE0E;</i><em>♥&#xFE0E;</em></div></div><h1>Apex 21</h1><div id="pick"><button data-v="bj"></button><button data-v="v17"></button></div><p id="pickD"></p><button class="gold" id="bStart" data-t="start"></button><button class="ghost" data-open="learn">🎓 <span data-t="learn"></span></button><p data-t="startSub"></p></div>
+  </main>
+  <div id="strip"><span id="sTot"></span><div class="meter"><i id="sBar"></i></div><span id="sBust"></span><button class="why" id="bWhy" data-t="why"></button><div class="fbk" id="fbk"></div></div>
+  <section id="dock">
+    <div id="dBet"><div class="brow"><div><small data-t="bankroll"></small><b id="bRoll"></b></div><div class="mid"><small data-t="bet"></small><b id="bBet"></b></div></div><div id="chips"></div><div class="bbtn"><button class="ghost" id="bClear" data-t="clear"></button><button class="gold" id="bDeal"></button></div></div>
+    <div id="dPlay"></div>
+    <div id="dIns"><p></p><div class="bbtn"><button class="ghost" data-act="no" data-t="no"></button><button class="gold" data-act="yes" data-t="yes"></button></div></div>
+    <div id="dWait"></div>
+  </section>
+  <aside id="side"><div class="box"><h2 data-t="coach"></h2><div id="sideBody"></div></div><div class="nums" id="stats"></div></aside>
+</div>
+<div class="modal" id="m-why" role="dialog" aria-modal="true"><div class="sheetbox sm"><header><h2 data-t="why"></h2><button class="x" data-tt="close">×</button></header><div class="body" id="whyBody"></div></div></div>
+<div class="modal" id="m-learn" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2>🎓 <span data-t="learn"></span></h2><button class="x" data-tt="close">×</button></header><div class="body" id="learnBody"></div></div></div>
+<div class="modal" id="m-table" role="dialog" aria-modal="true"><div class="sheetbox"><header><button class="bk" data-open="learn" data-tt="back">‹</button><h2 data-t="table"></h2><button class="x" data-tt="close">×</button></header><div class="body" id="tableBody"></div></div></div>
+<div class="modal" id="m-rules" role="dialog" aria-modal="true"><div class="sheetbox"><header><button class="bk" data-open="learn" data-tt="back">‹</button><h2 data-t="rules"></h2><button class="x" data-tt="close">×</button></header><div class="body" id="rulesBody"></div></div></div>
+<div class="modal" id="m-drill" role="dialog" aria-modal="true"><div class="sheetbox"><header><button class="bk" data-open="learn" data-tt="back">‹</button><h2 id="drillT"></h2><button class="x" data-tt="close">×</button></header><div class="body" id="drillBody"></div></div></div>
+<div class="modal" id="m-settings" role="dialog" aria-modal="true"><div class="sheetbox"><header><h2 data-t="settings"></h2><button class="x" data-tt="close">×</button></header><div class="body" id="setBody"></div></div></div>
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+/* =====================================================================
+   1. CARDS AND MATHS. Card = rank * 4 + suit, rank 0 = two … 12 = ace
+   ===================================================================== */
+const RANKS = "23456789TJQKA", rankOf = c => c >> 2, suitOf = c => c & 3, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), rnd = n => Math.floor(Math.random() * n), pick = a => a[rnd(a.length)];
+const shuffled = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+/* blackjack value 1 (ace) … 10 */
+const bjv = c => rankOf(c) === 12 ? 1 : Math.min(10, rankOf(c) + 2);
+/* 17+4 value: ace 11, king 4, queen 3, jack 2 */
+const sv = c => rankOf(c) === 12 ? 11 : rankOf(c) > 8 ? rankOf(c) - 7 : rankOf(c) + 2;
+const add = (t, s, v) => { if (v === 1 && t + 11 <= 21) return [t + 11, true]; t += v; return t > 21 && s ? [t - 10, false] : [t, s]; };
+const total = cards => cards.map(bjv).sort((a, b) => b - a).reduce(([t, s], v) => add(t, s, v), [0, false]);
+const total17 = cards => cards.reduce((a, c) => a + sv(c), 0);
+const isFire = cards => cards.length === 2 && cards.every(c => rankOf(c) === 12);
+const hilo = c => rankOf(c) <= 4 ? 1 : rankOf(c) >= 8 ? -1 : 0;
+
+/* ---- blackjack: expected value of every move, from the cards that are still in the shoe ----
+   n[v] = cards left with value v. The dealer has already checked for blackjack. */
+function bjModel(n, up, h17) {
+  const sum = n.reduce((a, b) => a + b, 0), p = n.map(x => x / sum), memo = {}, vals = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const deal = (t, s) => {                                                  // → chances for 17, 18, 19, 20, 21, bust
+    if (t > 21) return [0, 0, 0, 0, 0, 1]; if (t > 17 || t === 17 && !(s && h17)) { const r = [0, 0, 0, 0, 0, 0]; r[t - 17] = 1; return r; }
+    const k = "d" + t + s; if (memo[k]) return memo[k]; const r = [0, 0, 0, 0, 0, 0]; for (const v of vals) if (p[v]) deal(...add(t, s, v)).forEach((x, i) => r[i] += p[v] * x); return memo[k] = r;
+  };
+  const [t0, s0] = add(0, false, up), no = up === 1 ? 10 : up === 10 ? 1 : 0, rest = 1 - (no ? p[no] : 0), dist = [0, 0, 0, 0, 0, 0];
+  for (const v of vals) if (v !== no && p[v]) deal(...add(t0, s0, v)).forEach((x, i) => dist[i] += p[v] / rest * x);
+  const st = [...Array(22).keys()].map(t => { let e = dist[5]; for (let i = 0; i < 5; i++) e += t > 17 + i ? dist[i] : t < 17 + i ? -dist[i] : 0; return e; });
+  const stand = t => t > 21 ? -1 : st[t], hit = (t, s) => { const k = "h" + t + s; if (k in memo) return memo[k]; let e = 0; for (const v of vals) if (p[v]) { const [a, b] = add(t, s, v); e += p[v] * (a > 21 ? -1 : best(a, b)); } return memo[k] = e; }, best = (t, s) => t >= 21 ? stand(t) : Math.max(stand(t), hit(t, s));
+  const dbl = (t, s) => { let e = 0; for (const v of vals) e += p[v] * stand(add(t, s, v)[0]); return 2 * e; };
+  const split = v => { const [t, s] = add(0, false, v); let e = 0; for (const w of vals) if (p[w]) { const [a, b] = add(t, s, w); e += p[w] * (v === 1 ? stand(a) : Math.max(best(a, b), dbl(a, b))); } return 2 * e; };
+  const bust = (t, s) => vals.reduce((a, v) => a + (add(t, s, v)[0] > 21 ? p[v] : 0), 0);
+  return { p, dist, stand, hit, dbl, split, bust };
+}
+/* → {ev:{move:value}, best, bust, dist} for the moves that are allowed */
+function bjAdvise(n, cards, up, can, h17) {
+  const M = bjModel(n, up, h17), [t, s] = total(cards), ev = { stand: M.stand(t), hit: M.hit(t, s) }; if (can.double) ev.double = M.dbl(t, s); if (can.split) ev.split = M.split(bjv(cards[0])); if (can.surrender) ev.surrender = -.5;
+  return { ev, best: bestOf(ev), bust: M.bust(t, s), dist: M.dist, t, s };
+}
+const bestOf = ev => Object.keys(ev).reduce((a, b) => ev[b] > ev[a] + 1e-9 ? b : a);
+const freshShoe = d => { const n = Array(11).fill(4 * d); n[0] = 0; n[10] = 16 * d; return n; };
+const baseMemo = {};
+/* the classic strategy table: a full shoe, only your cards and the dealer's card known */
+function basic(cards, up, can, R) { const [t, s] = total(cards), k = [t, s, up, can.double ? 1 : 0, can.split ? bjv(cards[0]) : 0, can.surrender ? 1 : 0, R.decks, R.h17].join(); if (!baseMemo[k]) { const A = baseMemo[k] = bjAdvise(freshShoe(R.decks), cards, up, can, R.h17); if (s && A.ev.double > A.ev[A.best] - .001) A.best = "double"; } return baseMemo[k]; }   // two soft hands are a tie: follow the printed charts
+
+/* ---- 17+4: 32 cards, the bank stands on 17 or more and wins ties. Exact, card by card ---- */
+const V17 = [2, 3, 4, 7, 8, 9, 10, 11];
+function model17() {
+  const memo = new Map();
+  /* chance that the bank beats t when it draws from the cards n */
+  const bank = (n, sum, cnt, t, left) => {
+    if (sum === 22 && cnt === 2) return 1; if (sum > 21) return 0; if (sum >= 17) return sum >= t ? 1 : 0; const k = n.join("") + "|" + sum + "|" + (cnt > 1 ? 2 : cnt) + "|" + t; if (memo.has(k)) return memo.get(k);
+    let e = 0; for (let i = 0; i < 8; i++) if (n[i]) { const q = n[i] / left; n[i]--; e += q * bank(n, sum + V17[i], cnt + 1, t, left - 1); n[i]++; } memo.set(k, e); return e;
+  };
+  const left = n => n.reduce((a, b) => a + b, 0), stand = (n, t) => 1 - 2 * bank(n.slice(), 0, 0, t, left(n)), em = new Map();
+  const hit = (n, t) => { const k = n.join("") + "h" + t; if (em.has(k)) return em.get(k); const l = left(n); let e = 0; for (let i = 0; i < 8; i++) if (n[i]) { const a = t + V17[i], q = n[i] / l; if (a > 21) { e -= q; continue; } const m = n.slice(); m[i]--; e += q * best(m, a); } em.set(k, e); return e; };
+  const best = (n, t) => t >= 21 ? stand(n, t) : t <= 10 ? hit(n, t) : Math.max(stand(n, t), hit(n, t));
+  return { stand, hit, best, bank, left };
+}
+const M17 = model17(), left17 = cards => { const n = Array(8).fill(4); cards.forEach(c => n[V17.indexOf(sv(c))]--); return n; };
+function advise17(cards) { const n = left17(cards), t = total17(cards), l = M17.left(n), ev = { stand: M17.stand(n, t), hit: M17.hit(n, t) }; return { ev, best: bestOf(ev), bust: V17.reduce((a, v, i) => a + (t + v > 21 ? n[i] / l : 0), 0), t, bank: M17.bank(n.slice(), 0, 0, t, l) }; }
+/* =====================================================================
+   2. LANGUAGES: [English, Hochdeutsch, Badisch, Schwäbisch, Bairisch]
+   ===================================================================== */
+const LANGS = [["en", "English"], ["de", "Hochdeutsch"], ["bad", "Badisch"], ["swb", "Schwäbisch"], ["bay", "Bairisch"]];
+const TXT = {
+  bj: ["Blackjack", "Blackjack", "Blackjack", "Blackjack", "Blackjack"], v17: ["17+4", "17+4", "17+4", "17+4", "17+4"], game: ["Game", "Spiel", "Spiel", "Spiel", "Spui"],
+  g_bj: ["The casino classic, with double, split and card counting", "Der Casino-Klassiker mit Verdoppeln, Teilen und Kartenzählen", "De Casino-Klassiker mit Verdopple, Deile un Kartezähle", "Dr Casino-Klassiker mit Verdoppla, Doila ond Kartazähla", "Da Casino-Klassiker mit Vadoppen, Doaln und Kartnzähln"],
+  g_v17: ["The German original with 32 cards. Two aces are “Feuer”", "Das deutsche Original mit 32 Karten. Zwei Asse sind „Feuer“", "'s Original mit 32 Karte. Zwei Ass sin „Feuer“", "'s Original mit 32 Karta. Zwoi Ass send „Feuer“", "As Original mit 32 Kartn. Zwoa Ass san „Feier“"],
+  start: ["Take a seat", "Platz nehmen", "Hock di her", "Hock de na", "Hock di hera"], startSub: ["Play money only. Best with sound.", "Nur Spielgeld. Am besten mit Ton.", "Nur Spielgeld. Am beschte mit Ton.", "Bloß Spielgeld. Am beschta mit Ton.", "Bloß Spuigeld. Am bestn mit Ton."],
+  hit: ["Hit", "Karte", "Kart", "Kart", "Kartn"], stand: ["Stand", "Bleiben", "Bliibe", "Bleiba", "Bleim"], double: ["Double", "Verdoppeln", "Verdopple", "Verdoppla", "Vadoppen"], split: ["Split", "Teilen", "Deile", "Doila", "Doaln"], surrender: ["Surrender", "Aufgeben", "Uffgeh", "Uffgeba", "Aufgem"],
+  deal: ["Deal", "Geben", "Gebe", "Geba", "Gebn"], clear: ["Clear", "Löschen", "Weg demit", "Weg drmit", "Weg damit"], again: ["Same bet", "Gleicher Einsatz", "Gleicher Eisatz", "Gleicher Eisatz", "Gleicha Eisatz"], bet: ["Your bet", "Dein Einsatz", "Dei Eisatz", "Dei Eisatz", "Dei Eisatz"], tapBet: ["Tap chips to bet", "Tippe Chips für deinen Einsatz an", "Tipp uff d'Chips zum Setze", "Tipp uf d'Chips zom Setza", "Tipp auf d'Chips zum Setzn"],
+  dealer: ["Dealer", "Dealer", "Dealer", "Dealer", "Dealer"], bank: ["Bank", "Bank", "Bank", "Bank", "Bank"], you: ["You", "Du", "Du", "Du", "Du"], wait: ["…", "…", "…", "…", "…"],
+  ins: ["Insurance?", "Versicherung?", "Versicherung?", "Versicherong?", "Vasicherung?"], insQ: ["The dealer shows an ace. Insure against blackjack for {n}?", "Der Dealer zeigt ein Ass. Für {n} gegen Blackjack versichern?", "De Dealer het e Ass. Fir {n} gege Blackjack versichere?", "Dr Dealer hot a Ass. Für {n} gega Blackjack versichra?", "Da Dealer hod a Ass. Fia {n} gega Blackjack vasichan?"], yes: ["Yes", "Ja", "Jo", "Jo", "Ja"], no: ["No", "Nein", "Nei", "Noi", "Na"],
+  win: ["You win", "Du gewinnst", "Du gwinnsch", "Du gwennsch", "Du gwinnst"], lose: ["{b} wins", "{b} gewinnt", "D'{b} gwinnt", "D'{b} gwennt", "D'{b} gwinnt"], push: ["Push", "Unentschieden", "Gleichstand", "Gleichstand", "Gleichstand"], bust: ["Bust", "Überkauft", "Überkauft", "Überkauft", "Übakafft"], bjack: ["Blackjack!", "Blackjack!", "Blackjack!", "Blackjack!", "Blackjack!"], fire: ["Feuer!", "Feuer!", "Feuer!", "Feuer!", "Feier!"], insWon: ["Insurance pays {n}", "Versicherung zahlt {n}", "Versicherung zahlt {n}", "Versicherong zahlt {n}", "Vasicherung zoit {n}"], gaveUp: ["Half back", "Hälfte zurück", "Hälft zruck", "Hälfte zrick", "Hoibs zruck"],
+  payBJ: ["BLACKJACK PAYS {r}", "BLACKJACK ZAHLT {r}", "BLACKJACK ZAHLT {r}", "BLACKJACK ZAHLT {r}", "BLACKJACK ZOIT {r}"], rule: ["Dealer stands on 17", "Dealer bleibt bei 17 stehen", "Dealer bliibt bei 17", "Dealer bleibt bei 17", "Dealer bleibt bei 17"], ruleH: ["Dealer hits soft 17", "Dealer zieht bei Soft 17", "Dealer zieht bei Soft 17", "Dealer zieht bei Soft 17", "Dealer ziagt bei Soft 17"], pay17: ["TWO ACES PAY 2:1", "FEUER ZAHLT 2:1", "FEUER ZAHLT 2:1", "FEUER ZAHLT 2:1", "FEIER ZOIT 2:1"], rule17: ["The bank draws to 17 and wins ties", "Bank zieht bis 17 und gewinnt bei Gleichstand", "D'Bank zieht bis 17, gleich gwinnt d'Bank", "D'Bank zieht bis 17, gleich gwennt d'Bank", "D'Bank ziagt bis 17, gleich gwinnt d'Bank"],
+  broke: ["Out of chips. The house gives you {n}.", "Alles weg. Das Haus schenkt dir {n}.", "Alles futsch. 's Haus schenkt dir {n}.", "Älles futsch. 's Haus schenkt dr {n}.", "Ois weg. As Haus schenkt da {n}."], shuffle: ["New shoe, count starts at 0", "Neu gemischt, der Count startet bei 0", "Frisch gmischt, de Count isch wieder 0", "Frisch gmischt, dr Count isch wieder 0", "Frisch gmischt, da Count is wieda 0"],
+  coach: ["Coach", "Coach", "Trainer", "Trainer", "Trainer"], why: ["Why?", "Warum?", "Warum?", "Worom?", "Warum?"], good: ["Best move", "Bester Zug", "Bescht gmacht", "Beschter Zug", "Bessa geht's ned"], ok: ["Close, fine", "Knapp, passt", "Knapp, basst", "Knapp, basst", "Knapp, basst"], leak: ["Better: {m}", "Besser: {m}", "Besser: {m}", "Besser: {m}", "Bessa: {m}"], byCount: ["Right by the table. With the cards already gone, {m} is a touch better.", "Laut Tabelle richtig. Wegen der schon gespielten Karten ist {m} einen Tick besser.", "Noch de Tabell richtig. Wege de gspielte Karte isch {m} e Muggeseggele besser.", "Noch dr Tabell richtig. Wega de gspielte Karta isch {m} a Muggaseggele besser.", "Noch da Tabelln richtig. Weng de gspuitn Kartn is {m} a bissl bessa."],
+  best: ["Coach says", "Coach rät", "De Trainer meint", "Dr Trainer moint", "Da Trainer moant"], evT: ["Average result per {n} bet", "Durchschnittliches Ergebnis pro {n} Einsatz", "Durchschnitt pro {n} Eisatz", "Durchschnitt pro {n} Eisatz", "Durchschnitt pro {n} Eisatz"], myBust: ["Next card busts you", "Nächste Karte ist zu viel", "Nägschti Kart isch z'viel", "Nägschte Kart isch z'viel", "Nächste Kartn is z'vui"], hisBust: ["Dealer busts", "Dealer überkauft sich", "Dealer überkauft sich", "Dealer überkauft sich", "Dealer übakafft si"], bankBeats: ["Bank reaches {t} or better", "Bank schafft {t} oder mehr", "Bank schafft {t} odder meh", "Bank schafft {t} oder meh", "Bank schafft {t} oda mehra"],
+  noHand: ["Deal a hand first. Then the coach explains the best move here.", "Gib zuerst eine Runde. Dann erklärt der Coach hier den besten Zug.", "Gib erscht e Rund. No erklärt de Trainer do de bescht Zug.", "Gib erscht a Ronde. No erklärt dr Trainer do da beschta Zug.", "Gib erst a Rundn. Dann erklärt da Trainer do an bestn Zug."],
+  w_stand: ["You bust on {b} of the next cards. It's better to stop at {t}.", "{b} der nächsten Karten sind zu viel. Bleib lieber bei {t}.", "{b} vun de nägschte Karte sin z'viel. Bliib lieber bei {t}.", "{b} von de nägschte Karta send z'viel. Bleib lieber bei {t}.", "{b} vo de nächstn Kartn san z'vui. Bleib liaba bei {t}."], w_standS: ["{t} is strong enough. Another card would make it worse on average.", "{t} ist stark genug. Eine weitere Karte macht es im Schnitt schlechter.", "{t} langt. No ei Kart macht's im Schnitt schlechter.", "{t} langt. No oi Kart macht's em Schnitt schlechter.", "{t} glangt. No a Kartn macht's im Schnitt schlechta."],
+  w_hit: ["{t} is not enough yet. Take a card, even though {b} of them bust you.", "{t} reicht noch nicht. Nimm eine Karte, auch wenn {b} davon zu viel sind.", "{t} langt no nit. Nimm e Kart, au wenn {b} z'viel sin.", "{t} langt no net. Nemm a Kart, au wenn {b} z'viel send.", "{t} glangt no ned. Nimm a Kartn, aa wenn {b} z'vui san."], w_hit0: ["No card can bust you. Always take one.", "Keine Karte kann dich überkaufen. Immer nehmen.", "Kei Kart isch z'viel. Immer nemme.", "Koi Kart isch z'viel. Emmer nemma.", "Koa Kartn is z'vui. Oiwei nehma."],
+  w_double: ["You're the favourite here and one card is usually enough. Double and get more money in.", "Hier bist du im Vorteil, und eine Karte reicht meistens. Verdopple und hol mehr raus.", "Do bisch im Vorteil, un ei Kart langt meischt. Verdoppel!", "Do bisch em Vorteil, ond oi Kart langt moischt. Verdoppel!", "Do bist im Vorteil, und oa Kartn glangt meistns. Vadoppe!"], w_split: ["Two separate hands do better than {t} in one.", "Zwei einzelne Hände sind besser als {t} zusammen.", "Zwei einzelni Händ sin besser wie {t} zamme.", "Zwoi oinzelne Händ send besser wia {t} zamma.", "Zwoa oanzelne Händ san bessa wia {t} zsamm."], w_surrender: ["You'd lose more than half on average. Give up half and save the rest.", "Im Schnitt verlierst du hier mehr als die Hälfte. Gib die Hälfte her und rette den Rest.", "Im Schnitt verliersch do meh wie d'Hälft. Gib d'Hälft her un rett de Rescht.", "Em Schnitt verliersch do meh wia d'Hälfte. Gib d'Hälfte her ond rett dr Rescht.", "Im Schnitt valierst do mehra wia d'Hälftn. Gib d'Hälftn her und rett an Rest."],
+  insBad: ["Insurance only pays off when more than a third of the cards are tens. Right now it's {p}.", "Eine Versicherung lohnt sich nur, wenn über ein Drittel der Karten Zehner sind. Gerade sind es {p}.", "Versicherung lohnt sich numme, wenn meh wie e Drittel Zehner drin sin. Grad sin's {p}.", "Versicherong lohnt sich bloß, wenn meh wia a Drittel Zehner drin send. Grad send's {p}.", "Vasicherung lohnt si bloß, wenn mehra wia a Drittl Zehna drin san. Grad san's {p}."],
+  learn: ["Learn", "Lernen", "Lerne", "Lerna", "Lerna"], tip: ["Coach helps me", "Coach hilft mir", "De Trainer hilft", "Dr Trainer hilft", "Da Trainer huift"], tip_before: ["Before my move", "Vor dem Zug", "Vor'm Zug", "Vorm Zug", "Vorm Zug"], tip_after: ["After my move", "Nach dem Zug", "Noch'm Zug", "Nochm Zug", "Nachm Zug"], tip_off: ["Not at all", "Gar nicht", "Gar nit", "Gar net", "Gar ned"],
+  readUp: ["Look it up", "Nachlesen", "Nooglese", "Nochlesa", "Nachlesn"], practise: ["Practise", "Üben", "Übe", "Üaba", "Üabn"], dMove: ["What's the best move?", "Was ist der beste Zug?", "Was isch de bescht Zug?", "Was isch dr beschte Zug?", "Wos is da beste Zug?"], dMoveD: ["Difficult hands come up more often, your mistakes most of all", "Schwere Hände kommen öfter, deine Fehler am häufigsten", "Schweri Händ kumme öfter, dei Fehler am öftschte", "Schwere Händ kommet öfter, deine Fehler am öftschta", "Schware Händ kemman öfta, deine Fehla am öftan"], dCount: ["Count the cards", "Karten zählen", "Karte zähle", "Karta zähla", "Kartn zähln"], dCountD: ["Cards fly by faster and faster. What's the count?", "Die Karten fliegen immer schneller vorbei. Wie steht der Count?", "D'Karte fliege immer schneller vorbei. Wie steht de Count?", "D'Karta flieget emmer schneller vorbei. Wia stoht dr Count?", "D'Kartn fliang oiwei schnella vorbei. Wia steht da Count?"],
+  table: ["Strategy table", "Strategie-Tabelle", "Strategie-Tabell", "Strategie-Tabell", "Strategie-Tabelln"], tableD: ["Every hand against every dealer card", "Jede Hand gegen jede Dealer-Karte", "Jedi Hand gege jedi Dealer-Kart", "Jede Hand gega jede Dealer-Kart", "Jede Hand gega jede Dealer-Kartn"], rules: ["Rules and counting", "Regeln und Zählen", "Regle un Zähle", "Regla ond Zähla", "Regln und Zähln"], rulesD: ["From the first card to the pro trick", "Von der ersten Karte bis zum Profi-Trick", "Vun de erschte Kart bis zum Profi-Kniff", "Von dr erschta Kart bis zom Profi-Kniff", "Vo da erstn Kartn bis zum Profi-Kniff"],
+  hard: ["Without ace", "Ohne Ass", "Ohni Ass", "Ohne Ass", "Ohne Ass"], soft: ["With ace", "Mit Ass", "Mit Ass", "Mit Ass", "Mit Ass"], pairs: ["Pairs", "Paare", "Paar", "Paar", "Paarl"], t17: ["Your total", "Deine Punkte", "Dei Punkte", "Deine Punkte", "Deine Punkte"],
+  count: ["Count", "Count", "Count", "Count", "Count"], show: ["show", "zeigen", "zeige", "zeiga", "zoagn"], trueC: ["True count", "True Count", "True Count", "True Count", "True Count"], left: ["{n} decks left", "noch {n} Decks", "no {n} Decks", "no {n} Decks", "no {n} Decks"], cAsk: ["What's the count?", "Wie steht der Count?", "Wie steht de Count?", "Wia stoht dr Count?", "Wia steht da Count?"], go: ["Start", "Los", "Los", "Los", "Pack ma's"], c1: ["2 to 6 count +1", "2 bis 6 zählen +1", "2 bis 6 zähle +1", "2 bis 6 zählet +1", "2 bis 6 zähln +1"], c0: ["7 to 9 count 0", "7 bis 9 zählen 0", "7 bis 9 zähle 0", "7 bis 9 zählet 0", "7 bis 9 zähln 0"], cm: ["10 to ace count −1", "10 bis Ass zählen −1", "10 bis Ass zähle −1", "10 bis Ass zählet −1", "10 bis Ass zähln −1"],
+  right: ["Right!", "Richtig!", "Genau!", "Genau!", "Basst!"], wrong: ["Not quite.", "Leider nein.", "Leider nit.", "Leider net.", "Leida ned."], next: ["Next", "Weiter", "Weiter", "Weiter", "Weida"], over: ["{n} points", "{n} Punkte", "{n} Punkte", "{n} Punkte", "{n} Punkte"], rec: ["Record {n}", "Rekord {n}", "Rekord {n}", "Rekord {n}", "Rekord {n}"], newRec: ["New record!", "Neuer Rekord!", "Neuer Rekord!", "Neuer Rekord!", "Neia Rekord!"], retry: ["Play again", "Nochmal", "Nomol", "Nomol", "No amoi"], level: ["Level {n}", "Level {n}", "Level {n}", "Level {n}", "Level {n}"],
+  miss: ["My weak spots", "Meine Schwachstellen", "Mei Schwachstelle", "Meine Schwachstella", "Meine Schwachstelln"], missNo: ["None yet. Play a few rounds.", "Noch keine. Spiel ein paar Runden.", "No keini. Spiel e paar Runde.", "No koine. Spiel a paar Ronda.", "No koane. Spui a paar Rundn."], against: ["{h} against {u}", "{h} gegen {u}", "{h} gege {u}", "{h} gega {u}", "{h} gega {u}"],
+  rounds: ["Rounds", "Runden", "Runde", "Ronda", "Rundn"], acc: ["Good moves", "Gute Züge", "Gueti Züg", "Guate Züg", "Guade Züg"], given: ["Given away", "Verschenkt", "Verschenkt", "Verschenkt", "Hergschenkt"], bankroll: ["Chips", "Chips", "Chips", "Chips", "Chips"],
+  settings: ["Settings", "Einstellungen", "Eistellunge", "Eistellonga", "Eistellunga"], sound: ["Sound", "Sound", "Ton", "Ton", "Ton"], voice: ["Voice", "Stimme", "Stimm", "Stemm", "Stimm"], music: ["Lounge jazz", "Lounge-Jazz", "Lounge-Jazz", "Lounge-Jazz", "Lounge-Jazz"], deck4: ["4-color deck", "Vierfarbiges Deck", "Vierfarbigs Deck", "Vierfarbigs Deck", "Vierfarbigs Deck"], turbo: ["Turbo", "Turbo", "Turbo", "Turbo", "Turbo"], decks: ["Decks", "Decks", "Decks", "Decks", "Decks"], s17: ["Dealer on soft 17", "Dealer bei Soft 17", "Dealer bei Soft 17", "Dealer bei Soft 17", "Dealer bei Soft 17"], stays: ["stands", "bleibt", "bliibt", "bleibt", "bleibt"], draws: ["draws", "zieht", "zieht", "zieht", "ziagt"], pays: ["Blackjack pays", "Blackjack zahlt", "Blackjack zahlt", "Blackjack zahlt", "Blackjack zoit"], reset: ["Reset chips and stats", "Chips und Statistik zurücksetzen", "Alles uff Aafang", "Älles uf Aafang", "Ois auf Ofang"], sure: ["Tap again to reset", "Zum Bestätigen nochmal tippen", "Nomol tippe, no isch's weg", "Nomol tippa, no isch's weg", "No amoi tippn, dann is's weg"], close: ["Close", "Schließen", "Zumache", "Zuamacha", "Zuamacha"], back: ["Back", "Zurück", "Zruck", "Zrick", "Zruck"], hub: ["Hobby Hub", "Hobby Hub", "Hobby Hub", "Hobby Hub", "Hobby Hub"], change: ["The new rules start with a fresh shoe.", "Die neuen Regeln gelten ab dem neuen Schuh.", "Die neue Regle gelte ab'm neue Schuh.", "Dia neue Regla geltet abm neia Schuah.", "De neia Regln geltn ab am neia Schuah."], busy: ["Finish this round first.", "Spiel erst die Runde fertig.", "Mach erscht die Rund fertig.", "Mach erscht dia Ronde fertig.", "Mach erst de Rundn fertig."]
+};
+const RULES = {
+  en: [["The goal", "Get closer to 21 than the dealer without going over. Go over and you lose at once, no matter what the dealer does."], ["Blackjack: the cards", "2 to 10 count their number, face cards 10, an ace 1 or 11. An ace with a ten on the first two cards is a blackjack and pays extra."], ["Double and split", "Double: twice the bet, exactly one more card. Split: a pair becomes two hands with their own bets. Split aces get one card each."], ["Surrender and insurance", "Surrender gives you half the bet back. Insurance is a side bet on a dealer blackjack and normally a bad deal."], ["17+4: the cards", "32 cards from 7 to ace. Ace 11, king 4, queen 3, jack 2, the rest their number. Two aces are “Feuer” and win at once."], ["17+4: the catch", "You don't see the bank's cards, and the bank wins ties. Even with perfect play the bank keeps about 10% here, in blackjack only about half a percent. House rules: the bank draws to 17, and Feuer pays 2:1."], ["Card counting (Hi-Lo)", "Low cards leaving the shoe are good for you, high ones bad. So 2–6 count +1, 7–9 count 0, 10 to ace −1. Keep a running total."], ["True count", "Divide the count by the decks left. From about +2 the shoe favours you: bet more. At 0 or below: bet the minimum."], ["In a real casino", "Counting in your head is legal in Las Vegas, but casinos may ask you to stop or leave. Devices that help are a crime in Nevada."]],
+  de: [["Das Ziel", "Näher an 21 kommen als der Dealer, ohne darüber zu gehen. Wer drüber ist, verliert sofort, egal was der Dealer hat."], ["Blackjack: die Karten", "2 bis 10 zählen ihren Wert, Bilder 10, das Ass 1 oder 11. Ass und Zehner mit den ersten zwei Karten sind ein Blackjack und zahlen extra."], ["Verdoppeln und Teilen", "Verdoppeln: doppelter Einsatz, genau eine Karte. Teilen: Aus einem Paar werden zwei Hände mit eigenem Einsatz. Geteilte Asse bekommen je eine Karte."], ["Aufgeben und Versicherung", "Beim Aufgeben bekommst du den halben Einsatz zurück. Die Versicherung ist eine Nebenwette auf einen Dealer-Blackjack und meistens ein schlechtes Geschäft."], ["17+4: die Karten", "32 Karten von 7 bis Ass. Ass 11, König 4, Dame 3, Bube 2, der Rest nach Zahl. Zwei Asse sind „Feuer“ und gewinnen sofort."], ["17+4: der Haken", "Du siehst die Karten der Bank nicht, und bei Gleichstand gewinnt sie. Selbst bei perfektem Spiel behält die Bank hier rund 10 %, beim Blackjack nur etwa ein halbes Prozent. Hausregeln: Die Bank zieht bis 17, Feuer zahlt 2:1."], ["Karten zählen (Hi-Lo)", "Sind kleine Karten weg, ist das gut für dich, bei hohen ist es schlecht. Darum zählen 2–6 +1, 7–9 0 und 10 bis Ass −1. Zähl einfach laufend mit."], ["True Count", "Teile den Count durch die Decks, die noch im Schuh sind. Ab etwa +2 bist du im Vorteil: mehr setzen. Bei 0 oder darunter: Mindesteinsatz."], ["Im echten Casino", "Zählen im Kopf ist in Las Vegas legal, aber das Casino darf dich rauswerfen. Hilfsgeräte sind in Nevada strafbar."]],
+  bad: [["Um was goht's", "Näher an 21 kumme wie de Dealer, aber nit drüber. Wer drüber isch, het glei verlore."], ["Blackjack: d'Karte", "2 bis 10 zähle, was druff steht, d'Bilder 10, 's Ass 1 odder 11. Ass un Zehner glei am Aafang isch e Blackjack un zahlt extra."], ["Verdopple un Deile", "Verdopple: doppelter Eisatz, genau ei Kart. Deile: Us eim Paar werde zwei Händ. Ass kriege je ei Kart."], ["Uffgeh un Versicherung", "Beim Uffgeh kriegsch de halb Eisatz zruck. D'Versicherung isch meischt e schlecht's Gschäft."], ["17+4: d'Karte", "32 Karte vun 7 bis Ass. Ass 11, König 4, Dam 3, Bub 2, de Rescht noch Zahl. Zwei Ass sin „Feuer“ un gwinne sofort."], ["17+4: de Hoke", "Du siehsch d'Karte vun de Bank nit, un gleich gwinnt d'Bank. Au wenn alles richtig machsch, bhaltet d'Bank so 10 %, beim Blackjack numme e halbs Prozent."], ["Karte zähle (Hi-Lo)", "Sin die kleine Karte fort, isch's guet fir dich. Drum zähle 2–6 +1, 7–9 0, 10 bis Ass −1. Zähl eifach mit."], ["True Count", "Deil de Count durch d'Decks, wo no drin sin. Ab so +2 bisch im Vorteil: meh setze. Sunsch: wenig setze."], ["Im echte Casino", "Zähle im Kopf isch in Las Vegas erlaubt, aber 's Casino derf dich nausschmeiße. Hilfsgerät sin zum Beispiel in Nevada strafbar."]],
+  swb: [["Om was goht's", "Näher an 21 komma wia dr Dealer, aber net drüber. Wer drüber isch, hot glei verlora."], ["Blackjack: d'Karta", "2 bis 10 zählet, was druff stoht, d'Bilder 10, 's Ass 1 oder 11. Ass ond Zehner glei am Aafang isch a Blackjack ond zahlt extra."], ["Verdoppla ond Doila", "Verdoppla: doppelter Eisatz, genau oi Kart. Doila: Aus oim Paar werdet zwoi Händ. Ass krieget je oi Kart."], ["Uffgeba ond Versicherong", "Beim Uffgeba kriagsch dr halbe Eisatz zrick. D'Versicherong isch moischt a schlechts Gschäft. Spar dr's."], ["17+4: d'Karta", "32 Karta von 7 bis Ass. Ass 11, König 4, Dam 3, Bua 2, dr Rescht noch Zahl. Zwoi Ass send „Feuer“ ond gwennet sofort."], ["17+4: dr Hoka", "Du siehsch d'Karta von dr Bank net, ond gleich gwennt d'Bank. Au wenn älles richtig machsch, bhält d'Bank so 10 %, beim Blackjack bloß a halbs Prozent."], ["Karta zähla (Hi-Lo)", "Send dia kloine Karta fort, isch's guat für di. Drom zählet 2–6 +1, 7–9 0, 10 bis Ass −1. Zähl oifach mit."], ["True Count", "Doil dr Count durch d'Decks, wo no drin send. Ab so +2 bisch em Vorteil: meh setza. Sonscht: spara."], ["Em echta Casino", "Zähla em Kopf isch en Las Vegas erlaubt, aber 's Casino derf di nausschmeißa. Hilfsgerät send zom Beispiel en Nevada strafbar."]],
+  bay: [["Um wos geht's", "Näha an 21 kemma wia da Dealer, aba ned drüba. Wer drüba is, hod glei valorn."], ["Blackjack: d'Kartn", "2 bis 10 zähln, wos draufsteht, d'Buidl 10, as Ass 1 oda 11. Ass und Zehna glei am Ofang is a Blackjack und zoit extra."], ["Vadoppen und Doaln", "Vadoppen: doppelta Eisatz, genau oa Kartn. Doaln: Aus oam Paarl wern zwoa Händ. Ass kriang je oa Kartn."], ["Aufgem und Vasicherung", "Beim Aufgem kriagst an hoibn Eisatz zruck. D'Vasicherung is meistns a schlechts Gschäft."], ["17+4: d'Kartn", "32 Kartn vo 7 bis Ass. Ass 11, Kini 4, Dam 3, Bua 2, da Rest noch Zahl. Zwoa Ass san „Feier“ und gwinnan sofort."], ["17+4: da Hakn", "Du siehgst d'Kartn vo da Bank ned, und gleich gwinnt d'Bank. Aa wennst ois richtig machst, bhoit d'Bank so 10 %, beim Blackjack bloß a hoibs Prozent."], ["Kartn zähln (Hi-Lo)", "San de kloan Kartn weg, is's guad fia di. Drum zähln 2–6 +1, 7–9 0, 10 bis Ass −1. Zähl oafach mit."], ["True Count", "Doal an Count durch d'Decks, de no drin san. Ab so +2 bist im Vorteil: mehra setzn. Sunst: weng setzn."], ["Im echtn Casino", "Zähln im Kopf is in Las Vegas erlaubt, aba as Casino derf di nausschmeißn. Huifsgerät san zum Beispui in Nevada strafbar."]]
+};
+/* spoken numbers 4 … 21 */
+const NUMS = { en: "four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twenty-one", de: "vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn zwanzig einundzwanzig", bad: "vier fünf sechs siebe acht nün zeh elf zwölf dreizeh vierzeh fuffzeh sechzeh siebzeh achtzeh nünzeh zwanzig einezwanzig", swb: "vier fenf sechs sieba acht nei zea elf zwelf dreizea vierzea fuffzea sechzea siebzea achtzea neizea zwanzig oinazwanzig", bay: "viere fünfe sechse siemne achte neine zehne elfe zwöife dreizehne vierzehne fuffzehne sechzehne siebzehne achtzehne neinzehne zwanzge oanazwanzge" };
+const SAY = {
+  bank: ["The dealer has {n}.", "Die Bank hat {n}.", "D'Bank het {n}.", "D'Bank hot {n}.", "D'Bank hod {n}."], bj: ["Blackjack!", "Blackjack!", "Blackjack!", "Blackjack!", "Blackjack!"], fire: ["Fire! Two aces!", "Feuer! Zwei Asse!", "Feuer! Zwei Ass!", "Feuer! Zwoi Ass!", "Feier! Zwoa Ass!"], bust: ["Too many.", "Überkauft.", "Überkauft.", "Überkauft.", "Übakafft."], dbust: ["The dealer is bust.", "Die Bank ist überkauft.", "D'Bank isch überkauft.", "D'Bank isch überkauft.", "D'Bank is übakafft."], win: ["You win.", "Du gewinnst.", "Du gwinnsch.", "Du gwennsch.", "Du gwinnst."], lose: ["The dealer wins.", "Die Bank gewinnt.", "D'Bank gwinnt.", "D'Bank gwennt.", "D'Bank gwinnt."], push: ["It's a tie.", "Unentschieden.", "Gleichstand.", "Gleichstand.", "Gleichstand."], bets: ["Place your bet.", "Dein Einsatz, bitte.", "Dei Eisatz, bitte.", "Dei Eisatz, bitte.", "Dei Eisatz, bittschön."], ins: ["Insurance?", "Versicherung?", "Versicherung?", "Versicherung?", "Versicherung?"], shuf: ["New shoe.", "Neu gemischt.", "Frisch gmischt.", "Frisch gmischt.", "Frisch gmischt."], v17: ["Seventeen and four.", "Siebzehn und vier.", "Siebzeh un vier.", "Siebzea ond vier.", "Siebzehn und vier."]
+};
+/* =====================================================================
+   8. SOUND: everything is synthesised live (no audio files)
+   master → compressor → speakers, plus a generated card-room reverb
+   ===================================================================== */
+const Sfx = {
+  ctx: null, out: null, rev: null, nbuf: null,
+  unlock() {
+    try {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+        const c = this.ctx = new AC(), comp = c.createDynamicsCompressor();
+        comp.threshold.value = -16; comp.ratio.value = 3.5; comp.attack.value = .003; comp.release.value = .18;
+        this.out = c.createGain(); this.out.gain.value = .9; this.out.connect(comp); comp.connect(c.destination);
+        // noise bank
+        const nb = this.nbuf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        // small wood-panelled room: early reflections + dark tail
+        const len = c.sampleRate * 1.1 | 0, ir = c.createBuffer(2, len, c.sampleRate);
+        for (let ch = 0; ch < 2; ch++) { const x = ir.getChannelData(ch); let lp = 0; for (let i = 0; i < len; i++) { const t = i / c.sampleRate, k = .5 - .42 * Math.min(1, t * 1.6); lp += k * ((Math.random() * 2 - 1) - lp); x[i] = lp * Math.exp(-t * 6.2) * (t < .008 ? t / .008 : 1); } for (const [ms, g] of [[11, .5], [17, .4], [26, .34], [38, .25]]) x[(ms + ch * 2.3) * c.sampleRate / 1000 | 0] += g; }
+        const cv = c.createConvolver(); cv.buffer = ir; const rg = c.createGain(); rg.gain.value = 1.7; cv.connect(rg); rg.connect(this.out); this.rev = cv;
+      }
+      if (this.ctx.state !== "running") this.ctx.resume();
+      const b = this.ctx.createBufferSource(); b.buffer = this.ctx.createBuffer(1, 1, 22050); b.connect(this.ctx.destination); b.start(0);   // iOS wake-up
+      if (S.cfg.music && S.cfg.sound) Lounge.start();
+    } catch (e) {}
+  },
+  ok() { return S.cfg.sound && this.ctx && this.ctx.state === "running"; },
+  /* routes a node to the dry bus and the room, panned to the seat */
+  bus(node, pan, wet) {
+    const c = this.ctx; let n = node;
+    if (c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = clamp(pan || 0, -.8, .8); node.connect(p); n = p; }
+    n.connect(this.out); if (wet) { const g = c.createGain(); g.gain.value = wet; n.connect(g); g.connect(this.rev); }
+  },
+  /* filtered noise with a moving filter: cards, sweeps, air */
+  noise(at, dur, o) {
+    const c = this.ctx, t = c.currentTime + at, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.nbuf; s.playbackRate.value = o.rate || 1; f.type = o.type || "bandpass"; f.Q.value = o.q || 1;
+    f.frequency.setValueAtTime(o.f0, t); f.frequency.exponentialRampToValueAtTime(o.f1 || o.f0, t + dur);
+    g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(o.g, t + (o.a || .003)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(f); f.connect(g); this.bus(g, o.pan, o.wet ?? .15); s.start(t, Math.random() * 1.4); s.stop(t + dur + .05);
+  },
+  /* a struck object: several decaying partials [freq, gain, decay] */
+  strike(at, partials, o) {
+    const c = this.ctx, t = c.currentTime + at, bus = c.createGain(); bus.gain.value = o.g; this.bus(bus, o.pan, o.wet ?? .2);
+    for (const [f, a, d] of partials) { const w = c.createOscillator(), g = c.createGain(); w.type = o.wave || "sine"; w.frequency.setValueAtTime(f * (o.bend || 1), t); if (o.bend) w.frequency.exponentialRampToValueAtTime(f, t + .04); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(a, t + (o.a || .001)); g.gain.exponentialRampToValueAtTime(.0001, t + d); w.connect(g); g.connect(bus); w.start(t); w.stop(t + d + .03); }
+  },
+  card(at = 0, pan = 0) { if (!this.ok()) return; const r = .92 + Math.random() * .18; this.noise(at, .085, { f0: 1500 * r, f1: 5200 * r, q: .8, g: 0.646, a: .012, pan }); this.noise(at + .07, .03, { f0: 3000 * r, f1: 900, q: 1.2, g: 0.95, pan }); this.strike(at + .072, [[170 * r, .5, .05]], { g: 0.57, pan }); },
+  flip(at = 0, pan = 0) { if (!this.ok()) return; this.noise(at, .06, { f0: 2400, f1: 6800, q: .9, g: 0.51, a: .008, pan }); this.noise(at + .075, .022, { f0: 4200, f1: 1500, q: 2, g: 1.27, pan }); this.strike(at + .076, [[240, .6, .05], [520, .25, .03]], { g: 0.595, pan }); },
+  knock(pan = 0) { if (!this.ok()) return; for (const [d, v] of [[0, 1], [.135, .8]]) { this.strike(d, [[172, 1, .11], [318, .55, .07], [547, .3, .045], [905, .16, .025]], { g: .75 * v, pan, wet: .4, bend: 1.12 }); this.noise(d, .018, { f0: 1700, f1: 700, q: .8, g: .5 * v, pan, wet: .3 }); } },
+  muck(pan = 0) { if (!this.ok()) return; this.noise(0, .26, { f0: 3800, f1: 700, q: .7, g: 0.78, a: .05, pan }); this.noise(.2, .05, { f0: 1800, f1: 900, q: 1, g: 0.728, pan }); },
+  /* clay/ceramic chips: high inharmonic partials, tiny random detune each time */
+  chip(at, v = 1, pan = 0) { const r = .9 + Math.random() * .22; this.strike(at, [[2850 * r, .5, .05], [4370 * r, .42, .038], [6120 * r, .3, .026], [8350 * r, .16, .018], [1180 * r, .22, .03]], { g: 0.459 * v, pan, wet: .28 }); this.noise(at, .008, { f0: 5200, f1: 3000, q: .7, g: 0.51 * v, pan }); },
+  chips(n = 4, pan = 0, at = 0) { if (!this.ok()) return; let t = at; for (let i = 0; i < n; i++) { this.chip(t, .6 + Math.random() * .5, pan + (Math.random() - .5) * .15); t += .035 + Math.random() * .05; } },
+  gather() { if (!this.ok()) return; this.noise(0, .28, { f0: 900, f1: 2600, q: .6, g: .12, a: .08 }); for (let i = 0; i < 9; i++) this.chip(.05 + i * .028 + Math.random() * .02, .35 + Math.random() * .3, (Math.random() - .5) * .5); },
+  allin(pan = 0) { if (!this.ok()) return; this.strike(0, [[46, 1, .75], [69, .5, .5], [92, .25, .3]], { g: 1.7, bend: 2.4, wet: .3, a: .004 }); this.noise(0, .12, { type: "lowpass", f0: 420, f1: 80, g: 1.19 }); this.chips(12, pan, .05); [1568, 1975, 2349, 2960, 3520].forEach((f, i) => this.strike(.16 + i * .045, [[f, .3, 1.1], [f * 1.004, .3, 1.2], [f * 2.01, .08, .5]], { g: 0.272, pan: (i - 2) * .25, wet: .9 })); },
+  tick(last) { if (!this.ok()) return; this.strike(0, [[last ? 1320 : 990, .7, .05], [2640, .25, .025]], { g: 1.2, wet: .15 }); },
+  turn() { if (!this.ok()) return; this.strike(0, [[784, .6, .35], [1568, .18, .2]], { g: 0.48, wet: .5 }); this.strike(.11, [[1175, .6, .5], [2350, .15, .25]], { g: 0.48, wet: .5 }); },
+  good() { if (!this.ok()) return; this.strike(0, [[1319, .5, .25]], { g: 0.39, wet: .5 }); this.strike(.07, [[1976, .5, .4]], { g: 0.39, wet: .5 }); },
+  bad() { if (!this.ok()) return; this.strike(0, [[233, .6, .22], [349, .25, .15]], { g: 0.572, wave: "triangle" }); this.strike(.13, [[185, .6, .32], [277, .25, .2]], { g: 0.572, wave: "triangle" }); },
+  win(me, pan = 0) {
+    if (!this.ok()) return; this.chips(me ? 14 : 7, pan, .1); if (!me) { this.strike(0, [[523, .4, .5], [659, .3, .5]], { g: .16, wet: .6 }); return; }
+    [523.25, 659.25, 783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => this.strike(i * .085, [[f, .55, .9], [f * 2, .2, .5], [f * 3.01, .07, .25]], { g: .24, pan: (i - 2.5) * .18, wet: .8 }));
+    [261.63, 329.63, 392, 493.88].forEach(f => this.strike(.55, [[f, .4, 1.9], [f * 2, .12, 1.2]], { g: .16, wet: .7, a: .02 }));
+  }
+};
+
+/* ---- optional lounge trio: electric piano, upright bass, brushes. Generated, never loops exactly. ---- */
+const Lounge = {
+  id: 0, next: 0, beat: 0, gain: null,
+  CH: [[50, [53, 57, 60, 64]], [43, [53, 57, 59, 64]], [48, [52, 55, 59, 62]], [45, [49, 55, 58, 64]], [50, [53, 57, 60, 64]], [43, [53, 56, 59, 63]], [52, [55, 59, 62, 66]], [45, [49, 55, 58, 65]]],
+  start() { if (this.id || !Sfx.ctx) return; const c = Sfx.ctx; this.gain = c.createGain(); this.gain.gain.value = .0001; this.gain.gain.linearRampToValueAtTime(.5, c.currentTime + 2); Sfx.bus(this.gain, 0, .35); this.next = c.currentTime + .1; this.id = setInterval(() => { if (c.state !== "running" || document.hidden) { this.next = Math.max(this.next, c.currentTime + .1); return; } while (this.next < c.currentTime + .35) { this.play(this.next, this.beat++); this.next += 60 / 88; } }, 90); },
+  stop() { clearInterval(this.id); this.id = 0; if (this.gain) { const g = this.gain; g.gain.cancelScheduledValues(0); g.gain.setTargetAtTime(0, Sfx.ctx.currentTime, .25); setTimeout(() => g.disconnect(), 1500); this.gain = null; } },
+  tone(t, midi, dur, g, kind) {
+    const c = Sfx.ctx, f = 440 * 2 ** ((midi - 69) / 12), o = c.createOscillator(), a = c.createGain(); o.frequency.value = f;
+    if (kind === "bass") { o.type = "triangle"; const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(260, t + .25); o.connect(lp); lp.connect(a); }
+    else { const m = c.createOscillator(), mg = c.createGain(); m.frequency.value = f * (kind === "bell" ? 4 : 1); mg.gain.setValueAtTime(f * .9, t); mg.gain.exponentialRampToValueAtTime(f * .08, t + dur * .5); m.connect(mg); mg.connect(o.frequency); m.start(t); m.stop(t + dur); o.connect(a); }
+    a.gain.setValueAtTime(.0001, t); a.gain.linearRampToValueAtTime(g, t + .008); a.gain.exponentialRampToValueAtTime(.0001, t + dur); a.connect(this.gain); o.start(t); o.stop(t + dur + .02);
+  },
+  hat(t, g, d) { const c = Sfx.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), a = c.createGain(); s.buffer = Sfx.nbuf; f.type = "highpass"; f.frequency.value = 6800; a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(.0001, t + d); s.connect(f); f.connect(a); a.connect(this.gain); s.start(t, Math.random()); s.stop(t + d + .02); },
+  play(t, b) {
+    const beat = 60 / 88, sw = beat * .66, [root, ch] = this.CH[(b >> 2) % 8], nx = this.CH[((b >> 2) + 1) % 8][0], k = b % 4;
+    this.tone(t, [root, root + 7, root + 12, nx + (Math.random() < .5 ? 1 : -1)][k] - 12, beat * 1.05, .34, "bass");
+    this.hat(t, k % 2 ? .05 : .03, k % 2 ? .22 : .12); if (k % 2) this.hat(t + sw, .035, .07);
+    if (k === 0 || (k === 2 && Math.random() < .35)) { const off = Math.random() < .4 ? sw : 0; ch.forEach((n, i) => this.tone(t + off + i * .012, n, beat * 2.6, .055, "ep")); }
+    if (Math.random() < .3) { let n = pick(ch) + 12; const st = t + (Math.random() < .5 ? sw : 0); this.tone(st, n, beat * 1.4, .05, "ep"); if (Math.random() < .5) this.tone(st + beat / 3, n + pick([-2, 2, 3]), beat * 1.2, .04, "ep"); }
+  }
+};
+
+/* =====================================================================
+   9. VOICE: recorded neural voices, one per bot plus a dealer (voice/*.bin).
+   If the recordings can't be loaded, the best system voice speaks instead.
+   Pack format: uint32 header length, JSON {id:[offset,length]}, MP3 clips.
+   ===================================================================== */
+const VOICE_BASE = ["voice/", "https://wolftronixsd.github.io/hobby-hub/21/voice/"], VOICE_VER = 1;
+const Clips = {
+  packs: {}, until: 0, src: [],
+  part() { return "all"; },
+  load(part, lang = S.cfg.lang) {
+    const key = lang + "-" + part; if (this.packs[key]) return this.packs[key].ready;
+    const p = this.packs[key] = { state: "loading", ix: {}, buf: {} };
+    return p.ready = (async () => {
+      for (const base of VOICE_BASE) try {
+        const r = await fetch(base + key + ".bin?v=" + VOICE_VER); if (!r.ok) continue; const a = await r.arrayBuffer(), n = new DataView(a).getUint32(0, true);
+        p.ix = JSON.parse(new TextDecoder().decode(new Uint8Array(a, 4, n))); p.data = a; p.at = 4 + n; p.state = "ok"; return;
+      } catch (e) {}
+      p.state = "failed"; setTimeout(() => { if (this.packs[key] === p) delete this.packs[key]; }, 60000);         // try again later
+    })();
+  },
+  warm() { if (S.cfg.voice) this.load("all"); },
+  gen: 0,
+  stop() { this.gen++; this.src.forEach(s => { try { s.stop(); } catch (e) {} }); this.src = []; this.until = 0; },
+  /* true = handled here (or still loading); false = caller should use the system voice */
+  say(id, o = {}) {
+    const c = Sfx.ctx, part = this.part(id), lang = S.cfg.lang; this.load(part); const p = this.packs[lang + "-" + part];
+    if (p.state === "loading") { if (o.now) p.ready.then(() => { if (S.cfg.voice && S.cfg.lang === lang && this.part(id) === part) this.say(id, o); }); return true; }
+    const e = p.ix[id]; if (p.state !== "ok" || !e || !c) return false; if (c.state !== "running") return true;
+    if (o.now) this.stop(); const lag = this.until - c.currentTime; if (lag > (o.keep ? 3.2 : .25)) return true;          // never lag behind the game
+    const rate = S.cfg.turbo ? 1.12 : 1, len = e[1] * 8 / 56000 / rate, start = Math.max(c.currentTime + .02, this.until + .08); this.until = start + len; const gen = this.gen;
+    (p.buf[id] ||= new Promise((ok, no) => c.decodeAudioData(p.data.slice(p.at + e[0], p.at + e[0] + e[1]), ok, no))).then(b => {
+      if (!S.cfg.voice || gen !== this.gen) return; const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = 1.15; s.connect(g); Sfx.bus(g, (o.pan || 0) * .7, .07);
+      s.start(Math.max(start, c.currentTime)); this.src.push(s); s.onended = () => { this.src = this.src.filter(x => x !== s); }; if (Lounge.gain) { Lounge.gain.gain.setTargetAtTime(.2, start, .08); Lounge.gain.gain.setTargetAtTime(.5, start + len, .4); }
+    }).catch(() => { delete p.buf[id]; });
+    return true;
+  }
+};
+const Voice = {
+  cache: {}, q: 0, primed: false,
+  prime() { if (this.primed || !("speechSynthesis" in window)) return; this.primed = true; try { const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } catch (e) {} },
+  best(l) {
+    if (this.cache[l]) return this.cache[l];
+    const v = speechSynthesis.getVoices().filter(x => x.lang.toLowerCase().startsWith(l)); if (!v.length) return null;
+    const rate = x => { const n = x.name; let s = 0; if (/natural|neural/i.test(n)) s += 60; if (/premium|enhanced|erweitert/i.test(n)) s += 50; if (/siri/i.test(n)) s += 40; if (/google/i.test(n)) s += 30; if (/online/i.test(n)) s += 10; if (/samantha|ava|zoe|evan|allison|anna|petra|markus|viktor|katja|conrad|seraphina|aria|jenny/i.test(n)) s += 12; if (/compact|espeak|eloquence|albert|bad news|bahh|bells|boing|bubbles|cellos|zarvox|trinoids|whisper|wobble|jester|organ|superstar|fred|junior|kathy|ralph|grandma|grandpa|flo|eddy|reed|rocko|sandy|shelley/i.test(n)) s -= 40; if (/^(en-us|de-de)/i.test(x.lang.replace("_", "-"))) s += 6; return s; };
+    return this.cache[l] = v.sort((a, b) => rate(b) - rate(a))[0];
+  },
+  /* o.clip = id of the recorded line; text is what the system voice would say */
+  say(text, o = {}) {
+    if (!S.cfg.voice || document.hidden) return; if (o.clip && Clips.say(o.clip, o)) return;
+    if (!("speechSynthesis" in window)) return;
+    if (o.now) { speechSynthesis.cancel(); this.q = 0; } else if (this.q > (o.keep ? 2 : 0)) return;       // never lag behind the game
+    const l = S.cfg.lang === "en" ? "en" : "de", u = new SpeechSynthesisUtterance(text.replace(/[\u{1F000}-\u{1FAFF}\uFE0F]/gu, "").replace(/\$([\d.,]+)/g, l === "en" ? "$1 dollars" : "$1 Dollar").replace(/([\d.,]+) \$/g, "$1 Dollar"));
+    const v = this.best(l); if (v) u.voice = v; u.lang = v ? v.lang : l === "en" ? "en-US" : "de-DE";
+    const n = S.cfg.naughty; u.rate = (S.cfg.turbo ? 1.18 : 1.02) * (n ? .9 : 1); u.pitch = clamp((o.pitch || 1) * (n ? .92 : 1), .5, 1.6); u.volume = .95;
+    this.q++; let done = false; const end = () => { if (!done) { done = true; this.q = Math.max(0, this.q - 1); } }; u.onend = u.onerror = end; setTimeout(end, 9000);
+    speechSynthesis.speak(u);
+  }
+};
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = () => { Voice.cache = {}; };
+/* =====================================================================
+   5. STATE
+   ===================================================================== */
+const KEY = "apex21.v1", BANKROLL = 1000, CHIPV = [5, 25, 100, 500];
+const fresh = () => ({ cfg: { lang: (navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en", sound: true, voice: true, music: false, deck4: false, turbo: false, naughty: false, variant: "bj", tip: "after", decks: 6, h17: false, pay: 1.5, count: false }, bank: BANKROLL, bet: 25, open: 0, st: { rounds: 0, good: 0, total: 0, leak: 0 }, miss: {}, rec: {} });
+const S = fresh(); try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) Object.assign(S, o, { cfg: { ...S.cfg, ...o.cfg } }); if (!LANGS.some(l => l[0] === S.cfg.lang)) S.cfg.lang = "en"; } catch (e) {}
+if (S.open) { S.bank += S.open; S.open = 0; }                                 // page was closed in the middle of a round: bet comes back
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], esc = s => String(s).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"), LI = () => LANGS.findIndex(l => l[0] === S.cfg.lang);
+const t = (k, o) => { let s = TXT[k] ? TXT[k][LI()] : k; if (o) s = s.replace(/\{(\w)\}/g, (_, x) => o[x] ?? ""); return s; };
+const num = n => (Math.round(n * 100) / 100).toLocaleString(S.cfg.lang === "en" ? "en-US" : "de-DE", { minimumFractionDigits: Math.round(n * 100) % 100 ? 2 : 0 }), cash = n => S.cfg.lang === "en" ? "$" + num(n) : num(n) + " $", pct = x => Math.round(x * 100) + (S.cfg.lang === "en" ? "%" : " %"), signed = n => (n < 0 ? "−" : "+") + cash(Math.abs(n));
+const say = (k, n) => { const x = SAY[k][LI()].replace("{n}", n ? NUMS[S.cfg.lang].split(" ")[n - 4] : ""); Voice.say(x, { keep: 1, clip: k + (n || "") }); }, sayN = n => { if (n >= 4 && n <= 21) { const w = NUMS[S.cfg.lang].split(" ")[n - 4]; Voice.say(w[0].toUpperCase() + w.slice(1) + ".", { clip: "n" + n }); } };
+
+/* =====================================================================
+   6. THE ROUND
+   ===================================================================== */
+const Game = {
+  ph: "bet", shoe: [], seen: 0, bank: [], hands: [], cur: -1, hide: true, last: null, run: 0, res: null, answer: null, A: null,
+  v17() { return S.cfg.variant === "v17"; },
+  R() { return { decks: S.cfg.decks, h17: S.cfg.h17 }; },
+  mix(quiet) { this.seen = 0; this.shoe = this.v17() ? shuffled(Array.from({ length: 32 }, (_, i) => i + 20)) : shuffled(Array.from({ length: 52 * S.cfg.decks }, (_, i) => i % 52)); if (!quiet && !this.v17()) { UI.toast(t("shuffle")); say("shuf"); } },
+  draw(hidden) { const c = this.shoe.pop(); if (!hidden) this.seen += hilo(c); return c; },
+  decksLeft() { return Math.max(.25, (this.shoe.length + (this.hide && this.bank.length > 1 ? 1 : 0)) / 52); },
+  /* everything the player has not seen, by value */
+  unseen() { const n = Array(11).fill(0); for (const c of this.shoe) n[bjv(c)]++; if (this.hide && this.bank[1] != null) n[bjv(this.bank[1])]++; return n; },
+  wait(ms) { const r = this.run; return new Promise((ok, no) => setTimeout(() => r === this.run ? ok() : no(STOP), ms * (S.cfg.turbo ? .45 : 1))); },
+  tot(c) { return this.v17() ? total17(c) : total(c)[0]; },
+  up() { return bjv(this.bank[0]); },
+  can(h) { const two = h.c.length === 2, v = this.v17(); return { hit: true, stand: true, double: !v && two && S.bank >= h.bet, split: !v && two && bjv(h.c[0]) === bjv(h.c[1]) && this.hands.length < 4 && S.bank >= h.bet, surrender: !v && two && this.hands.length === 1 }; },
+  chip(v) { if (this.ph !== "bet" && this.ph !== "end") return; this.toBet(); if (S.bet + v > S.bank) return; S.bet += v; Sfx.chips(2); save(); UI.render(); },
+  toBet() { if (this.ph === "end") { this.ph = "bet"; this.hands = []; this.bank = []; this.res = null; this.cur = -1; this.A = null; } },
+  clear() { this.toBet(); S.bet = 0; Sfx.muck(); UI.render(); },
+  async deal() {
+    if (this.ph !== "bet" && this.ph !== "end") return; if (S.bank < 5) { S.bank = BANKROLL; S.bet = 25; UI.toast(t("broke", { n: cash(BANKROLL) })); Sfx.chips(10); save(); UI.render(); return; }
+    S.bet = Math.min(S.bet, Math.floor(S.bank)); if (S.bet < 5) return UI.toast(t("tapBet"));
+    const v = this.v17(); this.run++; try {
+      this.hands = []; this.bank = []; this.res = null; this.last = null; this.hide = true; this.ins = 0; this.A = null; this.ph = "wait"; $("#fbk").className = "fbk";
+      if (v) this.mix(); else if (this.shoe.length < 13 * S.cfg.decks) { this.mix(); UI.render(); await this.wait(900); }
+      this.cur = -1; const h = { id: 0, c: [], bet: S.bet }; S.bank -= S.bet; S.open = S.bet; save(); this.hands = [h]; Sfx.chips(4); UI.render(); await this.wait(280);
+      for (let k = 0; k < 4; k++) { if (k % 2) this.bank.push(this.draw(v || k === 3)); else h.c.push(this.draw()); Sfx.card(0, k % 2 ? 0 : .1); UI.render(); await this.wait(330); }
+      if (v) { if (isFire(h.c)) { h.fire = true; say("fire"); Sfx.allin(); return await this.settle(); } }
+      else {
+        const pb = total(h.c)[0] === 21; if (this.up() === 1) { this.ph = "ins"; say("ins"); UI.render(); const a = S.bank >= h.bet / 2 ? await this.ask() : "no"; if (a === "yes") { this.ins = h.bet / 2; S.bank -= this.ins; S.open += this.ins; Sfx.chips(3); } this.gradeIns(a === "yes"); this.ph = "wait"; UI.render(); await this.wait(500); }
+        if (total(this.bank)[0] === 21) { h.bj = pb; await this.reveal(); return await this.settle(true); } if (pb) { h.bj = true; say("bj"); Sfx.allin(); UI.render(); await this.wait(900); await this.reveal(); return await this.settle(); }
+      }
+      for (let i = 0; i < this.hands.length; i++) await this.play(i);
+      this.cur = -1; const alive = this.hands.some(x => !x.bust && !x.gone); if (alive || v) await this.bankPlays(alive); else await this.reveal(); await this.settle();
+    } catch (e) { if (e !== STOP) { console.error(e); S.bank += S.open; S.open = 0; this.ph = "end"; UI.render(); } }
+  },
+  ask() { const r = this.run; return new Promise((ok, no) => { this.answer = a => { this.answer = null; r === this.run ? ok(a) : no(STOP); }; }); },
+  act(a) { if (this.answer && (this.ph === "ins" ? a === "yes" || a === "no" : this.ph === "play" && this.can(this.hands[this.cur])[a])) this.answer(a); },
+  async play(i) {
+    const h = this.hands[i]; this.cur = i; if (h.c.length === 1) { h.c.push(this.draw()); Sfx.card(); UI.render(); await this.wait(420); }
+    for (;;) {
+      const n = this.tot(h.c); if (n > 21) { h.bust = true; UI.render(); Sfx.bad(); say("bust"); await this.wait(750); break; } if (n === 21 || h.ace || h.dbl) { UI.render(); if (n === 21) Sfx.good(); await this.wait(420); break; }
+      this.think(); this.ph = "play"; if (!h.said || h.said !== n) { sayN(n); h.said = n; } UI.render(); const a = await this.ask(); this.grade(a); this.ph = "wait";
+      if (a === "stand") { Sfx.knock(); UI.render(); await this.wait(250); break; } if (a === "surrender") { h.gone = true; Sfx.muck(); UI.render(); await this.wait(400); break; }
+      if (a === "double") { S.bank -= h.bet; S.open += h.bet; h.bet *= 2; h.dbl = true; Sfx.chips(5); }
+      if (a === "split") { const x = h.c.pop(), ace = bjv(x) === 1; S.bank -= h.bet; S.open += h.bet; h.ace = ace; this.hands.splice(i + 1, 0, { id: this.hands.length + 10 * this.run, c: [x], bet: h.bet, ace }); Sfx.chips(4); UI.render(); await this.wait(420); }
+      h.c.push(this.draw()); Sfx.card(); save(); UI.render(); await this.wait(480);
+    }
+  },
+  async reveal() { this.cur = -1; if (this.hide) { this.hide = false; this.seen += this.v17() ? 0 : hilo(this.bank[1]); Sfx.flip(); UI.render(); await this.wait(750); } },
+  async bankPlays(alive) {
+    await this.reveal(); const v = this.v17(); if (!alive) return;
+    for (;;) { const [n, s] = v ? [total17(this.bank), false] : total(this.bank); if (v && isFire(this.bank) || n > 17 || n === 17 && !(s && S.cfg.h17)) break; this.bank.push(this.draw()); Sfx.card(); UI.render(); await this.wait(720); }
+    const n = this.tot(this.bank); if (v && isFire(this.bank)) { say("fire"); Sfx.allin(); } else if (n > 21) say("dbust"); else say("bank", n); await this.wait(650);
+  },
+  async settle(dbj) {
+    const v = this.v17(), B = this.tot(this.bank), bf = v && isFire(this.bank); if (v && this.hide) await this.reveal(); let net = -this.ins;
+    for (const h of this.hands) { const n = this.tot(h.c); h.net = h.fire ? h.bet * 2 : h.gone ? -h.bet / 2 : h.bust ? -h.bet : dbj ? (h.bj ? 0 : -h.bet) : h.bj ? h.bet * S.cfg.pay : bf ? -h.bet : B > 21 || n > B ? h.bet : n < B || v ? -h.bet : 0; net += h.net; S.bank += h.bet + h.net; }
+    if (this.ins && dbj) { S.bank += this.ins * 3; net += this.ins * 3; UI.toast(t("insWon", { n: cash(this.ins * 2) })); }
+    S.open = 0; S.st.rounds++; this.res = { net }; this.ph = "end"; if (S.bet > S.bank) S.bet = Math.floor(S.bank / 5) * 5; save(); UI.render();
+    if (net > 0) { Sfx.win(true); if (!this.hands[0].fire && !this.hands[0].bj) say("win"); } else if (net < 0) { Sfx.gather(); if (!this.hands.every(h => h.bust) && !this.hands[0].gone) say("lose"); } else say("push");
+  },
+  /* ---- coach ---- */
+  think() {
+    const h = this.hands[this.cur]; if (this.v17()) { this.A = { ...advise17(h.c), v: "v17", cards: h.c.slice() }; this.A.base = this.A.best; return; }
+    const can = this.can(h), A = bjAdvise(this.unseen(), h.c, this.up(), can, S.cfg.h17); this.A = { ...A, v: "bj", cards: h.c.slice(), up: this.bank[0], base: basic(h.c, this.up(), can, this.R()).best };
+  },
+  grade(a) {
+    const A = this.A; if (!A) return; const d = A.ev[A.best] - A.ev[a], bet = this.hands[this.cur].bet, g = d < .0015 ? "ev" : d < .015 || a === A.base ? "ok" : "leak"; this.last = { A, a, g, d }; S.st.total++; if (g !== "leak") S.st.good++; else { S.st.leak += d * bet; const k = A.v + "|" + (A.v === "v17" ? A.t : Drill.key(A.cards) + "|" + bjv(A.up)), m = S.miss[k] ||= { n: 0, c: 0 }; m.n++; m.c += d; }
+    if (S.cfg.tip !== "off") { UI.feedback(); g === "leak" ? Sfx.bad() : g === "ev" && Sfx.good(); } save();
+  },
+  gradeIns(yes) { const n = this.unseen(), p = n[10] / n.reduce((a, b) => a + b, 0), ev = (p * 3 - 1) / 2, d = Math.max(0, ev) - (yes ? ev : 0); this.last = null; S.st.total++; if (d < .004) S.st.good++; else { S.st.leak += d * this.hands[0].bet; } if (S.cfg.tip !== "off" && yes) UI.feedback(d < .004 ? ["ev", t("good")] : ["leak", t("insBad", { p: pct(p) })]); }
+};
+const STOP = Symbol("stop");
+/* =====================================================================
+   7. INTERFACE
+   ===================================================================== */
+const SUITCH = ["♠", "♥", "♦", "♣"].map(s => s + "\uFE0E"), rk = c => rankOf(c) === 8 ? "10" : RANKS[rankOf(c)];
+const cardEl = (c, cls = "") => c == null ? `<div class="card back ${cls}"></div>` : `<div class="card s${suitOf(c)} ${cls}"><b>${rk(c)}</b><i>${SUITCH[suitOf(c)]}</i><em>${SUITCH[suitOf(c)]}</em></div>`;
+const CHIPS = [[1000, "k"], [500, "p"], [100, "b"], [25, "g"], [5, "r"], [1, "w"]], CPC = { 5: "#c8303a", 25: "#1f8f57", 100: "#2c3138", 500: "#6d3fb8" };
+const tower = amt => { const cols = []; for (const [v, k] of CHIPS) { const n = Math.floor(amt / v); amt -= n * v; if (n) cols.push(`<span>${`<i class="ch-${k}"></i>`.repeat(Math.min(n, 6))}</span>`); } return `<span class="tower">${cols.slice(0, 3).join("")}</span>`; };
+const upName = v => v === 1 ? "A" : String(v), vCard = v => v === 1 ? 48 : v === 10 ? 32 : (v - 2) * 4, bar = (v, m) => `<i><u style="${v < 0 ? "right:50%" : "left:50%"};width:${Math.min(50, Math.abs(v) / m * 50)}%;background:${v < 0 ? "var(--bad)" : "var(--good)"}"></u></i>`;
+const UI = {
+  /* cards stay in the page and only new ones are animated */
+  zone(el, list) {
+    const old = new Map([...el.children].map(e => [e.dataset.id, e])), out = list.map(h => {
+      let e = old.get(String(h.id)); if (!e) { e = document.createElement("div"); e.dataset.id = h.id; e.innerHTML = `<div class="cards"></div><div class="under"></div>`; } e.className = "hnd " + (h.cls || ""); const box = e.firstChild;
+      h.cards.forEach((c, i) => { const k = c == null ? "x" : String(c) + (i > 0 && h.cards.indexOf(c) < i ? "b" : ""), cur = box.children[i]; if (cur && cur.dataset.k === k) return; const d = document.createElement("div"); d.innerHTML = cardEl(c, cur && cur.dataset.k === "x" ? "flip" : cur ? "" : "deal"); d.firstChild.dataset.k = k; cur ? cur.replaceWith(d.firstChild) : box.append(d.firstChild); });
+      while (box.children.length > h.cards.length) box.lastChild.remove(); const ov = h.cards.length > 5 ? "-46" : ""; ov ? box.style.setProperty("--ov", ov) : box.style.removeProperty("--ov"); if (e.dataset.u !== h.under) { e.dataset.u = h.under; e.lastChild.innerHTML = h.under; } return e;
+    }); el.replaceChildren(...out);
+  },
+  size() { const r = $("#table").getBoundingClientRect(); if (r.width) $("#table").style.setProperty("--u", Math.min(r.width / 370, r.height / 400, 1.75) + "px"); },
+  render() {
+    const G = Game, v = G.v17(), ph = $("#start").hidden ? G.ph : "wait"; document.body.dataset.ph = ph; document.body.dataset.v = S.cfg.variant; this.size();
+    const lab = n => `<span class="badge">${n}</span>`, tt = (c, live) => { if (v) return isFire(c) ? "22 🔥" : total17(c); const [n, s] = total(c); return live && s && n < 21 ? `${n - 10} / ${n}` : n; };
+    const bc = G.bank.map((c, i) => G.hide && (v || i === 1) ? null : c), vis = bc.filter(c => c != null), end = G.ph === "end"; this.zone($("#bank"), G.bank.length ? [{ id: "b" + G.run, cards: bc, under: `<span class="lbl">${esc(t(v ? "bank" : "dealer"))}</span> ${vis.length ? lab(tt(vis, false)) : ""}`, cls: v && !G.hide && isFire(G.bank) ? "fire" : "" }] : []); $("#bank .under") && ($("#bank .hnd").style.flexDirection = "column-reverse");
+    const H = G.hands; $("#hands").className = "zone n" + H.length; this.zone($("#hands"), H.map((h, i) => ({ id: G.run + "." + h.id, cards: h.c, cls: (i === G.cur ? "cur " : G.cur >= 0 ? "off " : "") + (h.fire || h.bj ? "fire " : "") + (end && h.net > 0 ? "won" : end && h.net < 0 ? "lost" : ""), under: (end && H.length > 1 ? `<span class="res ${h.net > 0 ? "up" : h.net < 0 ? "down" : ""}">${h.net ? signed(h.net) : "±0"}</span>` : "") + `<div class="stake">${h.c.length ? lab(tt(h.c, !end && !h.dbl)) : ""}${tower(h.bet)}<span>${cash(h.bet)}</span></div>` })));
+    $("#arc b").textContent = v ? t("pay17") : t("payBJ", { r: S.cfg.pay === 1.5 ? "3:2" : "6:5" }); $("#arc span").textContent = t(v ? "rule17" : S.cfg.h17 ? "ruleH" : "rule");
+    $("#shoe").hidden = v; $("#shoe span").style.width = G.shoe.length / (52 * S.cfg.decks) * 85 + "%"; const cn = $("#cnt"); cn.hidden = v; const tc = G.seen / G.decksLeft(); cn.innerHTML = S.cfg.count ? `${esc(t("count"))} <b>${G.seen > 0 ? "+" : ""}${String(G.seen).replace("-", "−")}</b><br>True <b>${tc >= .05 ? "+" : tc <= -.05 ? "−" : ""}${Math.abs(tc).toLocaleString(S.cfg.lang === "en" ? "en-US" : "de-DE", { maximumFractionDigits: 1, minimumFractionDigits: 1 })}</b><br>${esc(t("left", { n: num(Math.round(G.decksLeft() * 2) / 2) }))}` : `${esc(t("count"))}: ${esc(t("show"))}`;
+    let m = ""; if (end && G.res) { const h = H[0], n = G.res.net, one = H.length === 1; m = `<b>${esc(one && h.fire ? t("fire") : one && h.bj && n > 0 ? t("bjack") : one && h.gone ? t("gaveUp") : one && h.bust ? t("bust") : n > 0 ? t("win") : n < 0 ? t("lose", { b: t(v ? "bank" : "dealer") }).replace(/^D'Dealer/, S.cfg.lang === "swb" ? "Dr Dealer" : S.cfg.lang === "bay" ? "Da Dealer" : "De Dealer") : t("push"))}</b>${n ? `<span class="${n > 0 ? "up" : "down"}">${signed(n)}</span>` : ""}`; } const M = $("#msg"); if (m) M.innerHTML = m; M.classList.toggle("on", !!m);
+    // dock
+    $("#bRoll").textContent = cash(S.bank); $("#bBet").textContent = S.bet ? cash(S.bet) : "–"; $("#chips").innerHTML = CHIPV.map(c => `<button class="cp" style="--c:${CPC[c]}" data-chip="${c}" aria-label="+${c}"${S.bet + c > S.bank ? " disabled" : ""}><span>${c}</span></button>`).join(""); $("#bDeal").textContent = S.bank < 5 ? t("deal") : S.bet ? `${t("deal")} · ${cash(S.bet)}` : t("tapBet"); $("#bDeal").disabled = S.bet < 5 && S.bank >= 5;
+    if (G.ph === "play") { const c = G.can(H[G.cur]), a = v ? ["hit", "stand"] : ["hit", "stand", "double", "split", "surrender"], tip = S.cfg.tip === "before" && G.A ? G.A.best : ""; $("#dPlay").innerHTML = `<div class="acts">${a.map(k => `<button class="a-${k}${tip === k ? " tip" : ""}" data-act="${k}"${c[k] ? "" : " disabled"}>${esc(t(k))}</button>`).join("")}</div>`; }
+    if (G.ph === "ins") { $("#dIns p").textContent = t("insQ", { n: cash(H[0].bet / 2) }); const n = G.unseen(), p = n[10] / n.reduce((a, b) => a + b, 0), tip = S.cfg.tip === "before"; $("#dIns [data-act=no]").classList.toggle("tip", tip && p < 1 / 3); $("#dIns [data-act=yes]").classList.toggle("tip", tip && p >= 1 / 3); }
+    const A = G.ph === "play" && G.A; $("#sTot").textContent = A ? t("myBust") : ""; $("#sBar").style.width = A ? A.bust * 100 + "%" : 0; $("#sBust").textContent = A ? pct(A.bust) : ""; this.side();
+  },
+  words(A) { const k = A.best, b = pct(A.bust), n = A.t; return t(k === "hit" && A.bust < .001 ? "w_hit0" : k === "stand" && (A.s || A.bust < .5) ? "w_standS" : "w_" + k, { t: n, b }); },
+  explain(A) {
+    const m = Math.max(1, ...Object.values(A.ev).map(Math.abs)), L = Object.entries(A.ev).sort((a, b) => b[1] - a[1]), B = 100;
+    return `<small class="lab">${esc(t("best"))}</small><b class="big1 c-${A.best}">${esc(t(A.best))}</b><p>${esc(this.words(A))}</p>${A.base !== A.best ? `<p class="lab">${esc(t("byCount", { m: t(A.best) }))}</p>` : ""}<h3>${esc(t("evT", { m: cash(B), n: cash(B) }))}</h3><div class="evs">${L.map(([k, v]) => `<span class="${k === A.best ? "bst" : ""}">${esc(t(k))}</span>${bar(v, m)}<b class="${v < 0 ? "down" : "up"}">${v < 0 ? "−" : "+"}${cash(Math.round(Math.abs(v) * B * 10) / 10)}</b>`).join("")}</div><div class="kv"><span>${esc(t("myBust"))}</span><b>${pct(A.bust)}</b></div>` + (A.v === "v17" ? `<div class="kv"><span>${esc(t("bankBeats", { t: Math.max(17, A.t) }))}</span><b>${pct(A.bank)}</b></div>` : `<div class="kv"><span>${esc(t("hisBust"))}</span><b>${pct(A.dist[5])}</b></div>`);
+  },
+  why() { const G = Game, A = G.ph === "play" ? G.A : G.last && G.last.A; $("#whyBody").innerHTML = A ? `<div class="pr">${this.pair(A)}</div>` + this.explain(A) : `<p>${esc(t("noHand"))}</p>`; this.open("why"); },
+  pair(A) { return `<span class="mini">${A.cards.map(c => cardEl(c)).join("")}</span>${A.up != null ? ` &nbsp;${esc(t("dealer"))} <span class="mini">${cardEl(A.up)}</span>` : ""}`; },
+  side() { const G = Game, st = S.st, live = G.ph === "play" && S.cfg.tip === "before", A = live ? G.A : S.cfg.tip !== "off" && G.last && G.last.A; $("#sideBody").innerHTML = A ? `<div class="pr">${this.pair(A)}</div>` + this.explain(A) : G.ph === "play" && G.A ? `<div class="kv"><span>${esc(t("myBust"))}</span><b>${pct(G.A.bust)}</b></div>` : `<p class="lab">${esc(t("noHand"))}</p>`; $("#stats").innerHTML = this.stats(); },
+  stats() { const s = S.st; return [["bankroll", cash(S.bank + S.open)], ["rounds", num(s.rounds)], ["acc", s.total ? pct(s.good / s.total) : "–"], ["given", cash(Math.round(s.leak))]].map(([k, v]) => `<div><span class="lab">${esc(t(k))}</span><b>${v}</b></div>`).join(""); },
+  feedback(x) { const f = Game.last, [g, m] = x || [f.g, f.g === "ev" ? t("good") : f.g === "ok" && f.A.base !== f.A.best && f.a === f.A.base ? t("byCount", { m: t(f.A.best) }) : f.g === "ok" ? t("ok") : t("leak", { m: t(f.A.best) })], e = $("#fbk"); e.className = "fbk"; void e.offsetWidth; e.className = "fbk on " + g; e.textContent = (g === "leak" ? "⚠ " : "✓ ") + m; },
+  toast(x) { const e = $("#toast"); e.textContent = x; e.classList.add("on"); clearTimeout(this.tt); this.tt = setTimeout(() => e.classList.remove("on"), 2600); },
+  open(id) { $$(".modal.open").forEach(m => m.classList.remove("open")); Drill.stop(); $("#m-" + id).classList.add("open"); ({ learn: () => this.learn(), table: () => this.table(), rules: () => { $("#rulesBody").innerHTML = RULES[S.cfg.lang].map(([a, b]) => `<h3>${esc(a)}</h3><p>${esc(b)}</p>`).join(""); }, settings: () => this.settings() }[id] || (() => {}))(); },
+  close() { $$(".modal.open").forEach(m => m.classList.remove("open")); Drill.stop(); },
+  seg(k, opts, val) { return `<div class="tabs seg">${opts.map(([v, l]) => `<button data-set="${k}:${v}" class="${String(val) === String(v) ? "on" : ""}">${esc(l)}</button>`).join("")}</div>`; },
+  tipSeg() { return this.seg("tip", ["before", "after", "off"].map(k => [k, t("tip_" + k)]), S.cfg.tip); },
+  learn() {
+    const row = (a, k, d) => `<button class="lrow" ${a}><span><b>${esc(t(k))}</b><small>${esc(d)}</small></span><i>›</i></button>`, miss = Object.entries(S.miss).sort((a, b) => b[1].c - a[1].c).slice(0, 6);
+    $("#learnBody").innerHTML = `<div class="tipbox"><h3>💡 ${esc(t("tip"))}</h3>${this.tipSeg()}</div><h3>${esc(t("practise"))}</h3>` + row('data-drill="move"', "dMove", `${t(S.cfg.variant)} · ${t("rec", { n: num(S.rec["move-" + S.cfg.variant] || 0) })}. ${t("dMoveD")}`) + row('data-drill="count"', "dCount", `${t("rec", { n: num(S.rec.count || 0) })}. ${t("dCountD")}`) + `<h3>${esc(t("readUp"))}</h3>` + row('data-open="table"', "table", t("tableD")) + row('data-open="rules"', "rules", t("rulesD")) + `<h3>${esc(t("miss"))}</h3>` + (miss.length ? miss.map(([k, m]) => { const p = k.split("|"); return `<div class="kv"><span>${esc(p[0] === "v17" ? `17+4: ${p[1]}` : t("against", { h: Drill.name(p[1]), u: upName(+p[2]) }))}</span><b>${m.n}×</b></div>`; }).join("") : `<p class="ms">${esc(t("missNo"))}</p>`) + `<div class="nums">${this.stats()}</div>`;
+  },
+  tab: "hard",
+  table() {
+    const v = Game.v17(), L = { hit: 0, stand: 1, double: 2, split: 3, surrender: 4 }, ab = k => [...t(k)][0].toUpperCase(), keys = Object.keys(L), short = {}; keys.forEach(k => { let x = ab(k); if (Object.values(short).includes(x)) x = t(k).slice(0, 2); short[k] = x; });
+    if (v) { $("#tableBody").innerHTML = `<p>${esc(t("t17"))}</p><div class="evs">${Array.from({ length: 11 }, (_, i) => 11 + i).map(n => { const A = Drill.any17(n); return A ? `<span class="bst">${n}</span>${bar(A.ev[A.best], 1)}<b class="c-${A.best}">${esc(t(A.best))}</b>` : ""; }).join("")}</div>`; return; }
+    const G = Game, A = G.ph === "play" && G.A, me = A && A.v === "bj" ? Drill.key(A.cards) + "|" + bjv(A.up) : "", ups = [2, 3, 4, 5, 6, 7, 8, 9, 10, 1], rows = Drill.rows(this.tab);
+    $("#tableBody").innerHTML = `<div class="tabs seg">${[["hard", "hard"], ["soft", "soft"], ["pair", "pairs"]].map(([k, l]) => `<button data-tab="${k}" class="${k === this.tab ? "on" : ""}">${esc(t(l))}</button>`).join("")}</div><div class="leg">${keys.filter(k => k !== "split" || this.tab === "pair").map(k => `<span><i class="q-${k}">${short[k]}</i>${esc(t(k))}</span>`).join("")}</div><div class="stbl"><b></b>${ups.map(u => `<b>${upName(u)}</b>`).join("")}${rows.map(k => `<b>${esc(Drill.name(k))}</b>` + ups.map(u => { const a = Drill.best(k, u); return `<span class="q q-${a}${me === k + "|" + u ? " me" : ""}">${short[a]}</span>`; }).join("")).join("")}</div>`;
+  },
+  settings() {
+    const c = S.cfg, o = k => `<label class="opt"><span>${esc(t(k))}</span><input type="checkbox" data-toggle="${k}"${c[k] ? " checked" : ""}></label>`, r = (k, h) => `<div class="opt" style="flex-wrap:wrap;padding:8px 0"><span>${esc(t(k))}</span>${h}</div>`;
+    $("#setBody").innerHTML = r("tip", this.tipSeg()) + ["sound", "voice", "music", "deck4", "turbo"].map(o).join("") + `<h3>Blackjack</h3>` + r("decks", this.seg("decks", [1, 2, 6, 8].map(n => [n, n]), c.decks)) + r("s17", this.seg("h17", [[false, t("stays")], [true, t("draws")]], c.h17)) + r("pays", this.seg("pay", [[1.5, "3:2"], [1.2, "6:5"]], c.pay)) + `<p style="margin-top:16px"><button class="ghost wide" id="oReset">${esc(t("reset"))}</button></p>`;
+  },
+  set(k, v) {
+    const rule = ["decks", "h17", "pay"].includes(k); if (rule && !["bet", "end"].includes(Game.ph)) return this.toast(t("busy")); S.cfg[k] = k === "tip" ? v : k === "h17" ? v === "true" : +v; save(); if (rule) { Game.toBet(); Game.mix(true); this.toast(t("change")); } const m = $(".modal.open"); if (m) m.id === "m-learn" ? this.learn() : this.settings(); this.render();
+  },
+  toggle(k) { const c = S.cfg; c[k] = !c[k]; Sfx.unlock(); if (k === "voice" && !c.voice) { Clips.stop(); if ("speechSynthesis" in window) speechSynthesis.cancel(); } if (k === "voice" && c.voice) { Voice.prime(); Clips.warm(); } if (k === "music" || k === "sound") c.music && c.sound ? Lounge.start() : Lounge.stop(); save(); this.flags(); if ($("#m-settings.open")) this.settings(); },
+  flags() { document.body.classList.toggle("deck4", S.cfg.deck4); document.body.classList.toggle("turbo", S.cfg.turbo); for (const k of ["sound", "voice", "music", "turbo"]) { const e = $("#t-" + k); e.setAttribute("aria-pressed", S.cfg[k]); e.title = e.ariaLabel = t(k); } },
+  game(v) { if (S.cfg.variant === v) return; if (!["bet", "end"].includes(Game.ph)) { $("#game").value = S.cfg.variant; return this.toast(t("busy")); } Game.toBet(); Game.last = null; S.cfg.variant = v; save(); Game.mix(true); Sfx.unlock(); say(v === "v17" ? "v17" : "bj"); this.lang(); },
+  lang() {
+    document.documentElement.lang = S.cfg.lang === "en" ? "en" : "de"; $("#lang").value = S.cfg.lang; $("#game").innerHTML = ["bj", "v17"].map(v => `<option value="${v}">${t(v)}</option>`).join(""); $("#game").value = S.cfg.variant; $$("[data-t]").forEach(e => e.textContent = t(e.dataset.t)); $$("[data-tt]").forEach(e => { e.title = t(e.dataset.tt); e.setAttribute("aria-label", t(e.dataset.tt)); });
+    $$("#pick button").forEach(b => { b.textContent = t(b.dataset.v); b.classList.toggle("on", b.dataset.v === S.cfg.variant); b.setAttribute("aria-pressed", b.dataset.v === S.cfg.variant); }); $("#pickD").textContent = t("g_" + S.cfg.variant); this.flags(); this.render();
+  }
+};
+
+/* =====================================================================
+   8. EXERCISES: best move and card counting
+   ===================================================================== */
+const Drill = {
+  kind: "", tm: [], id: 0,
+  rows(tab) { return tab === "hard" ? [17, 16, 15, 14, 13, 12, 11, 10, 9, 8].map(n => "h" + n) : tab === "soft" ? [9, 8, 7, 6, 5, 4, 3, 2].map(n => "s" + n) : [1, 10, 9, 8, 7, 6, 5, 4, 3, 2].map(n => "p" + n); },
+  name(k) { const n = +k.slice(1); return k[0] === "h" ? (n === 17 ? "17+" : n === 8 ? "≤8" : String(n)) : k[0] === "s" ? "A" + upName(n) : upName(n) + upName(n); },
+  key(cards) { const [n, s] = total(cards); if (cards.length === 2 && bjv(cards[0]) === bjv(cards[1])) return "p" + bjv(cards[0]); return s && n > 12 && n < 21 ? "s" + (n - 11) : "h" + clamp(n, 8, 17); },
+  /* two cards that make this row */
+  cards(k) { const n = +k.slice(1), s = v => vCard(v) + rnd(4); if (k[0] === "p") { const a = vCard(n); return [a + rnd(2), a + 2 + rnd(2)]; } if (k[0] === "s") return shuffled([s(1), s(n)]); const o = []; for (let a = 2; a <= 10; a++) { const b = n - a; if (b >= 2 && b <= 10 && a !== b) o.push(a); } const a = pick(o); return [s(a), s(n - a)]; },
+  best(k, u) { return basic(this.cards(k), u, { double: true, split: k[0] === "p", surrender: true }, Game.R()).best; },
+  any17(n) { for (let a = 20; a < 52; a++) for (let b = a + 1; b < 52; b++) if (total17([a, b]) === n && !isFire([a, b])) return advise17([a, b]); return null; },
+  stop() { this.id++; this.kind = ""; this.tm.forEach(clearTimeout); this.tm = []; },
+  start(kind) { UI.open("drill"); this.kind = kind; Object.assign(this, { lives: 3, pts: 0, run: 0, n: 0, over: false, rk: kind === "move" ? "move-" + S.cfg.variant : "count" }); $("#drillT").textContent = t(kind === "move" ? "dMove" : "dCount"); kind === "count" ? this.intro() : this.next(); },
+  hud() { return `<div class="qhud"><span>${"♥".repeat(this.lives)}<s>${"♥".repeat(3 - this.lives)}</s></span><b>${num(this.pts)}</b><span>${this.run > 1 ? "🔥 " + this.run : esc(t("rec", { n: num(S.rec[this.rk] || 0) }))}</span></div>`; },
+  intro() { $("#drillBody").innerHTML = `<p>${esc(t("c1"))}<br>${esc(t("c0"))}<br>${esc(t("cm"))}</p><div class="dh"><div>${[4, 18, 25].map(c => cardEl(c)).join("")}</div><b>+1 &nbsp; +1 &nbsp; 0</b></div><button class="gold wide" id="dNext">${esc(t("go"))}</button>`; $("#dNext").onclick = () => this.next(); },
+  next() {
+    if (this.lives <= 0) { this.over = true; const r = this.pts > (S.rec[this.rk] || 0); if (r) { S.rec[this.rk] = this.pts; save(); Sfx.win(true); } $("#drillBody").innerHTML = `<div class="qend"><p class="qpts">${esc(t("over", { n: num(this.pts) }))}</p><p>${esc(r ? t("newRec") : t("rec", { n: num(S.rec[this.rk] || 0) }))}</p><button class="gold wide" id="dNext">${esc(t("retry"))}</button></div>`; $("#dNext").onclick = () => this.start(this.kind); return; }
+    this.n++; this.kind === "count" ? this.flash() : this.move();
+  },
+  move() {
+    let cards, up = null, A; const v = Game.v17(), miss = Object.keys(S.miss).filter(k => k.startsWith(S.cfg.variant + "|"));
+    if (v) { const want = miss.length && Math.random() < .35 ? +pick(miss).split("|")[1] : 11 + rnd(9); for (let i = 0; i < 400; i++) { const d = shuffled(Array.from({ length: 32 }, (_, j) => j + 20)), n = 2 + rnd(3); cards = d.slice(0, n); const s = total17(cards); if (s < 21 && !isFire(cards) && (s === want || i > 300 && s > 10) && (n < 3 || total17(cards.slice(0, -1)) < 14)) break; } A = advise17(cards); }
+    else { let k, u; if (miss.length && Math.random() < .4) [, k, u] = pick(miss).split("|"); else do { k = pick([...this.rows("hard").slice(1, 9), ...this.rows("hard").slice(1, 6), ...this.rows("soft").slice(1), ...this.rows("pair").slice(2, 10)]); u = pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 10, 1]); } while (Math.random() < .5 && this.best(k, +u) === "hit" && k[0] !== "h"); u = +u; cards = this.cards(k); up = vCard(u) + rnd(4); A = basic(cards, u, { double: true, split: k[0] === "p", surrender: true }, Game.R()); }
+    this.q = { cards, up, A, a: v ? ["hit", "stand"] : ["hit", "stand", "double", ...(bjv(cards[0]) === bjv(cards[1]) ? ["split"] : []), "surrender"] }; Sfx.card(); Sfx.card(.1); this.show();
+  },
+  show(a) {
+    const q = this.q, A = { ...q.A, base: q.A.best, v: q.up == null ? "v17" : "bj", cards: q.cards, up: q.up }, d = a != null, ok = a === A.best || d && A.ev[A.best] - A.ev[a] < .0015;
+    $("#drillBody").innerHTML = this.hud() + `<div class="dh">${q.up != null ? `<span class="lab">${esc(t("dealer"))}</span><div>${cardEl(q.up)}</div>` : ""}<span class="lab">${esc(t("you"))}: ${q.up == null ? total17(q.cards) : total(q.cards)[0]}</span><div>${q.cards.map(c => cardEl(c)).join("")}</div></div><div class="qopts">${q.a.map(k => `<button data-a="${k}"${d ? " disabled" : ""} class="${d ? k === A.best ? "yes" : k === a ? (ok ? "yes" : "no") : "rest" : ""}">${esc(t(k))}</button>`).join("")}</div><div class="qfb">${d ? `<button class="gold wide" id="dNext">${esc(t("next"))}</button><p style="margin-top:12px"><b class="${ok ? "up" : "down"}">${esc(t(ok ? "right" : "wrong"))}</b></p>${UI.explain(A)}` : ""}</div>`;
+    if (d) $("#dNext").onclick = () => this.next(); else $$("#drillBody [data-a]").forEach(b => b.onclick = () => { const x = b.dataset.a, good = x === A.best || A.ev[A.best] - A.ev[x] < .0015; this.mark(good); if (good) { const k = q.up == null ? "v17|" + A.t : "bj|" + this.key(q.cards) + "|" + bjv(q.up), m = S.miss[k]; if (m && --m.n <= 0) delete S.miss[k]; save(); } this.show(x); });
+  },
+  mark(ok) { if (ok) { this.run++; this.pts += 10 + Math.min(10, (this.run - 1) * 2); Sfx.good(); } else { this.run = 0; this.lives--; Sfx.bad(); } },
+  flash() {
+    const id = this.id, lv = Math.min(12, Math.floor((this.pts / 40))), n = 6 + lv * 2, ms = Math.max(280, 1000 - lv * 75), d = shuffled(Array.from({ length: 52 }, (_, i) => i)).slice(0, n), sum = d.reduce((a, c) => a + hilo(c), 0), at = (f, x) => this.tm.push(setTimeout(() => id === this.id && f(), x));
+    $("#drillBody").innerHTML = this.hud() + `<p class="lab">${esc(t("level", { n: lv + 1 }))}</p><div class="dh flash"><div id="fl"></div></div>`; d.forEach((c, i) => at(() => { $("#fl").innerHTML = cardEl(c, "flip"); Sfx.card(); }, 500 + i * ms));
+    at(() => { const o = new Set([sum]); while (o.size < 4) o.add(sum + pick([-3, -2, -1, 1, 2, 3])); const f = x => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x); $("#drillBody").innerHTML = this.hud() + `<h3>${esc(t("cAsk"))}</h3><div class="qopts">${[...o].sort((a, b) => a - b).map(x => `<button data-a="${x}">${f(x)}</button>`).join("")}</div><div class="qfb"></div>`; $$("#drillBody [data-a]").forEach(b => b.onclick = () => { const ok = +b.dataset.a === sum; this.mark(ok); $$("#drillBody [data-a]").forEach(z => { z.disabled = true; z.className = +z.dataset.a === sum ? "yes" : z === b ? "no" : "rest"; }); let r = 0; $("#drillBody .qfb").innerHTML = `<p><b class="${ok ? "up" : "down"}">${esc(t(ok ? "right" : "wrong"))}</b></p><div class="pr"><span class="mini" style="flex-wrap:wrap">${d.map(c => cardEl(c)).join("")}</span></div><p class="lab">${d.map(c => f(r += hilo(c))).join(" · ")}</p><button class="gold wide" id="dNext">${esc(t("next"))}</button>`; $("#dNext").onclick = () => this.next(); }); }, 500 + n * ms + 150);
+  }
+};
+
+/* =====================================================================
+   9. START
+   ===================================================================== */
+(function init() {
+  const q = new URLSearchParams(location.search).get("g"); if (q === "17") S.cfg.variant = "v17"; if (q === "bj") S.cfg.variant = "bj"; $("#lang").innerHTML = LANGS.map(l => `<option value="${l[0]}">${l[1]}</option>`).join(""); Game.mix(true); if (S.bet > S.bank) S.bet = 0;
+  const wake = () => { Sfx.unlock(); if (S.cfg.voice) Voice.prime(); }; ["pointerdown", "touchend", "keydown"].forEach(e => document.addEventListener(e, wake, { passive: true }));
+  $("#bStart").onclick = () => { $("#start").hidden = true; document.body.classList.add("on"); wake(); Clips.warm(); say("bets"); UI.render(); }; $("#bDeal").onclick = () => Game.deal(); $("#bClear").onclick = () => Game.clear(); $("#bWhy").onclick = () => UI.why(); $("#cnt").onclick = () => { S.cfg.count = !S.cfg.count; save(); UI.render(); };
+  $("#lang").onchange = e => { S.cfg.lang = e.target.value; save(); Clips.stop(); Clips.warm(); UI.lang(); }; $("#game").onchange = e => UI.game(e.target.value);
+  document.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (e.target.classList.contains("modal") || b && b.classList.contains("x")) return UI.close(); if (!b || b.disabled) return; const d = b.dataset;
+    if (d.act) Game.act(d.act); else if (d.chip) Game.chip(+d.chip); else if (d.open) UI.open(d.open); else if (d.drill) Drill.start(d.drill); else if (d.set) { const [k, v] = d.set.split(":"); UI.set(k, v); } else if (d.tab) { UI.tab = d.tab; UI.table(); } else if (d.v) UI.game(d.v); else if (d.toggle) UI.toggle(d.toggle);
+    else if (b.id === "oReset") { if (!["bet", "end"].includes(Game.ph)) return UI.toast(t("busy")); if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = t("sure"); return; } const f = fresh(); S.bank = f.bank; S.bet = f.bet; S.st = f.st; S.miss = {}; S.rec = {}; Game.toBet(); Game.last = null; save(); UI.close(); UI.render(); }
+  });
+  document.addEventListener("change", e => { if (e.target.dataset.toggle) UI.toggle(e.target.dataset.toggle); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") return UI.close(); if (e.metaKey || e.ctrlKey || e.altKey || $(".modal.open") || /INPUT|SELECT/.test(e.target.tagName)) return; const k = e.key.toLowerCase(), a = { h: "hit", s: "stand", d: "double", p: "split", r: "surrender", y: "yes", j: "yes", n: "no" }[k]; if (k === " " || k === "enter") { if (e.target.tagName === "BUTTON" && k === "enter") return; e.preventDefault(); if (!$("#start").hidden) $("#bStart").click(); else Game.deal(); } else if (a) Game.act(a); });
+  new ResizeObserver(() => UI.size()).observe($("#table")); UI.lang();
+})();
+</script>
+</body>
+</html>

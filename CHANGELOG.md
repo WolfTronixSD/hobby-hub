@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.95.0 (2026-12-28): Apex 21: Blackjack and 17+4
+
+- New `21/`: Blackjack (split, double, surrender, insurance) and 17+4 with an exact coach, strategy table, practice drills and Hi-Lo counting trainer.
+
 ## 2.94.0 (2026-12-28): Apex Hold'em Lab 1.7: seven poker games
 
 - `holdem/`: Omaha, Short Deck, Crazy Pineapple, Razz; learning centre with coach tips before the move, leak report, odds calculator and three new exercises. A check is no longer graded as a call.
