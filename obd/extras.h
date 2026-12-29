@@ -12,8 +12,11 @@ struct ExCmd { uint8_t group; uint16_t header; const char *cmd; };
 static const ExCmd EXC[] = {                       // the first one in a group that answers is kept
   {G_BATT, 0x7E4, "220101"}, {G_BATT, 0x7E4, "2101"}, {G_HEALTH, 0x7E4, "220105"}, {G_MOTOR, 0x7E3, "22E002"}, {G_TIRES, 0x7A0, "22C00B"},
   {G_TRANS, 0x7E1, "2201A0"}, {G_TRANS, 0x7E1, "21A0"}, {G_ODO, 0x7C6, "22B002"}, {G_OIL, 0x7E0, "22E001"}, {G_AWD, 0x740, "2201A1"}, {G_CABIN, 0x7B3, "220100"}, {G_VENT, 0x7B3, "220101"},
-  {G_CELL1, 0x7E4, "220102"}, {G_CELL2, 0x7E4, "220103"}, {G_CELL3, 0x7E4, "220104"}, {G_COOL, 0x7E4, "220106"}, {G_BOOST, 0x7E0, "22E003"}, {G_MISS, 0x7E0, "22E00D"}, {G_WHEEL, 0x7E7, "22C101"}, {G_BODY, 0x770, "22BC03"}, {G_LOCK, 0x770, "22BC04"}};
+  {G_CELL1, 0x7E4, "220102"}, {G_CELL2, 0x7E4, "220103"}, {G_CELL3, 0x7E4, "220104"}, {G_COOL, 0x7E4, "220106"}, {G_BOOST, 0x7E0, "22E003"}, {G_MISS, 0x7E0, "22E00D"}, {G_WHEEL, 0x7E7, "22C101"}, {G_BODY, 0x770, "22BC03"}, {G_LOCK, 0x770, "22BC04"},
+  {G_CELL1, 0x7E4, "2102"}, {G_CELL2, 0x7E4, "2103"}, {G_CELL3, 0x7E4, "2104"}};        // the same cells in hybrids up to about 2019. New lines go at the end: the numbers are saved
+static const uint32_t LIST_2 = 1u << 31;             // marks a car that was asked with this longer list
 static const int NCMD = sizeof EXC / sizeof *EXC;
+static_assert(NCMD < 31, "the marks need one bit each");
 
 enum { X_SOC, X_AMPS, X_VOLTS, X_BTEMP, X_SOH, X_MRPM, X_MTORQUE, X_MTEMP, X_TFL, X_TFR, X_TRL, X_TRR, X_ATF, X_GEAR, X_LEVER, X_ODO, X_OIL, X_AWD, X_CABIN, X_BKW, X_MKW, X_VENT, X_CLO, X_CHI, X_CDIFF, X_FAN, X_COMP, X_BOOST, X_MISS, X_WFL, X_WFR, X_WRL, X_WRR, X_DFL, X_DFR, X_DRL, X_DRR, X_TRUNK, X_PBRAKE, X_BELTD, X_BELTP, X_LOCKL, X_LOCKR, NEX };   // new ones go at the end: the numbers are saved as picks
 struct ExDef { uint8_t group; const char *name, *unit; uint16_t bit; uint8_t len; bool sign, little, zeroIsNone; float mul, add, lo, hi; };

@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.93.0";
+const APP_VERSION = "2.93.1";
 const CHANGELOG = [
+  {
+    version: "2.93.1",
+    date: "2026-12-28",
+    at: "2026-12-29T04:46:00Z",
+    title: "WolfTronix OBD 2.7",
+    changes: [
+      "Hybrid battery cells also for older Hyundai and Kia hybrids. Boards with 2.x update by WiFi."
+    ]
+  },
   {
     version: "2.93.0",
     date: "2026-12-28",
