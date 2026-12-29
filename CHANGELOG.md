@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.93.2 (2026-12-28): WolfTronix OBD 2.8
+
+- Drive log with fuel pressure, mixture at full gas, and real date and time. New files `obd/*-2.8.bin`.
+
 ## 2.93.1 (2026-12-28): WolfTronix OBD 2.7
 
 - Hybrid battery cells also for older Hyundai and Kia hybrids. New files `obd/*-2.7.bin`.
