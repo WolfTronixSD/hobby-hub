@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.96.0 (2026-12-30): Howl'em Poker wolf pack mode
+
+- `holdem/` v1.10.0: synthesized howl, pack howl, growl and whimper (`Sfx.howl/pack/growl/whimper`), wolf toasts and bot bubbles (`WOLF`), setting `cfg.wolf` (Settings > Wolf sounds and jokes).
+
 ## 2.95.6 (2026-12-30): Howl'em Poker
 
 - `holdem/` is now Howl'em Poker (game v1.9.0 entry updated). Wolf logo, address, saved data and Firebase project unchanged.

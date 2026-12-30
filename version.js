@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.95.6";
+const APP_VERSION = "2.96.0";
 const CHANGELOG = [
+  {
+    version: "2.96.0",
+    date: "2026-12-30",
+    at: "2026-12-30T03:25:00Z",
+    title: "Howl'em Poker: wolf pack mode",
+    changes: [
+      "You howl when you win a pot and the whole pack howls on big ones. Wolves growl at an all-in and whimper when you go broke. Funny wolf lines pop up when you win and from the bots. Switch it off in the game's Settings."
+    ]
+  },
   {
     version: "2.95.6",
     date: "2026-12-30",
