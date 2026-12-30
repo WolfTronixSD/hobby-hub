@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.95.5";
+const APP_VERSION = "2.95.6";
 const CHANGELOG = [
+  {
+    version: "2.95.6",
+    date: "2026-12-30",
+    at: "2026-12-30T03:05:00Z",
+    title: "Poker game is now Howl'em Poker",
+    changes: [
+      "The poker game is called Howl'em Poker, with the wolf logo. Old links and online tables keep working."
+    ]
+  },
   {
     version: "2.95.5",
     date: "2026-12-30",

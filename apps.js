@@ -38,7 +38,7 @@ const APPS = [
     url: "karten/?g=20ab" },
   { id: "maumau", name: "Mau-Mau am Strand", sub: "7, 8 und Bube", color: "#db2777", emoji: "🎴",
     url: "karten/?g=maumau" },
-  { id: "holdem", name: "Alpha Wolf Poker", sub: "7 poker games & trainer", color: "#0f7a52", emoji: "♠️",
+  { id: "holdem", name: "Howl'em Poker", sub: "7 poker games & trainer", color: "#0f7a52", emoji: "♠️",
     url: "holdem/", img: "logo.svg" },
   { id: "apex21", name: "Apex 21", sub: "Blackjack & 17+4", color: "#8d2436", emoji: "🎰",
     url: "21/" },

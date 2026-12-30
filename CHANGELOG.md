@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.95.6 (2026-12-30): Howl'em Poker
+
+- `holdem/` is now Howl'em Poker (game v1.9.0 entry updated). Wolf logo, address, saved data and Firebase project unchanged.
+
 ## 2.95.5 (2026-12-30): Alpha Wolf Poker
 
 - `holdem/` renamed again, now Alpha Wolf Poker (game v1.9.0 entry updated). Wolf logo, address, saved data and Firebase project unchanged.
