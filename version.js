@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.96.0";
+const APP_VERSION = "2.97.0";
 const CHANGELOG = [
+  {
+    version: "2.97.0",
+    date: "2026-12-30",
+    at: "2026-12-30T08:40:00Z",
+    title: "66, 20 ab and Mau-Mau: game guide, strategy and print sheets",
+    changes: [
+      "Each of the three card games now has a Spielbeschreibung and a Strategie tab (tap the title or ☰ > Strategie).",
+      "New Spielzettel to print for playing with real cards and friends: rules and tips on the front, a score pad on the back (☰ > Spielzettel zum Ausdrucken, Letter or A4)."
+    ]
+  },
   {
     version: "2.96.0",
     date: "2026-12-30",

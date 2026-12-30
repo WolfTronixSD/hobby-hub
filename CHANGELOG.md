@@ -3,6 +3,11 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.97.0 (2026-12-30): Card game guides and print sheets
+
+- `karten/` v1.5.0: new `karten/guide.js` (KGUIDE) with Spielbeschreibung and Strategie for 66, 20 ab and Mau-Mau. Rules overlay has tabs Spielbeschreibung / Strategie and a PDF link; menu has Strategie and Spielzettel buttons.
+- `karten/sheets/*-Spielzettel(-A4).pdf`: 2-page print sheets (rules + strategy, score pad), made by `node scripts/karten_sheets.mjs <karten version>` from guide.js.
+
 ## 2.96.0 (2026-12-30): Howl'em Poker wolf pack mode
 
 - `holdem/` v1.10.0: synthesized howl, pack howl, growl and whimper (`Sfx.howl/pack/growl/whimper`), wolf toasts and bot bubbles (`WOLF`), setting `cfg.wolf` (Settings > Wolf sounds and jokes).
