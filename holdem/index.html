@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Apex Hold'em Lab</title>
+<title>WolfTronix Hold'em Lab</title>
 <meta name="description" content="6-max No-Limit Hold'em with five AI opponents, a live pro coach and five languages. Play money only.">
 <meta name="theme-color" content="#0a0d0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Apex Hold'em">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c5a40'/%3E%3Cpath d='M32 8c5 11 22 17 20 30-2 9-13 8-17 2l5 15H24l5-15c-4 6-15 7-17-2C10 25 27 19 32 8z' fill='%23e3b85c'/%3E%3C/svg%3E">
+<meta name="apple-mobile-web-app-title" content="WolfTronix Hold'em">
+<link rel="icon" href="../logo.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <style>
 :root{--gold:#e3b85c;--gold2:#ffe9ae;--ink:#f4ecdc;--mute:#a8b0a6;--bg:#0a0d0c;--pan:#141a18;--pan2:#1c2421;--line:rgba(227,184,92,.2);--good:#4fd08b;--bad:#ff7363;--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
 body.naughty{--gold:#eba895;--gold2:#ffdccf;--bg:#100a0d;--pan:#1c1317;--pan2:#291a20;--line:rgba(235,168,149,.26)}
@@ -26,7 +26,7 @@ button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;bo
 /* header */
 header{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 8px 2px;z-index:5}
 .brand{display:flex;align-items:center;gap:7px;color:inherit;text-decoration:none;margin-right:auto;min-width:0}
-.brand svg{width:24px;height:24px;flex:none}.brand b{font:700 18px/1.1 var(--serif);letter-spacing:.01em;white-space:nowrap;color:var(--gold2)}.brand small{display:none;color:var(--mute);font-size:12px}
+.brand svg,.brand .logo{width:24px;height:24px;flex:none;border-radius:6px}.brand b{font:700 18px/1.1 var(--serif);letter-spacing:.01em;white-space:nowrap;color:var(--gold2)}.brand small{display:none;color:var(--mute);font-size:12px}
 #lang,#game{appearance:none;-webkit-appearance:none;font-size:16px;height:34px;padding:0 26px 0 10px;border-radius:9px;border:1px solid var(--line);background:var(--pan2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23cdb27a' stroke-width='1.500'/%3E%3C/svg%3E") no-repeat right 9px center/10px}
 .home{height:34px;display:flex;align-items:center;padding:0 10px;border-radius:9px;border:1px solid var(--line);color:var(--mute);text-decoration:none;font-size:13px}
 .tools{display:flex;gap:4px;width:100%}
@@ -81,8 +81,9 @@ body:not(.on) .seat{visibility:hidden}
 .hero .pill{top:calc(var(--u)*-9)}.p-fold{background:#59636b}.p-check{background:#2f7fb8}.p-call{background:#1f9360}.p-bet,.p-raise{background:#d98317}.p-allin{background:linear-gradient(90deg,#d1263a,#ff6a3c)}
 .say{position:absolute;bottom:calc(100% - var(--u)*4);left:50%;transform:translateX(-50%) scale(.7);transform-origin:50% 100%;width:max-content;max-width:calc(var(--u)*150);padding:calc(var(--u)*5) calc(var(--u)*9);border-radius:calc(var(--u)*11);background:#fff8e8;color:#1d1a14;font-size:calc(var(--u)*11.5);line-height:1.25;opacity:0;pointer-events:none;transition:.2s;z-index:12;box-shadow:0 4px 14px rgba(0,0,0,.45);text-align:center}.say.on{opacity:1;transform:translateX(-50%)}.v1 .say,.v2 .say{left:0;transform:scale(.7);transform-origin:20% 100%}.v4 .say,.v5 .say{left:auto;right:0;transform:scale(.7);transform-origin:80% 100%}.v1 .say.on,.v2 .say.on,.v4 .say.on,.v5 .say.on{transform:none}.v3 .say{bottom:auto;top:calc(var(--u)*6);left:calc(100% + var(--u)*2);transform-origin:0 50%;transform:scale(.7);max-width:calc(var(--u)*138)}.v3 .say.on{transform:none}.naughty .say{background:#ffe3da}
 #start{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:20;text-align:center;padding:16px}
-#start h1{font:700 clamp(30px,9vw,54px)/1.02 var(--serif);color:var(--gold2);text-shadow:0 3px 14px #000a;text-wrap:balance}#start p{max-width:24em;color:#fff;font-size:14px;padding:4px 14px;border-radius:99px;background:rgba(5,12,9,.8)}
-.fan{display:flex;--u:1.250px}.fan .card{--w:50;margin:0 calc(var(--u)*-8)}.fan .card:nth-child(1){transform:rotate(-16deg) translateY(10px)}.fan .card:nth-child(2){transform:rotate(-6deg)}.fan .card:nth-child(3){transform:rotate(6deg)}.fan .card:nth-child(4){transform:rotate(16deg) translateY(10px)}
+#start h1{font:700 clamp(30px,9vw,54px)/1.02 var(--serif);color:var(--gold2);text-shadow:0 3px 14px #000a;text-wrap:balance}@media(max-width:1599px){.brand b>span{display:none}}
+#start .slogo{position:absolute;left:50%;bottom:-14%;width:clamp(48px,13vw,68px);height:auto;transform:translateX(-50%);border-radius:22%;box-shadow:0 4px 14px #000a;z-index:3}#start p{max-width:24em;color:#fff;font-size:14px;padding:4px 14px;border-radius:99px;background:rgba(5,12,9,.8)}
+.fan{display:flex;--u:1.250px;position:relative}.fan .card{--w:50;margin:0 calc(var(--u)*-8)}.fan .card:nth-child(1){transform:rotate(-16deg) translateY(10px)}.fan .card:nth-child(2){transform:rotate(-6deg)}.fan .card:nth-child(3){transform:rotate(6deg)}.fan .card:nth-child(4){transform:rotate(16deg) translateY(10px)}
 .gold{background:linear-gradient(#ffe6a0,#d9a441 60%,#b67d22);color:#2a1702;font-weight:800;border-radius:12px;padding:13px 26px;font-size:17px;box-shadow:0 5px 16px rgba(0,0,0,.45),inset 0 1px 0 #fff8}.naughty .gold{background:linear-gradient(#ffd9cc,#e59b87 60%,#bd6a5a)}.gold:active{transform:translateY(1px)}.gold:disabled{opacity:.4}
 /* coach strip (phones) */
 #strip{display:flex;align-items:center;gap:8px;padding:5px 10px;margin:0 8px;height:42px;border-radius:12px 12px 0 0;background:var(--pan);border:1px solid var(--line);border-bottom:0;font-size:13px;cursor:pointer;z-index:4;position:relative}
@@ -159,7 +160,7 @@ body:not([data-v=holdem]) #t-ranges{display:none}
 /* phone held sideways */
 @media(max-height:480px) and (min-width:560px){#app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 270px}header{grid-column:1/-1;flex-wrap:nowrap}.tools{width:auto;flex:1.6}#table{grid-row:2/4}#strip{grid-area:2/2;align-self:end;border-radius:12px;margin:0 8px 6px}#dock{grid-area:3/2}#sizes{flex-wrap:wrap}#xOdds{display:none}#side{left:auto;width:270px;bottom:0;top:44px;max-height:none;border-radius:0;z-index:9}#acts{grid-template-columns:1fr 1fr}#bRaise{grid-column:1/-1}#acts button{height:42px}}
 /* desktop */
-@media(min-width:900px) and (min-height:481px){#app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 340px}header{grid-column:1/-1;flex-wrap:nowrap;padding:10px 16px}.brand small{display:block}.brand svg{width:34px;height:34px}.brand b{font-size:22px}.tools{width:auto;gap:4px}.tools button{flex:0 0 auto;padding:0 10px;height:38px}.tools button:hover,.ghost:hover,#quick button:hover{background:rgba(255,255,255,.11)}
+@media(min-width:900px) and (min-height:481px){#app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 340px}header{grid-column:1/-1;flex-wrap:nowrap;padding:10px 16px}.brand small{display:block}.brand svg,.brand .logo{width:34px;height:34px;border-radius:8px}.brand b{font-size:22px}.tools{width:auto;gap:4px}.tools button{flex:0 0 auto;padding:0 10px;height:38px}.tools button:hover,.ghost:hover,#quick button:hover{background:rgba(255,255,255,.11)}
 #strip{display:none}#side{position:static;display:grid;align-content:start;grid-area:2/2/4/3;max-height:none;border-radius:0;border-top:0;border-left:1px solid var(--line);padding:18px;gap:22px;box-shadow:none}#table{grid-area:2/1}#dock{grid-area:3/1;padding:12px 20px 14px;background:none;border-top:0}#play{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;max-width:980px;margin:0 auto;gap:16px}#dock{min-height:88px}#sizes{flex-wrap:wrap}#quick{width:100%}#quick button{flex:1}kbd{display:inline-block;font:600 11px/16px var(--sans);padding:0 5px;border-radius:4px;background:#0005;margin-left:6px;opacity:.8}#toast{top:70px}}
 @media(min-width:1240px) and (min-height:481px){.tools .w span{display:inline}}
 @media(min-aspect-ratio:1/1) and (min-width:560px){#board .card{--w:62}#board{height:calc(var(--u)*87);gap:calc(var(--u)*7)}.seat{--pw:124}.seat .hand{height:calc(var(--u)*57)}.seat .card{--w:46}.seat .card.back{--w:42}.seat.hero{--pw:150}.hero .hand{height:calc(var(--u)*100)}.hero .card{--w:72!important}.plate .in{height:calc(var(--u)*42)}.av{width:calc(var(--u)*30);height:calc(var(--u)*30);font-size:calc(var(--u)*16)}.nm{font-size:calc(var(--u)*13)}.st{font-size:calc(var(--u)*16)}.hud,.blind,.ps{font-size:calc(var(--u)*11);line-height:calc(var(--u)*16);bottom:calc(var(--u)*-8)}.pill{font-size:calc(var(--u)*13);line-height:calc(var(--u)*23);top:calc(var(--u)*24)}.tower i{width:calc(var(--u)*22);height:calc(var(--u)*10);margin-top:calc(var(--u)*-5)}.betspot>span:last-child{font-size:calc(var(--u)*15)}#potbox{font-size:calc(var(--u)*18)}#msg b{font-size:calc(var(--u)*21)}#msg span{font-size:calc(var(--u)*15)}.say{font-size:calc(var(--u)*15);max-width:calc(var(--u)*230)}.v3 .say{max-width:calc(var(--u)*210)}#dealer{width:calc(var(--u)*24);height:calc(var(--u)*24);font-size:calc(var(--u)*14);line-height:calc(var(--u)*24)}.plus{font-size:calc(var(--u)*30)}}
@@ -191,7 +192,7 @@ body:not([data-v=holdem]) #t-ranges{display:none}
 <body>
 <div id="app">
   <header>
-    <a class="brand" href="https://wolftronixsd.github.io/hobby-hub/" data-tt="hub"><svg viewBox="0 0 64 64"><path d="M32 4c6 13 27 20 25 36-3 11-16 10-21 3l6 17H22l6-17c-5 7-18 8-21-3C5 24 26 17 32 4z" fill="url(#gg)"/><path d="M20 40l12-18 12 18-7-4-5 6-5-6z" fill="#0c2a1f" opacity=".65"/><defs><linearGradient id="gg" x2="0" y2="1"><stop stop-color="#ffe9ae"/><stop offset="1" stop-color="#c58a2c"/></linearGradient></defs></svg><span><b>Apex <span>Hold'em Lab</span></b><small data-t="sub"></small></span></a>
+    <a class="brand" href="https://wolftronixsd.github.io/hobby-hub/" data-tt="hub"><img class="logo" src="../logo.svg" alt=""><span><b>WolfTronix <span>Hold'em Lab</span></b><small data-t="sub"></small></span></a>
     <select id="game" data-tt="game"></select>
     <select id="lang" aria-label="Language"></select>
     <div class="tools">
@@ -212,7 +213,7 @@ body:not([data-v=holdem]) #t-ranges{display:none}
   </header>
   <main id="table">
     <div id="stage"><canvas id="felt"></canvas><div id="potbox"></div><div id="board"></div><div id="vname"></div><div id="dealer" hidden>D</div><div id="msg" role="status"></div></div>
-    <div id="start"><div class="fan"><div class="card s0"><b>A</b><i>♠&#xFE0E;</i><em>♠&#xFE0E;</em></div><div class="card s1"><b>A</b><i>♥&#xFE0E;</i><em>♥&#xFE0E;</em></div><div class="card s3"><b>K</b><i>♣&#xFE0E;</i><em>♣&#xFE0E;</em></div><div class="card s2"><b>K</b><i>♦&#xFE0E;</i><em>♦&#xFE0E;</em></div></div><h1>Apex Hold'em Lab</h1><div id="pick"><select id="pickS" data-tt="game"></select><p id="pickD"></p></div><button class="gold" id="bStart" data-t="start"></button><button class="ghost" data-open="learn">🎓 <span data-t="learnGo"></span></button><button class="ghost" id="bShareApp">📤 <span data-t="shareApp"></span></button><p data-t="startSub"></p><button class="ver"></button></div>
+    <div id="start"><div class="fan"><img class="slogo" src="../logo.svg" alt=""><div class="card s0"><b>A</b><i>♠&#xFE0E;</i><em>♠&#xFE0E;</em></div><div class="card s1"><b>A</b><i>♥&#xFE0E;</i><em>♥&#xFE0E;</em></div><div class="card s3"><b>K</b><i>♣&#xFE0E;</i><em>♣&#xFE0E;</em></div><div class="card s2"><b>K</b><i>♦&#xFE0E;</i><em>♦&#xFE0E;</em></div></div><h1>WolfTronix Hold'em Lab</h1><div id="pick"><select id="pickS" data-tt="game"></select><p id="pickD"></p></div><button class="gold" id="bStart" data-t="start"></button><button class="ghost" data-open="learn">🎓 <span data-t="learnGo"></span></button><button class="ghost" id="bShareApp">📤 <span data-t="shareApp"></span></button><p data-t="startSub"></p><button class="ver"></button></div>
   </main>
   <div id="strip"><b id="xHand">–</b><div class="meter" id="xMeter"><i id="xBar"></i><u id="xMark" hidden></u></div><span id="xEq">–</span><span id="xOdds"></span><button class="why" data-t="why"></button><button id="xMore" data-tt="coach" aria-expanded="false"><svg viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 8l6-6 6 6"/></svg></button><div class="fbk" id="fbk2"></div></div>
   <section id="dock">
@@ -1953,7 +1954,7 @@ const SEAT = `<div class="hand"></div><div class="plate"><div class="in"><span c
   on("#histClear", () => { S.hist = []; save(); UI.history(); }); $$("#oTimer button").forEach(b => b.addEventListener("click", () => { S.cfg.timer = +b.dataset.sec; save(); UI.settings(); }));
   on("#oReset", e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = t("resetSure"); return; } const f = freshState(); S.bank = f.bank; S.stack = f.stack; S.series = f.series; S.stats = f.stats; S.seen = {}; S.hist = []; S.leaks = {}; save(); if (!Net.role && Game.V) Game.solo(); UI.bank(); UI.close(); });
   on("#lHost", () => UI.online("host")); on("#lJoin", () => UI.online("join")); on("#lLeave", () => { Net.leave(); Game.solo(); UI.lobby(); }); on("#lCopy", () => UI.copy(Net.code));
-  on("#lShare", async () => { const url = UI.link(); if (navigator.share) { try { await navigator.share({ title: "Apex Hold'em Lab", text: t("code") + ": " + Net.code, url }); return; } catch (e) { if (e.name === "AbortError") return; } } UI.copy(url); });
+  on("#lShare", async () => { const url = UI.link(); if (navigator.share) { try { await navigator.share({ title: "WolfTronix Hold'em Lab", text: t("code") + ": " + Net.code, url }); return; } catch (e) { if (e.name === "AbortError") return; } } UI.copy(url); });
   on("#lFill", e => { S.fill = e.target.checked; save(); }, "change"); on("#fbSave", () => { const c = parseFb($("#fbTxt").value); if (!c) return UI.lobby(t("fbBad")); S.fb = c; Net.linkCfg = null; save(); UI.lobby(t("fbOk")); }); on("#fbCopy", () => UI.copy(FIRESTORE_RULES));
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") { UI.close(); document.body.classList.remove("sheet"); return; } if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) && e.target.type !== "range") return;
@@ -2146,6 +2147,7 @@ document.addEventListener("click", e => { const b = e.target.closest("[data-go],
    16. VERSION AND HISTORY: newest first, [version, date, English[], Deutsch[]]
    ===================================================================== */
 const VERSIONS = [
+  ["1.9.0", "2026-12-30", ["New name: WolfTronix Hold'em Lab, with the WolfTronix wolf logo"], ["Neuer Name: WolfTronix Hold'em Lab, mit dem WolfTronix-Wolf als Logo"]],
   ["1.8.0", "2026-12-30", ["Share button: send the game to friends from the start screen or the top bar. At an online table it sends the table link"], ["Teilen-Knopf: Schick das Spiel an Freunde, auf dem Startbildschirm oder oben in der Leiste. Am Online-Tisch wird der Tisch-Link geschickt"]],
   ["1.7.0", "2026-12-28", ["Four new games: Omaha, Short Deck, Crazy Pineapple and Razz", "Learning centre: coach tips before your move, my leaks, odds calculator", "Three new exercises: count the outs, call or fold, raise or fold", "“Why?” also shows which hands beat you right now", "Fixed: a check was wrongly graded as a call. The count of good decisions starts again"], ["Vier neue Spiele: Omaha, Short Deck, Crazy Pineapple und Razz", "Lern-Zentrum: Coach-Tipps vor dem Zug, meine Leaks, Chancen-Rechner", "Drei neue Übungen: Outs zählen, Call oder Fold, Raise oder Fold", "„Warum?“ zeigt auch, welche Hände dich gerade schlagen", "Behoben: Ein Check wurde fälschlich als Call bewertet. Die Zählung guter Entscheidungen beginnt neu"]],
   ["1.6.0", "2026-12-26", ["Online tables are connected: host a table and share the link with friends"], ["Online-Tische sind verbunden: Tisch eröffnen und den Link an Freunde schicken"]],
@@ -2172,10 +2174,10 @@ window.addEventListener("popstate", () => Reader.hide()); window.addEventListene
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#reader.open")) { e.stopImmediatePropagation(); Reader.back(); } }, true);
 $("#hBoard").addEventListener("click", e => { e.preventDefault(); Reader.open(e.currentTarget.href); });
 /* share the game with friends: at an online table the table link, otherwise the game itself */
-Object.assign(TXT, { shareApp: ["Share with friends", "Mit Freunden teilen", "Mit Fründe teile", "Mit Freind teila", "Mit Freind toin"], shareTxt: ["Play poker with me: Apex Hold'em Lab, free in the browser", "Spiel Poker mit mir: Apex Hold'em Lab, kostenlos im Browser", "Spiel Poker mit mir: Apex Hold'em Lab, gratis im Browser", "Spiel Poker mit mir: Apex Hold'em Lab, umsonscht im Browser", "Spui Poker mit mia: Apex Hold'em Lab, umasonst im Browser"] });
+Object.assign(TXT, { shareApp: ["Share with friends", "Mit Freunden teilen", "Mit Fründe teile", "Mit Freind teila", "Mit Freind toin"], shareTxt: ["Play poker with me: WolfTronix Hold'em Lab, free in the browser", "Spiel Poker mit mir: WolfTronix Hold'em Lab, kostenlos im Browser", "Spiel Poker mit mir: WolfTronix Hold'em Lab, gratis im Browser", "Spiel Poker mit mir: WolfTronix Hold'em Lab, umsonscht im Browser", "Spui Poker mit mia: WolfTronix Hold'em Lab, umasonst im Browser"] });
 UI.shareApp = async function () {
   const room = Net.role && Net.code, url = room ? UI.link() : location.origin + location.pathname, text = room ? t("shareTxt") + " · " + t("code") + ": " + Net.code : t("shareTxt");
-  if (navigator.share) { try { await navigator.share({ title: "Apex Hold'em Lab", text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  if (navigator.share) { try { await navigator.share({ title: "WolfTronix Hold'em Lab", text, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
   UI.copy(url);
 };
 ["#t-share", "#bShareApp"].forEach(id => $(id).addEventListener("click", () => UI.shareApp()));

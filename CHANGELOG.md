@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.95.4 (2026-12-30): WolfTronix Hold'em Lab
+
+- `holdem/` renamed from Apex Hold'em Lab to WolfTronix Hold'em Lab with `logo.svg` as its logo, favicon and app button image (game v1.9.0). Address, saved data and Firebase project unchanged.
+
 ## 2.95.3 (2026-12-30): Apex Hold'em Lab 1.8
 
 - Share with friends button on the start screen and a share icon in the top bar of `holdem/`. Uses the phone share sheet, falls back to copying the link; at an online table it shares the table link.
