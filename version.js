@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.97.0";
+const APP_VERSION = "2.98.0";
 const CHANGELOG = [
+  {
+    version: "2.98.0",
+    date: "2026-12-30",
+    at: "2026-12-30T16:40:00Z",
+    title: "Schafkopf guide and print sheet, card games fit the iPhone",
+    changes: [
+      "Schafkopf now has Spielbeschreibung, Strategie and a Spielzettel to print with a score pad, like 66, 20 ab and Mau-Mau.",
+      "New 📖 button next to the hint button in all four card games: rules, strategy and the print sheet one tap away.",
+      "On the iPhone the top bar with the menu no longer hides under the clock, and the blue strip at the bottom is gone."
+    ]
+  },
   {
     version: "2.97.0",
     date: "2026-12-30",

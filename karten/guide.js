@@ -1,7 +1,51 @@
-/* Spielbeschreibung + Strategie für 66, 20 ab und Mau-Mau.
+/* Spielbeschreibung + Strategie für Schafkopf, 66, 20 ab und Mau-Mau.
    Wird im Spiel (Regeln → Strategie) und für die Spielzettel zum Ausdrucken
    (scripts/karten_sheets.mjs → karten/sheets/*.pdf) benutzt. Gleiche Regeln wie im Spiel. */
 const KGUIDE = {
+  schafkopf: {
+    name: 'Schafkopf', short: 'Schafkopf', emoji: '🐑', file: 'Schafkopf',
+    players: '4 Spieler', deck: '32 Karten (bayerisch oder französisch)',
+    about: 'Das bayerische Stichspiel. Wer spielt, braucht mit seinem Partner (oder allein) <b>61 von 120 Augen</b>. Ober und Unter sind immer Trumpf. Französisches Blatt geht auch: <b>Dame = Ober, Bube = Unter, Ass = Sau</b>, Kreuz = Eichel, Pik = Gras, Karo = Schellen.',
+    setup: [
+      'Jeder bekommt <b>8 Karten</b> (erst 4, dann noch 4). Nach den ersten 4 Karten darf jeder <b>klopfen</b> (verdoppelt).',
+      'Reihum links vom Geber sagt jeder, ob er spielen will. <b>Solo und Wenz gehen vor Sauspiel.</b>',
+      'Wollen alle „weiter“: <b>Ramsch</b> (oder neu geben, wenn ihr ohne Ramsch spielt).'
+    ],
+    values: [['Sau (Ass)', '11'], ['10', '10'], ['König', '4'], ['Ober (Dame)', '3'], ['Unter (Bube)', '2'], ['9 8 7', '0']],
+    valuesNote: 'Trumpf: Eichel-, Gras-, Herz-, Schellen-Ober, dann die Unter in gleicher Reihe, dann Herz Sau 10 K 9 8 7 · Farben: Sau 10 K 9 8 7',
+    rules: [
+      ['Sauspiel', 'Du rufst eine Sau (Eichel, Gras oder Schellen), deren Farbe du selbst hast, aber nicht die Sau. Wer die Sau hat, ist dein geheimer Partner. Herz ist Trumpf.'],
+      ['Gerufene Sau', 'Wird die Farbe angespielt, muss die Sau fallen. Der Besitzer darf sie nicht schmieren und die Farbe nur mit der Sau selbst anspielen.'],
+      ['Wenz', 'Du spielst allein gegen drei. Nur die 4 Unter sind Trumpf, die Ober sind normale Farbkarten (zwischen König und 9).'],
+      ['Solo', 'Du spielst allein und wählst die Trumpffarbe. Ober und Unter bleiben die höchsten Trümpfe.'],
+      ['Spielen', 'Vorhand spielt aus. Farbe bzw. Trumpf bedienen; wer nicht kann, darf stechen oder abwerfen. Der höchste Trumpf, sonst die höchste Karte der angespielten Farbe gewinnt.'],
+      ['Klopfen, Kontra, Re', 'Klopfen nach 4 Karten verdoppelt. Die Gegenspieler können <b>Kontra</b> („Du“) geben, die Spieler antworten mit <b>Re</b>. Jedes Mal doppelt.'],
+      ['Ramsch', 'Jeder spielt für sich, Trumpf wie im Sauspiel. Wer die <b>meisten Augen</b> hat, verliert. Wer alle Stiche macht (Durchmarsch), gewinnt.']
+    ],
+    score: [
+      ['Sauspiel', 'je Spieler +10 / −10'],
+      ['Solo / Wenz', 'jeder Gegner 50, Solospieler ×3'],
+      ['Schneider (Verlierer hat 30 oder weniger)', '+10'],
+      ['Schwarz (kein Stich)', '+10'],
+      ['Laufende ab 3 (Wenz ab 2)', 'je +10'],
+      ['Klopfen, Kontra, Re', 'jeweils ×2'],
+      ['Ramsch', 'Verlierer zahlt jedem 10, Jungfrau (ohne Stich) ×2']
+    ],
+    strat: [
+      ['Wann spielen?', 'Sauspiel ab etwa 3 bis 4 Trümpfen mit einem Ober. Solo erst mit 6 Trümpfen inkl. 2 Obern oder einer Sau dazu. Wenz mit 2 bis 3 Untern und starken Farben (Sau, 10).'],
+      ['Richtig rufen', 'Ruf die Farbe, in der du nur eine kleine Karte hast. Dann bist du dort schnell frei und kannst stechen.'],
+      ['Trumpf ziehen', 'Als Spieler früh Trumpf spielen, damit die Gegner keine Trümpfe mehr haben. Danach laufen deine Säue.'],
+      ['Als Gegner: Farbe spielen', 'Gegen ein Sauspiel die gerufene Farbe anspielen, dann muss die Sau fallen und du weißt, wer Partner ist.'],
+      ['Kein Trumpf für die Gegner', 'Als Gegenspieler eher Farbe spielen als Trumpf. Trumpf spielen hilft meist dem Spieler.'],
+      ['Schmieren', 'Gewinnt dein Partner den Stich sicher, leg ihm eine Sau oder Zehn dazu (schmieren). Verliert er, gib die kleinste Karte.'],
+      ['Mitzählen', 'Zähl die Augen mit. Mit 61 ist das Spiel gewonnen, unter 31 bist du Schneider. Merk dir, welche Ober und Unter schon gefallen sind.'],
+      ['Zehner schützen', 'Eine Zehn ohne Sau (blanke Zehn) fällt leicht. Spiel sie erst, wenn die Sau dieser Farbe gefallen ist.'],
+      ['Ramsch', 'Säue und Zehner abwerfen, wenn du eine Farbe nicht hast, und Stiche mit vielen Augen meiden. Kleine Trümpfe aufheben, um nicht stechen zu müssen.'],
+      ['Klopfen', 'Klopf nur mit starken ersten 4 Karten (2 Ober oder Ober + Unter + Sau). Es verdoppelt auch, wenn du verlierst.']
+    ],
+    pad: { cols: ['Spiel', 'Spielart', 'Spieler 1', 'Spieler 2', 'Spieler 3', 'Spieler 4'], rows: 22, note: 'Pro Spiel den neuen Kontostand eintragen (Plus und Minus). Die vier Stände ergeben zusammen immer 0.' }
+  },
+
   '66': {
     name: '66 (Sechsundsechzig)', short: '66', emoji: '6️⃣', file: '66',
     players: '2 Spieler', deck: '24 Karten (9 bis Ass)',

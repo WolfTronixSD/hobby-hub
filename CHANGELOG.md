@@ -3,6 +3,11 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.98.0 (2026-12-30): Schafkopf guide, iPhone safe area
+
+- `karten/` v1.6.0: KGUIDE.schafkopf (rules for real cards, strategy, score pad) and `karten/sheets/Schafkopf-Spielzettel(-A4).pdf`. 📖 tool button opens rules/strategy/print sheet; rules open in their own layer (`#rv`) so a pending choice stays.
+- iPhone: `black-translucent` status bar, `--sat/--sab` safe-area insets on the top bar, info pill, overlays and `layout()` (top seat, table centre, hand).
+
 ## 2.97.0 (2026-12-30): Card game guides and print sheets
 
 - `karten/` v1.5.0: new `karten/guide.js` (KGUIDE) with Spielbeschreibung and Strategie for 66, 20 ab and Mau-Mau. Rules overlay has tabs Spielbeschreibung / Strategie and a PDF link; menu has Strategie and Spielzettel buttons.
