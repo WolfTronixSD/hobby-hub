@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.95.5 (2026-12-30): Alpha Wolf Poker
+
+- `holdem/` renamed again, now Alpha Wolf Poker (game v1.9.0 entry updated). Wolf logo, address, saved data and Firebase project unchanged.
+
 ## 2.95.4 (2026-12-30): WolfTronix Hold'em Lab
 
 - `holdem/` renamed from Apex Hold'em Lab to WolfTronix Hold'em Lab with `logo.svg` as its logo, favicon and app button image (game v1.9.0). Address, saved data and Firebase project unchanged.
