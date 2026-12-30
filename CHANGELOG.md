@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.95.3 (2026-12-30): Apex Hold'em Lab 1.8
+
+- Share with friends button on the start screen and a share icon in the top bar of `holdem/`. Uses the phone share sheet, falls back to copying the link; at an online table it shares the table link.
+
 ## 2.95.2 (2026-12-29): WolfTronix OBD 3.1
 
 - Screen pictures on the card, fuel pressure page, Prius v readings, model names in log files, mirror display on a long press. New files `obd/*-3.1.bin`.

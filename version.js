@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.95.2";
+const APP_VERSION = "2.95.3";
 const CHANGELOG = [
+  {
+    version: "2.95.3",
+    date: "2026-12-30",
+    at: "2026-12-30T02:55:00Z",
+    title: "Apex Hold'em Lab 1.8: share button",
+    changes: [
+      "New Share with friends button on the poker start screen and a share icon in the top bar. On a phone it opens the share sheet (Messages, WhatsApp and so on); at an online table it sends the table link."
+    ]
+  },
   {
     version: "2.95.2",
     date: "2026-12-29",
