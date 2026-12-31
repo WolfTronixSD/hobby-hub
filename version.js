@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.98.0";
+const APP_VERSION = "2.98.1";
 const CHANGELOG = [
+  {
+    version: "2.98.1",
+    date: "2026-12-30",
+    at: "2026-12-31T05:11:00Z",
+    title: "Card games: print sheet without leaving the game",
+    changes: [
+      "🖨️ 'Spielzettel drucken' now opens the iPhone share sheet (Print, Save to Files) and you stay in the game – before, the PDF filled the screen in the home-screen app with no way back and no print button"
+    ]
+  },
   {
     version: "2.98.0",
     date: "2026-12-30",

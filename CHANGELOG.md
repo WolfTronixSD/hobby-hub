@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.98.1 (2026-12-30): print sheet via share sheet
+
+- `karten/` 1.6.1: Spielzettel links replaced by buttons; `preloadSheet()` fetches the PDF early, `printSheet()` hands it to `navigator.share` (files) so the user activation survives; desktop falls back to `window.open`. Fixes being stuck in the full-screen PDF in the iPhone home-screen app.
+
 ## 2.98.0 (2026-12-30): Schafkopf guide, iPhone safe area
 
 - `karten/` v1.6.0: KGUIDE.schafkopf (rules for real cards, strategy, score pad) and `karten/sheets/Schafkopf-Spielzettel(-A4).pdf`. 📖 tool button opens rules/strategy/print sheet; rules open in their own layer (`#rv`) so a pending choice stays.
