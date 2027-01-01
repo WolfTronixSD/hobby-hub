@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.106.1 (2027-01-01): Waterfall lamp wiring
+
+- `esp32-audio-lab/` 2.6: SVG wiring for stereo (two MAX98357A, right SD via 470 kΩ) and optional parts in `waterfall/#wiring`, linked from the card and the Wiring tab.
+
 ## 2.106.0 (2027-01-01): Waterfall lamp 1.5
 
 - `wt-waterfall` 1.5: 16 MB layout (`fw/boot-ota16`, two 3 MB app slots, `sounds` partition at 0x610000). OTA with `esp_https_ota` from this site (certificate bundle, rollback unless the new firmware plays for 20 s); WiFi credentials from the flasher are copied to NVS because OTA images are not patched. Up to 12 WLEDs in an own task, 8 own scenes, 3 recorded layers (stereo IMA ADPCM, `wt-sounds.bin`), L/R test and swap, new page.

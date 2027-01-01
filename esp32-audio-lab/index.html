@@ -114,7 +114,7 @@ dialog ol{padding-left:20px}dialog li{margin:4px 0}
 <body>
 <header class="bar">
   <h1>ESP32-S3 Audio Lab</h1>
-  <button class="ver" id="btnVer" type="button" title="Version history">v2.5</button>
+  <button class="ver" id="btnVer" type="button" title="Version history">v2.6</button>
   <span class="tag">Flash 66 ready-made audio firmwares to your ESP32-S3 straight from the browser, then watch them run.</span>
   <button id="btnAbout" type="button">What is this?</button>
   <span class="status"><span id="dot" class="dot"></span><span id="chip">No board</span></span>
@@ -222,7 +222,7 @@ dialog ol{padding-left:20px}dialog li{margin:4px 0}
       <tr><td>Audio in</td><td>GPIO 9</td><td></td><td>SD (L/R to GND)</td></tr>
       <tr><td>Power</td><td>5V / 3V3</td><td>VIN 5V, GND</td><td>VDD 3V3, GND</td></tr>
     </tbody></table>
-          <p class="note">MAX98357A runs on 5 V and accepts the ESP32's 3.3 V signals directly: no level shifter. Leave SD and GAIN open, join all grounds, INMP441 on 3V3 only. GPIO 4 to GND triggers the alarm. RGB LED on GPIO 48 shows status. Builds: Arduino-ESP32 3.3.13, Huge APP, OPI PSRAM.</p></div></div>
+          <p class="note">MAX98357A runs on 5 V and accepts the ESP32's 3.3 V signals directly: no level shifter. Leave SD and GAIN open, join all grounds, INMP441 on 3V3 only. GPIO 4 to GND triggers the alarm. Stereo with a second MAX98357A, radar and mist relay: see the <a href="waterfall/#wiring">waterfall lamp wiring</a>. RGB LED on GPIO 48 shows status. Builds: Arduino-ESP32 3.3.13, Huge APP, OPI PSRAM.</p></div></div>
       </div>
       <div class="pane" data-pane="libs" hidden>
         <div class="cols"><div><h3 style="font-size:18px;margin-bottom:8px">Audio libraries worth knowing</h3><table class="lib"><thead><tr><th>Library</th><th>What it's best at</th></tr></thead><tbody>
@@ -285,6 +285,6 @@ dialog ol{padding-left:20px}dialog li{margin:4px 0}
   <p style="font-size:13px;color:var(--mute)">Still nothing? Try the other USB port or another cable (some cables are charge-only). To silence a board for good: do step 2, then Own .bin / erase, then Erase flash.</p>
   <form method="dialog" style="display:flex;gap:8px"><button id="btnHelpRetry" type="button" class="go" style="min-height:40px;font-size:15px">Try again</button><button>Close</button></form>
 </dialog>
-<script src="app.js?v=2.5"></script>
+<script src="app.js?v=2.6"></script>
 </body>
 </html>
