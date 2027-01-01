@@ -76,6 +76,7 @@ String wledMsg = "Tap Find WLED";
 wled::List devs; SemaphoreHandle_t devMx = nullptr;                        // shared with the search task
 volatile int findPct = 0; volatile uint8_t findPhase = 0, findStep = 0, findOf = 0;   // phase 0 idle, 1 listening, 2 checking, 3 done
 uint32_t lookAt = 0;                     // when to send the light look (debounced)
+String oldState; uint32_t oldIp = 0, newIp = 0;   // look of the WLED before the lamp took over (kept until restart)
 int lightJob = 0;                        // 1 = find, 2 = set up
 volatile bool staUp = false;
 
@@ -97,7 +98,6 @@ void loadLights() {
   oldIp = wledIp;                         // after a restart the WLED already shows our look: nothing to give back
   if (wledIp) wledMsg = "WLED at " + IPAddress(wledIp).toString();
 }
-String oldState; uint32_t oldIp = 0, newIp = 0;   // look of the WLED before the lamp took over (kept until restart)
 int wledPost(const char* path, const char* body, uint32_t ip = wledIp) {
   HTTPClient h; h.setConnectTimeout(1200); h.setTimeout(2000);
   if (!h.begin("http://" + IPAddress(ip).toString() + path)) return -1;
