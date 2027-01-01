@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.98.2 (2026-12-31): card games crash guard
+
+- `karten/` 1.6.2: `recIn` stores only objects, all readers of `S.inputs`/`REPLAY.inputs` guard against empty entries; `resolvePend` always resolves even if bookkeeping throws; `onCrash()` shows message + line and restarts the hand (restores `P` from `S.pSnap`, max 3 in 20 s).
+
 ## 2.98.1 (2026-12-30): print sheet via share sheet
 
 - `karten/` 1.6.1: Spielzettel links replaced by buttons; `preloadSheet()` fetches the PDF early, `printSheet()` hands it to `navigator.share` (files) so the user activation survives; desktop falls back to `window.open`. Fixes being stuck in the full-screen PDF in the iPhone home-screen app.

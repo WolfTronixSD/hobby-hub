@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.98.1";
+const APP_VERSION = "2.98.2";
 const CHANGELOG = [
+  {
+    version: "2.98.2",
+    date: "2026-12-31",
+    at: "2027-01-01T00:17:00Z",
+    title: "Card games: no more freeze after an error",
+    changes: [
+      "🐞 20 ab and the other card games: fixed the 'undefined is not an object (e.t)' error in the take-back list; if anything still goes wrong, the game says so and starts a new hand by itself instead of freezing"
+    ]
+  },
   {
     version: "2.98.1",
     date: "2026-12-30",
