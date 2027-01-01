@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.104.0";
+const APP_VERSION = "2.105.0";
 const CHANGELOG = [
+  {
+    version: "2.105.0",
+    date: "2027-01-01",
+    at: "2027-01-01T23:09:00Z",
+    title: "Waterfall lamp: better WLED search",
+    changes: [
+      "🔎 The waterfall lamp finds all your WLEDs, shows search progress, and lets you disconnect or switch to another one"
+    ]
+  },
   {
     version: "2.104.0",
     date: "2027-01-01",

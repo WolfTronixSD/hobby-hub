@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.105.0 (2027-01-01): Waterfall lamp 1.4
+
+- `wt-waterfall` 1.4: `wt_find.h` merges up to five mDNS rounds, separate address lookups and `/json/nodes` of every WLED found; own task, progress in `/state` (`wl.pct`). Disconnect, previous `/json/state` restored when leaving a WLED. No WLED selected = nothing is sent (was multicast).
+
 ## 2.104.0 (2027-01-01): Waterfall lamp 1.3
 
 - `wt-waterfall` 1.3: version pill and history on the lamp page; compares itself with `hist[0].v` of the live manifest. For each new build raise `LAMP_VERSION`, `VH` in `page.h`, `sw` in `wt_auto.h` and the manifest together.

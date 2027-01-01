@@ -22,6 +22,8 @@
 #include "wt_nature.h"
 #include "wt_light.h"
 #include "wt_auto.h"
+#include "wt_find.h"
+#include <mdns.h>
 #include "page.h"
 #include <mqtt_client.h>
 #include <esp_mac.h>
@@ -29,7 +31,7 @@
 #define WT_RADAR_TX 17
 #define WT_PIR 4
 #define WT_MIST 10
-#define LAMP_VERSION "1.3"              // keep in step with VH in page.h
+#define LAMP_VERSION "1.4"              // keep in step with VH in page.h
 using namespace wtn;
 
 static Nature nat;
@@ -65,12 +67,14 @@ void audioTask(void*) {
 // ---------- lights: sound data to WLED, 40 packets per second, on the other core ----------
 struct LightCfg { uint32_t magic; uint32_t ip; float react; uint8_t sync, match, rev, pad; };
 const uint32_t LIGHT_MAGIC = 0x57464C01;
-volatile uint32_t wledIp = 0;            // 0 = multicast to every WLED in the WiFi
+volatile uint32_t wledIp = 0;            // 0 = none, nothing is sent
 volatile float react = 0.5f;
 volatile bool lightSync = true;
 bool lightMatch = true, lightRev = false;
 wta::Wake wake; bool sunLight = false;   // sunLight: WLED shows the sunrise right now
-String wledMsg = "Tap Find WLED", wledList = "[]";
+String wledMsg = "Tap Find WLED";
+wled::List devs; SemaphoreHandle_t devMx = nullptr;                        // shared with the search task
+volatile int findPct = 0; volatile uint8_t findPhase = 0, findStep = 0, findOf = 0;   // phase 0 idle, 1 listening, 2 checking, 3 done
 uint32_t lookAt = 0;                     // when to send the light look (debounced)
 int lightJob = 0;                        // 1 = find, 2 = set up
 volatile bool staUp = false;
@@ -79,10 +83,10 @@ void lightTask(void*) {
   static LightEngine eng; static SyncPacket pkt; WiFiUDP udp; TickType_t last = xTaskGetTickCount();
   while (true) {
     vTaskDelayUntil(&last, pdMS_TO_TICKS(LightEngine::TICK_MS));
-    if (!lightSync || !staUp) { eng.primed = false; continue; }
+    if (!lightSync || !staUp || !wledIp) { eng.primed = false; continue; }
     eng.tick(nat, react, pkt);
     static int idle = 0; idle = nat.playing ? 0 : idle + 1; if (idle > 80) continue;     // silence: stop after 2 s, WLED then goes quiet by itself
-    IPAddress to = wledIp ? IPAddress(wledIp) : IPAddress(239, 0, 0, 1);
+    IPAddress to(wledIp);
     if (udp.beginPacket(to, 11988)) { udp.write((const uint8_t*)&pkt, sizeof(pkt)); udp.endPacket(); }
   }
 }
@@ -90,11 +94,13 @@ void saveLights() { LightCfg c = {LIGHT_MAGIC, wledIp, react, lightSync, lightMa
 void loadLights() {
   LightCfg c; if (prefs.getBytesLength("lights") != sizeof(c) || prefs.getBytes("lights", &c, sizeof(c)) != sizeof(c) || c.magic != LIGHT_MAGIC) return;
   wledIp = c.ip; react = clampf(c.react, 0, 1); lightSync = c.sync; lightMatch = c.match; lightRev = c.rev;
+  oldIp = wledIp;                         // after a restart the WLED already shows our look: nothing to give back
   if (wledIp) wledMsg = "WLED at " + IPAddress(wledIp).toString();
 }
-int wledPost(const char* path, const char* body) {
+String oldState; uint32_t oldIp = 0, newIp = 0;   // look of the WLED before the lamp took over (kept until restart)
+int wledPost(const char* path, const char* body, uint32_t ip = wledIp) {
   HTTPClient h; h.setConnectTimeout(1200); h.setTimeout(2000);
-  if (!h.begin("http://" + IPAddress(wledIp).toString() + path)) return -1;
+  if (!h.begin("http://" + IPAddress(ip).toString() + path)) return -1;
   h.addHeader("Content-Type", "application/json"); int code = h.POST((uint8_t*)body, strlen(body)); h.end(); return code;
 }
 bool wledCheck() {                       // reads version and LED count, tells if it really is a WLED
@@ -109,10 +115,23 @@ bool wledCheck() {                       // reads version and LED count, tells i
   if (b.indexOf("AudioReactive") < 0 && b.indexOf("Audio Source") < 0 && ver.startsWith("0.1") && ver.toFloat() < 0.14f) wledMsg += ". Please update WLED";
   return true;
 }
+struct Lock { Lock() { xSemaphoreTake(devMx, portMAX_DELAY); } ~Lock() { xSemaphoreGive(devMx); } };
+bool httpGet(uint32_t ip, const char* path, String& body) {
+  HTTPClient h; h.setConnectTimeout(900); h.setTimeout(1500); if (!h.begin("http://" + IPAddress(ip).toString() + path)) return false;
+  int code = h.GET(); if (code == 200) body = h.getString(); h.end(); return code == 200;
+}
+void keepState() {                       // remember the look once, before the first change
+  if (oldIp == wledIp || !wledIp) return;
+  oldState = ""; String b; if (httpGet(wledIp, "/json/state", b) && b.length() < 16000 && b.startsWith("{") && b.endsWith("}")) { oldState = b; oldIp = wledIp; }
+}
+bool giveBack() {                        // old look back to the WLED the lamp leaves
+  bool ok = oldIp && oldIp == wledIp && oldState.length() && wledPost("/json/state", oldState.c_str(), oldIp) == 200;
+  oldState = String(); oldIp = 0; lookAt = 0; sunLight = false; return ok;
+}
 void queueLook(uint32_t wait = 700) { if (wledIp && lightMatch) lookAt = (millis() + wait) | 1; }
 void sendLook() {
   if (!staUp || !wledIp) return;
-  char j[260];
+  char j[260]; keepState();
   if (wake.st == wta::Wake::RAMP) { snprintf(j, sizeof(j), "{\"on\":true,\"bri\":200,\"tt\":0,\"seg\":{\"fx\":104,\"sx\":%d,\"ix\":128,\"pal\":35,\"m12\":1}}", constrain(wake.ramp, 1, 60)); sunLight = true; }   // WLED's own Sunrise effect
   else if (!nat.playing) snprintf(j, sizeof(j), "{\"on\":false,\"tt\":30}");
   else if (sceneReq < 0 && sceneNr >= 0) lookJson(j, sizeof(j), sceneNr, lightRev);
@@ -120,19 +139,48 @@ void sendLook() {
   int code = wledPost("/json/state", j);
   if (code != 200) { wledMsg = "WLED does not answer (" + String(code) + ")"; Serial.println(wledMsg); }
 }
-void findWled() {
-  Serial.println("Looking for WLED..."); int n = MDNS.queryService("wled", "tcp"); wledList = "["; int good = 0; IPAddress first;
-  for (int i = 0; i < n && good < 12; i++) {
-    IPAddress a = MDNS.address(i); if (a == IPAddress()) continue;
-    String nm; for (char ch : MDNS.hostname(i)) if (isalnum(ch) || ch == '-' || ch == '_') nm += ch;
-    if (good++) wledList += ','; else first = a;
-    wledList += "{\"ip\":\"" + a.toString() + "\",\"n\":\"" + nm + "\"}"; Serial.printf("  %s  %s\n", a.toString().c_str(), nm.c_str());
+// WLEDs announce themselves with packets that often get lost, so: several rounds, plus every WLED found is asked which others it knows.
+// Runs in its own task, the page and the sound keep going.
+void findTask(void*) {
+  const int ROUNDS = 5; int quiet = 0;
+  for (int k = 0; k < ROUNDS && quiet < 3; k++) {
+    findStep = k + 1; findOf = ROUNDS; findPct = 2 + k * 10; int fresh = 0; mdns_result_t* res = nullptr;
+    if (mdns_query_ptr("_wled", "_tcp", 1500, 30, &res) == ESP_OK) for (mdns_result_t* q = res; q; q = q->next) {
+      uint32_t ip = 0; for (mdns_ip_addr_t* a = q->addr; a; a = a->next) if (a->addr.type == ESP_IPADDR_TYPE_V4) ip = a->addr.u_addr.ip4.addr;
+      if (!ip && q->hostname) { esp_ip4_addr_t a = {}; if (mdns_query_a(q->hostname, 800, &a) == ESP_OK) ip = a.addr; }   // answered without its address
+      Lock l; fresh += devs.add(ip, q->hostname ? q->hostname : q->instance_name);
+    }
+    if (res) mdns_query_results_free(res);
+    quiet = fresh ? 0 : quiet + 1;
   }
-  wledList += ']';
-  if (!good) wledMsg = "No WLED found. Type its IP address";
-  else if (good == 1) { wledIp = (uint32_t)first; if (wledCheck()) { saveLights(); queueLook(50); } }
-  else wledMsg = String(good) + " WLEDs found, pick one";
+  findPhase = 2;
+  for (int i = 0;; i++) {
+    uint32_t ip; { Lock l; if (i >= devs.n) break; ip = devs.d[i].ip; findOf = devs.n; } findStep = i + 1; findPct = 52 + 46 * i / max(1, (int)findOf);
+    String b; bool ok = httpGet(ip, "/json/info", b); if (!ok) { vTaskDelay(pdMS_TO_TICKS(150)); ok = httpGet(ip, "/json/info", b); }
+    char nm[33] = ""; int c = b.indexOf("\"count\":"); ok = ok && c > 0 && b.indexOf("\"ver\":\"") >= 0; if (ok) wled::jsonStr(b.c_str(), "name", nm, sizeof(nm));
+    { Lock l; wled::Dev& x = devs.d[i]; x.ok = ok ? 1 : 2; if (ok) { x.leds = b.substring(c + 8).toInt(); if (nm[0] && strcasecmp(nm, "WLED")) strlcpy(x.name, nm, sizeof(x.name)); } }
+    if (ok && httpGet(ip, "/json/nodes", b)) { Lock l; devs.addNodes(b.c_str()); }
+  }
+  { Lock l; int k = 0; for (int i = 0; i < devs.n; i++) if (devs.d[i].ok == 1) devs.d[k++] = devs.d[i]; devs.n = k; devs.sortByName(); }
+  findPct = 100; findPhase = 3; vTaskDelete(nullptr);
+}
+void findWled() {
+  if (findPhase == 1 || findPhase == 2) return;
+  Serial.println("Looking for WLED..."); findPct = 1; findStep = 1; findOf = 5; findPhase = 1;          // devices found earlier stay in the list and are checked again
+  if (wledIp) { Lock l; devs.add(wledIp, nullptr); }
+  if (xTaskCreatePinnedToCore(findTask, "find", 8192, nullptr, 1, nullptr, 0) != pdPASS) { findPhase = 0; wledMsg = "Not enough memory, restart the lamp"; }
+}
+void findDone() {
+  findPhase = 0; int n; uint32_t only; { Lock l; n = devs.n; only = n == 1 ? devs.d[0].ip : 0;
+    for (int i = 0; i < n; i++) Serial.printf("  %s  %s  %d LEDs\n", IPAddress(devs.d[i].ip).toString().c_str(), devs.d[i].name, devs.d[i].leds); }
+  if (!n) wledMsg = "No WLED found. Is the lamp in the same WiFi? You can also type the IP address";
+  else if (only && !wledIp) { wledIp = only; if (wledCheck()) { saveLights(); queueLook(50); } }
+  else wledMsg = String(n) + (n == 1 ? " WLED found" : " WLEDs found") + (wledIp ? "" : ", pick one");
   Serial.println(wledMsg);
+}
+String findText() {
+  if (findPhase != 1 && findPhase != 2) return wledMsg;
+  int n; { Lock l; n = devs.n; } return (findPhase == 1 ? "Searching, round " : "Checking ") + String(findStep) + " of " + String(findOf) + ", " + String(n) + " found so far";
 }
 void setupWled() {
   if (!wledIp) { wledMsg = "Find your WLED first"; return; }
@@ -148,7 +196,9 @@ void runLights() {
   static bool was = true; if (nat.playing != was) { was = nat.playing; queueLook(100); }
   static uint32_t upAt = 0; if (staUp && !upAt) { upAt = millis() | 1; queueLook(1500); } else if (!staUp) upAt = 0;
   if (lookAt && (int32_t)(millis() - lookAt) > 0) { lookAt = 0; sendLook(); }
-  if (lightJob && staUp) { int j = lightJob; lightJob = 0; if (j == 1) findWled(); else if (j == 2) setupWled(); else if (wledCheck()) { saveLights(); queueLook(50); } }
+  if (findPhase == 3) findDone();
+  if (lightJob && staUp) { int j = lightJob; lightJob = 0; if (j == 1) findWled(); else if (j == 2) setupWled(); else if (j == 4) { String ip = IPAddress(wledIp).toString(); bool ok = giveBack(); wledIp = 0; saveLights(); wledMsg = "Disconnected from " + ip + (ok ? ". Its old look is back" : "") + ". Pick a WLED to connect"; Serial.println(wledMsg); }
+    else { if (newIp != wledIp) giveBack(); wledIp = newIp; if (wledCheck()) { saveLights(); queueLook(50); } else { wledIp = 0; saveLights(); } } }
   else if (lightJob) { lightJob = 0; wledMsg = "The lamp is not in your home WiFi yet"; }
 }
 
@@ -362,7 +412,7 @@ void runHa() {
 
 // ---------- web ----------
 void webState() {
-  String j; j.reserve(2600);
+  String j; j.reserve(4600);
   auto num = [&](const char* k, float v, bool last = false) { j += '"'; j += k; j += "\":"; j += String((int)lroundf(v)); if (!last) j += ','; };
   j = "{\"play\":"; j += nat.playing ? "true" : "false"; j += ",\"scene\":"; j += sceneNr; j += ",\"timer\":"; j += timerMin; j += ",\"left\":"; j += secondsLeft();
   j += ",\"speaker\":"; j += nat.speaker; j += ",\"living\":"; j += nat.living ? "true" : "false"; j += ",\"night\":"; j += nat.nightMode ? "true" : "false";
@@ -372,7 +422,9 @@ void webState() {
   num("reverb", nat.reverbMix * 100); num("width", nat.width * 100); num("react", react * 100); num("waker", wake.ramp); num("wakev", wakeVol * 100); num("hold", holdMin); num("mist", mistAmount); num("enhance", nat.bassBoost * 100, true);
   j += "},\"scenes\":["; for (int i = 0; i < NUM_SCENES; i++) { if (i) j += ','; j += '"'; j += SCENES[i].name; j += '"'; }
   j += "],\"layers\":["; for (int i = 0; i < LAYERS; i++) { if (i) j += ','; j += "{\"k\":\""; j += LAYER_KEYS[i]; j += "\",\"n\":\""; j += LAYER_NAMES[i]; j += "\"}"; }
-  j += "],\"wl\":{\"ip\":\""; if (wledIp) j += IPAddress(wledIp).toString(); j += "\",\"msg\":\"" + wledMsg + "\",\"list\":" + wledList;
+  j += "],\"wl\":{\"ip\":\""; if (wledIp) j += IPAddress(wledIp).toString(); j += "\",\"msg\":\"" + findText() + "\",\"pct\":" + String(findPhase == 1 || findPhase == 2 ? findPct : 0) + ",\"list\":[";
+  { Lock l; for (int i = 0; i < devs.n; i++) { char d[110]; snprintf(d, sizeof(d), "%s{\"ip\":\"%s\",\"n\":\"%s\",\"c\":%d}", i ? "," : "", IPAddress(devs.d[i].ip).toString().c_str(), devs.d[i].name, devs.d[i].leds); j += d; } }
+  j += "]";
   j += ",\"lsync\":"; j += lightSync ? "true" : "false"; j += ",\"lmatch\":"; j += lightMatch ? "true" : "false"; j += ",\"lrev\":"; j += lightRev ? "true" : "false"; j += "}";
   time_t now = time(nullptr); bool clk = wta::clockOk(now); char t[200]; struct tm lt; localtime_r(&now, &lt); char ck[8] = "", nx[24] = ""; if (clk) strftime(ck, sizeof(ck), "%H:%M", &lt);
   if (clk && wake.on && wake.at) { struct tm a; localtime_r(&wake.at, &a); strftime(nx, sizeof(nx), "%a %H:%M", &a); }
@@ -390,12 +442,13 @@ void startWeb() {
   web.on("/set", HTTP_POST, [] { bool ok = applySet(web.arg("k"), web.arg("v").toFloat()); web.send(ok ? 200 : 400, "text/plain", ok ? "ok" : "unknown"); });
   web.on("/wled", HTTP_POST, [] {
     String a = web.arg("a");
-    if (a == "find") { lightJob = 1; wledMsg = "Searching..."; }
+    if (a == "find") lightJob = 1;
     else if (a == "setup") { lightJob = 2; wledMsg = "Setting up..."; }
     else if (a == "ip") {
       IPAddress ip; if (!ip.fromString(web.arg("ip")) || ip.type() != IPv4) { web.send(400, "text/plain", "bad address"); return; }
-      wledIp = (uint32_t)ip; lightJob = 3; wledMsg = "Checking...";
-    } else { web.send(400, "text/plain", "unknown"); return; }
+      newIp = (uint32_t)ip; lightJob = 3; wledMsg = "Connecting to " + ip.toString() + "...";
+    }
+    else if (a == "off") { if (wledIp) { lightJob = 4; wledMsg = "Disconnecting..."; } } else { web.send(400, "text/plain", "unknown"); return; }
     web.send(200, "text/plain", "ok");
   });
   web.on("/time", HTTP_POST, [] {        // without internet the phone sets the clock
@@ -452,7 +505,7 @@ void setup() {
   nat.volume = 0.6f;
   loadSaved(); loadLights(); loadAuto();
   pinMode(WT_MIST, OUTPUT); digitalWrite(WT_MIST, LOW); startMotion(); byMotion = motionMode > 0;
-  setenv("TZ", wta::TZ, 1); tzset(); mqQ = xQueueCreate(8, sizeof(MqCmd));
+  setenv("TZ", wta::TZ, 1); tzset(); devMx = xSemaphoreCreateMutex(); mqQ = xQueueCreate(8, sizeof(MqCmd));
   mqHost = prefs.getString("mqh", ""); mqUser = prefs.getString("mqu", ""); mqPass = prefs.getString("mqp", "");
   uint8_t mac[6]; esp_read_mac(mac, ESP_MAC_WIFI_STA); char id[24]; snprintf(id, sizeof(id), "waterfall_%02x%02x%02x", mac[3], mac[4], mac[5]); lampId = id;
   i2s.setPins(WT_BCK, WT_WS, WT_DOUT);
@@ -1203,10 +1256,49 @@ inline int haConfig(char* o, size_t n, int i, const char* id, const char* url) {
   else { int p = snprintf(ex, sizeof(ex), ",\"ic\":\"mdi:palm-tree\",\"ops\":["); for (int k = 0; k < wtn::NUM_SCENES; k++) p += snprintf(ex + p, sizeof(ex) - p, "\"%s\",", wtn::SCENES[k].name); snprintf(ex + p, sizeof(ex) - p, "\"My mix\"]"); }
   char cmd[80] = ""; if (strcmp(e.comp, "binary_sensor")) snprintf(cmd, sizeof(cmd), ",\"cmd_t\":\"waterfall/%s/set/%s\"", id, e.key);
   return snprintf(o, n, "{\"name\":\"%s\",\"uniq_id\":\"%s_%s\",\"stat_t\":\"waterfall/%s/state\",\"val_tpl\":\"{{ value_json.%s }}\"%s%s,\"avty_t\":\"waterfall/%s/online\","
-    "\"dev\":{\"ids\":[\"%s\"],\"name\":\"Waterfall Lamp\",\"mf\":\"WolfTronix\",\"mdl\":\"ESP32-S3 Audio Lab\",\"sw\":\"1.3\",\"cu\":\"%s\"}}", e.name, id, e.key, id, e.key, cmd, ex, id, id, url);
+    "\"dev\":{\"ids\":[\"%s\"],\"name\":\"Waterfall Lamp\",\"mf\":\"WolfTronix\",\"mdl\":\"ESP32-S3 Audio Lab\",\"sw\":\"1.4\",\"cu\":\"%s\"}}", e.name, id, e.key, id, e.key, cmd, ex, id, id, url);
 }
 
 }  // namespace wta
+
+
+// ===================== wt_find.h =====================
+// List of WLED devices in the network, merged from several sources. Plain C++, testable on a PC.
+#pragma once
+#include <ctype.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+namespace wled {
+
+struct Dev { uint32_t ip; char name[33]; uint16_t leds; uint8_t ok; };   // ip as IPAddress stores it, ok: 0 not checked, 1 answers, 2 silent
+inline void cleanName(const char* s, size_t n, char* out, size_t cap) { size_t k = 0; for (size_t i = 0; i < n && k + 1 < cap; i++) if (isalnum((unsigned char)s[i]) || strchr(" -_.", s[i] ? s[i] : '!')) out[k++] = s[i]; out[k] = 0; }
+inline bool jsonStr(const char* b, const char* key, char* out, size_t cap) {
+  char k[24]; snprintf(k, sizeof(k), "\"%s\":\"", key); const char* p = strstr(b, k); if (!p) return false;
+  p += strlen(k); const char* e = strchr(p, '"'); if (!e) return false; cleanName(p, e - p, out, cap); return true;
+}
+inline uint32_t parseIp(const char* s) { unsigned a, b, c, d; if (sscanf(s, "%u.%u.%u.%u", &a, &b, &c, &d) != 4 || a > 255 || b > 255 || c > 255 || d > 255) return 0; return a | b << 8 | c << 16 | d << 24; }
+
+struct List {
+  static const int MAX = 32; Dev d[MAX]; int n = 0;
+  Dev* find(uint32_t ip) { for (int i = 0; i < n; i++) if (d[i].ip == ip) return &d[i]; return nullptr; }
+  bool add(uint32_t ip, const char* name) {                               // true = new
+    if (!ip) return false;
+    Dev* x = find(ip); bool nw = !x; if (nw) { if (n >= MAX) return false; x = &d[n++]; memset(x, 0, sizeof(*x)); x->ip = ip; }
+    if (!x->name[0] && name) cleanName(name, strlen(name), x->name, sizeof(x->name));
+    return nw;
+  }
+  int addNodes(const char* body) {                                        // answer of /json/nodes
+    int c = 0; const char* p = strstr(body, "\"nodes\":["); if (!p) return 0;
+    while ((p = strstr(p, "{\"name\":"))) { const char* e = strchr(p, '}'); if (!e) break; char o[200]; size_t l = e - p; if (l < sizeof(o)) { memcpy(o, p, l); o[l] = 0; char nm[33] = "", ip[20] = ""; jsonStr(o, "name", nm, sizeof(nm)); if (jsonStr(o, "ip", ip, sizeof(ip))) c += add(parseIp(ip), nm); } p = e; }
+    return c;
+  }
+  void sortByName() { for (int i = 1; i < n; i++) { Dev t = d[i]; int j = i; while (j > 0 && strcasecmp(d[j - 1].name, t.name) > 0) { d[j] = d[j - 1]; j--; } d[j] = t; } }
+};
+
+}  // namespace wled
 
 
 // ===================== page.h =====================
@@ -1229,10 +1321,10 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--aqua)}
 .m{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:3px 0}.m i{display:block;height:100%;background:linear-gradient(90deg,var(--deep),var(--aqua) 70%,#ffd166 92%);transform-origin:left;transform:scaleX(0);transition:transform .3s}
 .t{display:flex;gap:8px;flex-wrap:wrap}.t button{flex:1 1 auto}input[type=text],input[type=password]{width:100%;font:16px -apple-system,system-ui,sans-serif;padding:11px;border-radius:10px;border:1px solid var(--line);background:#081a28;color:var(--ink);margin:0 0 8px}
-.d{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0}.d button{padding:0}input[type=time]{flex:1 1 120px;min-height:48px;font:600 20px -apple-system,system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:#081a28;color:var(--ink);padding:0 12px}[hidden]{display:none!important}#vb{min-height:28px;padding:0 9px;font-size:13px;border-radius:14px;vertical-align:4px;color:var(--mute)}#vb:empty{display:none}#vl{padding-left:18px;margin:0 0 8px;font-size:14px;color:var(--mute)}#vl li{margin:0 0 8px}#vl b{color:var(--ink)}#up a{color:var(--aqua)}details{margin-top:24px}summary{color:var(--mute);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}p{font-size:14px;color:var(--mute)}
+.d{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0}.d button{padding:0}input[type=time]{flex:1 1 120px;min-height:48px;font:600 20px -apple-system,system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:#081a28;color:var(--ink);padding:0 12px}[hidden]{display:none!important}#wls small{display:block;font-weight:400;font-size:12px;opacity:.75}button:disabled{opacity:.55}#vb{min-height:28px;padding:0 9px;font-size:13px;border-radius:14px;vertical-align:4px;color:var(--mute)}#vb:empty{display:none}#vl{padding-left:18px;margin:0 0 8px;font-size:14px;color:var(--mute)}#vl li{margin:0 0 8px}#vl b{color:var(--ink)}#up a{color:var(--aqua)}details{margin-top:24px}summary{color:var(--mute);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}p{font-size:14px;color:var(--mute)}
 </style></head><body><header><div><h1>Waterfall Lamp <button id="vb" aria-label="Version history"></button></h1><div id="st" role="status">Connecting...</div></div><button id="play">Play</button></header>
 <div class="m"><i id="ml"></i></div><div class="m"><i id="mr"></i></div><div id="vol"></div>
-<h2>Scenes</h2><div class="g" id="sc"></div><h2>Sleep timer</h2><div class="t" id="tm"></div><h2>Lights (WLED)</h2><p id="wm" role="status" style="margin:0 0 8px"></p><div class="t"><button id="wf1">Find WLED</button><button id="wf2">Set up WLED</button></div><div id="wls" class="t" style="margin-top:8px"></div>
+<h2>Scenes</h2><div class="g" id="sc"></div><h2>Sleep timer</h2><div class="t" id="tm"></div><h2>Lights (WLED)</h2><p id="wm" role="status" style="margin:0 0 8px"></p><div class="m" id="wpb" role="progressbar" aria-label="Search progress" aria-valuemin="0" aria-valuemax="100" hidden style="margin:0 0 10px"><i id="wp"></i></div><div class="t"><button id="wf1">Find WLED</button><button id="wf2">Set up WLED</button><button id="wf3" hidden>Disconnect</button></div><div id="wls" class="t" style="margin-top:8px"></div>
 <form id="wi" style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px"><input type="text" name="ip" inputmode="decimal" placeholder="Or type its IP address" aria-label="WLED IP address" style="margin:0"><button>Use</button></form><div id="lr"></div><div class="t" id="lt"></div><h2>Sunrise alarm</h2><p id="wkm" role="status" style="margin:0 0 8px"></p><div class="t" id="snz" hidden style="margin-bottom:8px"><button id="sn1">Snooze 9 min</button><button id="sn2">Alarm off</button></div>
 <div class="t"><input type="time" id="wkt" aria-label="Wake-up time"><button id="b_wakeon">Alarm</button></div><div class="d" id="wkd"></div><div id="wkr"></div>
 <h2>Automatic</h2><div class="t" id="at"></div><p>Follow the day: birds at sunrise, calm falls at sunset, owls and frogs at night.</p><div class="t" id="mo"></div><p id="mom" role="status"></p><div id="mor"></div><h2>Mixer</h2><div id="mx"></div>
@@ -1259,14 +1351,14 @@ row('lr','react','Light reaction',0,100,'');['Mini','Medium','Big'].forEach((n,i
 [['tg','living','Living mix'],['tg','night','Night mode'],['lt','lsync','Sound sync'],['lt','lmatch','Match scene'],['lt','lrev','Reverse flow'],['at','follow','Follow the day'],['at','quiet','Quiet 22 to 7']].forEach(([x,k,n])=>{const b=btn(x,n,()=>{const v=b.classList.toggle('on')?1:0;b.setAttribute('aria-pressed',!!v);set(k,v)},k);b.id='b_'+k});
 $('play').onclick=()=>{S.play=!S.play;$('play').textContent=S.play?'Pause':'Play';set('play',S.play?1:0)}}
 async function poll(){if(document.hidden)return;try{const s=await(await fetch('/state')).json();if(!S)build(s);S=s;$('ml').style.transform=`scaleX(${Math.min(1,s.l)})`;$('mr').style.transform=`scaleX(${Math.min(1,s.r)})`;
-$('st').textContent=(s.play?(s.scene<0?'My mix':s.scenes[s.scene]):'Paused')+(s.left>0?` · off in ${Math.ceil(s.left/60)} min`:'');$('wm').textContent=s.wl.msg;const ls=JSON.stringify(s.wl.list);if(ls!=LS){LS=ls;$('wls').textContent='';if(s.wl.list.length>1)s.wl.list.forEach(w=>btn('wls',w.n||w.ip,()=>wled('ip',w.ip),w.ip))}mark('wls',s.wl.ip);const A=s.au;$('wkm').textContent=A.wst==1?'Sunrise is running':A.wst==2?'Good morning!':A.wst==3?'Snoozing':!A.clock?'The lamp has no time yet':A.wakeon?(A.next?'Rings '+A.next:'Pick at least one day'):'Lamp time '+A.clock;$('snz').hidden=!A.wst;$('sn1').hidden=A.wst==3;$('mom').textContent=A.mmsg+(A.mistrest?' Mist is taking a 15 min break.':'');$('ham').textContent=A.ha;if(Date.now()<hold)return;
+$('st').textContent=(s.play?(s.scene<0?'My mix':s.scenes[s.scene]):'Paused')+(s.left>0?` · off in ${Math.ceil(s.left/60)} min`:'');$('wm').textContent=s.wl.msg;const pc=s.wl.pct||0;$('wpb').hidden=!pc;$('wpb').setAttribute('aria-valuenow',pc);$('wp').style.transform=`scaleX(${pc/100})`;$('wf1').disabled=!!pc;$('wf3').hidden=!s.wl.ip;$('wf2').disabled=!s.wl.ip;$('wf1').textContent=pc?'Searching...':'Find WLED';const ls=JSON.stringify(s.wl.list);if(ls!=LS){LS=ls;$('wls').textContent='';s.wl.list.forEach(w=>{const b=btn('wls',w.n||w.ip,()=>{mark('wls',w.ip);wled('ip',w.ip)},w.ip);if(w.c){const e=document.createElement('small');e.textContent=w.c+' LEDs';b.append(e)}})}mark('wls',s.wl.ip);const A=s.au;$('wkm').textContent=A.wst==1?'Sunrise is running':A.wst==2?'Good morning!':A.wst==3?'Snoozing':!A.clock?'The lamp has no time yet':A.wakeon?(A.next?'Rings '+A.next:'Pick at least one day'):'Lamp time '+A.clock;$('snz').hidden=!A.wst;$('sn1').hidden=A.wst==3;$('mom').textContent=A.mmsg+(A.mistrest?' Mist is taking a 15 min break.':'');$('ham').textContent=A.ha;if(Date.now()<hold)return;
 $('play').textContent=s.play?'Pause':'Play';for(const[k,v]of Object.entries(s.v))show(k,v,$(k).dataset.u);mark('sc',s.scene);mark('tm',s.timer);mark('sp',s.speaker);Object.assign(s,{lsync:s.wl.lsync,lmatch:s.wl.lmatch,lrev:s.wl.lrev,follow:A.follow,quiet:A.quiet});days();mark('mo',A.motion);if(document.activeElement!=$('wkt'))$('wkt').value=String(A.waket/60|0).padStart(2,0)+':'+String(A.waket%60).padStart(2,0);$('b_wakeon').textContent=A.wakeon?'Alarm on':'Alarm off';$('b_wakeon').classList.toggle('on',A.wakeon);$('b_wakeon').setAttribute('aria-pressed',A.wakeon);for(const k of['living','night','lsync','lmatch','lrev','follow','quiet']){$('b_'+k).classList.toggle('on',s[k]);$('b_'+k).setAttribute('aria-pressed',s[k])}}catch(e){$('st').textContent='No answer from the lamp'}}
 $('hf').onsubmit=async e=>{e.preventDefault();try{const r=await fetch('/ha',{method:'POST',body:new URLSearchParams(new FormData(e.target))});$('ham').textContent=r.ok?'Connecting...':'That address is not valid'}catch(x){}};
 $('wf').onsubmit=async e=>{e.preventDefault();try{await fetch('/wifi',{method:'POST',body:new URLSearchParams(new FormData(e.target))})}catch(x){}$('st').textContent='Saved. Restarting...'};
-const VH=[['1.3','2027-01-01','Version and history on this page, note when a newer version is out'],['1.2','2027-01-01','Sunrise alarm with snooze, day rhythm, motion start, mist maker, Home Assistant'],['1.1','2027-01-01','WLED sound sync, light looks for every scene, one-tap WLED setup'],['1.0','2027-01-01','First release: 9 scenes, phone mixer, sleep timer']];
+const VH=[['1.4','2027-01-01','WLED search finds all devices: several rounds, asks each WLED for the others, shows progress and LED counts. Disconnect button; a WLED gets its old look back when you leave it'],['1.3','2027-01-01','Version and history on this page, note when a newer version is out'],['1.2','2027-01-01','Sunrise alarm with snooze, day rhythm, motion start, mist maker, Home Assistant'],['1.1','2027-01-01','WLED sound sync, light looks for every scene, one-tap WLED setup'],['1.0','2027-01-01','First release: 9 scenes, phone mixer, sleep timer']];
 VH.forEach(([v,d,t])=>{const l=document.createElement('li'),b=document.createElement('b');b.textContent='v'+v;l.append(b,' '+d,document.createElement('br'),t);$('vl').append(l)});$('vb').textContent='v'+VH[0][0];$('vb').onclick=()=>{$('vh').open=true;$('vh').scrollIntoView({behavior:'smooth'})};
 const LAB='https://wolftronixsd.github.io/hobby-hub/esp32-audio-lab/';fetch(LAB+'fw/manifest.json',{cache:'no-cache'}).then(r=>r.json()).then(m=>{const h=m.find(x=>x.id=='wt-waterfall').hist[0],n=v=>v.split('.').reduce((a,x)=>a*1000+ +x,0);if(n(h.v)<=n(VH[0][0]))return;$('vb').textContent+=' · update';$('up').hidden=false;const a=document.createElement('a');a.href=LAB+'?fw=wt-waterfall';a.textContent='Open the Audio Lab on your PC to flash it.';$('up').append('Version '+h.v+' is out: '+h.t+'. ',a)}).catch(()=>{});
-let LS='';const wled=async(a,ip)=>{try{const r=await fetch('/wled',{method:'POST',body:new URLSearchParams({a,ip:ip||''})});if(!r.ok)$('wm').textContent='That is not an IP address'}catch(e){}};$('wf1').onclick=()=>wled('find');$('wf2').onclick=()=>wled('setup');$('wi').onsubmit=e=>{e.preventDefault();wled('ip',e.target.ip.value.trim())};
+let LS='';const wled=async(a,ip)=>{try{const r=await fetch('/wled',{method:'POST',body:new URLSearchParams({a,ip:ip||''})});if(!r.ok)$('wm').textContent='That is not an IP address'}catch(e){}};$('wf1').onclick=()=>wled('find');$('wf2').onclick=()=>wled('setup');$('wf3').onclick=()=>wled('off');$('wi').onsubmit=e=>{e.preventDefault();wled('ip',e.target.ip.value.trim())};
 poll();setInterval(poll,700);document.onvisibilitychange=poll;
 </script></body></html>)HTML";
 
