@@ -1,5 +1,6 @@
 // WolfTronix ESP32-S3 Audio Lab - source. Put these files in one sketch folder named wt-waterfall/ (split at the ===== lines).
-// Libraries: none beyond Arduino-ESP32 3.3.x.
+// Board: ESP32S3 Dev Module, 16 MB flash, OPI PSRAM, 16M Flash (3MB APP/9.9MB FATFS). Libraries: none beyond Arduino-ESP32 3.3.x.
+// Recordings: fw/wt-sounds.bin at 0x610000.
 
 // ===================== wt-waterfall.ino =====================
 // WolfTronix Waterfall Lamp - calming waterfall with jungle birds (ESP32-S3 + MAX98357A)
@@ -7,6 +8,7 @@
 // Plays immediately after power-up, WiFi is optional:
 //   with WiFi     -> http://waterfall.local (or the IP printed here)
 //   without WiFi  -> join the lamp's own network "Waterfall-Lamp", password "waterfall", open http://192.168.4.1
+// Needs 16 MB flash (N16R8): two app slots for updates over WiFi plus the sound pack wt-sounds.bin at 0x610000.
 // WLED: sends its sound to WLED by WiFi (Sound Sync) and can switch effects to match the scene. Set up on the phone page.
 // Sunrise alarm, day rhythm, motion start, mist maker and Home Assistant (MQTT): all off until switched on, on the phone page.
 //   Radar HLK-LD2450: TX -> GPIO 18, RX -> GPIO 17, 5V, GND.   Or a PIR: OUT -> GPIO 4, 5V, GND.
@@ -24,6 +26,10 @@
 #include "wt_auto.h"
 #include "wt_find.h"
 #include <mdns.h>
+#include <esp_https_ota.h>
+#include <esp_ota_ops.h>
+#include <esp_crt_bundle.h>
+#include <esp_partition.h>
 #include "page.h"
 #include <mqtt_client.h>
 #include <esp_mac.h>
@@ -31,7 +37,7 @@
 #define WT_RADAR_TX 17
 #define WT_PIR 4
 #define WT_MIST 10
-#define LAMP_VERSION "1.4"              // keep in step with VH in page.h
+#define LAMP_VERSION "1.5"              // keep in step with VH in page.h
 using namespace wtn;
 
 static Nature nat;
@@ -67,7 +73,7 @@ void audioTask(void*) {
 // ---------- lights: sound data to WLED, 40 packets per second, on the other core ----------
 struct LightCfg { uint32_t magic; uint32_t ip; float react; uint8_t sync, match, rev, pad; };
 const uint32_t LIGHT_MAGIC = 0x57464C01;
-volatile uint32_t wledIp = 0;            // 0 = none, nothing is sent
+const int MAXSEL = 12; volatile uint32_t selIp[MAXSEL] = {0}; volatile int nSel = 0;   // the WLEDs that follow the lamp
 volatile float react = 0.5f;
 volatile bool lightSync = true;
 bool lightMatch = true, lightRev = false;
@@ -76,69 +82,99 @@ String wledMsg = "Tap Find WLED";
 wled::List devs; SemaphoreHandle_t devMx = nullptr;                        // shared with the search task
 volatile int findPct = 0; volatile uint8_t findPhase = 0, findStep = 0, findOf = 0;   // phase 0 idle, 1 listening, 2 checking, 3 done
 uint32_t lookAt = 0;                     // when to send the light look (debounced)
-String oldState; uint32_t oldIp = 0, newIp = 0;   // look of the WLED before the lamp took over (kept until restart)
-int lightJob = 0;                        // 1 = find, 2 = set up
+struct Old { uint32_t ip = 0; String state; bool done = false; }; Old olds[MAXSEL];       // looks before the lamp took over, kept until restart, used only in wledTask
+struct WJob { uint8_t op; uint32_t ip; }; QueueHandle_t wjQ = nullptr;                    // op: 2 set up, 3 add, 4 remove, 5 remove all, 6 send look
+volatile bool saveSel = false;
 volatile bool staUp = false;
 
 void lightTask(void*) {
   static LightEngine eng; static SyncPacket pkt; WiFiUDP udp; TickType_t last = xTaskGetTickCount();
   while (true) {
     vTaskDelayUntil(&last, pdMS_TO_TICKS(LightEngine::TICK_MS));
-    if (!lightSync || !staUp || !wledIp) { eng.primed = false; continue; }
+    if (!lightSync || !staUp || !nSel) { eng.primed = false; continue; }
     eng.tick(nat, react, pkt);
     static int idle = 0; idle = nat.playing ? 0 : idle + 1; if (idle > 80) continue;     // silence: stop after 2 s, WLED then goes quiet by itself
-    IPAddress to(wledIp);
-    if (udp.beginPacket(to, 11988)) { udp.write((const uint8_t*)&pkt, sizeof(pkt)); udp.endPacket(); }
+    for (int i = 0; i < nSel && i < MAXSEL; i++) { uint32_t ip = selIp[i]; if (ip && udp.beginPacket(IPAddress(ip), 11988)) { udp.write((const uint8_t*)&pkt, sizeof(pkt)); udp.endPacket(); } }
   }
 }
-void saveLights() { LightCfg c = {LIGHT_MAGIC, wledIp, react, lightSync, lightMatch, lightRev, 0}; prefs.putBytes("lights", &c, sizeof(c)); }
+struct Lock { Lock() { xSemaphoreTake(devMx, portMAX_DELAY); } ~Lock() { xSemaphoreGive(devMx); } };
+void setMsg(const String& m) { { Lock l; wledMsg = m; } Serial.println(m); }
+bool isSel(uint32_t ip) { for (int i = 0; i < nSel; i++) if (selIp[i] == ip) return true; return false; }
+String devName(uint32_t ip) { Lock l; wled::Dev* d = devs.find(ip); return d && d->name[0] ? String(d->name) : IPAddress(ip).toString(); }
+void saveLights() {
+  LightCfg c = {LIGHT_MAGIC, 0, react, lightSync, lightMatch, lightRev, 0}; prefs.putBytes("lights", &c, sizeof(c));
+  uint32_t v[MAXSEL] = {0}; for (int i = 0; i < nSel; i++) v[i] = selIp[i]; prefs.putBytes("sel", v, sizeof(v));
+}
 void loadLights() {
   LightCfg c; if (prefs.getBytesLength("lights") != sizeof(c) || prefs.getBytes("lights", &c, sizeof(c)) != sizeof(c) || c.magic != LIGHT_MAGIC) return;
-  wledIp = c.ip; react = clampf(c.react, 0, 1); lightSync = c.sync; lightMatch = c.match; lightRev = c.rev;
-  oldIp = wledIp;                         // after a restart the WLED already shows our look: nothing to give back
-  if (wledIp) wledMsg = "WLED at " + IPAddress(wledIp).toString();
+  react = clampf(c.react, 0, 1); lightSync = c.sync; lightMatch = c.match; lightRev = c.rev;
+  uint32_t v[MAXSEL] = {0}; if (prefs.getBytesLength("sel") == sizeof(v)) prefs.getBytes("sel", v, sizeof(v)); else v[0] = c.ip;   // up to 1.4 there was only one
+  int n = 0; for (uint32_t ip : v) if (ip) { selIp[n] = ip; olds[n].ip = ip; olds[n].done = true; devs.add(ip, nullptr); n++; }     // they already show our look: nothing to give back
+  nSel = n; if (n) wledMsg = String(n) + (n == 1 ? " light follows" : " lights follow") + " the lamp";
 }
-int wledPost(const char* path, const char* body, uint32_t ip = wledIp) {
+int wledPost(const char* path, const char* body, uint32_t ip) {
   HTTPClient h; h.setConnectTimeout(1200); h.setTimeout(2000);
   if (!h.begin("http://" + IPAddress(ip).toString() + path)) return -1;
   h.addHeader("Content-Type", "application/json"); int code = h.POST((uint8_t*)body, strlen(body)); h.end(); return code;
 }
-bool wledCheck() {                       // reads version and LED count, tells if it really is a WLED
-  HTTPClient h; h.setConnectTimeout(1200); h.setTimeout(2000);
-  String ip = IPAddress(wledIp).toString();
-  if (!h.begin("http://" + ip + "/json/info")) return false;
-  int code = h.GET(); String b = code == 200 ? h.getString() : String(); h.end();
-  int v = b.indexOf("\"ver\":\""), c = b.indexOf("\"count\":");
-  if (v < 0 || c < 0) { wledMsg = "No WLED answers at " + ip; return false; }
-  String ver; for (int i = v + 7; i < (int)b.length() && b[i] != '"' && ver.length() < 20; i++) if (isalnum(b[i]) || strchr(".-_", b[i])) ver += b[i];
-  wledMsg = "WLED " + ver + " at " + ip + ", " + String(b.substring(c + 8).toInt()) + " LEDs";
-  if (b.indexOf("AudioReactive") < 0 && b.indexOf("Audio Source") < 0 && ver.startsWith("0.1") && ver.toFloat() < 0.14f) wledMsg += ". Please update WLED";
-  return true;
-}
-struct Lock { Lock() { xSemaphoreTake(devMx, portMAX_DELAY); } ~Lock() { xSemaphoreGive(devMx); } };
 bool httpGet(uint32_t ip, const char* path, String& body) {
   HTTPClient h; h.setConnectTimeout(900); h.setTimeout(1500); if (!h.begin("http://" + IPAddress(ip).toString() + path)) return false;
   int code = h.GET(); if (code == 200) body = h.getString(); h.end(); return code == 200;
 }
-void keepState() {                       // remember the look once, before the first change
-  if (oldIp == wledIp || !wledIp) return;
-  oldState = ""; String b; if (httpGet(wledIp, "/json/state", b) && b.length() < 16000 && b.startsWith("{") && b.endsWith("}")) { oldState = b; oldIp = wledIp; }
+bool readInfo(uint32_t ip) {             // is it a WLED? name and LED count go into the list
+  String b; bool ok = httpGet(ip, "/json/info", b); if (!ok) { vTaskDelay(pdMS_TO_TICKS(150)); ok = httpGet(ip, "/json/info", b); }
+  int c = b.indexOf("\"count\":"); ok = ok && c > 0 && b.indexOf("\"ver\":\"") >= 0; char nm[33] = ""; if (ok) wled::jsonStr(b.c_str(), "name", nm, sizeof(nm));
+  Lock l; wled::Dev* x = devs.find(ip); if (!x) return ok;
+  x->ok = ok ? 1 : 2; if (ok) { x->leds = b.substring(c + 8).toInt(); if (nm[0] && strcasecmp(nm, "WLED")) strlcpy(x->name, nm, sizeof(x->name)); }
+  return ok;
 }
-bool giveBack() {                        // old look back to the WLED the lamp leaves
-  bool ok = oldIp && oldIp == wledIp && oldState.length() && wledPost("/json/state", oldState.c_str(), oldIp) == 200;
-  oldState = String(); oldIp = 0; lookAt = 0; sunLight = false; return ok;
+Old* oldOf(uint32_t ip) { for (Old& o : olds) if (o.ip == ip) return &o; for (Old& o : olds) if (!o.ip) { o.ip = ip; o.state = String(); o.done = false; return &o; } return nullptr; }
+bool giveBack(uint32_t ip) {             // old look back to the WLED the lamp leaves
+  Old* o = oldOf(ip); if (!o) return false;
+  bool ok = o->state.length() && wledPost("/json/state", o->state.c_str(), ip) == 200; o->ip = 0; o->state = String(); o->done = false; return ok;
 }
-void queueLook(uint32_t wait = 700) { if (wledIp && lightMatch) lookAt = (millis() + wait) | 1; }
-void sendLook() {
-  if (!staUp || !wledIp) return;
-  char j[260]; keepState();
+void queueLook(uint32_t wait = 700) { if (nSel && lightMatch) lookAt = (millis() + wait) | 1; }
+int userBase(int nr);                    // built-in scene an own scene is based on
+int sendLook(uint32_t only = 0) {        // 0 = to all, returns how many answered
+  char j[260]; int good = 0;
   if (wake.st == wta::Wake::RAMP) { snprintf(j, sizeof(j), "{\"on\":true,\"bri\":200,\"tt\":0,\"seg\":{\"fx\":104,\"sx\":%d,\"ix\":128,\"pal\":35,\"m12\":1}}", constrain(wake.ramp, 1, 60)); sunLight = true; }   // WLED's own Sunrise effect
   else if (!nat.playing) snprintf(j, sizeof(j), "{\"on\":false,\"tt\":30}");
-  else if (sceneReq < 0 && sceneNr >= 0) lookJson(j, sizeof(j), sceneNr, lightRev);
+  else if (sceneNr >= 0) lookJson(j, sizeof(j), userBase(sceneNr), lightRev);
   else snprintf(j, sizeof(j), "{\"on\":true,\"tt\":15,\"seg\":{\"rev\":%s}}", lightRev ? "true" : "false");
-  int code = wledPost("/json/state", j);
-  if (code != 200) { wledMsg = "WLED does not answer (" + String(code) + ")"; Serial.println(wledMsg); }
+  uint32_t v[MAXSEL]; int n = nSel; for (int i = 0; i < n; i++) v[i] = selIp[i];
+  for (int i = 0; i < n; i++) if (!only || v[i] == only) {
+    Old* o = oldOf(v[i]); String b;
+    if (o && !o->done && httpGet(v[i], "/json/state", b) && b.length() < 16000 && b.startsWith("{") && b.endsWith("}")) { o->state = b; o->done = true; }   // remember once, before the first change
+    good += wledPost("/json/state", j, v[i]) == 200;
+  }
+  return good;
 }
+void follows(const String& pre) { int n = nSel; setMsg(pre + (n ? String(n) + (n == 1 ? " light follows" : " lights follow") + " the lamp" : "No light follows the lamp")); }
+void wledTask(void*) {
+  WJob j;
+  while (true) {
+    if (xQueueReceive(wjQ, &j, portMAX_DELAY) != pdTRUE || !staUp) continue;
+    if (j.op == 3) {
+      if (isSel(j.ip)) continue;
+      { Lock l; devs.add(j.ip, nullptr); }
+      if (!readInfo(j.ip)) { { Lock l; for (int i = 0; i < devs.n; i++) if (devs.d[i].ip == j.ip) { devs.d[i] = devs.d[--devs.n]; break; } } setMsg("No WLED answers at " + IPAddress(j.ip).toString()); continue; }
+      if (nSel >= MAXSEL) { setMsg("12 lights is the maximum"); continue; }
+      selIp[nSel] = j.ip; nSel = nSel + 1; saveSel = true; if (lightMatch) sendLook(j.ip); follows("Added " + devName(j.ip) + ". ");
+    } else if (j.op == 4 || j.op == 5) {
+      int back = 0, gone = 0; String nm = devName(j.ip);
+      for (int i = nSel - 1; i >= 0; i--) if (j.op == 5 || selIp[i] == j.ip) { uint32_t ip = selIp[i]; for (int k = i; k + 1 < nSel; k++) selIp[k] = selIp[k + 1]; nSel = nSel - 1; gone++; back += giveBack(ip); }
+      saveSel = true; follows((j.op == 5 ? String("All disconnected") : "Removed " + nm) + (gone && back == gone ? ", old look is back. " : ". "));
+    } else if (j.op == 6) {
+      int n = nSel, g = sendLook(); if (g < n) setMsg(String(n - g) + " of " + String(n) + (n == 1 ? " light does" : " lights do") + " not answer");
+    } else if (j.op == 2) {
+      int ok = 0, n = nSel; String bad;
+      for (int i = 0; i < n; i++) { setMsg("Setting up " + String(i + 1) + " of " + String(n) + "..."); int c = wledPost("/json/cfg", WLED_SETUP, selIp[i]); if (c == 200) ok++; else bad = devName(selIp[i]) + (c == 401 ? " is locked with a PIN, unlock it in WLED first" : " did not accept it"); }
+      if (ok) { lightSync = true; saveSel = true; sendLook(); }
+      setMsg(!n ? "Tap a light first" : "Sound sync is on for " + String(ok) + " of " + String(n) + (bad.length() ? ". " + bad : ""));
+    }
+  }
+}
+void wjob(uint8_t op, uint32_t ip = 0) { WJob j = {op, ip}; if (!staUp && op != 6) setMsg("The lamp is not in your home WiFi yet"); else xQueueSend(wjQ, &j, 0); }
 // WLEDs announce themselves with packets that often get lost, so: several rounds, plus every WLED found is asked which others it knows.
 // Runs in its own task, the page and the sound keep going.
 void findTask(void*) {
@@ -156,50 +192,47 @@ void findTask(void*) {
   findPhase = 2;
   for (int i = 0;; i++) {
     uint32_t ip; { Lock l; if (i >= devs.n) break; ip = devs.d[i].ip; findOf = devs.n; } findStep = i + 1; findPct = 52 + 46 * i / max(1, (int)findOf);
-    String b; bool ok = httpGet(ip, "/json/info", b); if (!ok) { vTaskDelay(pdMS_TO_TICKS(150)); ok = httpGet(ip, "/json/info", b); }
-    char nm[33] = ""; int c = b.indexOf("\"count\":"); ok = ok && c > 0 && b.indexOf("\"ver\":\"") >= 0; if (ok) wled::jsonStr(b.c_str(), "name", nm, sizeof(nm));
-    { Lock l; wled::Dev& x = devs.d[i]; x.ok = ok ? 1 : 2; if (ok) { x.leds = b.substring(c + 8).toInt(); if (nm[0] && strcasecmp(nm, "WLED")) strlcpy(x.name, nm, sizeof(x.name)); } }
-    if (ok && httpGet(ip, "/json/nodes", b)) { Lock l; devs.addNodes(b.c_str()); }
+    String b; if (readInfo(ip) && httpGet(ip, "/json/nodes", b)) { Lock l; devs.addNodes(b.c_str()); }
   }
-  { Lock l; int k = 0; for (int i = 0; i < devs.n; i++) if (devs.d[i].ok == 1) devs.d[k++] = devs.d[i]; devs.n = k; devs.sortByName(); }
+  { Lock l; int k = 0; for (int i = 0; i < devs.n; i++) if (devs.d[i].ok == 1 || isSel(devs.d[i].ip)) devs.d[k++] = devs.d[i]; devs.n = k; devs.sortByName(); }
   findPct = 100; findPhase = 3; vTaskDelete(nullptr);
 }
 void findWled() {
+  if (!staUp) { setMsg("The lamp is not in your home WiFi yet"); return; }
   if (findPhase == 1 || findPhase == 2) return;
   Serial.println("Looking for WLED..."); findPct = 1; findStep = 1; findOf = 5; findPhase = 1;          // devices found earlier stay in the list and are checked again
-  if (wledIp) { Lock l; devs.add(wledIp, nullptr); }
-  if (xTaskCreatePinnedToCore(findTask, "find", 8192, nullptr, 1, nullptr, 0) != pdPASS) { findPhase = 0; wledMsg = "Not enough memory, restart the lamp"; }
+  if (xTaskCreatePinnedToCore(findTask, "find", 8192, nullptr, 1, nullptr, 0) != pdPASS) { findPhase = 0; setMsg("Not enough memory, restart the lamp"); }
 }
 void findDone() {
-  findPhase = 0; int n; uint32_t only; { Lock l; n = devs.n; only = n == 1 ? devs.d[0].ip : 0;
-    for (int i = 0; i < n; i++) Serial.printf("  %s  %s  %d LEDs\n", IPAddress(devs.d[i].ip).toString().c_str(), devs.d[i].name, devs.d[i].leds); }
-  if (!n) wledMsg = "No WLED found. Is the lamp in the same WiFi? You can also type the IP address";
-  else if (only && !wledIp) { wledIp = only; if (wledCheck()) { saveLights(); queueLook(50); } }
-  else wledMsg = String(n) + (n == 1 ? " WLED found" : " WLEDs found") + (wledIp ? "" : ", pick one");
-  Serial.println(wledMsg);
+  findPhase = 0; int n; { Lock l; n = devs.n; for (int i = 0; i < n; i++) Serial.printf("  %s  %s  %d LEDs\n", IPAddress(devs.d[i].ip).toString().c_str(), devs.d[i].name, devs.d[i].leds); }
+  setMsg(!n ? String("No WLED found. Is the lamp in the same WiFi? You can also type the IP address") : String(n) + (n == 1 ? " WLED found. " : " WLEDs found. ") + "Tap the ones that should follow the lamp");
 }
 String findText() {
-  if (findPhase != 1 && findPhase != 2) return wledMsg;
-  int n; { Lock l; n = devs.n; } return (findPhase == 1 ? "Searching, round " : "Checking ") + String(findStep) + " of " + String(findOf) + ", " + String(n) + " found so far";
-}
-void setupWled() {
-  if (!wledIp) { wledMsg = "Find your WLED first"; return; }
-  if (!wledCheck()) return;
-  int code = wledPost("/json/cfg", WLED_SETUP);
-  if (code == 200) { lightSync = true; wledMsg += ". Sound sync is on"; saveLights(); queueLook(300); }
-  else if (code == 401) wledMsg = "WLED is locked with a PIN. Unlock it in WLED, then try again";
-  else wledMsg = "WLED refused the setup (" + String(code) + ")";
-  Serial.println(wledMsg);
+  Lock l; if (findPhase != 1 && findPhase != 2) return wledMsg;
+  return (findPhase == 1 ? "Searching, round " : "Checking ") + String(findStep) + " of " + String(findOf) + ", " + String(devs.n) + " found so far";
 }
 void runLights() {
   staUp = WiFi.status() == WL_CONNECTED;
   static bool was = true; if (nat.playing != was) { was = nat.playing; queueLook(100); }
   static uint32_t upAt = 0; if (staUp && !upAt) { upAt = millis() | 1; queueLook(1500); } else if (!staUp) upAt = 0;
-  if (lookAt && (int32_t)(millis() - lookAt) > 0) { lookAt = 0; sendLook(); }
+  if (lookAt && (int32_t)(millis() - lookAt) > 0) { lookAt = 0; if (staUp) wjob(6); }
   if (findPhase == 3) findDone();
-  if (lightJob && staUp) { int j = lightJob; lightJob = 0; if (j == 1) findWled(); else if (j == 2) setupWled(); else if (j == 4) { String ip = IPAddress(wledIp).toString(); bool ok = giveBack(); wledIp = 0; saveLights(); wledMsg = "Disconnected from " + ip + (ok ? ". Its old look is back" : "") + ". Pick a WLED to connect"; Serial.println(wledMsg); }
-    else { if (newIp != wledIp) giveBack(); wledIp = newIp; if (wledCheck()) { saveLights(); queueLook(50); } else { wledIp = 0; saveLights(); } } }
-  else if (lightJob) { lightJob = 0; wledMsg = "The lamp is not in your home WiFi yet"; }
+  if (saveSel) { saveSel = false; saveLights(); }
+}
+
+// ---------- own scenes ----------
+struct User { char name[26]; uint8_t lvl[LAYERS]; int8_t bass, mid, treble; uint8_t reverb, width, night, base; };
+const int MAXUSER = 8; User users[MAXUSER]; int nUser = 0, baseScene = 0;   // baseScene: last built-in scene, gives own mixes their light look
+int sceneCount() { return NUM_SCENES + nUser; }
+int userBase(int nr) { return nr < NUM_SCENES ? max(nr, 0) : nr < sceneCount() ? users[nr - NUM_SCENES].base : baseScene; }
+void saveUsers() { if (nUser) prefs.putBytes("users", users, sizeof(User) * nUser); else prefs.remove("users"); }
+void loadUsers() {
+  size_t z = prefs.getBytesLength("users"); nUser = 0; if (!z || z % sizeof(User) || z > sizeof(users)) return;
+  prefs.getBytes("users", users, z); nUser = z / sizeof(User); for (int i = 0; i < nUser; i++) { users[i].name[25] = 0; if (users[i].base >= NUM_SCENES) users[i].base = 0; }
+}
+void applyUser(const User& u) {
+  for (int i = 0; i < LAYERS; i++) nat.level[i] = min((int)u.lvl[i], 100) * 0.01f;
+  nat.eqBass = clampf(u.bass, -12, 12); nat.eqMid = clampf(u.mid, -12, 12); nat.eqTreble = clampf(u.treble, -12, 12); nat.reverbMix = min((int)u.reverb, 100) * 0.01f; nat.width = min((int)u.width, 150) * 0.01f; nat.nightBirds = u.night; nat.eqDirty = true;
 }
 
 // ---------- settings ----------
@@ -212,18 +245,20 @@ void saveNow() {
   Saved s; memset(&s, 0, sizeof(s)); s.magic = MAGIC;
   for (int i = 0; i < LAYERS; i++) s.level[i] = nat.level[i];
   s.volume = wake.st != wta::Wake::IDLE ? volBefore : (float)nat.volume; s.reverb = nat.reverbMix; s.width = nat.width; s.enh = nat.bassBoost; s.bass = nat.eqBass; s.mid = nat.eqMid; s.treble = nat.eqTreble;
-  s.speaker = nat.speaker; s.scene = sceneNr; s.living = nat.living; s.night = nat.nightMode; s.nightBirds = nat.nightBirds;
+  s.speaker = nat.speaker; s.scene = sceneNr; s.living = nat.living; s.night = nat.nightMode; s.nightBirds = nat.nightBirds; s.pad = baseScene;
   prefs.putBytes("mix", &s, sizeof(s));
   if (saveL) { saveL = false; saveLights(); }
   if (saveA) { saveA = false; saveAuto(); }
 }
 void loadSaved() {
-  Saved s;
-  if (prefs.getBytesLength("mix") != sizeof(s) || prefs.getBytes("mix", &s, sizeof(s)) != sizeof(s) || s.magic != MAGIC) return;
+  Saved s; memset(&s, 0, sizeof(s)); const size_t OLD = sizeof(s) - (LAYERS - 9) * sizeof(float); size_t z = prefs.getBytesLength("mix");
+  if (z == sizeof(s)) prefs.getBytes("mix", &s, sizeof(s));
+  else if (z == OLD) { uint8_t b[sizeof(Saved)]; prefs.getBytes("mix", b, OLD); memcpy(&s, b, 4 + 9 * 4); memcpy(&s.volume, b + 4 + 9 * 4, OLD - 4 - 9 * 4); if (s.scene >= 0 && s.scene < NUM_SCENES) for (int i = 9; i < LAYERS; i++) s.level[i] = SCENES[s.scene].lvl[i] * 0.01f; }   // from 1.4 and older: 9 layers
+  if (s.magic != MAGIC) return;
   for (int i = 0; i < LAYERS; i++) nat.level[i] = clampf(s.level[i], 0, 1);
   nat.volume = clampf(s.volume, 0, 1); nat.reverbMix = clampf(s.reverb, 0, 1); nat.width = clampf(s.width, 0, 1.5f); nat.bassBoost = clampf(s.enh, 0, 1);
   nat.eqBass = clampf(s.bass, -12, 12); nat.eqMid = clampf(s.mid, -12, 12); nat.eqTreble = clampf(s.treble, -12, 12);
-  nat.speaker = constrain((int)s.speaker, 0, 2); sceneNr = constrain((int)s.scene, -1, NUM_SCENES - 1);
+  nat.speaker = constrain((int)s.speaker, 0, 2); sceneNr = constrain((int)s.scene, -1, sceneCount() - 1); baseScene = s.pad < NUM_SCENES ? s.pad : 0;
   nat.living = s.living; nat.nightMode = s.night; nat.nightBirds = s.nightBirds; nat.eqDirty = true;
 }
 
@@ -251,14 +286,14 @@ void loadAuto() {
 }
 
 // ---------- actions shared by button, serial and web ----------
-const char* sceneName() { return sceneNr < 0 ? "My mix" : SCENES[sceneNr].name; }
+const char* sceneName() { return sceneNr < 0 || sceneNr >= sceneCount() ? "My mix" : sceneNr < NUM_SCENES ? SCENES[sceneNr].name : users[sceneNr - NUM_SCENES].name; }
 void setTimer(int min) { timerMin = constrain(min, 0, 600); sleepT0 = millis(); nat.fade = 1; Serial.printf("sleep timer: %d min%s\n", timerMin, timerMin ? "" : " (off)"); }
 void endWake() {                        // alarm over: back to the normal volume
   if (wake.st == wta::Wake::IDLE) return;
   wake.end(time(nullptr)); nat.volume = volBefore; sunLight = false; haDirty = true; Serial.println("alarm finished");
 }
 void setPlay(bool on) { nat.playing = on; softStop = 0; byMotion = false; haDirty = true; if (!on) endWake(); if (on) { nat.fade = 1; if (timerMin) sleepT0 = millis(); } Serial.println(on ? "play" : "pause"); }
-void setScene(int i, bool start = true) { haDirty = true; sceneNr = (i + NUM_SCENES) % NUM_SCENES; sceneReq = sceneNr; queueLook(); if (start && !nat.playing) setPlay(true); Serial.printf("scene %d: %s\n", sceneNr + 1, sceneName()); touch(); }
+void setScene(int i, bool start = true) { haDirty = true; int n = sceneCount(); sceneNr = (i + n) % n; if (sceneNr < NUM_SCENES) { sceneReq = sceneNr; baseScene = sceneNr; } else { sceneReq = -1; applyUser(users[sceneNr - NUM_SCENES]); baseScene = userBase(sceneNr); } queueLook(); if (start && !nat.playing) setPlay(true); Serial.printf("scene %d: %s\n", sceneNr + 1, sceneName()); touch(); }
 void setVol(float v) { nat.volume = clampf(v, 0, 1); if (wake.st != wta::Wake::IDLE) volBefore = nat.volume; haDirty = true; Serial.printf("volume %d\n", (int)lroundf(nat.volume * 100)); touch(); }
 
 int secondsLeft() {
@@ -280,7 +315,7 @@ void runWake() {
     case wta::Wake::START:
       Serial.printf("sunrise starts, wake-up in %d min\n", (int)((wake.at - now) / 60));
       volBefore = nat.volume; timerMin = 0; softStop = 0; byMotion = false; nat.fade = 0.01f; nat.volume = wakeVol;
-      sceneNr = 2; sceneReq = 2; nat.playing = true; lookAt = wledIp ? (millis() | 1) : 0; haDirty = true; break;   // light follows even if "Match scene" is off
+      sceneNr = 2; sceneReq = 2; baseScene = 2; nat.playing = true; lookAt = nSel ? (millis() | 1) : 0; haDirty = true; break;   // light follows even if "Match scene" is off
     case wta::Wake::FULL: Serial.println("Guten Morgen!"); nat.fade = 1; setTimer(60); if (sunLight) queueLook(20000); haDirty = true; break;
     case wta::Wake::RESUME: Serial.println("snooze over"); nat.volume = wakeVol; nat.fade = 1; nat.playing = true; setTimer(60); haDirty = true; break;
     default: break;
@@ -322,14 +357,16 @@ void info() {
   else Serial.println("WiFi connecting...");
   time_t now = time(nullptr); char tb[40] = "clock not set"; if (wta::clockOk(now)) { struct tm t; localtime_r(&now, &t); strftime(tb, sizeof(tb), "%a %H:%M", &t); }
   Serial.printf("%s | alarm %s %02d:%02d | follow the day %s | motion %s | mist %d %%\n", tb, wake.on ? "on" : "off", wake.minute / 60, wake.minute % 60, follow ? "on" : "off", motionMode == 0 ? "off" : motionMode == 1 ? "radar" : "PIR", mistAmount);
-  Serial.printf("Lights: %s%s\n", lightSync ? "" : "(sync off) ", wledMsg.c_str());
+  Serial.printf("Lights: %s%s\n", lightSync ? "" : "(sync off) ", findText().c_str());
 }
 
 bool applySet(const String& k, float v) {
   if (!isfinite(v)) return false;
   haDirty = true;
+  if (k == "swap") { nat.swapLR = v > 0; prefs.putBool("swap", nat.swapLR); return true; }
+  if (k == "lrtest") { if (nat.playing) nat.testPos = 0; else { setPlay(true); nat.testPos = 0; } return true; }
   for (int i = 0; i < LAYERS; i++) if (k == LAYER_KEYS[i]) { nat.level[i] = clampf(v * 0.01f, 0, 1); sceneNr = -1; touch(); return true; }
-  if (k == "scene") { if (v < 0 || v >= NUM_SCENES) return false; setScene((int)v); }
+  if (k == "scene") { if (v < 0 || v >= sceneCount()) return false; setScene((int)v); }
   else if (k == "volume") setVol(v * 0.01f);
   else if (k == "bass") { nat.eqBass = clampf(v, -12, 12); nat.eqDirty = true; }
   else if (k == "mid") { nat.eqMid = clampf(v, -12, 12); nat.eqDirty = true; }
@@ -380,7 +417,7 @@ void startMqtt() {
   static String will; will = "waterfall/" + lampId + "/online"; mqUri = "mqtt://" + mqHost + ":" + String(mqPort);
   esp_mqtt_client_config_t c = {}; c.broker.address.uri = mqUri.c_str(); c.credentials.client_id = lampId.c_str();
   if (mqUser.length()) { c.credentials.username = mqUser.c_str(); c.credentials.authentication.password = mqPass.c_str(); }
-  c.session.last_will.topic = will.c_str(); c.session.last_will.msg = "offline"; c.session.last_will.retain = 1; c.buffer.size = 1400; c.task.stack_size = 5120;
+  c.session.last_will.topic = will.c_str(); c.session.last_will.msg = "offline"; c.session.last_will.retain = 1; c.buffer.size = 1800; c.task.stack_size = 5120;
   mq = esp_mqtt_client_init(&c); if (!mq) { haMsg = "Address not valid"; return; }
   esp_mqtt_client_register_event(mq, MQTT_EVENT_ANY, mqEvent, nullptr); esp_mqtt_client_start(mq); haMsg = "Connecting...";
 }
@@ -388,7 +425,7 @@ void runHa() {
   if (!mq) { static uint32_t t = 0; if (staOk && mqHost.length() && millis() - t > 5000) { t = millis(); startMqtt(); } return; }
   MqCmd c; while (xQueueReceive(mqQ, &c, 0)) {
     String k = c.k; float v = !strcasecmp(c.v, "ON") ? 1 : !strcasecmp(c.v, "OFF") ? 0 : atof(c.v);
-    if (k == "scene") { v = -1; for (int i = 0; i < NUM_SCENES; i++) if (!strcmp(c.v, SCENES[i].name)) v = i; if (v < 0) { haDirty = true; continue; } }
+    if (k == "scene") { v = -1; for (int i = 0; i < sceneCount(); i++) if (!strcmp(c.v, i < NUM_SCENES ? SCENES[i].name : users[i - NUM_SCENES].name)) v = i; if (v < 0) { haDirty = true; continue; } }
     static const char* ok[] = {"play", "scene", "volume", "timer", "night", "follow", "wakeon", "mist"};
     for (const char* o : ok) if (k == o) applySet(k, v);
   }
@@ -396,33 +433,76 @@ void runHa() {
   if (!mqUp) return;
   String base = "waterfall/" + lampId;
   if (mqHello) {
-    mqHello = false; static char cfg[1100]; char tp[96]; String url = "http://" + WiFi.localIP().toString() + "/";
-    for (int i = 0; i < wta::NENT; i++) { wta::haTopic(tp, sizeof(tp), i, lampId.c_str()); int n = wta::haConfig(cfg, sizeof(cfg), i, lampId.c_str(), url.c_str()); if (n < (int)sizeof(cfg)) esp_mqtt_client_enqueue(mq, tp, cfg, n, 0, 1, true); }
+    mqHello = false; static char cfg[1500]; String extra; for (int i = 0; i < nUser; i++) extra += "\"" + String(users[i].name) + "\","; char tp[96]; String url = "http://" + WiFi.localIP().toString() + "/";
+    for (int i = 0; i < wta::NENT; i++) { wta::haTopic(tp, sizeof(tp), i, lampId.c_str()); int n = wta::haConfig(cfg, sizeof(cfg), i, lampId.c_str(), url.c_str(), extra.c_str()); if (n < (int)sizeof(cfg)) esp_mqtt_client_enqueue(mq, tp, cfg, n, 0, 1, true); }
     esp_mqtt_client_subscribe_single(mq, (base + "/set/+").c_str(), 0); esp_mqtt_client_subscribe_single(mq, "homeassistant/status", 0);
     esp_mqtt_client_enqueue(mq, (base + "/online").c_str(), "online", 0, 0, 1, true); haDirty = true;
   }
   static uint32_t last = 0;
   if ((haDirty && millis() - last > 400) || millis() - last > 60000) {
-    haDirty = false; last = millis(); char j[300]; auto oo = [](bool b) { return b ? "ON" : "OFF"; };
+    haDirty = false; last = millis(); char j[340]; auto oo = [](bool b) { return b ? "ON" : "OFF"; };
     snprintf(j, sizeof(j), "{\"play\":\"%s\",\"scene\":\"%s\",\"volume\":%d,\"timer\":%d,\"night\":\"%s\",\"follow\":\"%s\",\"wakeon\":\"%s\",\"mist\":%d,\"motion\":\"%s\"}", oo(nat.playing), sceneName(),
              (int)lroundf(nat.volume * 100), timerMin, oo(nat.nightMode), oo(follow), oo(wake.on), mistAmount, oo(motionMode && presence.here));
     esp_mqtt_client_enqueue(mq, (base + "/state").c_str(), j, 0, 0, 1, true);
   }
 }
 
+// ---------- sound pack in flash ----------
+bool packOk = false;
+void loadPack() {
+  const esp_partition_t* p = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, (esp_partition_subtype_t)0x40, "sounds"); const void* m = nullptr; esp_partition_mmap_handle_t h;
+  if (p && esp_partition_mmap(p, 0, p->size, ESP_PARTITION_MMAP_DATA, &m, &h) == ESP_OK) packOk = nat.loadPack((const uint8_t*)m, p->size);
+  Serial.println(packOk ? "real recordings: ready" : "real recordings: not installed, using generated sounds only");
+}
+
+// ---------- update over WiFi: the new firmware goes into the second slot. If it does not run well, the old one comes back by itself ----------
+#if ARDUINO_USB_CDC_ON_BOOT
+#define OTA_URL "https://wolftronixsd.github.io/hobby-hub/esp32-audio-lab/fw/wt-waterfall.bin"
+#else
+#define OTA_URL "https://wolftronixsd.github.io/hobby-hub/esp32-audio-lab/fw/uart/wt-waterfall.bin"
+#endif
+volatile int otaPct = 0; const char* volatile otaMsg = ""; volatile bool otaBusy = false, otaDone = false;
+extern "C" bool verifyRollbackLater() { return true; }               // the core would accept a new firmware at once, we wait until it has proven itself
+void otaTask(void*) {
+  esp_http_client_config_t h = {}; h.url = OTA_URL; h.crt_bundle_attach = esp_crt_bundle_attach; h.timeout_ms = 15000; h.buffer_size = 4096; h.keep_alive_enable = true;
+  esp_https_ota_config_t c = {}; c.http_config = &h; esp_https_ota_handle_t o = nullptr;
+  esp_err_t e = esp_https_ota_begin(&c, &o);
+  if (e == ESP_OK) {
+    int size = esp_https_ota_get_image_size(o);
+    while ((e = esp_https_ota_perform(o)) == ESP_ERR_HTTPS_OTA_IN_PROGRESS) { if (size > 0) otaPct = 2 + (int)(95LL * esp_https_ota_get_image_len_read(o) / size); }
+    if (e == ESP_OK && esp_https_ota_is_complete_data_received(o)) e = esp_https_ota_finish(o); else { esp_https_ota_abort(o); if (e == ESP_OK) e = ESP_FAIL; }
+  }
+  if (e == ESP_OK) { otaPct = 100; otaMsg = "Installed. Restarting..."; otaDone = true; }
+  else { Serial.printf("update failed: %s\n", esp_err_to_name(e)); otaMsg = "Update failed, the lamp keeps its version. Try again"; otaPct = 0; otaBusy = false; }
+  vTaskDelete(nullptr);
+}
+bool otaWasPlaying = false;
+void startOta() {
+  if (otaBusy) return;
+  if (!staUp) { otaMsg = "The lamp needs your home WiFi for this"; return; }
+  if (!esp_ota_get_next_update_partition(nullptr)) { otaMsg = "Flash the lamp once by USB first"; return; }
+  otaBusy = true; otaPct = 1; otaMsg = "Updating, keep the power on..."; otaWasPlaying = nat.playing; saveNow(); nat.playing = false;   // writing flash would make the sound stutter
+  if (xTaskCreatePinnedToCore(otaTask, "ota", 10240, nullptr, 2, nullptr, 0) != pdPASS) { otaBusy = false; otaPct = 0; otaMsg = "Not enough memory, restart the lamp"; nat.playing = otaWasPlaying; }
+}
+void runOta() {
+  static bool was = false; if (was && !otaBusy) nat.playing = otaWasPlaying; was = otaBusy;
+  static uint32_t t = 0; if (otaDone) { if (!t) t = millis(); else if (millis() - t > 2500) ESP.restart(); }
+  static bool good = false; if (!good && millis() > 20000 && blocks > 5000) { good = true; esp_ota_mark_app_valid_cancel_rollback(); }   // 20 s of sound: this firmware is fine
+}
+
 // ---------- web ----------
 void webState() {
-  String j; j.reserve(4600);
+  String j; j.reserve(5200);
   auto num = [&](const char* k, float v, bool last = false) { j += '"'; j += k; j += "\":"; j += String((int)lroundf(v)); if (!last) j += ','; };
-  j = "{\"play\":"; j += nat.playing ? "true" : "false"; j += ",\"scene\":"; j += sceneNr; j += ",\"timer\":"; j += timerMin; j += ",\"left\":"; j += secondsLeft();
+  j = "{\"ver\":\"" LAMP_VERSION "\",\"nb\":" + String(NUM_SCENES) + ",\"maxu\":" + String(MAXUSER) + ",\"pack\":" + (packOk ? "true" : "false") + ",\"swap\":" + (nat.swapLR ? "true" : "false") + ",\"ota\":{\"p\":" + String(otaPct) + ",\"m\":\"" + otaMsg + "\"},\"play\":"; j += nat.playing ? "true" : "false"; j += ",\"scene\":"; j += sceneNr; j += ",\"timer\":"; j += timerMin; j += ",\"left\":"; j += secondsLeft();
   j += ",\"speaker\":"; j += nat.speaker; j += ",\"living\":"; j += nat.living ? "true" : "false"; j += ",\"night\":"; j += nat.nightMode ? "true" : "false";
   j += ",\"l\":"; j += String(nat.meterL, 2); j += ",\"r\":"; j += String(nat.meterR, 2); j += ",\"v\":{";
-  for (int i = 0; i < LAYERS; i++) num(LAYER_KEYS[i], nat.level[i] * 100);
+  for (int i = 0; i < (packOk ? LAYERS : (int)RBIRDS); i++) num(LAYER_KEYS[i], nat.level[i] * 100);
   num("volume", nat.volume * 100); num("bass", nat.eqBass); num("mid", nat.eqMid); num("treble", nat.eqTreble);
   num("reverb", nat.reverbMix * 100); num("width", nat.width * 100); num("react", react * 100); num("waker", wake.ramp); num("wakev", wakeVol * 100); num("hold", holdMin); num("mist", mistAmount); num("enhance", nat.bassBoost * 100, true);
-  j += "},\"scenes\":["; for (int i = 0; i < NUM_SCENES; i++) { if (i) j += ','; j += '"'; j += SCENES[i].name; j += '"'; }
-  j += "],\"layers\":["; for (int i = 0; i < LAYERS; i++) { if (i) j += ','; j += "{\"k\":\""; j += LAYER_KEYS[i]; j += "\",\"n\":\""; j += LAYER_NAMES[i]; j += "\"}"; }
-  j += "],\"wl\":{\"ip\":\""; if (wledIp) j += IPAddress(wledIp).toString(); j += "\",\"msg\":\"" + findText() + "\",\"pct\":" + String(findPhase == 1 || findPhase == 2 ? findPct : 0) + ",\"list\":[";
+  j += "},\"scenes\":["; for (int i = 0; i < sceneCount(); i++) { if (i) j += ','; j += '"'; j += i < NUM_SCENES ? SCENES[i].name : users[i - NUM_SCENES].name; j += '"'; }
+  j += "],\"layers\":["; for (int i = 0; i < (packOk ? LAYERS : (int)RBIRDS); i++) { if (i) j += ','; j += "{\"k\":\""; j += LAYER_KEYS[i]; j += "\",\"n\":\""; j += LAYER_NAMES[i]; j += "\"}"; }
+  j += "],\"wl\":{\"sel\":["; for (int i = 0; i < nSel; i++) { if (i) j += ','; j += "\"" + IPAddress(selIp[i]).toString() + "\""; } j += "],\"msg\":\"" + findText() + "\",\"pct\":" + String(findPhase == 1 || findPhase == 2 ? findPct : 0) + ",\"list\":[";
   { Lock l; for (int i = 0; i < devs.n; i++) { char d[110]; snprintf(d, sizeof(d), "%s{\"ip\":\"%s\",\"n\":\"%s\",\"c\":%d}", i ? "," : "", IPAddress(devs.d[i].ip).toString().c_str(), devs.d[i].name, devs.d[i].leds); j += d; } }
   j += "]";
   j += ",\"lsync\":"; j += lightSync ? "true" : "false"; j += ",\"lmatch\":"; j += lightMatch ? "true" : "false"; j += ",\"lrev\":"; j += lightRev ? "true" : "false"; j += "}";
@@ -437,20 +517,36 @@ void webState() {
 void startWeb() {
   if (webOn) return;
   webOn = true;
-  web.on("/", HTTP_GET, [] { web.send_P(200, "text/html", PAGE); });
+  web.on("/", HTTP_GET, [] { web.sendHeader("Cache-Control", "no-cache"); web.send_P(200, "text/html", PAGE); });
   web.on("/state", HTTP_GET, webState);
   web.on("/set", HTTP_POST, [] { bool ok = applySet(web.arg("k"), web.arg("v").toFloat()); web.send(ok ? 200 : 400, "text/plain", ok ? "ok" : "unknown"); });
   web.on("/wled", HTTP_POST, [] {
     String a = web.arg("a");
-    if (a == "find") lightJob = 1;
-    else if (a == "setup") { lightJob = 2; wledMsg = "Setting up..."; }
-    else if (a == "ip") {
+    if (a == "find") findWled();
+    else if (a == "setup") wjob(2);
+    else if (a == "none") wjob(5);
+    else if (a == "add" || a == "off") {
       IPAddress ip; if (!ip.fromString(web.arg("ip")) || ip.type() != IPv4) { web.send(400, "text/plain", "bad address"); return; }
-      newIp = (uint32_t)ip; lightJob = 3; wledMsg = "Connecting to " + ip.toString() + "...";
-    }
-    else if (a == "off") { if (wledIp) { lightJob = 4; wledMsg = "Disconnecting..."; } } else { web.send(400, "text/plain", "unknown"); return; }
+      wjob(a == "add" ? 3 : 4, (uint32_t)ip);
+    } else { web.send(400, "text/plain", "unknown"); return; }
     web.send(200, "text/plain", "ok");
   });
+  web.on("/scene", HTTP_POST, [] {       // own scenes: save the current mix under a name, or delete the current one
+    String a = web.arg("a");
+    if (a == "save") {
+      String n; for (char c : web.arg("name")) if ((uint8_t)c >= 0x80 || isalnum(c) || strchr(" -_.!", c)) n += c;
+      n.trim(); while (n.length() > 24) { n.remove(n.length() - 1); while (n.length() && ((uint8_t)n[n.length() - 1] & 0xC0) == 0x80) n.remove(n.length() - 1); if (n.length() && (uint8_t)n[n.length() - 1] >= 0xC0) n.remove(n.length() - 1); }
+      bool taken = !n.length() || n == "My mix"; for (const Scene& c : SCENES) if (n == c.name) taken = true;
+      int i = 0; while (i < nUser && n != users[i].name) i++;                                                                       // same name = overwrite
+      if (taken || i >= MAXUSER) { web.send(400, "text/plain", taken ? "Pick another name" : "8 own scenes is the maximum"); return; }
+      User u; memset(&u, 0, sizeof(u)); strlcpy(u.name, n.c_str(), sizeof(u.name)); for (int k = 0; k < LAYERS; k++) u.lvl[k] = lroundf(nat.level[k] * 100);
+      u.bass = lroundf(nat.eqBass); u.mid = lroundf(nat.eqMid); u.treble = lroundf(nat.eqTreble); u.reverb = lroundf(nat.reverbMix * 100); u.width = lroundf(nat.width * 100); u.night = nat.nightBirds; u.base = baseScene;
+      users[i] = u; if (i == nUser) nUser++; sceneNr = NUM_SCENES + i;
+    } else if (a == "del" && sceneNr >= NUM_SCENES && sceneNr < sceneCount()) { for (int i = sceneNr - NUM_SCENES; i + 1 < nUser; i++) users[i] = users[i + 1]; nUser--; sceneNr = -1; }
+    else { web.send(400, "text/plain", "unknown"); return; }
+    saveUsers(); touch(); haDirty = true; if (mqUp) mqHello = true; web.send(200, "text/plain", "ok");
+  });
+  web.on("/update", HTTP_POST, [] { startOta(); web.send(200, "text/plain", "ok"); });
   web.on("/time", HTTP_POST, [] {        // without internet the phone sets the clock
     long long t = atoll(web.arg("t").c_str()); bool need = !wta::clockOk(time(nullptr));
     if (need && t > 1750000000LL && t < 4000000000LL) { struct timeval tv = {(time_t)t, 0}; settimeofday(&tv, nullptr); Serial.println("clock set by phone"); }
@@ -476,8 +572,11 @@ void startWeb() {
 String ssid, pass;
 void startAp() { if (apOn) return; apOn = true; WiFi.mode(ssid.length() ? WIFI_AP_STA : WIFI_AP); WiFi.softAP("Waterfall-Lamp", "waterfall"); startWeb(); info(); }
 void startWifi() {
+  if (wtPatched(WT_SSID)) {              // name from the flasher: copy it to the settings, because an update over WiFi does not carry it
+    String p = wtPatched(WT_PASS) ? WT_PASS : "", f = String(WT_SSID) + "\n" + p;
+    if (prefs.getString("flash", "") != f) { prefs.putString("flash", f); prefs.putString("ssid", WT_SSID); prefs.putString("pass", p); }
+  }
   ssid = prefs.getString("ssid", ""); pass = prefs.getString("pass", "");
-  if (!ssid.length() && wtPatched(WT_SSID)) { ssid = WT_SSID; pass = wtPatched(WT_PASS) ? WT_PASS : ""; }
   if (!ssid.length()) { startAp(); return; }
   WiFi.mode(WIFI_STA); WiFi.setHostname("waterfall"); WiFi.setSleep(false); WiFi.begin(ssid.c_str(), pass.c_str());
   lastTry = millis();
@@ -501,19 +600,21 @@ void setup() {
   delay(300);
   pinMode(WT_BTN, INPUT_PULLUP);
   prefs.begin("wflamp", false);
-  nat.begin(esp_random());
+  nat.begin(esp_random()); devMx = xSemaphoreCreateMutex(); wjQ = xQueueCreate(16, sizeof(WJob));
+  loadPack();
   nat.volume = 0.6f;
-  loadSaved(); loadLights(); loadAuto();
+  loadUsers(); loadSaved(); loadLights(); loadAuto(); nat.swapLR = prefs.getBool("swap", false);
   pinMode(WT_MIST, OUTPUT); digitalWrite(WT_MIST, LOW); startMotion(); byMotion = motionMode > 0;
-  setenv("TZ", wta::TZ, 1); tzset(); devMx = xSemaphoreCreateMutex(); mqQ = xQueueCreate(8, sizeof(MqCmd));
+  setenv("TZ", wta::TZ, 1); tzset(); mqQ = xQueueCreate(8, sizeof(MqCmd));
   mqHost = prefs.getString("mqh", ""); mqUser = prefs.getString("mqu", ""); mqPass = prefs.getString("mqp", "");
   uint8_t mac[6]; esp_read_mac(mac, ESP_MAC_WIFI_STA); char id[24]; snprintf(id, sizeof(id), "waterfall_%02x%02x%02x", mac[3], mac[4], mac[5]); lampId = id;
   i2s.setPins(WT_BCK, WT_WS, WT_DOUT);
   if (!i2s.begin(I2S_MODE_STD, (uint32_t)RATE, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO)) Serial.println("I2S failed!");
   xTaskCreatePinnedToCore(audioTask, "audio", 6144, nullptr, 10, nullptr, 1);
   xTaskCreatePinnedToCore(lightTask, "lights", 5120, nullptr, 3, nullptr, 0);
+  xTaskCreatePinnedToCore(wledTask, "wled", 8192, nullptr, 1, nullptr, 0);
   Serial.println("\n== WolfTronix Waterfall Lamp v" LAMP_VERSION " ==");
-  Serial.println("n/p or 1-9 scene | +/- volume | space pause | z sleep timer | m night | v living mix | k speaker | l find WLED | i info | BOOT = next scene, hold = pause");
+  Serial.println("n/p or 1-9 scene | +/- volume | space pause | z sleep timer | m night | v living mix | k speaker | l find WLED | t left/right test | x swap left/right | i info | BOOT = next scene, hold = pause");
   startWifi();
   info();
 }
@@ -522,7 +623,7 @@ void handleKey(char c) {
   if (c >= '1' && c <= '9') setScene(c - '1');
   else switch (c) {
     case 'n': setScene(sceneNr + 1); break;
-    case 'p': setScene(sceneNr < 0 ? NUM_SCENES - 1 : sceneNr - 1); break;
+    case 'p': setScene(sceneNr < 0 ? sceneCount() - 1 : sceneNr - 1); break;
     case '+': setVol(nat.volume + 0.05f); break;
     case '-': setVol(nat.volume - 0.05f); break;
     case ' ': setPlay(!nat.playing); break;
@@ -530,7 +631,9 @@ void handleKey(char c) {
     case 'm': nat.nightMode = !nat.nightMode; touch(); info(); break;
     case 'v': nat.living = !nat.living; touch(); info(); break;
     case 'k': nat.speaker = (nat.speaker + 1) % 3; nat.eqDirty = true; touch(); info(); break;
-    case 'l': lightJob = 1; break;
+    case 'l': findWled(); break;
+    case 't': applySet("lrtest", 1); break;
+    case 'x': applySet("swap", !nat.swapLR); break;
     case 'i': info(); break;
   }
 }
@@ -543,7 +646,7 @@ void loop() {
   bool al = wake.st != wta::Wake::IDLE;
   if (b && !held && millis() - down > 1000) { held = true; if (al) setPlay(false); else setPlay(!nat.playing); }
   if (!b && down) { if (!held && millis() - down > 30) { if (al) { if (wake.st != wta::Wake::SNOOZE) snooze(); } else if (nat.playing) setScene(sceneNr + 1); else setPlay(true); } down = 0; }
-  runTimer(); runAuto(); runWifi(); runLights(); runHa();
+  runTimer(); runAuto(); runWifi(); runLights(); runHa(); runOta();
   if (webOn) web.handleClient();
   if (dirtyAt && millis() - dirtyAt > 3000) { dirtyAt = 0; saveNow(); }
   static uint32_t ledT = 0;
@@ -555,9 +658,19 @@ void loop() {
 }
 
 
+// ===================== partitions.csv =====================
+# Name,   Type, SubType, Offset,  Size, Flags
+nvs,      data, nvs,     0x9000,  0x5000,
+otadata,  data, ota,     0xe000,  0x2000,
+app0,     app,  ota_0,   0x10000, 0x300000,
+app1,     app,  ota_1,   0x310000,0x300000,
+sounds,   data, 0x40,    0x610000,0x9E0000,
+coredump, data, coredump,0xFF0000,0x10000,
+
+
 // ===================== wt_nature.h =====================
 // WolfTronix nature sound engine: waterfall, jungle birds, rain, crickets, frogs, thunder, wind and a soft pad.
-// Everything is synthesized live (no samples, no loop), stereo, 32 kHz float. No Arduino dependency: also runs on a PC.
+// Synthesized live; an optional sound pack adds real recordings (birds and stream CC0 by kvgarlic and gluckose, night public domain by Lisa Redfern). Stereo, 32 kHz float. No Arduino dependency: also runs on a PC.
 // Usage: static Nature nat; nat.begin(seed); nat.scene(0); then nat.render(L, R, BLOCK) for every block.
 #pragma once
 #ifdef ESP_PLATFORM
@@ -808,6 +921,34 @@ struct PadVoice {
   }
 };
 
+// ---------- real recordings: stereo IMA ADPCM loops read straight from flash ----------
+struct Rec {
+  const uint8_t *d = nullptr, *ck = nullptr; uint32_t len = 0, pos = 0, nck = 0; int pl = 0, pr = 0, il = 0, ir = 0;
+  static inline int step(int c, int& p, int& i) {
+    static const int16_t ST[89] = {7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767};
+    static const int8_t IX[8] = {-1, -1, -1, -1, 2, 4, 6, 8};
+    int st = ST[i], v = st >> 3; if (c & 4) v += st; if (c & 2) v += st >> 1; if (c & 1) v += st >> 2;
+    p += c & 8 ? -v : v; p = p > 32767 ? 32767 : p < -32768 ? -32768 : p; i += IX[c & 7]; i = i < 0 ? 0 : i > 88 ? 88 : i; return p;
+  }
+  bool open(const uint8_t* pack, uint32_t size, int k) {                 // checks everything, a missing or broken pack just stays silent
+    d = nullptr; uint32_t n, off; if (!pack || size < 4096 || memcmp(pack, "WTS1", 4)) return false;
+    memcpy(&n, pack + 4, 4); if ((uint32_t)k >= n || n > 7) return false;
+    const uint8_t* e = pack + 16 + k * 512; memcpy(&off, e + 8, 4); memcpy(&len, e + 12, 4); memcpy(&nck, e + 16, 4);
+    if (off > size || len > size - off || len < 32000 || nck < 1 || nck > 60 || (nck - 1) * 160000 >= len) return false;
+    ck = e + 20; d = pack + off; seek(0); return true;
+  }
+  void seek(uint32_t j) { const uint8_t* c = ck + (j % nck) * 8; int16_t v; memcpy(&v, c, 2); pl = v; il = c[2] > 88 ? 0 : c[2]; memcpy(&v, c + 4, 2); pr = v; ir = c[6] > 88 ? 0 : c[6]; pos = (j % nck) * 160000; }
+  void render(float* L, float* R, float* S, int n, float g, float send) {
+    if (!d) return;
+    g *= 1 / 32768.0f;
+    for (int i = 0; i < n; i++) {
+      if (pos >= len) seek(0);
+      uint8_t b = d[pos++]; float l = step(b & 15, pl, il) * g, q = step(b >> 4, pr, ir) * g;
+      L[i] += l; R[i] += q; S[i] += (l + q) * send;
+    }
+  }
+};
+
 // ---------- canyon reverb: 4-line feedback delay network with damping ----------
 struct Reverb {
   static const int N0 = 1423, N1 = 1789, N2 = 2203, N3 = 2671, A0 = 229, A1 = 367;
@@ -831,22 +972,22 @@ struct Reverb {
 };
 
 // ---------- layers, scenes, mixer ----------
-enum Layer { WATER, BROOK, BIRDS, RAIN, CRICKETS, FROGS, THUNDER, WIND, PAD, LAYERS };
-static const char* const LAYER_NAMES[LAYERS] = {"Waterfall", "Brook & splashes", "Jungle birds", "Rain", "Crickets", "Frogs", "Distant thunder", "Wind in leaves", "Dream pad"};
-static const char* const LAYER_KEYS[LAYERS] = {"water", "brook", "birds", "rain", "crickets", "frogs", "thunder", "wind", "pad"};
+enum Layer { WATER, BROOK, BIRDS, RAIN, CRICKETS, FROGS, THUNDER, WIND, PAD, RBIRDS, RBROOK, RNIGHT, LAYERS };
+static const char* const LAYER_NAMES[LAYERS] = {"Waterfall", "Brook & splashes", "Jungle birds", "Rain", "Crickets", "Frogs", "Distant thunder", "Wind in leaves", "Dream pad", "Real birds", "Real brook", "Real summer night"};
+static const char* const LAYER_KEYS[LAYERS] = {"water", "brook", "birds", "rain", "crickets", "frogs", "thunder", "wind", "pad", "rbirds", "rbrook", "rnight"};
 
 struct Scene { const char* name; uint8_t lvl[LAYERS]; int8_t bass, mid, treble; uint8_t reverb; bool night; };
 static const Scene SCENES[] = {
-  //                        water brook birds rain crick frogs thund wind pad   EQ dB     reverb night
-  {"Jungle waterfall",     {62,   55,   75,   0,   12,   10,   0,    20,  0},   0, 0, 0,   45, false},
-  {"Calm falls",           {75,   40,   0,    0,   0,    0,    0,    18,  0},   1, 0, -2,  20, false},
-  {"Morning chorus",       {30,   40,   82,   0,   8,    0,    0,    22,  0},   0, 0, 0,   55, false},
-  {"Rainforest shower",    {32,   35,   45,   75,  0,    22,   0,    22,  0},   0, 0, -1,  40, false},
-  {"Jungle night",         {40,   35,   45,   0,   55,   60,   0,    15,  0},   0, 0, -1,  50, true},
-  {"Distant thunderstorm", {35,   20,   0,    72,  0,    0,    85,   35,  0},   2, 0, -2,  40, true},
-  {"Mountain brook",       {14,   95,   50,   0,   10,   0,    0,    18,  0},   0, 0, 0,   30, false},
-  {"Zen falls",            {45,   35,   30,   0,   0,    0,    0,    10,  70},  0, 0, -1,  60, false},
-  {"Deep sleep",           {80,   0,    0,    0,   0,    0,    0,    25,  0},   4, -2, -9, 10, true},
+  //                        water brook birds rain crick frogs thund wind pad  rBird rBrook rNight  EQ dB     reverb night
+  {"Jungle waterfall",     {62,   55,   75,   0,   12,   10,   0,    20,  0,  50,  30,  0},   0, 0, 0,   45, false},
+  {"Calm falls",           {75,   40,   0,    0,   0,    0,    0,    18,  0,  0,  35,  0},   1, 0, -2,  20, false},
+  {"Morning chorus",       {30,   40,   82,   0,   8,    0,    0,    22,  0,  75,  25,  0},   0, 0, 0,   55, false},
+  {"Rainforest shower",    {32,   35,   45,   75,  0,    22,   0,    22,  0,  25,  15,  0},   0, 0, -1,  40, false},
+  {"Jungle night",         {40,   35,   45,   0,   55,   60,   0,    15,  0,  0,  15,  50},   0, 0, -1,  50, true},
+  {"Distant thunderstorm", {35,   20,   0,    72,  0,    0,    85,   35,  0,  0,  0,  0},   2, 0, -2,  40, true},
+  {"Mountain brook",       {14,   95,   50,   0,   10,   0,    0,    18,  0,  40,  70,  0},   0, 0, 0,   30, false},
+  {"Zen falls",            {45,   35,   30,   0,   0,    0,    0,    10,  70,  25,  25,  0},  0, 0, -1,  60, false},
+  {"Deep sleep",           {80,   0,    0,    0,   0,    0,    0,    25,  0,  0,  0,  0},   4, -2, -9, 10, true},
 };
 const int NUM_SCENES = sizeof(SCENES) / sizeof(SCENES[0]);
 
@@ -866,7 +1007,7 @@ struct Nature {
 
   Rng r; Pink pk[4]; Drift dr[14], live[LAYERS]; float cur[LAYERS], curVol = 0;
   float lo[2][2], bodyA[2], bodyB[2], spray[2], sprayLp[2], rainHp[2], rainLp[2], wLp[2], wHp[2], lfHp[2], lfLp[2];
-  Bubbles<22> pool; Bubbles<14> drops; Animal bird[8], frog[5]; Cricket cr[3]; PadVoice pad[4]; Reverb rev;
+  Bubbles<22> pool; Bubbles<14> drops; Animal bird[8], frog[5]; Cricket cr[3]; Rec rec[3]; volatile bool swapLR = false; volatile int testPos = -1; PadVoice pad[4]; Reverb rev;
   Biquad hpf[2], eqb[2], eqm[2], eqt[2], enhLp, enhHp; float thA = 0, thEnv = 0, thTail = 0, thWait = 14, thLp1[2], thLp2[2]; int thHits = 0; float thNext = 0;
   float limG = 1, cmpG = 1, cmpE = 0, dcut[2]; Biquad nightLp[2]; float gustP = 0.3f;
   float send[BLOCK], bl[BLOCK], br[BLOCK];
@@ -887,6 +1028,7 @@ struct Nature {
     for (int i = 0; i < LAYERS; i++) level[i] = 0;
     scene(0);
   }
+  bool loadPack(const uint8_t* p, uint32_t size) { bool ok = true; for (int i = 0; i < 3; i++) ok &= rec[i].open(p, size, i); if (ok) for (Rec& x : rec) x.seek(r.u() >> 8); return ok; }   // call before render() runs
   void cast(bool night) {                // who lives here
     static const int day[8] = {SP_THRUSH, SP_WARBLER, SP_DOVE, SP_WHISTLER, SP_BELLBIRD, SP_TSIP, SP_TOUCAN, SP_THRUSH};
     static const int nite[8] = {SP_OWL, SP_OWL, SP_WHISTLER, SP_OWL, SP_OWL, SP_BELLBIRD, SP_OWL, SP_OWL};
@@ -983,6 +1125,8 @@ struct Nature {
       if (thTail > 0.002f) for (int c = 0; c < 2; c++) { float* o = c ? R : L;
         for (int i = 0; i < n; i++) { float w = r.bi(); thLp1[c] += (w - thLp1[c]) * k1; thLp2[c] += (thLp1[c] - thLp2[c]) * k1; float x = thLp2[c] * gT; x = x / (1 + fabsf(x) * 0.6f); o[i] += x; send[i] += x * 0.12f; } }
     }
+    static const float RG[3] = {1.1f, 0.75f, 0.8f}, RS[3] = {0.14f, 0.05f, 0.03f};
+    for (int k = 0; k < 3; k++) if (g[RBIRDS + k] > 0) rec[k].render(L, R, send, n, g[RBIRDS + k] * RG[k], RS[k]);
     if (g[PAD] > 0) for (int i = 0; i < 4; i++) { if (pad[i].t >= pad[i].len) pad[i].renew(r, i); pad[i].render(L, R, send, n, g[PAD]); }
 
     uint32_t tp = tapPos; for (int i = 0; i < n; i++) tap[(tp + i) & (TAPN - 1)] = (L[i] + R[i]) * 0.5f;
@@ -1011,6 +1155,11 @@ struct Nature {
       limG += (t - limG) * (t < limG ? 0.25f : 0.00012f);
       l *= limG; q *= limG;
       l = clampf(l, -1.2f, 1.2f); q = clampf(q, -1.2f, 1.2f); l -= 0.16f * l * l * l; q -= 0.16f * q * q * q;
+      int tp = testPos; if (tp >= 0) {                          // speaker test: two notes left, then two notes right
+        const int N = 9600; int seg = tp / N; float e = smooth01((tp % N) / 400.0f) * smooth01((N - tp % N) / 4000.0f) * 0.22f, ph = tp * ((seg & 1) ? 880.0f : 660.0f) / RATE; ph -= (int)ph;
+        float b = sn(ph) * e; l *= 0.15f; q *= 0.15f; if (seg < 2) l += b; else q += b; testPos = seg >= 4 ? -1 : tp + 1;
+      }
+      if (swapLR) { float t2 = l; l = q; q = t2; }
       L[i] = l; R[i] = q; pL = fmaxf(pL, fabsf(l)); pR = fmaxf(pR, fabsf(q));
     }
     meterL = fmaxf(pL, meterL * 0.985f); meterR = fmaxf(pR, meterR * 0.985f); gainReduction = 1 - limG;
@@ -1075,6 +1224,7 @@ struct LightEngine {
     // real events from the sound engine
     uint32_t ev = nat.evCount; float hit = 0;
     if (ev != seen) { hit = nat.evStrength; seen = ev; }
+    if (hit == 0 && hold == 0 && best > 9.0f && bestBand >= 9 && nat.level[RBIRDS] > 0.05f) hit = 0.45f;   // a real bird stands out
     if (hold > 0) hold--;
     bool peak = false; if (hit > 0 && hold == 0) { peak = true; hold = 7; }
     event = fmaxf(event * 0.90f, hit);
@@ -1250,13 +1400,13 @@ static const Ent ENTS[] = {
 };
 const int NENT = sizeof(ENTS) / sizeof(ENTS[0]);
 inline int haTopic(char* o, size_t n, int i, const char* id) { return snprintf(o, n, "homeassistant/%s/%s/%s/config", ENTS[i].comp, id, ENTS[i].key); }
-inline int haConfig(char* o, size_t n, int i, const char* id, const char* url) {
-  const Ent& e = ENTS[i]; char ex[420] = "";
+inline int haConfig(char* o, size_t n, int i, const char* id, const char* url, const char* own = "") {   // own: names of own scenes, "a","b",
+  const Ent& e = ENTS[i]; char ex[720] = "";
   if (e.extra) snprintf(ex, sizeof(ex), "%s", e.extra);
-  else { int p = snprintf(ex, sizeof(ex), ",\"ic\":\"mdi:palm-tree\",\"ops\":["); for (int k = 0; k < wtn::NUM_SCENES; k++) p += snprintf(ex + p, sizeof(ex) - p, "\"%s\",", wtn::SCENES[k].name); snprintf(ex + p, sizeof(ex) - p, "\"My mix\"]"); }
+  else { int p = snprintf(ex, sizeof(ex), ",\"ic\":\"mdi:palm-tree\",\"ops\":["); for (int k = 0; k < wtn::NUM_SCENES; k++) p += snprintf(ex + p, sizeof(ex) - p, "\"%s\",", wtn::SCENES[k].name); snprintf(ex + p, sizeof(ex) - p, "%s\"My mix\"]", own); }
   char cmd[80] = ""; if (strcmp(e.comp, "binary_sensor")) snprintf(cmd, sizeof(cmd), ",\"cmd_t\":\"waterfall/%s/set/%s\"", id, e.key);
   return snprintf(o, n, "{\"name\":\"%s\",\"uniq_id\":\"%s_%s\",\"stat_t\":\"waterfall/%s/state\",\"val_tpl\":\"{{ value_json.%s }}\"%s%s,\"avty_t\":\"waterfall/%s/online\","
-    "\"dev\":{\"ids\":[\"%s\"],\"name\":\"Waterfall Lamp\",\"mf\":\"WolfTronix\",\"mdl\":\"ESP32-S3 Audio Lab\",\"sw\":\"1.4\",\"cu\":\"%s\"}}", e.name, id, e.key, id, e.key, cmd, ex, id, id, url);
+    "\"dev\":{\"ids\":[\"%s\"],\"name\":\"Waterfall Lamp\",\"mf\":\"WolfTronix\",\"mdl\":\"ESP32-S3 Audio Lab\",\"sw\":\"1.5\",\"cu\":\"%s\"}}", e.name, id, e.key, id, e.key, cmd, ex, id, id, url);
 }
 
 }  // namespace wta
@@ -1302,64 +1452,161 @@ struct List {
 
 
 // ===================== page.h =====================
-// Phone mixer page, served by the lamp itself
+// Phone page, served by the lamp itself
 #pragma once
 static const char PAGE[] PROGMEM = R"HTML(<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Waterfall"><title>Waterfall Lamp</title><style>
-:root{color-scheme:dark;--bg:#061420;--card:#0d2233;--line:#1c3d55;--ink:#e8f5fb;--mute:#8fb3c6;--aqua:#4fd6f0;--deep:#2b6dff}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(#0b2c48,#061420 420px) no-repeat var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));max-width:560px;margin:auto}
-h1{font-size:24px;margin:0}h2{font-size:15px;color:var(--mute);margin:24px 0 8px;font-weight:600}
-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}header div{flex:1}#st{font-size:13px;color:var(--mute)}
-button{font:600 15px -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer}
-button.on{background:var(--aqua);border-color:var(--aqua);color:#04222b}button:focus-visible,input:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
-#play{min-width:92px;min-height:52px;font-size:17px}.g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.g button{min-height:54px;line-height:1.2}
-.r{display:grid;grid-template-columns:124px 1fr 56px;align-items:center;gap:10px;min-height:44px}.r output{text-align:right;white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums;font-size:14px}.r label{font-size:15px}
-input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:none;margin:0}
-input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--deep),var(--aqua)) 0/var(--p,50%) 100% no-repeat var(--line)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-10px}
-input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--aqua)}
-.m{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:3px 0}.m i{display:block;height:100%;background:linear-gradient(90deg,var(--deep),var(--aqua) 70%,#ffd166 92%);transform-origin:left;transform:scaleX(0);transition:transform .3s}
-.t{display:flex;gap:8px;flex-wrap:wrap}.t button{flex:1 1 auto}input[type=text],input[type=password]{width:100%;font:16px -apple-system,system-ui,sans-serif;padding:11px;border-radius:10px;border:1px solid var(--line);background:#081a28;color:var(--ink);margin:0 0 8px}
-.d{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0}.d button{padding:0}input[type=time]{flex:1 1 120px;min-height:48px;font:600 20px -apple-system,system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:#081a28;color:var(--ink);padding:0 12px}[hidden]{display:none!important}#wls small{display:block;font-weight:400;font-size:12px;opacity:.75}button:disabled{opacity:.55}#vb{min-height:28px;padding:0 9px;font-size:13px;border-radius:14px;vertical-align:4px;color:var(--mute)}#vb:empty{display:none}#vl{padding-left:18px;margin:0 0 8px;font-size:14px;color:var(--mute)}#vl li{margin:0 0 8px}#vl b{color:var(--ink)}#up a{color:var(--aqua)}details{margin-top:24px}summary{color:var(--mute);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}p{font-size:14px;color:var(--mute)}
-</style></head><body><header><div><h1>Waterfall Lamp <button id="vb" aria-label="Version history"></button></h1><div id="st" role="status">Connecting...</div></div><button id="play">Play</button></header>
-<div class="m"><i id="ml"></i></div><div class="m"><i id="mr"></i></div><div id="vol"></div>
-<h2>Scenes</h2><div class="g" id="sc"></div><h2>Sleep timer</h2><div class="t" id="tm"></div><h2>Lights (WLED)</h2><p id="wm" role="status" style="margin:0 0 8px"></p><div class="m" id="wpb" role="progressbar" aria-label="Search progress" aria-valuemin="0" aria-valuemax="100" hidden style="margin:0 0 10px"><i id="wp"></i></div><div class="t"><button id="wf1">Find WLED</button><button id="wf2">Set up WLED</button><button id="wf3" hidden>Disconnect</button></div><div id="wls" class="t" style="margin-top:8px"></div>
-<form id="wi" style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px"><input type="text" name="ip" inputmode="decimal" placeholder="Or type its IP address" aria-label="WLED IP address" style="margin:0"><button>Use</button></form><div id="lr"></div><div class="t" id="lt"></div><h2>Sunrise alarm</h2><p id="wkm" role="status" style="margin:0 0 8px"></p><div class="t" id="snz" hidden style="margin-bottom:8px"><button id="sn1">Snooze 9 min</button><button id="sn2">Alarm off</button></div>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Waterfall"><meta name="theme-color" content="#06202b"><title>Waterfall Lamp</title><style>
+:root{color-scheme:dark;--bg:#071a20;--card:#0f2b33;--line:#22505a;--ink:#effaf4;--mute:#9cc4bf;--aqua:#5fe3dc;--leaf:#7ddb5a;--sun:#ffc94d;--deep:#2b86ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 ui-rounded,-apple-system,system-ui,sans-serif;max-width:620px;margin:auto;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+h1{font-size:24px;margin:0;line-height:1.1}h2{font-size:17px;margin:22px 0 8px;display:flex;align-items:center;gap:8px}h2 svg{width:28px;height:28px}
+main{padding:0 16px}p{font-size:14px;color:var(--mute);margin:6px 0}[hidden]{display:none!important}
+button,.b{font:600 15px ui-rounded,-apple-system,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 12px;cursor:pointer}
+button:active{transform:scale(.97)}button.on{background:var(--aqua);border-color:var(--aqua);color:#04302c}button:disabled{opacity:.5}button:focus-visible,input:focus-visible,summary:focus-visible,g[tabindex]:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+#hero{position:relative;background:#0b3a45}#hero>svg{display:block;width:100%;height:auto}
+#bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 16px 8px;border-bottom:1px solid var(--line)}
+header{display:flex;align-items:center;gap:12px}header>div{flex:1;min-width:0}#st{font-size:14px;color:var(--mute)}#play{min-width:96px;min-height:50px;font-size:17px;background:var(--sun);border-color:var(--sun);color:#3a2500}
+#vb{min-height:26px;padding:0 9px;font-size:12px;border-radius:13px;vertical-align:4px;color:var(--mute)}#vb.new{background:var(--sun);border-color:var(--sun);color:#3a2500}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#0b252c;border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:120px;background:none;border:0;min-height:58px;padding:2px;font-size:12px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px}nav svg{width:32px;height:32px;filter:saturate(.35);opacity:.75}nav button.on{background:#17404a;color:var(--ink)}nav .on svg{filter:none;opacity:1}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g button{padding:0 0 7px;min-height:96px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;font-size:14px;line-height:1.15;border-width:2px;align-items:stretch}.g svg{width:100%;height:auto;display:block}.g span{padding:0 4px;margin:auto 0}
+.r{display:grid;grid-template-columns:120px 1fr 58px;align-items:center;gap:10px;min-height:46px}.r.i{grid-template-columns:50px 92px 1fr 34px;gap:8px;min-height:56px}.r output{text-align:right;white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums;font-size:14px}.r label{font-size:15px;line-height:1.15}
+.ic{width:50px;height:50px;min-height:0;padding:3px;border-radius:16px;background:#12353e}.ic svg{width:100%;height:100%;display:block;overflow:visible;transform:scale(calc(.82 + .28*var(--l,0)));transition:transform .2s}.ic.off{background:none}.ic.off svg{filter:grayscale(1);opacity:.4}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:34px;background:none;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--deep),var(--aqua)) 0/var(--p,50%) 100% no-repeat var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50% 50% 50% 8px;rotate:135deg;background:#fff;margin-top:-9px;border:3px solid var(--aqua)}
+input[type=range]::-moz-range-track{height:10px;border-radius:5px;background:var(--line)}input[type=range]::-moz-range-progress{height:10px;border-radius:5px;background:var(--aqua)}input[type=range]::-moz-range-thumb{width:22px;height:22px;background:#fff;border:3px solid var(--aqua)}
+.m{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin:3px 0}.m i{display:block;height:100%;background:linear-gradient(90deg,var(--deep),var(--aqua) 70%,var(--sun) 92%);transform-origin:left;transform:scaleX(0);transition:transform .3s}
+.t{display:flex;gap:8px;flex-wrap:wrap}.t button{flex:1 1 auto}.d{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0}.d button{padding:0}#wls small{display:block;font-weight:400;font-size:12px;opacity:.8}
+input[type=text],input[type=password],input[type=time]{width:100%;font:16px ui-rounded,-apple-system,system-ui,sans-serif;padding:11px;border-radius:12px;border:1px solid var(--line);background:#0a2229;color:var(--ink);margin:0 0 8px}input[type=time]{flex:1 1 120px;width:auto;margin:0;font-size:22px;font-weight:600;min-height:50px}
+.f{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}.f input{margin:0}details{border-top:1px solid var(--line);margin-top:12px}summary{font-weight:600;min-height:48px;display:flex;align-items:center;cursor:pointer}
+#up{margin:12px 16px 0;padding:12px 14px;border-radius:14px;background:#3a2c08;border:1px solid var(--sun)}#up p{color:#ffe9b8;margin:0 0 8px}#vl{padding-left:18px;margin:0 0 8px;font-size:14px;color:var(--mute)}#vl li{margin:0 0 8px}#vl b{color:var(--ink)}
+.k{cursor:pointer;transition:opacity .5s}.k.z{opacity:.16}.k.z.n{display:none}
+@keyframes fall{to{stroke-dashoffset:-48}}@keyframes bob{50%{transform:translateY(-4px)}}@keyframes rain{to{transform:translate(-14px,70px)}}@keyframes croak{0%,72%,100%{transform:scale(1)}80%{transform:scale(1.25,1.15)}88%{transform:scale(1)}94%{transform:scale(1.2,1.1)}}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}@keyframes flash{0%,91%,95%,100%{opacity:0}92%,96%{opacity:.75}}@keyframes leap{0%,70%,100%{transform:translateY(34px) rotate(40deg)}80%{transform:translateY(-16px) rotate(0)}90%{transform:translateY(30px) rotate(-50deg)}}@keyframes drift{to{transform:translate(-330px,46px) rotate(300deg)}}@keyframes sway{50%{transform:rotate(5deg)}}@keyframes note{0%{opacity:0;transform:translateY(10px)}30%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}@keyframes fog{50%{transform:translateX(16px)}}
+.a{transform-box:fill-box;transform-origin:center}.fl{stroke-dasharray:22 26;animation:fall 1.1s linear infinite}.bob{animation:bob 2.2s ease-in-out infinite}.ck{animation:croak 3.4s infinite}.bl{animation:blink 4.3s infinite}.sw{animation:sway 1.8s ease-in-out infinite}
+body.p *{animation-play-state:paused!important}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body class="p">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gw" x2="0" y2="1"><stop stop-color="#c9fbff"/><stop offset="1" stop-color="#2f9be8"/></linearGradient>
+<symbol id="s-eye" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#fff"/><circle cx="5.6" cy="5.4" r="2.7" fill="#14242b"/><circle cx="6.6" cy="4.2" r="1" fill="#fff"/></symbol>
+<symbol id="s-frogs" viewBox="0 0 48 48"><ellipse cx="11" cy="40" rx="8" ry="4" fill="#3f9a36"/><ellipse cx="37" cy="40" rx="8" ry="4" fill="#3f9a36"/><ellipse cx="24" cy="31" rx="17" ry="13" fill="#5cc244"/><g class="a ck"><ellipse cx="24" cy="36" rx="11" ry="7.5" fill="#d8f59a"/></g><circle cx="14" cy="15" r="7.5" fill="#5cc244"/><circle cx="34" cy="15" r="7.5" fill="#5cc244"/><g class="a bl"><use href="#s-eye" x="9" y="10" width="10" height="10"/><use href="#s-eye" x="29" y="10" width="10" height="10"/></g><path d="M12 27q12 9 24 0" fill="none" stroke="#1e5a22" stroke-width="2.4" stroke-linecap="round"/><circle cx="10" cy="27" r="2.4" fill="#ff9d8a"/><circle cx="38" cy="27" r="2.4" fill="#ff9d8a"/></symbol>
+<symbol id="s-water" viewBox="0 0 48 48"><path d="M3 46V12q0-8 8-8h6v42zM45 46V12q0-8-8-8h-6v42z" fill="#7a5d46"/><path d="M3 24h9M36 17h9M5 35h8M36 32h9" stroke="#5b432f" stroke-width="2.5"/><path d="M13 6h22v36H13z" fill="url(#gw)"/><path class="fl" d="M18 8v34M24 8v34M30 8v34" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="24" cy="43" rx="18" ry="5" fill="#eafcff"/><g class="a bl"><use href="#s-eye" x="15" y="18" width="8" height="8"/><use href="#s-eye" x="25" y="18" width="8" height="8"/></g><path d="M20 29q4 5 8 0z" fill="#0f4f7c"/></symbol>
+<symbol id="s-fish" viewBox="0 0 48 48"><g><path d="M8 24q12-16 27-5l9-7-2 11 2 11-9-6Q20 39 8 24z" fill="#ff8f3f"/><path d="M19 15q5 9 0 18" stroke="#fff" stroke-width="3" fill="none"/><use href="#s-eye" x="10" y="17" width="8" height="8"/><path d="M8 26q3 2 6 0" stroke="#8f3c0a" stroke-width="2" fill="none" stroke-linecap="round"/></g></symbol>
+<symbol id="s-brook" viewBox="0 0 48 48"><path d="M2 36q6-6 12 0t12 0 12 0 8 0v10H2z" fill="#2f9be8"/><use href="#s-fish" width="48" height="48" class="a bob"/><path d="M2 40q6-5 12 0t12 0 12 0 8 0v6H2z" fill="#7fd0ff"/></symbol>
+<symbol id="s-birds" viewBox="0 0 48 48"><path d="M3 43h42" stroke="#7a5d46" stroke-width="4" stroke-linecap="round"/><path d="M12 41Q4 20 20 12q12-4 15 8 2 14-10 21z" fill="#1d2b33"/><path d="M16 22q2-9 12-7 6 8-3 14-9 1-9-7z" fill="#fff"/><g class="a sw"><path d="M28 13q17-7 18 9-7-5-17 1z" fill="#ffb52e"/><path d="M40 12q6 2 6 10l-6-3z" fill="#e8402a"/></g><use href="#s-eye" x="21" y="13" width="9" height="9"/><path d="M12 41l-3 6M20 41v5M24 41v5" stroke="#3a8de0" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="s-rain" viewBox="0 0 48 48"><path class="fl" d="M13 26l-5 20M24 24l-5 22M35 26l-5 20" stroke="#5db8ff" stroke-width="3" stroke-linecap="round"/><path d="M11 30a9 9 0 0 1 0-18 12 12 0 0 1 23-2 10 10 0 0 1 3 20z" fill="#b9cfdb"/><use href="#s-eye" x="14" y="14" width="7" height="7"/><use href="#s-eye" x="27" y="14" width="7" height="7"/><path d="M12 12l8 2M36 12l-8 2" stroke="#4c6270" stroke-width="2.2" stroke-linecap="round"/><path d="M20 26q4-4 8 0" fill="none" stroke="#4c6270" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="s-crickets" viewBox="0 0 48 48"><path d="M34 14Q40 2 46 4M31 13Q32 2 38 1" stroke="#4d7a1f" stroke-width="2" fill="none"/><path d="M4 36q6-16 24-16l6 14q-16 8-30 2z" fill="#9ccc3c"/><path d="M14 30L22 8l6 34" fill="none" stroke="#6fa022" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="35" cy="22" r="8.5" fill="#b5e04e"/><use href="#s-eye" x="33" y="16" width="8" height="8"/><path d="M33 27q4 3 7-1" stroke="#4d7a1f" stroke-width="2" fill="none" stroke-linecap="round"/><g class="a sw"><ellipse cx="24" cy="37" rx="7" ry="4.5" fill="#b5602a"/><path d="M14 31l20 12" stroke="#ffe3a8" stroke-width="2"/></g></symbol>
+<symbol id="s-thunder" viewBox="0 0 48 48"><path class="a bob" d="M26 24L16 38h7l-4 10 14-16h-8l6-8z" fill="#ffd23c"/><path d="M11 28a9 9 0 0 1 0-18A12 12 0 0 1 34 8a10 10 0 0 1 3 20z" fill="#5b6a8c"/><path d="M10 14h28v3q-1 6-7 6t-6-5h-2q0 5-6 5t-7-6z" fill="#14182a"/><path d="M14 16l4 4M29 16l4 4" stroke="#8fa0d0" stroke-width="1.6"/><path d="M20 25q5 3 9-1" stroke="#1b2138" stroke-width="2" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="s-wind" viewBox="0 0 48 48"><path d="M8 32a9 9 0 0 1 1-18A11 11 0 0 1 30 14q7 2 5 10-2 8-9 8z" fill="#d9f2ee"/><path d="M12 19q3-3 6 0M21 19q3-3 6 0" stroke="#35626a" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="12" cy="24" r="2.6" fill="#ffb3a3"/><circle cx="29" cy="24" r="2.6" fill="#ffb3a3"/><circle cx="21" cy="26" r="2.8" fill="#35626a"/><path class="fl" d="M24 30h20M20 36h24M28 42h14" stroke="#9fe5db" stroke-width="2.6" stroke-linecap="round"/><path class="a sw" d="M40 12q7 0 6 8-7 1-6-8z" fill="#7ddb5a"/></symbol>
+<symbol id="s-pad" viewBox="0 0 48 48"><path d="M10 42a8 8 0 0 1 1-16 13 13 0 0 1 25 1 8 8 0 0 1 1 15z" fill="#c7b2ff"/><path d="M15 31q3 3 6 0M26 31q3 3 6 0" stroke="#5a3fa8" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M21 37q3 2 5 0" stroke="#5a3fa8" stroke-width="2" fill="none" stroke-linecap="round"/><g class="a bob"><path d="M14 4l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1z" fill="#ffd86b"/><path d="M31 17V5l9-2v11" stroke="#ff9ed2" stroke-width="2.6" fill="none"/><circle cx="29" cy="17" r="3.2" fill="#ff9ed2"/><circle cx="38" cy="14" r="3.2" fill="#ff9ed2"/></g></symbol>
+<symbol id="s-rbirds" viewBox="0 0 48 48"><path d="M8 36Q4 16 22 12q17-2 18 14 0 15-16 16-12 0-16-6z" fill="#7b5a3c"/><path d="M17 28q3-9 13-8 9 4 5 14-7 9-15 4-5-4-3-10z" fill="#ff7a3c"/><path d="M39 19l8 3-8 3z" fill="#ffc94d"/><use href="#s-eye" x="29" y="13" width="8" height="8"/><path d="M6 34L1 42l10-1z" fill="#5f432b"/><path d="M17 15Q22 3 34 8" stroke="#22343c" stroke-width="3" fill="none"/><rect x="13" y="13" width="8" height="11" rx="4" fill="#e8402a"/><path d="M20 42v5M26 42v5" stroke="#c98a3c" stroke-width="2.6" stroke-linecap="round"/></symbol>
+<symbol id="s-rbrook" viewBox="0 0 48 48"><g class="a bob"><path d="M5 27q2 12 18 12t19-14q-8 4-13 1z" fill="#ffd23c"/><circle cx="17" cy="17" r="10" fill="#ffd23c"/><path d="M3 18q6-5 9 0 0 5-8 5-3-2-1-5z" fill="#ff8a2a"/><use href="#s-eye" x="13" y="10" width="8" height="8"/><path d="M22 28q7 6 13 0" stroke="#d99a10" stroke-width="2.4" fill="none" stroke-linecap="round"/></g><path d="M0 38q6-5 12 0t12 0 12 0 12 0v10H0z" fill="#3fa9f0"/><path d="M4 43q4-3 8 0M24 43q4-3 8 0" stroke="#bfe8ff" stroke-width="2" fill="none"/></symbol>
+<symbol id="s-rnight" viewBox="0 0 48 48"><path d="M8 14L6 3l11 5h14l11-5-2 11q4 10 0 20-5 11-16 11T8 34q-4-10 0-20z" fill="#8a6a4a"/><path d="M15 31q9-6 18 0 0 11-9 12-9-1-9-12z" fill="#d8bd95"/><circle cx="16" cy="18" r="8.5" fill="#ffe9a8"/><circle cx="32" cy="18" r="8.5" fill="#ffe9a8"/><g class="a bl"><circle cx="16" cy="18" r="4.6" fill="#16222b"/><circle cx="32" cy="18" r="4.6" fill="#16222b"/><circle cx="18" cy="16" r="1.6" fill="#fff"/><circle cx="34" cy="16" r="1.6" fill="#fff"/></g><path d="M21 23h6l-3 6z" fill="#ff9f2e"/></symbol>
+<symbol id="s-moon" viewBox="0 0 48 48"><path d="M30 4a20 20 0 1 0 13 30A18 18 0 0 1 30 4z" fill="#ffe08a"/><path d="M12 24q3 3 6 0M24 30q3 3 6 0" stroke="#9a6d10" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M33 12h7l-7 8h7M41 4h4l-4 5h4" stroke="#bfe8ff" stroke-width="2.2" fill="none" stroke-linejoin="round"/></symbol>
+<symbol id="s-sun" viewBox="0 0 48 48"><g class="a sw"><path d="M24 1v8M24 39v8M1 24h8M39 24h8M8 8l5 5M35 35l5 5M40 8l-5 5M13 35l-5 5" stroke="#ffc94d" stroke-width="4" stroke-linecap="round"/></g><circle cx="24" cy="24" r="13" fill="#ffd86b"/><path d="M16 22h7v3q-3 3-7 0zM25 22h7v3q-4 3-7 0z" fill="#3a2500"/><path d="M14 22h20" stroke="#3a2500" stroke-width="2"/><path d="M19 30q5 4 10 0" stroke="#a8650a" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="s-bulb" viewBox="0 0 48 48"><path d="M14 30Q6 24 8 15 12 3 24 3t16 12q2 9-6 15l-1 5H15z" fill="#ffe066"/><path d="M16 36h16v4q-2 6-8 6t-8-6z" fill="#8fa6ad"/><use href="#s-eye" x="14" y="14" width="8" height="8"/><use href="#s-eye" x="26" y="14" width="8" height="8"/><path d="M19 26q5 4 10 0" stroke="#a8650a" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="s-roo" viewBox="0 0 48 48"><path d="M18 12Q14 4 20 6q2-6 6-1 6-4 6 4z" fill="#e8402a"/><path d="M12 46Q8 24 20 12q14-6 17 8 4 14-2 26z" fill="#fff4de"/><path d="M36 17l10 4-10 4z" fill="#ffb52e"/><path d="M36 25q6 5 1 9-5-2-1-9z" fill="#e8402a"/><use href="#s-eye" x="26" y="13" width="9" height="9"/><path d="M12 42Q2 36 4 22q8 2 11 10z" fill="#ff8f3f"/></symbol>
+<symbol id="s-mix" viewBox="0 0 48 48"><path d="M10 5v38M24 5v38M38 5v38" stroke="#4b7f88" stroke-width="5" stroke-linecap="round"/><circle cx="10" cy="31" r="7" fill="#5fe3dc"/><circle cx="24" cy="15" r="7" fill="#ffc94d"/><circle cx="38" cy="26" r="7" fill="#7ddb5a"/></symbol>
+<symbol id="s-gear" viewBox="0 0 48 48"><path d="M20 2h8l1 7 5 2 6-4 5 6-4 6 1 5 6 2v8l-7 1-2 5 3 6-6 5-6-4-4 1-2 6h-8l-1-7-5-2-6 4-5-6 4-6-1-5-6-2v-8l7-1 2-5-3-6 6-5 6 4 4-1z" fill="#9db6bd" transform="translate(1 -2) scale(.96)"/><circle cx="24" cy="24" r="11" fill="#dfeaec"/><use href="#s-eye" x="15" y="18" width="8" height="8"/><use href="#s-eye" x="25" y="18" width="8" height="8"/><path d="M19 29q5 4 10 0" stroke="#4c6270" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="s-leaf" viewBox="0 0 40 40"><path d="M4 36Q0 8 36 4 36 34 4 36z" fill="#3c9a4a"/><path d="M5 35L30 10M14 26V14M20 20h12" stroke="#226b33" stroke-width="2" fill="none"/></symbol>
+</defs></svg>
+<div id="hero"></div>
+<div id="bar"><header><div><h1>Waterfall Lamp <button id="vb" aria-label="Version history"></button></h1><div id="st" role="status">Connecting...</div></div><button id="play">Play</button></header>
+<div id="vol"></div><div class="m"><i id="ml"></i></div><div class="m"><i id="mr"></i></div></div>
+<div id="up" hidden><p id="upt" role="status"></p><div class="m" id="upm" hidden><i id="upb"></i></div><button id="upi">Install now</button></div>
+<main>
+<section data-s="sc"><h2>Scenes</h2><div class="g" id="sc"></div><div class="t" style="margin-top:10px"><button id="svb">Save this mix</button><button id="dlb" hidden>Delete this scene</button></div>
+<form id="svf" class="f" hidden><input type="text" name="name" maxlength="24" placeholder="Name, e.g. Wolfie's pond" aria-label="Scene name" required><button>Save</button></form><p id="svm" role="status"></p>
+<h2><svg><use href="#s-moon"/></svg>Sleep timer</h2><div class="t" id="tm"></div></section>
+<section data-s="mx" hidden><h2>Who's playing?</h2><p>Tap a friend to send it home or call it back.</p><div id="mx"></div><div class="t" id="tg" style="margin-top:8px"></div>
+<h2><svg><use href="#s-mix"/></svg>Sound</h2><div id="fx"></div><h2>Speakers</h2><div class="t" id="sp"></div><div class="t" style="margin-top:8px"><button id="lrt">Test left, then right</button><button id="b_swap">Swap sides</button></div></section>
+<section data-s="lt" hidden><h2><svg><use href="#s-bulb"/></svg>Lights (WLED)</h2><p id="wm" role="status"></p><div class="m" id="wpb" role="progressbar" aria-label="Search progress" aria-valuemin="0" aria-valuemax="100" hidden style="margin:0 0 10px"><i id="wp"></i></div>
+<div class="t"><button id="wf1">Find WLED</button><button id="wf2">Set up sound sync</button><button id="wf3" hidden>Disconnect all</button></div><p>Tap every light that should follow the lamp. Tap again to remove it.</p><div id="wls" class="t"></div>
+<form id="wi" class="f"><input type="text" name="ip" inputmode="decimal" placeholder="Or type an IP address" aria-label="WLED IP address"><button>Add</button></form><div id="lr" style="margin-top:8px"></div><div class="t" id="lt"></div></section>
+<section data-s="wk" hidden><h2><svg><use href="#s-roo"/></svg>Sunrise alarm</h2><p id="wkm" role="status"></p><div class="t" id="snz" hidden style="margin-bottom:8px"><button id="sn1">Snooze 9 min</button><button id="sn2">Alarm off</button></div>
 <div class="t"><input type="time" id="wkt" aria-label="Wake-up time"><button id="b_wakeon">Alarm</button></div><div class="d" id="wkd"></div><div id="wkr"></div>
-<h2>Automatic</h2><div class="t" id="at"></div><p>Follow the day: birds at sunrise, calm falls at sunset, owls and frogs at night.</p><div class="t" id="mo"></div><p id="mom" role="status"></p><div id="mor"></div><h2>Mixer</h2><div id="mx"></div>
-<h2>Sound</h2><div id="fx"></div><h2>Speaker size</h2><div class="t" id="sp"></div><h2>Extras</h2><div class="t" id="tg"></div>
-<details id="vh"><summary>Version history</summary><p id="up" hidden></p><ul id="vl"></ul></details><details style="margin-top:0"><summary>Home Assistant</summary><p id="ham"></p><form id="hf"><input type="text" name="host" placeholder="MQTT broker address, e.g. 192.168.68.20" aria-label="MQTT broker address" autocapitalize="off"><input type="text" name="user" placeholder="MQTT user" aria-label="MQTT user" autocapitalize="off"><input type="password" name="pass" placeholder="MQTT password" aria-label="MQTT password"><button>Connect</button></form></details><details style="margin-top:0"><summary>Home WiFi</summary><p>Saves your WiFi and restarts the lamp. 2.4 GHz only.</p><form id="wf"><input type="text" name="ssid" placeholder="WiFi name" aria-label="WiFi name" autocapitalize="off" required><input type="password" name="pass" placeholder="Password" aria-label="WiFi password"><button>Save and restart</button></form></details>
+<h2><svg><use href="#s-sun"/></svg>Automatic</h2><div class="t" id="at"></div><p>Follow the day: birds at sunrise, calm falls at sunset, owls and frogs at night.</p><div class="t" id="mo"></div><p id="mom" role="status"></p><div id="mor"></div></section>
+<section data-s="se" hidden><h2><svg><use href="#s-gear"/></svg>Setup</h2><details id="vh" open><summary>Version history</summary><ul id="vl"></ul></details>
+<details><summary>Home Assistant</summary><p id="ham"></p><form id="hf"><input type="text" name="host" placeholder="MQTT broker address, e.g. 192.168.1.20" aria-label="MQTT broker address" autocapitalize="off"><input type="text" name="user" placeholder="MQTT user" aria-label="MQTT user" autocapitalize="off"><input type="password" name="pass" placeholder="MQTT password" aria-label="MQTT password"><button>Connect</button></form></details>
+<details><summary>Home WiFi</summary><p>Saves your WiFi and restarts the lamp. 2.4 GHz only.</p><form id="wf"><input type="text" name="ssid" placeholder="WiFi name" aria-label="WiFi name" autocapitalize="off" required><input type="password" name="pass" placeholder="Password" aria-label="WiFi password"><button>Save and restart</button></form></details>
+<details><summary>About the sounds</summary><p>Most sounds are generated live. The real recordings are birds by kvgarlic and a stream by gluckose (both CC0, freesound.org) and a summer night by Lisa Redfern (public domain, soundbible.com).</p></details></section>
+</main><nav id="nav" aria-label="Sections"></nav>
 <script>
-const $=i=>document.getElementById(i);let S=null,hold=0,q={},busy=false;
+const $=i=>document.getElementById(i);let S=null,hold=0,q={},busy=false,last={};
+const U=(n,x,y,w,c='')=>`<use href="#s-${n}" x="${x}" y="${y}" width="${w}" height="${w}" class="${c}"/>`;
+const post=(u,o)=>fetch(u,{method:'POST',body:new URLSearchParams(o||{})});
 const pump=async()=>{if(busy)return;const k=Object.keys(q)[0];if(!k)return;const v=q[k];delete q[k];busy=true;try{await fetch('/set?k='+k+'&v='+v,{method:'POST'})}catch(e){$('st').textContent='No answer from the lamp'}busy=false;pump()};
 const set=(k,v)=>{hold=Date.now()+1500;q[k]=v;pump()};
-const row=(box,k,name,lo,hi,unit)=>{const d=document.createElement('div');d.className='r';d.innerHTML=`<label for="${k}">${name}</label><input type="range" id="${k}" min="${lo}" max="${hi}"><output id="${k}o"></output>`;$(box).append(d);const i=d.querySelector('input');i.oninput=()=>{show(k,+i.value,unit);set(k,i.value)};i.dataset.u=unit};
-const show=(k,v,u)=>{const i=$(k);i.value=v;i.style.setProperty('--p',(v-i.min)/(i.max-i.min)*100+'%');$(k+'o').textContent=(u==' dB'&&v>0?'+':'')+v+(u||'')};
+const show=(k,v,u)=>{const i=$(k);if(!i)return;i.value=v;i.style.setProperty('--p',(v-i.min)/(i.max-i.min)*100+'%');$(k+'o').textContent=(u==' dB'&&v>0?'+':'')+v+(u||'');const c=$('i_'+k);if(c){c.style.setProperty('--l',v/100);c.classList.toggle('off',!v);c.setAttribute('aria-pressed',!!v)}document.querySelectorAll('#hero [data-k="'+k+'"]').forEach(e=>e.classList.toggle('z',!v))};
+const row=(box,k,name,lo,hi,unit,icon)=>{const d=document.createElement('div');d.className='r'+(icon?' i':'');d.innerHTML=(icon?`<button class="ic" id="i_${k}" aria-label="${name} on or off"><svg viewBox="0 0 48 48"><use href="#s-${k}"/></svg></button>`:'')+`<label for="${k}">${name}</label><input type="range" id="${k}" min="${lo}" max="${hi}"><output id="${k}o"></output>`;$(box).append(d);const i=d.querySelector('input');i.oninput=()=>{show(k,+i.value,unit);set(k,i.value)};i.dataset.u=unit;if(icon)$('i_'+k).onclick=()=>flip(k)};
+const flip=k=>{const i=$(k);if(!i)return;const v=+i.value;if(v)last[k]=v;const n=v?0:(last[k]||60);show(k,n,'');set(k,n)};
 const btn=(box,name,f,key)=>{const b=document.createElement('button');b.textContent=name;b.onclick=f;b.dataset.key=key;$(box).append(b);return b};
-const mark=(box,key)=>{for(const b of $(box).children){const on=b.dataset.key==key;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};
-const days=()=>{for(const b of $('wkd').children){const on=!!(S.au.waked>>b.dataset.key&1);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};
-function build(s){row('vol','volume','Volume',0,100,'');s.scenes.forEach((n,i)=>btn('sc',n,()=>{mark('sc',i);set('scene',i);setTimeout(()=>{hold=0;poll()},400)},i));
-[[0,'Off'],[15,'15 min'],[30,'30'],[60,'60'],[120,'2 h']].forEach(([m,n])=>btn('tm',n,()=>{mark('tm',m);set('timer',m)},m));
-s.layers.forEach(l=>row('mx',l.k,l.n,0,100,''));row('fx','bass','Bass',-12,12,' dB');row('fx','mid','Mid',-12,12,' dB');row('fx','treble','Treble',-12,12,' dB');row('fx','reverb','Canyon echo',0,100,'');row('fx','width','Stereo width',0,150,'');row('fx','enhance','Bass enhancer',0,100,'');
-row('wkr','waker','Sunrise length',5,60,' min');row('wkr','wakev','Alarm volume',10,100,'');row('mor','hold','Off when empty',1,60,' min');row('mor','mist','Mist',0,100,' %');
-[1,2,3,4,5,6,0].forEach(d=>{const b=btn('wkd',['Su','Mo','Tu','We','Th','Fr','Sa'][d],()=>{S.au.waked^=1<<d;days();set('waked',S.au.waked)},d)});
-[[0,'Motion off'],[1,'Radar'],[2,'PIR']].forEach(([m,n])=>btn('mo',n,()=>{mark('mo',m);set('motion',m)},m));
-$('wkt').onchange=()=>{const[h,m]=$('wkt').value.split(':').map(Number);if(h>=0)set('waket',h*60+m)};$('b_wakeon').onclick=()=>{const v=$('b_wakeon').classList.toggle('on')?1:0;$('b_wakeon').textContent=v?'Alarm on':'Alarm off';set('wakeon',v)};$('sn1').onclick=()=>set('snooze',1);$('sn2').onclick=()=>set('play',0);
-fetch('/time',{method:'POST',body:new URLSearchParams({t:Math.floor(Date.now()/1000)})}).catch(()=>{});
-row('lr','react','Light reaction',0,100,'');['Mini','Medium','Big'].forEach((n,i)=>btn('sp',n,()=>{mark('sp',i);set('speaker',i)},i));
-[['tg','living','Living mix'],['tg','night','Night mode'],['lt','lsync','Sound sync'],['lt','lmatch','Match scene'],['lt','lrev','Reverse flow'],['at','follow','Follow the day'],['at','quiet','Quiet 22 to 7']].forEach(([x,k,n])=>{const b=btn(x,n,()=>{const v=b.classList.toggle('on')?1:0;b.setAttribute('aria-pressed',!!v);set(k,v)},k);b.id='b_'+k});
-$('play').onclick=()=>{S.play=!S.play;$('play').textContent=S.play?'Pause':'Play';set('play',S.play?1:0)}}
-async function poll(){if(document.hidden)return;try{const s=await(await fetch('/state')).json();if(!S)build(s);S=s;$('ml').style.transform=`scaleX(${Math.min(1,s.l)})`;$('mr').style.transform=`scaleX(${Math.min(1,s.r)})`;
-$('st').textContent=(s.play?(s.scene<0?'My mix':s.scenes[s.scene]):'Paused')+(s.left>0?` · off in ${Math.ceil(s.left/60)} min`:'');$('wm').textContent=s.wl.msg;const pc=s.wl.pct||0;$('wpb').hidden=!pc;$('wpb').setAttribute('aria-valuenow',pc);$('wp').style.transform=`scaleX(${pc/100})`;$('wf1').disabled=!!pc;$('wf3').hidden=!s.wl.ip;$('wf2').disabled=!s.wl.ip;$('wf1').textContent=pc?'Searching...':'Find WLED';const ls=JSON.stringify(s.wl.list);if(ls!=LS){LS=ls;$('wls').textContent='';s.wl.list.forEach(w=>{const b=btn('wls',w.n||w.ip,()=>{mark('wls',w.ip);wled('ip',w.ip)},w.ip);if(w.c){const e=document.createElement('small');e.textContent=w.c+' LEDs';b.append(e)}})}mark('wls',s.wl.ip);const A=s.au;$('wkm').textContent=A.wst==1?'Sunrise is running':A.wst==2?'Good morning!':A.wst==3?'Snoozing':!A.clock?'The lamp has no time yet':A.wakeon?(A.next?'Rings '+A.next:'Pick at least one day'):'Lamp time '+A.clock;$('snz').hidden=!A.wst;$('sn1').hidden=A.wst==3;$('mom').textContent=A.mmsg+(A.mistrest?' Mist is taking a 15 min break.':'');$('ham').textContent=A.ha;if(Date.now()<hold)return;
-$('play').textContent=s.play?'Pause':'Play';for(const[k,v]of Object.entries(s.v))show(k,v,$(k).dataset.u);mark('sc',s.scene);mark('tm',s.timer);mark('sp',s.speaker);Object.assign(s,{lsync:s.wl.lsync,lmatch:s.wl.lmatch,lrev:s.wl.lrev,follow:A.follow,quiet:A.quiet});days();mark('mo',A.motion);if(document.activeElement!=$('wkt'))$('wkt').value=String(A.waket/60|0).padStart(2,0)+':'+String(A.waket%60).padStart(2,0);$('b_wakeon').textContent=A.wakeon?'Alarm on':'Alarm off';$('b_wakeon').classList.toggle('on',A.wakeon);$('b_wakeon').setAttribute('aria-pressed',A.wakeon);for(const k of['living','night','lsync','lmatch','lrev','follow','quiet']){$('b_'+k).classList.toggle('on',s[k]);$('b_'+k).setAttribute('aria-pressed',s[k])}}catch(e){$('st').textContent='No answer from the lamp'}}
-$('hf').onsubmit=async e=>{e.preventDefault();try{const r=await fetch('/ha',{method:'POST',body:new URLSearchParams(new FormData(e.target))});$('ham').textContent=r.ok?'Connecting...':'That address is not valid'}catch(x){}};
-$('wf').onsubmit=async e=>{e.preventDefault();try{await fetch('/wifi',{method:'POST',body:new URLSearchParams(new FormData(e.target))})}catch(x){}$('st').textContent='Saved. Restarting...'};
-const VH=[['1.4','2027-01-01','WLED search finds all devices: several rounds, asks each WLED for the others, shows progress and LED counts. Disconnect button; a WLED gets its old look back when you leave it'],['1.3','2027-01-01','Version and history on this page, note when a newer version is out'],['1.2','2027-01-01','Sunrise alarm with snooze, day rhythm, motion start, mist maker, Home Assistant'],['1.1','2027-01-01','WLED sound sync, light looks for every scene, one-tap WLED setup'],['1.0','2027-01-01','First release: 9 scenes, phone mixer, sleep timer']];
-VH.forEach(([v,d,t])=>{const l=document.createElement('li'),b=document.createElement('b');b.textContent='v'+v;l.append(b,' '+d,document.createElement('br'),t);$('vl').append(l)});$('vb').textContent='v'+VH[0][0];$('vb').onclick=()=>{$('vh').open=true;$('vh').scrollIntoView({behavior:'smooth'})};
-const LAB='https://wolftronixsd.github.io/hobby-hub/esp32-audio-lab/';fetch(LAB+'fw/manifest.json',{cache:'no-cache'}).then(r=>r.json()).then(m=>{const h=m.find(x=>x.id=='wt-waterfall').hist[0],n=v=>v.split('.').reduce((a,x)=>a*1000+ +x,0);if(n(h.v)<=n(VH[0][0]))return;$('vb').textContent+=' · update';$('up').hidden=false;const a=document.createElement('a');a.href=LAB+'?fw=wt-waterfall';a.textContent='Open the Audio Lab on your PC to flash it.';$('up').append('Version '+h.v+' is out: '+h.t+'. ',a)}).catch(()=>{});
-let LS='';const wled=async(a,ip)=>{try{const r=await fetch('/wled',{method:'POST',body:new URLSearchParams({a,ip:ip||''})});if(!r.ok)$('wm').textContent='That is not an IP address'}catch(e){}};$('wf1').onclick=()=>wled('find');$('wf2').onclick=()=>wled('setup');$('wf3').onclick=()=>wled('off');$('wi').onsubmit=e=>{e.preventDefault();wled('ip',e.target.ip.value.trim())};
-poll();setInterval(poll,700);document.onvisibilitychange=poll;
+const on=(b,v)=>{b.classList.toggle('on',!!v);b.setAttribute('aria-pressed',!!v)},mark=(box,key)=>{for(const b of $(box).children)on(b,b.dataset.key==key)};
+const days=()=>{for(const b of $('wkd').children)on(b,S.au.waked>>b.dataset.key&1)};
+// little landscapes for the scene buttons
+const F=(x,w,h)=>`<rect x="${x}" y="12" width="${w}" height="${h}" fill="url(#gw)"/><path class="fl" d="M${x+w*.3} 14v${h-4}M${x+w*.7} 14v${h-4}" stroke="#fff" stroke-width="2"/>`;
+const H=(c,p)=>`<path d="${p}" fill="${c}"/>`,W='<path d="M0 58q15-6 30 0t30 0 30 0 30 0v14H0z" fill="#2f8fd6"/>',ST=[[14,12],[34,7],[52,18],[88,9],[104,22],[70,6]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.4" fill="#fff"/>`).join('');
+const ART=[['#1c8a78',H('#14564a','M0 72V20q20-14 40 0v52zM120 72V16q-24-12-40 6v50z')+F(40,40,48)+W+U('birds',78,24,40)+U('leaf',-4,40,32)],
+['#2a7fa0',H('#37566b','M0 72V14h36v58zM120 72V14H84v58z')+F(36,48,48)+W+'<path d="M40 64h40M50 69h20" stroke="#cdeeff" stroke-width="2"/>'],
+['#f0a04a',U('sun',38,2,46)+H('#5c8a3a','M0 72V52q30-16 60-4t60-4v28z')+U('rbirds',6,26,40)+U('birds',78,24,38)],
+['#2f6b5c',H('#1f4d3c','M0 72V48q30-10 60 0t60-6v30z')+U('leaf',4,34,36)+U('leaf',84,38,34)+U('rain',32,4,54)],
+['#14234d',ST+U('moon',76,2,30)+H('#0e3a33','M0 72V50q30-12 60-2t60-4v28z')+U('rnight',10,14,40)+U('frogs',60,30,42)],
+['#39415f',H('#232a42','M0 72V50q30-10 60 0t60-6v28z')+U('thunder',10,2,58)+U('rain',66,8,44)],
+['#7cc3e8',H('#8fa3b5','M0 60L30 14l24 36 20-30 46 42v10H0z')+H('#fff','M30 14l9 14-7-3-6 6-5-5zM74 20l9 8-7 1-5 4z')+W+U('fish',42,26,42)],
+['#8a5aa8',H('#5b3a78','M0 72V54q60-16 120 0v18z')+W+'<ellipse cx="60" cy="56" rx="20" ry="7" fill="#4a5560"/><ellipse cx="60" cy="45" rx="14" ry="6" fill="#7c8893"/><ellipse cx="60" cy="36" rx="9" ry="5" fill="#a9b5bf"/>'+U('pad',4,6,34)+U('rbrook',84,32,32)],
+['#0d1638',ST+U('moon',34,10,52)+'<path d="M0 72q30-16 60-6t60-4v10z" fill="#1f2c5c"/>']];
+const art=i=>{const[c,g]=ART[i]||[`hsl(${i*67%360} 45% 36%)`,U(['frogs','birds','brook','rnight','rbrook','crickets','pad','rbirds'][i%8],34,8,54)+'<path d="M104 8l3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#ffc94d"/>'];return`<svg viewBox="0 0 120 72" aria-hidden="true"><rect width="120" height="72" fill="${c}"/>${g}</svg>`};
+// the living picture on top: every sound has its place, tap it to switch it
+const hero=()=>{const k=(n,l,g)=>`<g class="k z" data-k="${n}" tabindex="0" role="button" aria-label="${l}">${g}</g>`,drops=[...Array(26)].map((_,i)=>`<path d="M${i*16} ${(i*37)%60-60}l-4 20" stroke="#9fd8ff" stroke-width="2" stroke-linecap="round" style="animation:rain ${(.6+i%5*.09).toFixed(2)}s linear infinite"/>`+`<path d="M${i*16+7} ${(i*53)%90}l-4 20" stroke="#9fd8ff" stroke-width="2" stroke-linecap="round" style="animation:rain ${(.7+i%4*.08).toFixed(2)}s linear infinite"/>`).join('');
+$('hero').innerHTML=`<svg viewBox="0 0 400 190" role="group" aria-label="Your waterfall. Tap the animals to switch them on or off"><defs><linearGradient id="sky" x2="0" y2="1"><stop id="k1" stop-color="#37b3c4"/><stop id="k2" offset="1" stop-color="#bff0d2"/></linearGradient></defs><rect width="400" height="190" fill="url(#sky)"/>
+<g id="stars" opacity="0">${[[20,20],[62,44],[104,14],[290,18],[330,46],[372,16],[250,30]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`).join('')}</g><g id="orb"></g>
+<path d="M0 190V70q26-34 70-26 40 2 66 22v124zM400 190V60q-40-30-86-18-36 6-50 26v122z" fill="#1f6a4a"/><path d="M0 190V112q40-30 92-8 30 6 44 20v66zM400 190V104q-40-24-84-8-34 8-52 26v68z" fill="#14503d"/>
+${k('water','Waterfall','<path d="M140 190V50q60-16 120 0v140z" fill="#5c4634"/><path d="M150 46q50-12 100 0v118H150z" fill="url(#gw)"/><path class="fl" d="M162 54v104M178 50v108M194 48v110M210 48v110M226 50v108M240 53v105" stroke="#fff" stroke-width="4" stroke-linecap="round"/>')}
+<path d="M0 166q25-9 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0v24H0z" fill="#2b8fd0"/>${k('rbrook','Real brook',U('rbrook',142,136,40,'a'))}${k('brook','Brook and splashes',`<g class="a" style="animation:leap 4s infinite">${U('fish',222,122,40)}</g>`)}<path d="M0 176q25-8 50 0t50 0 50 0 50 0 50 0 50 0 50 0 50 0v14H0z" fill="#4db2ee"/><g style="animation:fog 6s ease-in-out infinite" opacity=".75"><ellipse cx="176" cy="166" rx="40" ry="8" fill="#fff"/><ellipse cx="222" cy="168" rx="38" ry="7" fill="#fff"/></g>
+<path d="M264 72h92" stroke="#5c4634" stroke-width="7" stroke-linecap="round"/>${k('birds','Jungle birds',U('birds',270,24,50))}${k('rbirds','Real birds',U('rbirds',322,26,46))}${k('rnight','Real summer night',U('rnight',26,64,48))}<path d="M14 112h72" stroke="#5c4634" stroke-width="7" stroke-linecap="round"/>
+<ellipse cx="88" cy="176" rx="36" ry="8" fill="#5aa83c"/>${k('frogs','Frogs',U('frogs',60,122,56))}<ellipse cx="326" cy="176" rx="34" ry="8" fill="#5aa83c"/>${k('crickets','Crickets',U('crickets',300,124,50))}
+${k('pad','Dream pad',U('pad',92,20,44)+'<g fill="#ff9ed2" font-size="18"><text x="130" y="30" style="animation:note 3s infinite">&#9834;</text><text x="118" y="22" style="animation:note 3s 1.4s infinite">&#9835;</text></g>')}
+<g data-k="wind" class="k z n" style="pointer-events:none">${[0,1,2,3].map(i=>`<path d="M${390+i*14} ${30+i*26}q9 0 8 9-9 1-8-9z" fill="#b9ee6a" style="animation:drift ${5+i}s ${i*.9}s linear infinite"/>`).join('')}</g><g data-k="rain" class="k z n" style="pointer-events:none">${drops}</g>${k('thunder','Distant thunder',U('thunder',2,2,50))}<rect data-k="thunder" class="k z n" width="400" height="190" fill="#eaf2ff" style="pointer-events:none;animation:flash 9s infinite"/>
+<use href="#s-leaf" x="-8" y="140" width="50" height="50"/><use href="#s-leaf" x="-410" y="142" width="50" height="50" transform="scale(-1 1)"/></svg>`;
+$('hero').querySelectorAll('[tabindex]').forEach(g=>{const f=()=>flip(g.dataset.k);g.onclick=f;g.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();f()}}})};
+const sky=n=>{const d=n?['#0c1640','#2b4a7a']:['#37b3c4','#bff0d2'];$('k1').setAttribute('stop-color',d[0]);$('k2').setAttribute('stop-color',d[1]);$('stars').setAttribute('opacity',n?1:0);$('orb').innerHTML=U(n?'moon':'sun',190,4,40)};
+const scenes=s=>{$('sc').textContent='';s.scenes.forEach((n,i)=>{const b=btn('sc','',()=>{mark('sc',i);set('scene',i);setTimeout(()=>{hold=0;poll()},400)},i);b.innerHTML=art(i<s.nb?i:100+i);const t=document.createElement('span');t.textContent=n;b.append(t)})};
+const TABS=[['sc','water','Scenes'],['mx','frogs','Mixer'],['lt','bulb','Lights'],['wk','roo','Wake up'],['se','gear','Setup']];
+const tab=(t,top)=>{document.querySelectorAll('section').forEach(e=>e.hidden=e.dataset.s!=t);mark('nav',t);try{sessionStorage.t=t}catch(e){}if(top)scrollTo(0,Math.min(scrollY,$('hero').offsetHeight))};
+TABS.forEach(([t,i,n])=>{const b=btn('nav','',()=>tab(t,1),t);b.innerHTML=`<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#s-${i}"/></svg>${n}`});
+function build(s){hero();row('vol','volume','Volume',0,100,'');[[0,'Off'],[15,'15 min'],[30,'30'],[60,'60'],[120,'2 h']].forEach(([m,n])=>btn('tm',n,()=>{mark('tm',m);set('timer',m)},m));
+s.layers.forEach(l=>row('mx',l.k,l.n,0,100,'',1));if(!s.pack)document.querySelectorAll('#hero [data-k^=r]').forEach(e=>{if(e.dataset.k!='rain')e.remove()});
+row('fx','bass','Bass',-12,12,' dB');row('fx','mid','Mid',-12,12,' dB');row('fx','treble','Treble',-12,12,' dB');row('fx','reverb','Canyon echo',0,100,'');row('fx','width','Stereo width',0,150,'');row('fx','enhance','Bass enhancer',0,100,'');
+row('wkr','waker','Sunrise length',5,60,' min');row('wkr','wakev','Alarm volume',10,100,'');row('mor','hold','Off when empty',1,60,' min');row('mor','mist','Mist',0,100,' %');row('lr','react','Light reaction',0,100,'');
+[1,2,3,4,5,6,0].forEach(d=>btn('wkd',['Su','Mo','Tu','We','Th','Fr','Sa'][d],()=>{S.au.waked^=1<<d;days();set('waked',S.au.waked)},d));
+[[0,'Motion off'],[1,'Radar'],[2,'PIR']].forEach(([m,n])=>btn('mo',n,()=>{mark('mo',m);set('motion',m)},m));['Mini','Medium','Big'].forEach((n,i)=>btn('sp',n,()=>{mark('sp',i);set('speaker',i)},i));
+[['tg','living','Living mix'],['tg','night','Night mode'],['lt','lsync','Sound sync'],['lt','lmatch','Match scene'],['lt','lrev','Reverse flow'],['at','follow','Follow the day'],['at','quiet','Quiet 22 to 7']].forEach(([x,k,n])=>{const b=btn(x,n,()=>{const v=!b.classList.contains('on');on(b,v);set(k,v?1:0)},k);b.id='b_'+k});
+$('b_swap').onclick=()=>{const v=!$('b_swap').classList.contains('on');on($('b_swap'),v);set('swap',v?1:0)};$('lrt').onclick=()=>set('lrtest',1);
+$('wkt').onchange=()=>{const[h,m]=$('wkt').value.split(':').map(Number);if(h>=0)set('waket',h*60+m)};$('b_wakeon').onclick=()=>{const v=!$('b_wakeon').classList.contains('on');on($('b_wakeon'),v);$('b_wakeon').textContent=v?'Alarm on':'Alarm off';set('wakeon',v?1:0)};$('sn1').onclick=()=>set('snooze',1);$('sn2').onclick=()=>set('play',0);
+post('/time',{t:Math.floor(Date.now()/1000)}).catch(()=>{});
+$('play').onclick=()=>{S.play=!S.play;$('play').textContent=S.play?'Pause':'Play';document.body.classList.toggle('p',!S.play);set('play',S.play?1:0)}}
+let LS='',SS='',NG=null,OT=0;
+async function poll(){if(document.hidden)return;let s;try{s=await(await fetch('/state')).json()}catch(e){$('st').textContent=OT?'Restarting...':'No answer from the lamp';return}
+if(s.ver!=VH[0][0]){let d=0;try{d=sessionStorage.r==s.ver;sessionStorage.r=s.ver}catch(e){d=1}if(!d){location.reload();return}}
+if(!S)build(s);S=s;const own=s.scene>=s.nb,ss=s.scenes.join('|');if(ss!=SS){SS=ss;scenes(s)}document.body.classList.toggle('p',!s.play);
+$('ml').style.transform=`scaleX(${Math.min(1,s.l)})`;$('mr').style.transform=`scaleX(${Math.min(1,s.r)})`;$('st').textContent=(s.play?(s.scene<0?'My mix':s.scenes[s.scene]):'Paused')+(s.left>0?`, off in ${Math.ceil(s.left/60)} min`:'');
+const ng=(s.v.rnight||0)+s.v.crickets+s.v.frogs>70||s.scene==8||s.v.thunder>40;if(ng!==NG){NG=ng;sky(ng)}$('dlb').hidden=!own;$('svb').hidden=own;
+const w=s.wl,pc=w.pct||0;$('wm').textContent=w.msg;$('wpb').hidden=!pc;$('wpb').setAttribute('aria-valuenow',pc);$('wp').style.transform=`scaleX(${pc/100})`;$('wf1').disabled=!!pc;$('wf1').textContent=pc?'Searching...':'Find WLED';$('wf3').hidden=!w.sel.length;$('wf2').disabled=!w.sel.length;
+const ls=JSON.stringify(w.list);if(ls!=LS){LS=ls;$('wls').textContent='';w.list.forEach(x=>{const b=btn('wls',x.n||x.ip,()=>{const v=!b.classList.contains('on');on(b,v);hold=Date.now()+1500;wled(v?'add':'off',x.ip)},x.ip);if(x.c){const e=document.createElement('small');e.textContent=x.c+' LEDs';b.append(e)}});hold=0}
+const A=s.au;$('wkm').textContent=A.wst==1?'Sunrise is running':A.wst==2?'Good morning!':A.wst==3?'Snoozing':!A.clock?'The lamp has no time yet':A.wakeon?(A.next?'Rings '+A.next:'Pick at least one day'):'Lamp time '+A.clock;$('snz').hidden=!A.wst;$('sn1').hidden=A.wst==3;$('mom').textContent=A.mmsg+(A.mistrest?' Mist is taking a 15 min break.':'');$('ham').textContent=A.ha;
+if(s.ota.m){$('up').hidden=false;$('upt').textContent=s.ota.m;$('upm').hidden=!s.ota.p;$('upi').hidden=!!s.ota.p;$('upb').style.transform=`scaleX(${s.ota.p/100})`}OT=s.ota.p;
+if(Date.now()<hold)return;for(const b of $('wls').children)on(b,w.sel.includes(b.dataset.key));$('play').textContent=s.play?'Pause':'Play';for(const[k,v]of Object.entries(s.v))if($(k))show(k,v,$(k).dataset.u);mark('sc',s.scene);mark('tm',s.timer);mark('sp',s.speaker);on($('b_swap'),s.swap);
+Object.assign(s,{lsync:w.lsync,lmatch:w.lmatch,lrev:w.lrev,follow:A.follow,quiet:A.quiet});days();mark('mo',A.motion);if(document.activeElement!=$('wkt'))$('wkt').value=String(A.waket/60|0).padStart(2,0)+':'+String(A.waket%60).padStart(2,0);$('b_wakeon').textContent=A.wakeon?'Alarm on':'Alarm off';on($('b_wakeon'),A.wakeon);for(const k of['living','night','lsync','lmatch','lrev','follow','quiet'])on($('b_'+k),s[k])}
+const wled=async(a,ip)=>{try{const r=await post('/wled',{a,ip:ip||''});if(!r.ok)$('wm').textContent='That is not an IP address'}catch(e){}};$('wf1').onclick=()=>wled('find');$('wf2').onclick=()=>wled('setup');$('wf3').onclick=()=>wled('none');$('wi').onsubmit=e=>{e.preventDefault();wled('add',e.target.ip.value.trim())};
+$('svb').onclick=()=>{$('svf').hidden=!$('svf').hidden;if(!$('svf').hidden)$('svf').name.focus()};const sc=async o=>{try{const r=await post('/scene',o);$('svm').textContent=r.ok?'':await r.text();if(r.ok)$('svf').hidden=true;hold=0;poll()}catch(e){}};
+$('svf').onsubmit=e=>{e.preventDefault();sc({a:'save',name:e.target.elements.name.value})};$('dlb').onclick=()=>{if(confirm('Delete "'+S.scenes[S.scene]+'"?'))sc({a:'del'})};
+$('hf').onsubmit=async e=>{e.preventDefault();try{const r=await post('/ha',new FormData(e.target));$('ham').textContent=r.ok?'Connecting...':'That address is not valid'}catch(x){}};
+$('wf').onsubmit=async e=>{e.preventDefault();try{await post('/wifi',new FormData(e.target))}catch(x){}$('st').textContent='Saved. Restarting...'};
+const VH=[['1.5','2027-01-01','New look with animal crew and living picture, updates over WiFi, several WLED lights, own scenes, real recordings, stereo test'],['1.4','2027-01-01','WLED search finds all devices and shows progress; disconnect gives the old look back'],['1.3','2027-01-01','Version and history on this page'],['1.2','2027-01-01','Sunrise alarm with snooze, day rhythm, motion start, mist maker, Home Assistant'],['1.1','2027-01-01','WLED sound sync, light looks for every scene'],['1.0','2027-01-01','First release: 9 scenes, phone mixer, sleep timer']];
+VH.forEach(([v,d,t])=>{const l=document.createElement('li'),b=document.createElement('b');b.textContent='v'+v;l.append(b,' '+d,document.createElement('br'),t);$('vl').append(l)});$('vb').textContent='v'+VH[0][0];$('vb').onclick=()=>{tab('se',1);$('vh').open=true};
+fetch('https://wolftronixsd.github.io/hobby-hub/esp32-audio-lab/fw/manifest.json',{cache:'no-cache'}).then(r=>r.json()).then(m=>{const h=m.find(x=>x.id=='wt-waterfall').hist[0],n=v=>v.split('.').reduce((a,x)=>a*1000+ +x,0);if(n(h.v)<=n(VH[0][0]))return;$('vb').textContent+=', update';$('vb').classList.add('new');$('up').hidden=false;$('upt').textContent='Version '+h.v+' is out: '+h.t}).catch(()=>{});
+$('upi').onclick=()=>{$('upi').hidden=true;$('upt').textContent='Starting...';post('/update').catch(()=>{})};
+let t0='sc';try{t0=sessionStorage.t||'sc'}catch(e){}tab(TABS.some(x=>x[0]==t0)?t0:'sc');poll();setInterval(poll,700);document.onvisibilitychange=poll;
 </script></body></html>)HTML";
 
 

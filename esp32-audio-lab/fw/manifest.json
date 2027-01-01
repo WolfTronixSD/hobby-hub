@@ -439,14 +439,14 @@
 {
 "id": "wt-waterfall",
 "title": "Waterfall lamp: jungle, birds & WLED",
-"desc": "Calming waterfall with jungle birds, synthesized live so it never loops. 9 scenes, phone mixer, EQ, echo and sleep timer. Sunrise alarm, day rhythm, motion start, mist maker and Home Assistant. Drives WLED lights without a microphone.",
+"desc": "Calming waterfall with jungle birds: live sounds mixed with real recordings. 9 scenes plus your own, a playful phone mixer, EQ, echo, sleep timer, sunrise alarm, motion start, mist maker and Home Assistant. Drives WLED lights without a microphone and updates itself over WiFi.",
 "cat": "relax",
 "needs": "out wifi wifiopt",
 "by": "WolfTronix",
 "link": "",
-"size": 1285568,
+"size": 7671552,
 "preview": "preview/wt-waterfall.mp3",
-"use": "Starts playing by itself after power-up. Phone mixer: http://waterfall.local. WiFi is optional: leave it empty and join the lamp's own network \"Waterfall-Lamp\" (password: waterfall), then open http://192.168.4.1. BOOT = next scene, hold 1 s = pause. Everything you set is remembered. WLED lights: on the phone page tap Find WLED, then Set up WLED (needs home WiFi and a second ESP32 with WLED).",
+"use": "Needs 16 MB flash (N16R8). Starts playing by itself. Phone page: http://waterfall.local. WiFi is optional: leave it empty and join the lamp's own network \"Waterfall-Lamp\" (password: waterfall), then open http://192.168.4.1. BOOT = next scene, hold 1 s = pause. Later versions install from the phone page. Stereo: see the wiring guide.",
 "keys": [
 [
 "Next scene",
@@ -489,6 +489,10 @@
 "l"
 ],
 [
+"Left/right test",
+"t"
+],
+[
 "Info",
 "i"
 ]
@@ -496,6 +500,11 @@
 "page": "waterfall/",
 "pageName": "Play on Sonos or Apple TV, wiring guide",
 "hist": [
+{
+"v": "1.5",
+"d": "2027-01-01",
+"t": "New look with an animal crew and a living picture, updates over WiFi, several WLED lights, own scenes, real recordings, stereo test"
+},
 {
 "v": "1.4",
 "d": "2027-01-01",
@@ -520,6 +529,14 @@
 "v": "1.0",
 "d": "2027-01-01",
 "t": "First release: 9 scenes, phone mixer, sleep timer"
+}
+],
+"boot": "ota16",
+"flash16": true,
+"extra": [
+{
+"f": "fw/wt-sounds.bin",
+"a": 6356992
 }
 ]
 },

@@ -3,6 +3,13 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.106.0 (2027-01-01): Waterfall lamp 1.5
+
+- `wt-waterfall` 1.5: 16 MB layout (`fw/boot-ota16`, two 3 MB app slots, `sounds` partition at 0x610000). OTA with `esp_https_ota` from this site (certificate bundle, rollback unless the new firmware plays for 20 s); WiFi credentials from the flasher are copied to NVS because OTA images are not patched. Up to 12 WLEDs in an own task, 8 own scenes, 3 recorded layers (stereo IMA ADPCM, `wt-sounds.bin`), L/R test and swap, new page.
+- Recordings: birds (kvgarlic, CC0), stream (gluckose, CC0), summer night (Lisa Redfern, public domain), via the Blanket project.
+- Manifest: `extra` (more files to flash), `flash16` (chip). Keep the sound pack format `WTS1` stable: OTA does not update the pack.
+- Tested: PC render with sanitizers, full firmware with sound pack in the emulator (no radio), page against a mock API. Not yet tested on a board: OTA download, WLED with several lights, stereo.
+
 ## 2.105.0 (2027-01-01): Waterfall lamp 1.4
 
 - `wt-waterfall` 1.4: `wt_find.h` merges up to five mDNS rounds, separate address lookups and `/json/nodes` of every WLED found; own task, progress in `/state` (`wl.pct`). Disconnect, previous `/json/state` restored when leaving a WLED. No WLED selected = nothing is sent (was multicast).
