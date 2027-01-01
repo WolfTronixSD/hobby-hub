@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.99.0";
+const APP_VERSION = "2.100.0";
 const CHANGELOG = [
+  {
+    version: "2.100.0",
+    date: "2027-01-01",
+    at: "2027-01-01T06:17:00Z",
+    title: "Mau-Mau and 20 ab with friends",
+    changes: [
+      "👥 Mau-Mau and 20 ab: up to four people over the internet – ☰ → 'Mit Freunden spielen', send the link, see who joined, tap 'Los geht's'; free seats are played by Andy, Kalle and Melli",
+      "Everyone sees themselves at the bottom; trump choice, staying in, swapping, the 'Mau!' button and wishes all travel between the phones",
+      "Reload keeps your seat; if someone leaves or is gone for a minute, the computer takes over their seat and the game goes on"
+    ]
+  },
   {
     version: "2.99.0",
     date: "2027-01-01",

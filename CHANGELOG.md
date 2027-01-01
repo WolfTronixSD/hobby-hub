@@ -3,6 +3,11 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.100.0 (2027-01-01): Mau-Mau and 20 ab multiplayer
+
+- `karten/` 1.8.0: generic `inputFor(p, local, ai, delay)` for every decision (cards, choices, swaps, Mau flag); logical seats from the host, each device rotates (`MP.rot`); lobby with up to 3 guests (`hello`/`lobby`/`welcome` with seat, names, humans, rotated score); host relays guest moves to all; seat kept via sid (sessionStorage / `kst_mp`); `bye` or 60 s silence → host plays that seat (`MP.proxy`) until the next deal makes it a computer seat. Mau-Mau now deals starting left of the dealer (same cards for everyone).
+- Tested: 2–4 humans auto and tapped, 20 % message loss, guest reload, guest leaving, guest vanishing; 66 multiplayer and all solo games unchanged.
+
 ## 2.99.0 (2027-01-01): 66 multiplayer
 
 - `karten/` 1.7.0: lockstep multiplayer for 66 over the same public MQTT brokers as Skat. Host sends the seed and dealer per hand (`deal`), guest mirrors the dealer so both get the same cards mirrored; only moves travel (`mv` with trump-9 swap / close acts). `need` requests, 900 ms resend, epoch per host session, score handed over in `welcome`, auto-rejoin via `kst_mp` after reload. Solo score kept in `P.s66solo`.
