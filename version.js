@@ -1,6 +1,16 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.102.0";
+const APP_VERSION = "2.103.0";
 const CHANGELOG = [
+  {
+    version: "2.103.0",
+    date: "2027-01-01",
+    at: "2027-01-01T21:53:00Z",
+    title: "Waterfall lamp wakes you up",
+    changes: [
+      "🌅 Waterfall lamp: sunrise alarm with snooze, scenes that follow the day, motion start, mist maker and Home Assistant",
+      "🏷️ Audio Lab: every firmware card shows its own version and history"
+    ]
+  },
   {
     version: "2.102.0",
     date: "2027-01-01",

@@ -8,7 +8,10 @@
 //   with WiFi     -> http://waterfall.local (or the IP printed here)
 //   without WiFi  -> join the lamp's own network "Waterfall-Lamp", password "waterfall", open http://192.168.4.1
 // WLED: sends its sound to WLED by WiFi (Sound Sync) and can switch effects to match the scene. Set up on the phone page.
-// BOOT button: short = next scene, hold 1 s = pause / play
+// Sunrise alarm, day rhythm, motion start, mist maker and Home Assistant (MQTT): all off until switched on, on the phone page.
+//   Radar HLK-LD2450: TX -> GPIO 18, RX -> GPIO 17, 5V, GND.   Or a PIR: OUT -> GPIO 4, 5V, GND.
+//   Mist maker: GPIO 10 -> input of a relay or MOSFET module (high = on). Never connect the mist maker to the ESP32 itself.
+// BOOT button: short = next scene, hold 1 s = pause / play. While the alarm runs: short = snooze 9 min, hold = alarm off
 // Serial: n/p scene, 1-9 scene, +/- volume, space pause, z sleep timer, m night mode, v living mix, k speaker size, l find WLED, i info
 #include <ESP_I2S.h>
 #include <WebServer.h>
@@ -18,7 +21,14 @@
 #include "wt_common.h"
 #include "wt_nature.h"
 #include "wt_light.h"
+#include "wt_auto.h"
 #include "page.h"
+#include <mqtt_client.h>
+#include <esp_mac.h>
+#define WT_RADAR_RX 18
+#define WT_RADAR_TX 17
+#define WT_PIR 4
+#define WT_MIST 10
 using namespace wtn;
 
 static Nature nat;
@@ -58,6 +68,7 @@ volatile uint32_t wledIp = 0;            // 0 = multicast to every WLED in the W
 volatile float react = 0.5f;
 volatile bool lightSync = true;
 bool lightMatch = true, lightRev = false;
+wta::Wake wake; bool sunLight = false;   // sunLight: WLED shows the sunrise right now
 String wledMsg = "Tap Find WLED", wledList = "[]";
 uint32_t lookAt = 0;                     // when to send the light look (debounced)
 int lightJob = 0;                        // 1 = find, 2 = set up
@@ -101,7 +112,8 @@ void queueLook(uint32_t wait = 700) { if (wledIp && lightMatch) lookAt = (millis
 void sendLook() {
   if (!staUp || !wledIp) return;
   char j[260];
-  if (!nat.playing) snprintf(j, sizeof(j), "{\"on\":false,\"tt\":30}");
+  if (wake.st == wta::Wake::RAMP) { snprintf(j, sizeof(j), "{\"on\":true,\"bri\":200,\"tt\":0,\"seg\":{\"fx\":104,\"sx\":%d,\"ix\":128,\"pal\":35,\"m12\":1}}", constrain(wake.ramp, 1, 60)); sunLight = true; }   // WLED's own Sunrise effect
+  else if (!nat.playing) snprintf(j, sizeof(j), "{\"on\":false,\"tt\":30}");
   else if (sceneReq < 0 && sceneNr >= 0) lookJson(j, sizeof(j), sceneNr, lightRev);
   else snprintf(j, sizeof(j), "{\"on\":true,\"tt\":15,\"seg\":{\"rev\":%s}}", lightRev ? "true" : "false");
   int code = wledPost("/json/state", j);
@@ -143,14 +155,16 @@ void runLights() {
 struct Saved { uint32_t magic; float level[LAYERS]; float volume, reverb, width, enh, bass, mid, treble; int32_t speaker, scene; uint8_t living, night, nightBirds, pad; };
 const uint32_t MAGIC = 0x57460001;
 bool saveL = false;
+void saveAuto(); extern bool saveA; extern float volBefore;
 void touch() { dirtyAt = millis() | 1; }
 void saveNow() {
   Saved s; memset(&s, 0, sizeof(s)); s.magic = MAGIC;
   for (int i = 0; i < LAYERS; i++) s.level[i] = nat.level[i];
-  s.volume = nat.volume; s.reverb = nat.reverbMix; s.width = nat.width; s.enh = nat.bassBoost; s.bass = nat.eqBass; s.mid = nat.eqMid; s.treble = nat.eqTreble;
+  s.volume = wake.st != wta::Wake::IDLE ? volBefore : (float)nat.volume; s.reverb = nat.reverbMix; s.width = nat.width; s.enh = nat.bassBoost; s.bass = nat.eqBass; s.mid = nat.eqMid; s.treble = nat.eqTreble;
   s.speaker = nat.speaker; s.scene = sceneNr; s.living = nat.living; s.night = nat.nightMode; s.nightBirds = nat.nightBirds;
   prefs.putBytes("mix", &s, sizeof(s));
   if (saveL) { saveL = false; saveLights(); }
+  if (saveA) { saveA = false; saveAuto(); }
 }
 void loadSaved() {
   Saved s;
@@ -162,12 +176,39 @@ void loadSaved() {
   nat.living = s.living; nat.nightMode = s.night; nat.nightBirds = s.nightBirds; nat.eqDirty = true;
 }
 
+// ---------- automation: alarm, day rhythm, motion, mist, Home Assistant ----------
+struct AutoCfg { uint32_t magic; int16_t minute, days, ramp, hold; float wakeVol; uint8_t wakeOn, follow, motion, quiet, mist, pad[3]; };
+const uint32_t AUTO_MAGIC = 0x57464101;
+bool follow = false, quiet = true, byMotion = false, saveA = false; int motionMode = 0, holdMin = 10, mistAmount = 0, dayPhase = -1;   // motionMode 0 off, 1 radar, 2 PIR
+float wakeVol = 0.55f, volBefore = 0.6f; uint32_t motionBlock = 0; float softStop = 0;
+wta::Radar radar; wta::Presence presence; wta::Mist mist; bool mistOn = false; uint32_t radarAt = 0;
+String mqHost, mqUser, mqPass, mqUri, lampId, haMsg = "Not connected"; int mqPort = 1883;
+esp_mqtt_client_handle_t mq = nullptr; volatile bool mqUp = false, mqHello = false; QueueHandle_t mqQ = nullptr; bool haDirty = true;
+struct MqCmd { char k[12], v[28]; };
+void saveAuto() {
+  AutoCfg c; memset(&c, 0, sizeof(c)); c.magic = AUTO_MAGIC; c.minute = wake.minute; c.days = wake.days; c.ramp = wake.ramp; c.hold = holdMin; c.wakeVol = wakeVol;
+  c.wakeOn = wake.on; c.follow = follow; c.motion = motionMode; c.quiet = quiet; c.mist = mistAmount; prefs.putBytes("auto", &c, sizeof(c));
+}
+void startMotion() {
+  Serial1.end(); pinMode(WT_PIR, INPUT_PULLDOWN); presence.primed = false; radar.n = 0; radarAt = 0;
+  if (motionMode == 1) { Serial1.setRxBufferSize(512); Serial1.begin(256000, SERIAL_8N1, WT_RADAR_RX, WT_RADAR_TX); }
+}
+void loadAuto() {
+  AutoCfg c; if (prefs.getBytesLength("auto") != sizeof(c) || prefs.getBytes("auto", &c, sizeof(c)) != sizeof(c) || c.magic != AUTO_MAGIC) return;
+  wake.minute = constrain((int)c.minute, 0, 1439); wake.days = c.days & 127; wake.ramp = constrain((int)c.ramp, 1, 60); wake.on = c.wakeOn; holdMin = constrain((int)c.hold, 1, 120);
+  wakeVol = clampf(c.wakeVol, 0.1f, 1); follow = c.follow; motionMode = constrain((int)c.motion, 0, 2); quiet = c.quiet; mistAmount = constrain((int)c.mist, 0, 100);
+}
+
 // ---------- actions shared by button, serial and web ----------
 const char* sceneName() { return sceneNr < 0 ? "My mix" : SCENES[sceneNr].name; }
 void setTimer(int min) { timerMin = constrain(min, 0, 600); sleepT0 = millis(); nat.fade = 1; Serial.printf("sleep timer: %d min%s\n", timerMin, timerMin ? "" : " (off)"); }
-void setPlay(bool on) { nat.playing = on; if (on) { nat.fade = 1; if (timerMin) sleepT0 = millis(); } Serial.println(on ? "play" : "pause"); }
-void setScene(int i) { sceneNr = (i + NUM_SCENES) % NUM_SCENES; sceneReq = sceneNr; queueLook(); if (!nat.playing) setPlay(true); Serial.printf("scene %d: %s\n", sceneNr + 1, sceneName()); touch(); }
-void setVol(float v) { nat.volume = clampf(v, 0, 1); Serial.printf("volume %d\n", (int)lroundf(nat.volume * 100)); touch(); }
+void endWake() {                        // alarm over: back to the normal volume
+  if (wake.st == wta::Wake::IDLE) return;
+  wake.end(time(nullptr)); nat.volume = volBefore; sunLight = false; haDirty = true; Serial.println("alarm finished");
+}
+void setPlay(bool on) { nat.playing = on; softStop = 0; byMotion = false; haDirty = true; if (!on) endWake(); if (on) { nat.fade = 1; if (timerMin) sleepT0 = millis(); } Serial.println(on ? "play" : "pause"); }
+void setScene(int i, bool start = true) { haDirty = true; sceneNr = (i + NUM_SCENES) % NUM_SCENES; sceneReq = sceneNr; queueLook(); if (start && !nat.playing) setPlay(true); Serial.printf("scene %d: %s\n", sceneNr + 1, sceneName()); touch(); }
+void setVol(float v) { nat.volume = clampf(v, 0, 1); if (wake.st != wta::Wake::IDLE) volBefore = nat.volume; haDirty = true; Serial.printf("volume %d\n", (int)lroundf(nat.volume * 100)); touch(); }
 
 int secondsLeft() {
   if (!timerMin || !nat.playing) return 0;
@@ -177,8 +218,46 @@ int secondsLeft() {
 void runTimer() {
   if (!timerMin || !nat.playing) return;
   float left = timerMin * 60.0f - (millis() - sleepT0) / 1000.0f, len = fminf(300.0f, timerMin * 20.0f);   // long soft fade
-  if (left <= 0) { timerMin = 0; nat.playing = false; Serial.println("sleep timer done. Gute Nacht!"); return; }
+  if (left <= 0) { timerMin = 0; bool w = wake.st != wta::Wake::IDLE; setPlay(false); if (!w) motionBlock = (millis() + 6 * 3600000UL) | 1; Serial.println(w ? "alarm ended by itself" : "sleep timer done. Gute Nacht!"); return; }
   nat.fade = left < len ? left / len : 1.0f;
+}
+
+void snooze() { wake.snooze(time(nullptr)); nat.playing = false; timerMin = 0; Serial.println("snooze 9 min"); }
+void runWake() {
+  time_t now = time(nullptr);
+  switch (wake.tick(now)) {
+    case wta::Wake::START:
+      Serial.printf("sunrise starts, wake-up in %d min\n", (int)((wake.at - now) / 60));
+      volBefore = nat.volume; timerMin = 0; softStop = 0; byMotion = false; nat.fade = 0.01f; nat.volume = wakeVol;
+      sceneNr = 2; sceneReq = 2; nat.playing = true; lookAt = wledIp ? (millis() | 1) : 0; haDirty = true; break;   // light follows even if "Match scene" is off
+    case wta::Wake::FULL: Serial.println("Guten Morgen!"); nat.fade = 1; setTimer(60); if (sunLight) queueLook(20000); haDirty = true; break;
+    case wta::Wake::RESUME: Serial.println("snooze over"); nat.volume = wakeVol; nat.fade = 1; nat.playing = true; setTimer(60); haDirty = true; break;
+    default: break;
+  }
+  if (wake.st == wta::Wake::RAMP) { float p = wake.progress(now); nat.fade = 0.01f + 0.99f * p * sqrtf(p); }
+}
+bool motionSeen() {
+  if (motionMode == 1) { while (Serial1.available()) if (radar.feed(Serial1.read())) radarAt = millis() | 1; return radarAt && millis() - radarAt < 2000 && radar.nearest > 0 && radar.nearest < 6.0f; }
+  return motionMode == 2 && digitalRead(WT_PIR);
+}
+void runAuto() {
+  uint32_t ms = millis(); time_t now = time(nullptr); bool clk = wta::clockOk(now);
+  runWake();
+  // day rhythm: changes the scene only when a new part of the day begins, so your own choice stays until then
+  static uint32_t dayT = 0;
+  if (follow && clk && wake.st == wta::Wake::IDLE && (dayPhase < 0 || ms - dayT > 20000)) { dayT = ms; int p = wta::dayScene(now); if (p != dayPhase) { dayPhase = p; if (p != sceneNr) setScene(p, false); } }
+  // motion
+  static bool wasHere = false;
+  if (motionMode) {
+    bool arrived = presence.update(motionSeen(), ms, holdMin * 60000UL);
+    if (arrived && !nat.playing && wake.st == wta::Wake::IDLE && !(quiet && clk && wta::quietHours(now)) && (!motionBlock || (int32_t)(ms - motionBlock) > 0)) { Serial.println("motion: start"); setPlay(true); byMotion = true; }
+    if (!presence.here && nat.playing && byMotion && softStop == 0 && !timerMin) { Serial.println("nobody here: fading out"); softStop = 1; }
+    if (presence.here && softStop > 0) { softStop = 0; nat.fade = 1; }
+    if (presence.here != wasHere) { wasHere = presence.here; haDirty = true; }
+  }
+  static uint32_t sT = 0; if (softStop > 0 && ms - sT > 50) { sT = ms; softStop -= 0.005f; if (softStop <= 0) setPlay(false); else nat.fade = softStop; }
+  // mist
+  bool m = mist.tick(mistAmount, nat.playing && nat.fade > 0.05f, ms); if (m != mistOn) { mistOn = m; digitalWrite(WT_MIST, m); }
 }
 
 void info() {
@@ -190,14 +269,17 @@ void info() {
   if (staOk) Serial.printf("open http://waterfall.local or http://%s\n", WiFi.localIP().toString().c_str());
   else if (apOn) Serial.println("join WiFi \"Waterfall-Lamp\" (password: waterfall), open http://192.168.4.1");
   else Serial.println("WiFi connecting...");
+  time_t now = time(nullptr); char tb[40] = "clock not set"; if (wta::clockOk(now)) { struct tm t; localtime_r(&now, &t); strftime(tb, sizeof(tb), "%a %H:%M", &t); }
+  Serial.printf("%s | alarm %s %02d:%02d | follow the day %s | motion %s | mist %d %%\n", tb, wake.on ? "on" : "off", wake.minute / 60, wake.minute % 60, follow ? "on" : "off", motionMode == 0 ? "off" : motionMode == 1 ? "radar" : "PIR", mistAmount);
   Serial.printf("Lights: %s%s\n", lightSync ? "" : "(sync off) ", wledMsg.c_str());
 }
 
 bool applySet(const String& k, float v) {
   if (!isfinite(v)) return false;
+  haDirty = true;
   for (int i = 0; i < LAYERS; i++) if (k == LAYER_KEYS[i]) { nat.level[i] = clampf(v * 0.01f, 0, 1); sceneNr = -1; touch(); return true; }
   if (k == "scene") { if (v < 0 || v >= NUM_SCENES) return false; setScene((int)v); }
-  else if (k == "volume") nat.volume = clampf(v * 0.01f, 0, 1);
+  else if (k == "volume") setVol(v * 0.01f);
   else if (k == "bass") { nat.eqBass = clampf(v, -12, 12); nat.eqDirty = true; }
   else if (k == "mid") { nat.eqMid = clampf(v, -12, 12); nat.eqDirty = true; }
   else if (k == "treble") { nat.eqTreble = clampf(v, -12, 12); nat.eqDirty = true; }
@@ -211,26 +293,92 @@ bool applySet(const String& k, float v) {
   else if (k == "lsync") { lightSync = v > 0; saveL = true; }
   else if (k == "lmatch") { lightMatch = v > 0; queueLook(50); saveL = true; }
   else if (k == "lrev") { lightRev = v > 0; queueLook(50); saveL = true; }
+  else if (k == "wakeon") { wake.on = v > 0; wake.reschedule(time(nullptr)); saveA = true; }
+  else if (k == "waket") { wake.minute = constrain((int)v, 0, 1439); wake.handled = 0; wake.reschedule(time(nullptr)); saveA = true; }
+  else if (k == "waked") { wake.days = (int)v & 127; wake.reschedule(time(nullptr)); saveA = true; }
+  else if (k == "waker") { wake.ramp = constrain((int)v, 1, 60); saveA = true; }
+  else if (k == "wakev") { wakeVol = clampf(v * 0.01f, 0.1f, 1); if (wake.st != wta::Wake::IDLE) nat.volume = wakeVol; saveA = true; }
+  else if (k == "snooze") { if (wake.st == wta::Wake::RAMP || wake.st == wta::Wake::AWAKE) snooze(); return true; }
+  else if (k == "follow") { follow = v > 0; dayPhase = -1; saveA = true; }
+  else if (k == "motion") { motionMode = constrain((int)v, 0, 2); startMotion(); saveA = true; }
+  else if (k == "quiet") { quiet = v > 0; saveA = true; }
+  else if (k == "hold") { holdMin = constrain((int)v, 1, 120); saveA = true; }
+  else if (k == "mist") { mistAmount = constrain((int)v, 0, 100); saveA = true; }
   else if (k == "timer") { setTimer((int)clampf(v, 0, 600)); return true; }
   else if (k == "play") { setPlay(v > 0); return true; }
   else return false;
   touch(); return true;
 }
 
+// ---------- Home Assistant by MQTT discovery ----------
+void mqEvent(void*, esp_event_base_t, int32_t id, void* data) {       // runs in the MQTT task: only hands things over
+  auto e = (esp_mqtt_event_handle_t)data;
+  if (id == MQTT_EVENT_CONNECTED) { mqUp = true; mqHello = true; }
+  else if (id == MQTT_EVENT_DISCONNECTED) mqUp = false;
+  else if (id == MQTT_EVENT_DATA && e->topic_len > 0 && e->current_data_offset == 0) {
+    MqCmd c = {}; int a = e->topic_len; while (a > 0 && e->topic[a - 1] != '/') a--;
+    int kl = e->topic_len - a; if (kl >= (int)sizeof(c.k) || e->data_len >= (int)sizeof(c.v)) return;
+    memcpy(c.k, e->topic + a, kl); memcpy(c.v, e->data, e->data_len);
+    if (!strcmp(c.k, "status")) { if (!strcmp(c.v, "online")) mqHello = true; }   // Home Assistant restarted
+    else if (!e->retain) xQueueSend(mqQ, &c, 0);
+  }
+}
+void startMqtt() {
+  if (mq) { esp_mqtt_client_stop(mq); esp_mqtt_client_destroy(mq); mq = nullptr; mqUp = false; }
+  if (!mqHost.length()) { haMsg = "Not connected"; return; }
+  static String will; will = "waterfall/" + lampId + "/online"; mqUri = "mqtt://" + mqHost + ":" + String(mqPort);
+  esp_mqtt_client_config_t c = {}; c.broker.address.uri = mqUri.c_str(); c.credentials.client_id = lampId.c_str();
+  if (mqUser.length()) { c.credentials.username = mqUser.c_str(); c.credentials.authentication.password = mqPass.c_str(); }
+  c.session.last_will.topic = will.c_str(); c.session.last_will.msg = "offline"; c.session.last_will.retain = 1; c.buffer.size = 1400; c.task.stack_size = 5120;
+  mq = esp_mqtt_client_init(&c); if (!mq) { haMsg = "Address not valid"; return; }
+  esp_mqtt_client_register_event(mq, MQTT_EVENT_ANY, mqEvent, nullptr); esp_mqtt_client_start(mq); haMsg = "Connecting...";
+}
+void runHa() {
+  if (!mq) { static uint32_t t = 0; if (staOk && mqHost.length() && millis() - t > 5000) { t = millis(); startMqtt(); } return; }
+  MqCmd c; while (xQueueReceive(mqQ, &c, 0)) {
+    String k = c.k; float v = !strcasecmp(c.v, "ON") ? 1 : !strcasecmp(c.v, "OFF") ? 0 : atof(c.v);
+    if (k == "scene") { v = -1; for (int i = 0; i < NUM_SCENES; i++) if (!strcmp(c.v, SCENES[i].name)) v = i; if (v < 0) { haDirty = true; continue; } }
+    static const char* ok[] = {"play", "scene", "volume", "timer", "night", "follow", "wakeon", "mist"};
+    for (const char* o : ok) if (k == o) applySet(k, v);
+  }
+  haMsg = mqUp ? "Connected to Home Assistant's MQTT broker" : "Broker does not answer. Check address, user and password";
+  if (!mqUp) return;
+  String base = "waterfall/" + lampId;
+  if (mqHello) {
+    mqHello = false; static char cfg[1100]; char tp[96]; String url = "http://" + WiFi.localIP().toString() + "/";
+    for (int i = 0; i < wta::NENT; i++) { wta::haTopic(tp, sizeof(tp), i, lampId.c_str()); int n = wta::haConfig(cfg, sizeof(cfg), i, lampId.c_str(), url.c_str()); if (n < (int)sizeof(cfg)) esp_mqtt_client_enqueue(mq, tp, cfg, n, 0, 1, true); }
+    esp_mqtt_client_subscribe_single(mq, (base + "/set/+").c_str(), 0); esp_mqtt_client_subscribe_single(mq, "homeassistant/status", 0);
+    esp_mqtt_client_enqueue(mq, (base + "/online").c_str(), "online", 0, 0, 1, true); haDirty = true;
+  }
+  static uint32_t last = 0;
+  if ((haDirty && millis() - last > 400) || millis() - last > 60000) {
+    haDirty = false; last = millis(); char j[300]; auto oo = [](bool b) { return b ? "ON" : "OFF"; };
+    snprintf(j, sizeof(j), "{\"play\":\"%s\",\"scene\":\"%s\",\"volume\":%d,\"timer\":%d,\"night\":\"%s\",\"follow\":\"%s\",\"wakeon\":\"%s\",\"mist\":%d,\"motion\":\"%s\"}", oo(nat.playing), sceneName(),
+             (int)lroundf(nat.volume * 100), timerMin, oo(nat.nightMode), oo(follow), oo(wake.on), mistAmount, oo(motionMode && presence.here));
+    esp_mqtt_client_enqueue(mq, (base + "/state").c_str(), j, 0, 0, 1, true);
+  }
+}
+
 // ---------- web ----------
 void webState() {
-  String j; j.reserve(1900);
+  String j; j.reserve(2600);
   auto num = [&](const char* k, float v, bool last = false) { j += '"'; j += k; j += "\":"; j += String((int)lroundf(v)); if (!last) j += ','; };
   j = "{\"play\":"; j += nat.playing ? "true" : "false"; j += ",\"scene\":"; j += sceneNr; j += ",\"timer\":"; j += timerMin; j += ",\"left\":"; j += secondsLeft();
   j += ",\"speaker\":"; j += nat.speaker; j += ",\"living\":"; j += nat.living ? "true" : "false"; j += ",\"night\":"; j += nat.nightMode ? "true" : "false";
   j += ",\"l\":"; j += String(nat.meterL, 2); j += ",\"r\":"; j += String(nat.meterR, 2); j += ",\"v\":{";
   for (int i = 0; i < LAYERS; i++) num(LAYER_KEYS[i], nat.level[i] * 100);
   num("volume", nat.volume * 100); num("bass", nat.eqBass); num("mid", nat.eqMid); num("treble", nat.eqTreble);
-  num("reverb", nat.reverbMix * 100); num("width", nat.width * 100); num("react", react * 100); num("enhance", nat.bassBoost * 100, true);
+  num("reverb", nat.reverbMix * 100); num("width", nat.width * 100); num("react", react * 100); num("waker", wake.ramp); num("wakev", wakeVol * 100); num("hold", holdMin); num("mist", mistAmount); num("enhance", nat.bassBoost * 100, true);
   j += "},\"scenes\":["; for (int i = 0; i < NUM_SCENES; i++) { if (i) j += ','; j += '"'; j += SCENES[i].name; j += '"'; }
   j += "],\"layers\":["; for (int i = 0; i < LAYERS; i++) { if (i) j += ','; j += "{\"k\":\""; j += LAYER_KEYS[i]; j += "\",\"n\":\""; j += LAYER_NAMES[i]; j += "\"}"; }
   j += "],\"wl\":{\"ip\":\""; if (wledIp) j += IPAddress(wledIp).toString(); j += "\",\"msg\":\"" + wledMsg + "\",\"list\":" + wledList;
-  j += ",\"lsync\":"; j += lightSync ? "true" : "false"; j += ",\"lmatch\":"; j += lightMatch ? "true" : "false"; j += ",\"lrev\":"; j += lightRev ? "true" : "false"; j += "}}";
+  j += ",\"lsync\":"; j += lightSync ? "true" : "false"; j += ",\"lmatch\":"; j += lightMatch ? "true" : "false"; j += ",\"lrev\":"; j += lightRev ? "true" : "false"; j += "}";
+  time_t now = time(nullptr); bool clk = wta::clockOk(now); char t[200]; struct tm lt; localtime_r(&now, &lt); char ck[8] = "", nx[24] = ""; if (clk) strftime(ck, sizeof(ck), "%H:%M", &lt);
+  if (clk && wake.on && wake.at) { struct tm a; localtime_r(&wake.at, &a); strftime(nx, sizeof(nx), "%a %H:%M", &a); }
+  snprintf(t, sizeof(t), ",\"au\":{\"clock\":\"%s\",\"next\":\"%s\",\"wst\":%d,\"waket\":%d,\"waked\":%d,\"wakeon\":%s,\"follow\":%s,\"motion\":%d,\"quiet\":%s", ck, nx, (int)wake.st, wake.minute, wake.days, wake.on ? "true" : "false", follow ? "true" : "false", motionMode, quiet ? "true" : "false");
+  j += t; bool rad = radarAt && millis() - radarAt < 2000;
+  String mm = motionMode == 0 ? "" : motionMode == 1 && !rad ? "No data from the radar. Check its TX on GPIO 18" : motionMode == 1 && radar.nearest > 0 ? "Somebody at " + String(radar.nearest, 1) + " m" : motionMode == 2 && digitalRead(WT_PIR) ? "Motion" : presence.here ? "No motion right now" : "Nobody here";
+  j += ",\"mmsg\":\"" + mm + "\",\"mistrest\":" + (mist.rest ? "true" : "false") + ",\"ha\":\"" + haMsg + "\"}}";
   web.sendHeader("Cache-Control", "no-store"); web.send(200, "application/json", j);
 }
 void startWeb() {
@@ -248,6 +396,17 @@ void startWeb() {
       wledIp = (uint32_t)ip; lightJob = 3; wledMsg = "Checking...";
     } else { web.send(400, "text/plain", "unknown"); return; }
     web.send(200, "text/plain", "ok");
+  });
+  web.on("/time", HTTP_POST, [] {        // without internet the phone sets the clock
+    long long t = atoll(web.arg("t").c_str()); bool need = !wta::clockOk(time(nullptr));
+    if (need && t > 1750000000LL && t < 4000000000LL) { struct timeval tv = {(time_t)t, 0}; settimeofday(&tv, nullptr); Serial.println("clock set by phone"); }
+    web.send(200, "text/plain", "ok");
+  });
+  web.on("/ha", HTTP_POST, [] {
+    String h = web.arg("host"); h.trim(); bool ok = h.length() < 64; for (char c : h) if (!isalnum(c) && !strchr(".-_", c)) ok = false;
+    if (!ok || web.arg("user").length() > 64 || web.arg("pass").length() > 64) { web.send(400, "text/plain", "bad address"); return; }
+    mqHost = h; mqUser = web.arg("user"); mqPass = web.arg("pass"); prefs.putString("mqh", mqHost); prefs.putString("mqu", mqUser); prefs.putString("mqp", mqPass);
+    startMqtt(); web.send(200, "text/plain", "ok");
   });
   web.on("/wifi", HTTP_POST, [] {
     String s = web.arg("ssid"), p = web.arg("pass");
@@ -275,6 +434,7 @@ void runWifi() {
   if (up && !staOk) {
     staOk = true; startWeb(); MDNS.end(); if (MDNS.begin("waterfall")) MDNS.addService("http", "tcp", 80);
     if (apOn) { apOn = false; WiFi.softAPdisconnect(true); WiFi.mode(WIFI_STA); }
+    configTzTime(wta::TZ, "pool.ntp.org", "time.nist.gov");
     info();
   }
   if (!up && staOk) { staOk = false; lastTry = millis(); Serial.println("WiFi lost, sound keeps playing"); }
@@ -289,7 +449,11 @@ void setup() {
   prefs.begin("wflamp", false);
   nat.begin(esp_random());
   nat.volume = 0.6f;
-  loadSaved(); loadLights();
+  loadSaved(); loadLights(); loadAuto();
+  pinMode(WT_MIST, OUTPUT); digitalWrite(WT_MIST, LOW); startMotion(); byMotion = motionMode > 0;
+  setenv("TZ", wta::TZ, 1); tzset(); mqQ = xQueueCreate(8, sizeof(MqCmd));
+  mqHost = prefs.getString("mqh", ""); mqUser = prefs.getString("mqu", ""); mqPass = prefs.getString("mqp", "");
+  uint8_t mac[6]; esp_read_mac(mac, ESP_MAC_WIFI_STA); char id[24]; snprintf(id, sizeof(id), "waterfall_%02x%02x%02x", mac[3], mac[4], mac[5]); lampId = id;
   i2s.setPins(WT_BCK, WT_WS, WT_DOUT);
   if (!i2s.begin(I2S_MODE_STD, (uint32_t)RATE, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO)) Serial.println("I2S failed!");
   xTaskCreatePinnedToCore(audioTask, "audio", 6144, nullptr, 10, nullptr, 1);
@@ -322,9 +486,10 @@ void loop() {
   static uint32_t down = 0; static bool held = false;
   bool b = digitalRead(WT_BTN) == LOW;
   if (b && !down) { down = millis() | 1; held = false; }
-  if (b && !held && millis() - down > 1000) { held = true; setPlay(!nat.playing); }
-  if (!b && down) { if (!held && millis() - down > 30) { if (nat.playing) setScene(sceneNr + 1); else setPlay(true); } down = 0; }
-  runTimer(); runWifi(); runLights();
+  bool al = wake.st != wta::Wake::IDLE;
+  if (b && !held && millis() - down > 1000) { held = true; if (al) setPlay(false); else setPlay(!nat.playing); }
+  if (!b && down) { if (!held && millis() - down > 30) { if (al) { if (wake.st != wta::Wake::SNOOZE) snooze(); } else if (nat.playing) setScene(sceneNr + 1); else setPlay(true); } down = 0; }
+  runTimer(); runAuto(); runWifi(); runLights(); runHa();
   if (webOn) web.handleClient();
   if (dirtyAt && millis() - dirtyAt > 3000) { dirtyAt = 0; saveNow(); }
   static uint32_t ledT = 0;
@@ -902,6 +1067,147 @@ static const char WLED_SETUP[] = "{\"um\":{\"AudioReactive\":{\"enabled\":true,\
 }  // namespace wtn
 
 
+// ===================== wt_auto.h =====================
+// Automation logic for the Waterfall Lamp: sun times, day rhythm, alarm, LD2450 radar, mist, Home Assistant discovery.
+// Plain C++ without Arduino calls, so it can be tested on a PC.
+#pragma once
+#include <math.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <time.h>
+#include "wt_nature.h"
+
+namespace wta {
+
+// Place and time zone: change these if the lamp moves
+static const double LAT = 32.72, LON = -117.16;                    // San Diego
+static const char TZ[] = "PST8PDT,M3.2.0,M11.1.0";
+
+inline bool clockOk(time_t t) { return t > 1700000000; }
+
+// sunrise and sunset (UTC epoch) of the local day that contains 'now'
+inline void sunTimes(time_t now, time_t& rise, time_t& set) {
+  struct tm t; localtime_r(&now, &t); t.tm_hour = 12; t.tm_min = t.tm_sec = 0; t.tm_isdst = -1; time_t noon = mktime(&t);
+  const double D = M_PI / 180; double n = round(noon / 86400.0 + 2440587.5 - 2451545.0 + LON / 360), J = n - LON / 360;
+  double M = fmod(357.5291 + 0.98560028 * J, 360) * D, C = 1.9148 * sin(M) + 0.02 * sin(2 * M) + 0.0003 * sin(3 * M);
+  double l = fmod(M / D + C + 180 + 102.9372, 360) * D, tr = 2451545.0 + J + 0.0053 * sin(M) - 0.0069 * sin(2 * l);
+  double sd = sin(l) * sin(23.4397 * D), cd = cos(asin(sd)), h = acos((sin(-0.833 * D) - sin(LAT * D) * sd) / (cos(LAT * D) * cd)) / D;
+  rise = (time_t)((tr - h / 360 - 2440587.5) * 86400); set = (time_t)((tr + h / 360 - 2440587.5) * 86400);
+}
+
+// Day rhythm: which scene fits this moment
+inline int dayScene(time_t now) {
+  time_t r, s; sunTimes(now, r, s); struct tm t; localtime_r(&now, &t);
+  if (now >= r - 1800 && now < r + 3 * 3600) return 2;              // Morning chorus
+  if (now >= r && now < s - 3600) return 0;                         // Jungle waterfall
+  if (now >= r && now < s + 1200) return 7;                         // Zen falls around sunset
+  if (now > s && t.tm_hour < 23) return 4;                          // Jungle night with owls and frogs
+  return 8;                                                         // Deep sleep
+}
+inline bool quietHours(time_t now) { struct tm t; localtime_r(&now, &t); return t.tm_hour >= 22 || t.tm_hour < 7; }
+
+// Next time the alarm rings, strictly after 'after'. days: bit 0 = Sunday ... bit 6 = Saturday. 0 = never
+inline time_t nextAlarm(time_t after, int minute, int days) {
+  for (int d = 0; d <= 7; d++) {
+    struct tm t; localtime_r(&after, &t); t.tm_mday += d; t.tm_hour = minute / 60; t.tm_min = minute % 60; t.tm_sec = 0; t.tm_isdst = -1;
+    time_t w = mktime(&t); struct tm c; localtime_r(&w, &c);
+    if (w > after && (days >> c.tm_wday & 1)) return w;
+  }
+  return 0;
+}
+
+struct Wake {
+  enum St { IDLE, RAMP, AWAKE, SNOOZE }; St st = IDLE; time_t at = 0, handled = 0, snoozeTill = 0;
+  bool on = false; int minute = 6 * 60 + 30, days = 0x3E, ramp = 20;  // Mon-Fri 06:30, 20 min sunrise
+  enum Ev { NONE, START, FULL, RESUME };
+  void reschedule(time_t now) { at = on && clockOk(now) ? nextAlarm(now > handled ? now : handled, minute, days) : 0; }
+  float progress(time_t now) const { float p = ramp > 0 ? 1.0f - (float)(at - now) / (ramp * 60.0f) : 1.0f; return p < 0 ? 0 : p > 1 ? 1 : p; }
+  Ev tick(time_t now) {
+    if (!clockOk(now)) return NONE;
+    if (st == SNOOZE) { if (now >= snoozeTill) { st = AWAKE; return RESUME; } return NONE; }
+    if (st == RAMP) { if (now >= at) { st = AWAKE; handled = at; return FULL; } return NONE; }
+    if (st == IDLE) {
+      if (!at || now > at + 60) reschedule(now);                     // also right after the clock was set
+      if (at && now >= at - ramp * 60) { st = RAMP; return START; }
+    }
+    return NONE;
+  }
+  void snooze(time_t now) { if (at > handled) handled = at; st = SNOOZE; snoozeTill = now + 9 * 60; }
+  void end(time_t now) { if (st == IDLE) return; if (at > handled) handled = at; st = IDLE; reschedule(now); }
+};
+
+// HLK-LD2450: 30-byte frames AA FF 03 00, three targets, 55 CC
+struct Radar {
+  uint8_t b[30]; int n = 0; float nearest = 0; uint32_t frames = 0;   // metres, 0 = nobody
+  static int sm(uint8_t lo, uint8_t hi) { int v = lo | (hi & 0x7F) << 8; return hi & 0x80 ? v : -v; }
+  bool feed(uint8_t c) {                                              // true = new frame
+    static const uint8_t H[4] = {0xAA, 0xFF, 0x03, 0x00};
+    if (n < 4 && c != H[n]) { n = c == H[0] ? 1 : 0; if (n) b[0] = c; return false; }
+    b[n++] = c; if (n < 30) return false;
+    n = 0; if (b[28] != 0x55 || b[29] != 0xCC) return false;
+    float best = 0;
+    for (int i = 0; i < 3; i++) {
+      const uint8_t* t = b + 4 + i * 8; bool any = false; for (int k = 0; k < 8; k++) any |= t[k];
+      if (!any) continue;
+      float x = sm(t[0], t[1]) * 0.001f, y = sm(t[2], t[3]) * 0.001f, d = sqrtf(x * x + y * y);
+      if (d > 0.05f && (best == 0 || d < best)) best = d;
+    }
+    nearest = best; frames++; return true;
+  }
+};
+
+// Presence with hysteresis: 'arrived' only after the room was empty for a minute
+struct Presence {
+  bool here = false; uint32_t lastSeen = 0, goneMs = 0; bool primed = false;
+  bool update(bool seen, uint32_t ms, uint32_t holdMs) {              // true = somebody just arrived
+    if (!primed) { primed = true; lastSeen = ms; here = true; }       // after power-up count as occupied
+    bool arrived = false;
+    if (seen) { if (!here || ms - lastSeen > 60000) arrived = true; lastSeen = ms; here = true; }
+    goneMs = ms - lastSeen; if (goneMs > holdMs) here = false;
+    return arrived;
+  }
+};
+
+// Mist maker on a switch: amount = share of each minute, and never longer than 60 minutes without a break
+struct Mist {
+  uint32_t run = 0, last = 0; bool rest = false; uint32_t restT0 = 0;
+  bool tick(int amount, bool playing, uint32_t ms) {
+    uint32_t dt = ms - last; last = ms; if (dt > 1000) dt = 1000;
+    if (rest) { if (ms - restT0 > 15 * 60000UL) { rest = false; run = 0; } return false; }
+    if (amount <= 0 || !playing) { run = run > dt ? run - dt : 0; return false; }
+    run += dt; if (run > 60 * 60000UL) { rest = true; restT0 = ms; return false; }
+    return ms % 60000 < (uint32_t)amount * 600;
+  }
+};
+
+// ---------- Home Assistant MQTT discovery ----------
+struct Ent { const char *comp, *key, *name, *extra; };
+static const Ent ENTS[] = {
+  {"switch", "play", "Sound", ",\"ic\":\"mdi:waterfall\""},
+  {"select", "scene", "Scene", nullptr},                              // options are filled in from SCENES
+  {"number", "volume", "Volume", ",\"min\":0,\"max\":100,\"step\":5,\"ic\":\"mdi:volume-high\""},
+  {"number", "timer", "Sleep timer", ",\"min\":0,\"max\":240,\"step\":5,\"unit_of_meas\":\"min\",\"ic\":\"mdi:timer-sand\""},
+  {"switch", "night", "Night mode", ",\"ic\":\"mdi:weather-night\""},
+  {"switch", "follow", "Follow the day", ",\"ic\":\"mdi:sun-clock\""},
+  {"switch", "wakeon", "Sunrise alarm", ",\"ic\":\"mdi:alarm\""},
+  {"number", "mist", "Mist", ",\"min\":0,\"max\":100,\"step\":10,\"unit_of_meas\":\"%\",\"ic\":\"mdi:weather-fog\""},
+  {"binary_sensor", "motion", "Motion", ",\"dev_cla\":\"occupancy\""},
+};
+const int NENT = sizeof(ENTS) / sizeof(ENTS[0]);
+inline int haTopic(char* o, size_t n, int i, const char* id) { return snprintf(o, n, "homeassistant/%s/%s/%s/config", ENTS[i].comp, id, ENTS[i].key); }
+inline int haConfig(char* o, size_t n, int i, const char* id, const char* url) {
+  const Ent& e = ENTS[i]; char ex[420] = "";
+  if (e.extra) snprintf(ex, sizeof(ex), "%s", e.extra);
+  else { int p = snprintf(ex, sizeof(ex), ",\"ic\":\"mdi:palm-tree\",\"ops\":["); for (int k = 0; k < wtn::NUM_SCENES; k++) p += snprintf(ex + p, sizeof(ex) - p, "\"%s\",", wtn::SCENES[k].name); snprintf(ex + p, sizeof(ex) - p, "\"My mix\"]"); }
+  char cmd[80] = ""; if (strcmp(e.comp, "binary_sensor")) snprintf(cmd, sizeof(cmd), ",\"cmd_t\":\"waterfall/%s/set/%s\"", id, e.key);
+  return snprintf(o, n, "{\"name\":\"%s\",\"uniq_id\":\"%s_%s\",\"stat_t\":\"waterfall/%s/state\",\"val_tpl\":\"{{ value_json.%s }}\"%s%s,\"avty_t\":\"waterfall/%s/online\","
+    "\"dev\":{\"ids\":[\"%s\"],\"name\":\"Waterfall Lamp\",\"mf\":\"WolfTronix\",\"mdl\":\"ESP32-S3 Audio Lab\",\"cu\":\"%s\"}}", e.name, id, e.key, id, e.key, cmd, ex, id, id, url);
+}
+
+}  // namespace wta
+
+
 // ===================== page.h =====================
 // Phone mixer page, served by the lamp itself
 #pragma once
@@ -915,20 +1221,22 @@ header{display:flex;align-items:center;gap:12px;margin-bottom:14px}header div{fl
 button{font:600 15px -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer}
 button.on{background:var(--aqua);border-color:var(--aqua);color:#04222b}button:focus-visible,input:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
 #play{min-width:92px;min-height:52px;font-size:17px}.g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.g button{min-height:54px;line-height:1.2}
-.r{display:grid;grid-template-columns:128px 1fr 44px;align-items:center;gap:10px;min-height:44px}.r output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;font-size:14px}.r label{font-size:15px}
+.r{display:grid;grid-template-columns:124px 1fr 56px;align-items:center;gap:10px;min-height:44px}.r output{text-align:right;white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums;font-size:14px}.r label{font-size:15px}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:none;margin:0}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--deep),var(--aqua)) 0/var(--p,50%) 100% no-repeat var(--line)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-10px}
 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--aqua)}
 .m{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:3px 0}.m i{display:block;height:100%;background:linear-gradient(90deg,var(--deep),var(--aqua) 70%,#ffd166 92%);transform-origin:left;transform:scaleX(0);transition:transform .3s}
 .t{display:flex;gap:8px;flex-wrap:wrap}.t button{flex:1 1 auto}input[type=text],input[type=password]{width:100%;font:16px -apple-system,system-ui,sans-serif;padding:11px;border-radius:10px;border:1px solid var(--line);background:#081a28;color:var(--ink);margin:0 0 8px}
-details{margin-top:24px}summary{color:var(--mute);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}p{font-size:14px;color:var(--mute)}
+.d{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0}.d button{padding:0}input[type=time]{flex:1 1 120px;min-height:48px;font:600 20px -apple-system,system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:#081a28;color:var(--ink);padding:0 12px}[hidden]{display:none!important}details{margin-top:24px}summary{color:var(--mute);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}p{font-size:14px;color:var(--mute)}
 </style></head><body><header><div><h1>Waterfall Lamp</h1><div id="st" role="status">Connecting...</div></div><button id="play">Play</button></header>
 <div class="m"><i id="ml"></i></div><div class="m"><i id="mr"></i></div><div id="vol"></div>
 <h2>Scenes</h2><div class="g" id="sc"></div><h2>Sleep timer</h2><div class="t" id="tm"></div><h2>Lights (WLED)</h2><p id="wm" role="status" style="margin:0 0 8px"></p><div class="t"><button id="wf1">Find WLED</button><button id="wf2">Set up WLED</button></div><div id="wls" class="t" style="margin-top:8px"></div>
-<form id="wi" style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px"><input type="text" name="ip" inputmode="decimal" placeholder="Or type its IP address" aria-label="WLED IP address" style="margin:0"><button>Use</button></form><div id="lr"></div><div class="t" id="lt"></div><h2>Mixer</h2><div id="mx"></div>
+<form id="wi" style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px"><input type="text" name="ip" inputmode="decimal" placeholder="Or type its IP address" aria-label="WLED IP address" style="margin:0"><button>Use</button></form><div id="lr"></div><div class="t" id="lt"></div><h2>Sunrise alarm</h2><p id="wkm" role="status" style="margin:0 0 8px"></p><div class="t" id="snz" hidden style="margin-bottom:8px"><button id="sn1">Snooze 9 min</button><button id="sn2">Alarm off</button></div>
+<div class="t"><input type="time" id="wkt" aria-label="Wake-up time"><button id="b_wakeon">Alarm</button></div><div class="d" id="wkd"></div><div id="wkr"></div>
+<h2>Automatic</h2><div class="t" id="at"></div><p>Follow the day: birds at sunrise, calm falls at sunset, owls and frogs at night.</p><div class="t" id="mo"></div><p id="mom" role="status"></p><div id="mor"></div><h2>Mixer</h2><div id="mx"></div>
 <h2>Sound</h2><div id="fx"></div><h2>Speaker size</h2><div class="t" id="sp"></div><h2>Extras</h2><div class="t" id="tg"></div>
-<details><summary>Home WiFi</summary><p>Saves your WiFi and restarts the lamp. 2.4 GHz only.</p><form id="wf"><input type="text" name="ssid" placeholder="WiFi name" aria-label="WiFi name" autocapitalize="off" required><input type="password" name="pass" placeholder="Password" aria-label="WiFi password"><button>Save and restart</button></form></details>
+<details><summary>Home Assistant</summary><p id="ham"></p><form id="hf"><input type="text" name="host" placeholder="MQTT broker address, e.g. 192.168.68.20" aria-label="MQTT broker address" autocapitalize="off"><input type="text" name="user" placeholder="MQTT user" aria-label="MQTT user" autocapitalize="off"><input type="password" name="pass" placeholder="MQTT password" aria-label="MQTT password"><button>Connect</button></form></details><details style="margin-top:0"><summary>Home WiFi</summary><p>Saves your WiFi and restarts the lamp. 2.4 GHz only.</p><form id="wf"><input type="text" name="ssid" placeholder="WiFi name" aria-label="WiFi name" autocapitalize="off" required><input type="password" name="pass" placeholder="Password" aria-label="WiFi password"><button>Save and restart</button></form></details>
 <script>
 const $=i=>document.getElementById(i);let S=null,hold=0,q={},busy=false;
 const pump=async()=>{if(busy)return;const k=Object.keys(q)[0];if(!k)return;const v=q[k];delete q[k];busy=true;try{await fetch('/set?k='+k+'&v='+v,{method:'POST'})}catch(e){$('st').textContent='No answer from the lamp'}busy=false;pump()};
@@ -937,15 +1245,22 @@ const row=(box,k,name,lo,hi,unit)=>{const d=document.createElement('div');d.clas
 const show=(k,v,u)=>{const i=$(k);i.value=v;i.style.setProperty('--p',(v-i.min)/(i.max-i.min)*100+'%');$(k+'o').textContent=(u==' dB'&&v>0?'+':'')+v+(u||'')};
 const btn=(box,name,f,key)=>{const b=document.createElement('button');b.textContent=name;b.onclick=f;b.dataset.key=key;$(box).append(b);return b};
 const mark=(box,key)=>{for(const b of $(box).children){const on=b.dataset.key==key;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};
+const days=()=>{for(const b of $('wkd').children){const on=!!(S.au.waked>>b.dataset.key&1);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};
 function build(s){row('vol','volume','Volume',0,100,'');s.scenes.forEach((n,i)=>btn('sc',n,()=>{mark('sc',i);set('scene',i);setTimeout(()=>{hold=0;poll()},400)},i));
 [[0,'Off'],[15,'15 min'],[30,'30'],[60,'60'],[120,'2 h']].forEach(([m,n])=>btn('tm',n,()=>{mark('tm',m);set('timer',m)},m));
 s.layers.forEach(l=>row('mx',l.k,l.n,0,100,''));row('fx','bass','Bass',-12,12,' dB');row('fx','mid','Mid',-12,12,' dB');row('fx','treble','Treble',-12,12,' dB');row('fx','reverb','Canyon echo',0,100,'');row('fx','width','Stereo width',0,150,'');row('fx','enhance','Bass enhancer',0,100,'');
+row('wkr','waker','Sunrise length',5,60,' min');row('wkr','wakev','Alarm volume',10,100,'');row('mor','hold','Off when empty',1,60,' min');row('mor','mist','Mist',0,100,' %');
+[1,2,3,4,5,6,0].forEach(d=>{const b=btn('wkd',['Su','Mo','Tu','We','Th','Fr','Sa'][d],()=>{S.au.waked^=1<<d;days();set('waked',S.au.waked)},d)});
+[[0,'Motion off'],[1,'Radar'],[2,'PIR']].forEach(([m,n])=>btn('mo',n,()=>{mark('mo',m);set('motion',m)},m));
+$('wkt').onchange=()=>{const[h,m]=$('wkt').value.split(':').map(Number);if(h>=0)set('waket',h*60+m)};$('b_wakeon').onclick=()=>{const v=$('b_wakeon').classList.toggle('on')?1:0;$('b_wakeon').textContent=v?'Alarm on':'Alarm off';set('wakeon',v)};$('sn1').onclick=()=>set('snooze',1);$('sn2').onclick=()=>set('play',0);
+fetch('/time',{method:'POST',body:new URLSearchParams({t:Math.floor(Date.now()/1000)})}).catch(()=>{});
 row('lr','react','Light reaction',0,100,'');['Mini','Medium','Big'].forEach((n,i)=>btn('sp',n,()=>{mark('sp',i);set('speaker',i)},i));
-[['tg','living','Living mix'],['tg','night','Night mode'],['lt','lsync','Sound sync'],['lt','lmatch','Match scene'],['lt','lrev','Reverse flow']].forEach(([x,k,n])=>{const b=btn(x,n,()=>{const v=b.classList.toggle('on')?1:0;b.setAttribute('aria-pressed',!!v);set(k,v)},k);b.id='b_'+k});
+[['tg','living','Living mix'],['tg','night','Night mode'],['lt','lsync','Sound sync'],['lt','lmatch','Match scene'],['lt','lrev','Reverse flow'],['at','follow','Follow the day'],['at','quiet','Quiet 22 to 7']].forEach(([x,k,n])=>{const b=btn(x,n,()=>{const v=b.classList.toggle('on')?1:0;b.setAttribute('aria-pressed',!!v);set(k,v)},k);b.id='b_'+k});
 $('play').onclick=()=>{S.play=!S.play;$('play').textContent=S.play?'Pause':'Play';set('play',S.play?1:0)}}
 async function poll(){if(document.hidden)return;try{const s=await(await fetch('/state')).json();if(!S)build(s);S=s;$('ml').style.transform=`scaleX(${Math.min(1,s.l)})`;$('mr').style.transform=`scaleX(${Math.min(1,s.r)})`;
-$('st').textContent=(s.play?(s.scene<0?'My mix':s.scenes[s.scene]):'Paused')+(s.left>0?` · off in ${Math.ceil(s.left/60)} min`:'');$('wm').textContent=s.wl.msg;const ls=JSON.stringify(s.wl.list);if(ls!=LS){LS=ls;$('wls').textContent='';if(s.wl.list.length>1)s.wl.list.forEach(w=>btn('wls',w.n||w.ip,()=>wled('ip',w.ip),w.ip))}mark('wls',s.wl.ip);if(Date.now()<hold)return;
-$('play').textContent=s.play?'Pause':'Play';for(const[k,v]of Object.entries(s.v))show(k,v,$(k).dataset.u);mark('sc',s.scene);mark('tm',s.timer);mark('sp',s.speaker);Object.assign(s,{lsync:s.wl.lsync,lmatch:s.wl.lmatch,lrev:s.wl.lrev});for(const k of['living','night','lsync','lmatch','lrev']){$('b_'+k).classList.toggle('on',s[k]);$('b_'+k).setAttribute('aria-pressed',s[k])}}catch(e){$('st').textContent='No answer from the lamp'}}
+$('st').textContent=(s.play?(s.scene<0?'My mix':s.scenes[s.scene]):'Paused')+(s.left>0?` · off in ${Math.ceil(s.left/60)} min`:'');$('wm').textContent=s.wl.msg;const ls=JSON.stringify(s.wl.list);if(ls!=LS){LS=ls;$('wls').textContent='';if(s.wl.list.length>1)s.wl.list.forEach(w=>btn('wls',w.n||w.ip,()=>wled('ip',w.ip),w.ip))}mark('wls',s.wl.ip);const A=s.au;$('wkm').textContent=A.wst==1?'Sunrise is running':A.wst==2?'Good morning!':A.wst==3?'Snoozing':!A.clock?'The lamp has no time yet':A.wakeon?(A.next?'Rings '+A.next:'Pick at least one day'):'Lamp time '+A.clock;$('snz').hidden=!A.wst;$('sn1').hidden=A.wst==3;$('mom').textContent=A.mmsg+(A.mistrest?' Mist is taking a 15 min break.':'');$('ham').textContent=A.ha;if(Date.now()<hold)return;
+$('play').textContent=s.play?'Pause':'Play';for(const[k,v]of Object.entries(s.v))show(k,v,$(k).dataset.u);mark('sc',s.scene);mark('tm',s.timer);mark('sp',s.speaker);Object.assign(s,{lsync:s.wl.lsync,lmatch:s.wl.lmatch,lrev:s.wl.lrev,follow:A.follow,quiet:A.quiet});days();mark('mo',A.motion);if(document.activeElement!=$('wkt'))$('wkt').value=String(A.waket/60|0).padStart(2,0)+':'+String(A.waket%60).padStart(2,0);$('b_wakeon').textContent=A.wakeon?'Alarm on':'Alarm off';$('b_wakeon').classList.toggle('on',A.wakeon);$('b_wakeon').setAttribute('aria-pressed',A.wakeon);for(const k of['living','night','lsync','lmatch','lrev','follow','quiet']){$('b_'+k).classList.toggle('on',s[k]);$('b_'+k).setAttribute('aria-pressed',s[k])}}catch(e){$('st').textContent='No answer from the lamp'}}
+$('hf').onsubmit=async e=>{e.preventDefault();try{const r=await fetch('/ha',{method:'POST',body:new URLSearchParams(new FormData(e.target))});$('ham').textContent=r.ok?'Connecting...':'That address is not valid'}catch(x){}};
 $('wf').onsubmit=async e=>{e.preventDefault();try{await fetch('/wifi',{method:'POST',body:new URLSearchParams(new FormData(e.target))})}catch(x){}$('st').textContent='Saved. Restarting...'};
 let LS='';const wled=async(a,ip)=>{try{const r=await fetch('/wled',{method:'POST',body:new URLSearchParams({a,ip:ip||''})});if(!r.ok)$('wm').textContent='That is not an IP address'}catch(e){}};$('wf1').onclick=()=>wled('find');$('wf2').onclick=()=>wled('setup');$('wi').onsubmit=e=>{e.preventDefault();wled('ip',e.target.ip.value.trim())};
 poll();setInterval(poll,700);document.onvisibilitychange=poll;

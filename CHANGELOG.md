@@ -3,6 +3,12 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.103.0 (2027-01-01): Waterfall lamp 1.2, firmware versions
+
+- `wt-waterfall` 1.2: `wt_auto.h` (sun times, day scenes, alarm state machine, LD2450 parser, presence, mist duty and 60 min limit, MQTT discovery). Radar GPIO 18/17, PIR GPIO 4, mist GPIO 10. WLED's Sunrise effect (104) during the ramp.
+- Manifest: `hist` per firmware (from the git history), shown as chip, list suffix and history on the card. Add an entry at the top for every new build.
+- Tested: PC asserts for clock changes, weekends, snooze and radar frames; scripted alarm in the emulator; page against a mock API. Not yet tested with real radar, mist maker, broker or WLED.
+
 ## 2.102.0 (2027-01-01): Waterfall lamp WLED sync, play page, sharing
 
 - `wt-waterfall`: `wt_light.h` sends AudioReactive Sound Sync V2 (44 bytes, UDP 11988, unicast to the chosen WLED or multicast 239.0.0.1, 40/s). Bands are whitened against their slow average; note, splash and thunder events set `samplePeak`. `/json/state` looks per scene, `/json/cfg` one-tap setup, mDNS `_wled._tcp` discovery.

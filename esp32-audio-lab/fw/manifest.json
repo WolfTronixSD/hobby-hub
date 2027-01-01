@@ -42,6 +42,18 @@
 "Vol −",
 "-"
 ]
+],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
 ]
 },
 {
@@ -67,6 +79,18 @@
 "Mic gain −",
 "G"
 ]
+],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
 ]
 },
 {
@@ -108,6 +132,28 @@
 "Vol −",
 "-"
 ]
+],
+"hist": [
+{
+"v": "1.3",
+"d": "2026-11-28",
+"t": "Startup beep, stream data rate every 5 s, station numbers above 9, louder default volume"
+},
+{
+"v": "1.2",
+"d": "2026-11-28",
+"t": "15 San Diego ATC feeds and 3 SomaFM stations built in"
+},
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
 ]
 },
 {
@@ -129,6 +175,18 @@
 "Mic gain −",
 "G"
 ]
+],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
 ]
 },
 {
@@ -150,6 +208,18 @@
 "Vol −",
 "-"
 ]
+],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
 ]
 },
 {
@@ -171,6 +241,18 @@
 "Mic gain −",
 "G"
 ]
+],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
 ]
 },
 {
@@ -200,6 +282,18 @@
 "Mic gain −",
 "G"
 ]
+],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
 ]
 },
 {
@@ -237,6 +331,23 @@
 "Vol −",
 "-"
 ]
+],
+"hist": [
+{
+"v": "2.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "2.0",
+"d": "2026-11-28",
+"t": "19 sounds with German signals, pick a sound by number or by ESP-NOW"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
 ]
 },
 {
@@ -262,6 +373,18 @@
 "Mic gain −",
 "G"
 ]
+],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added to the Audio Lab in version 1.1"
+}
 ]
 },
 {
@@ -299,17 +422,29 @@
 "Vol −",
 "-\n"
 ]
+],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added to the Audio Lab in version 1.1"
+}
 ]
 },
 {
 "id": "wt-waterfall",
 "title": "Waterfall lamp: jungle, birds & WLED",
-"desc": "Calming waterfall with jungle birds, synthesized live so it never loops. 9 scenes, phone mixer, EQ, echo, bass enhancer, night mode and sleep timer. Drives WLED: lights flow with the water and react to every bird, no microphone needed.",
+"desc": "Calming waterfall with jungle birds, synthesized live so it never loops. 9 scenes, phone mixer, EQ, echo and sleep timer. Sunrise alarm, day rhythm, motion start, mist maker and Home Assistant. Drives WLED lights without a microphone.",
 "cat": "relax",
 "needs": "out wifi wifiopt",
 "by": "WolfTronix",
 "link": "",
-"size": 1164976,
+"size": 1267776,
 "preview": "preview/wt-waterfall.mp3",
 "use": "Starts playing by itself after power-up. Phone mixer: http://waterfall.local. WiFi is optional: leave it empty and join the lamp's own network \"Waterfall-Lamp\" (password: waterfall), then open http://192.168.4.1. BOOT = next scene, hold 1 s = pause. Everything you set is remembered. WLED lights: on the phone page tap Find WLED, then Set up WLED (needs home WiFi and a second ESP32 with WLED).",
 "keys": [
@@ -359,7 +494,24 @@
 ]
 ],
 "page": "waterfall/",
-"pageName": "Play on phone, Sonos or Apple TV"
+"pageName": "Play on Sonos or Apple TV, wiring guide",
+"hist": [
+{
+"v": "1.2",
+"d": "2027-01-01",
+"t": "Sunrise alarm with snooze, day rhythm, motion start (radar or PIR), mist maker, Home Assistant"
+},
+{
+"v": "1.1",
+"d": "2027-01-01",
+"t": "WLED sound sync, light looks for every scene, one-tap WLED setup"
+},
+{
+"v": "1.0",
+"d": "2027-01-01",
+"t": "First release: 9 scenes, phone mixer, sleep timer"
+}
+]
 },
 {
 "id": "wt-morse-keyer",
@@ -392,6 +544,18 @@
 "Repeat",
 "/r\n"
 ]
+],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
 ]
 },
 {
@@ -404,7 +568,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-stream/streams-generator-i2s",
 "size": 354112,
 "use": "Flash it and listen; messages appear in the Monitor tab.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-memory-mp3",
@@ -416,7 +592,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-stream/streams-memory_mp3_short-i2s",
 "size": 402960,
 "use": "Flash it and listen; messages appear in the Monitor tab.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-memory-raw",
@@ -428,7 +616,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-stream/streams-memory_raw-i2s",
 "size": 1667776,
 "use": "Starts playing right after reset.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-url-mp3",
@@ -440,7 +640,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/streams-url_mp3_helix-i2s",
 "size": 1095168,
 "use": "Joins your WiFi and starts streaming; station and title info show in the Monitor tab.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-player-url-icy",
@@ -457,6 +669,18 @@
 "Next",
 "n"
 ]
+],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
 ]
 },
 {
@@ -474,6 +698,18 @@
 "Next",
 "n"
 ]
+],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
 ]
 },
 {
@@ -486,7 +722,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/streams-url_aac-i2s",
 "size": 1135552,
 "use": "Joins your WiFi and starts streaming; station and title info show in the Monitor tab.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-url-vorbis",
@@ -498,7 +746,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/streams-url_vorbis_i2s",
 "size": 1139952,
 "use": "Joins your WiFi and starts streaming; station and title info show in the Monitor tab.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-url-flac",
@@ -510,7 +770,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/streams-url_flac-i2s",
 "size": 1088592,
 "use": "Joins your WiFi and starts streaming; station and title info show in the Monitor tab.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-url-meta2",
@@ -522,7 +794,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-client/streams-url_mp3-metadata2",
 "size": 1106960,
 "use": "Joins your WiFi and starts streaming; station and title info show in the Monitor tab.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-hls",
@@ -534,7 +818,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/hls/hls-i2s",
 "size": 1194000,
 "use": "Joins your WiFi and starts streaming; station and title info show in the Monitor tab.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-dlna",
@@ -546,7 +842,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/dlna/dlna-audio-renderer",
 "size": 1543792,
 "use": "Joins your WiFi; the Monitor tab shows the IP address or name to use from your phone/PC.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-snapclient",
@@ -558,7 +866,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/snapcast/snapclient-i2s",
 "size": 1087056,
 "use": "Joins your WiFi; the Monitor tab shows the IP address or name to use from your phone/PC.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-rtsp-gen",
@@ -570,7 +890,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/rtsp/audio-server-generator",
 "size": 967840,
 "use": "Joins your WiFi; the Monitor tab shows the IP address or name to use from your phone/PC.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-web-wav",
@@ -582,7 +914,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-server/streams-generator-webserver_wav",
 "size": 920928,
 "use": "Joins your WiFi; the Monitor tab shows the IP address or name to use from your phone/PC.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-web-mp3",
@@ -594,7 +938,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/http-server/streams-generator-webserver_mp3",
 "size": 1040576,
 "use": "Joins your WiFi; the Monitor tab shows the IP address or name to use from your phone/PC.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-espnow-bc-send",
@@ -606,7 +962,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/broadcast/communication-broadcast-espnow-send",
 "size": 927840,
 "use": "Works as a pair: flash the matching firmware onto a second board.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-espnow-bc-recv",
@@ -618,7 +986,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/broadcast/communication-broadcast-espnow-receive",
 "size": 954752,
 "use": "Works as a pair: flash the matching firmware onto a second board.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-espnow-pcm-send",
@@ -630,7 +1010,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/pcm/communication-espnow-send",
 "size": 931696,
 "use": "Works as a pair: flash the matching firmware onto a second board.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-espnow-pcm-recv",
@@ -642,7 +1034,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/pcm/communication-espnow-receive",
 "size": 960224,
 "use": "Works as a pair: flash the matching firmware onto a second board.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-espnow-sbc-send",
@@ -654,7 +1058,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/codec/communication-codec-espnow-send",
 "size": 955088,
 "use": "Works as a pair: flash the matching firmware onto a second board.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-espnow-sbc-recv",
@@ -666,7 +1082,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/esp-now/codec/communication-codec-espnow-receive",
 "size": 978512,
 "use": "Works as a pair: flash the matching firmware onto a second board.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-udp-send",
@@ -678,7 +1106,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/udp/communication-udp-send",
 "size": 898432,
 "use": "Works as a pair: flash the matching firmware onto a second board.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-udp-recv",
@@ -690,7 +1130,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/udp/communication-udp-receive",
 "size": 923552,
 "use": "Works as a pair: flash the matching firmware onto a second board.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-vban",
@@ -702,7 +1154,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-communication/vban/streams-generator-vban",
 "size": 904848,
 "use": "Works as a pair: flash the matching firmware onto a second board.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-tts-sam",
@@ -714,7 +1178,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-tts/streams-sam-i2s",
 "size": 358064,
 "use": "Speaks a demo sentence after reset (press Reset to hear it again).",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-tts-simple",
@@ -726,7 +1202,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-tts/streams-simple_tts-i2s",
 "size": 712464,
 "use": "Speaks a demo sentence after reset (press Reset to hear it again).",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-tts-flite",
@@ -738,7 +1226,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-tts/streams-flite-i2s",
 "size": 2401488,
 "use": "Speaks a demo sentence after reset (press Reset to hear it again).",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-tts-espeak",
@@ -750,7 +1250,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-tts/streams-espeak-i2s",
 "size": 1462352,
 "use": "Speaks a demo sentence after reset (press Reset to hear it again).",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-tts",
@@ -762,7 +1274,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-tts/streams-tts-i2s",
 "size": 352400,
 "use": "Speaks a demo sentence after reset (press Reset to hear it again).",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-maxi-fm1",
@@ -774,7 +1298,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/05-FM1",
 "size": 563728,
 "use": "Starts playing a synth demo right after reset.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-maxi-envelopes",
@@ -786,7 +1322,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/09-Envelopes",
 "size": 570672,
 "use": "Starts playing a synth demo right after reset.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-maxi-filters",
@@ -798,7 +1346,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/10-Filters",
 "size": 570896,
 "use": "Starts playing a synth demo right after reset.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-maxi-monosynth",
@@ -810,7 +1370,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/14-MonoSynth",
 "size": 572064,
 "use": "Starts playing a synth demo right after reset.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-maxi-polysynth",
@@ -822,7 +1394,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/15-PolySynth",
 "size": 569536,
 "use": "Starts playing a synth demo right after reset.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-maxi-replicant",
@@ -834,7 +1418,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/16-Replicant",
 "size": 571904,
 "use": "Starts playing a synth demo right after reset.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ps-maxi-drummachine",
@@ -846,7 +1442,19 @@
 "link": "https://github.com/pschatzmann/arduino-audio-tools/tree/main/examples/examples-dsp/examples-maximilian/18-DrumMachine",
 "size": 697408,
 "use": "Starts playing a synth demo right after reset.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ai2s-webradio",
@@ -868,7 +1476,19 @@
 "-"
 ]
 ],
-"src": true
+"src": true,
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added to the Audio Lab in version 1.1"
+}
+]
 },
 {
 "id": "ai2s-tts",
@@ -902,7 +1522,24 @@
 "-"
 ]
 ],
-"src": true
+"src": true,
+"hist": [
+{
+"v": "1.2",
+"d": "2026-11-28",
+"t": "Vol + and Vol − change the volume instead of being spoken; 'vol 18' sets it directly"
+},
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "First release"
+}
+]
 },
 {
 "id": "ai2s-radio-eq",
@@ -952,7 +1589,19 @@
 "-"
 ]
 ],
-"src": true
+"src": true,
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added to the Audio Lab in version 1.1"
+}
+]
 },
 {
 "id": "ai2s-talking-clock",
@@ -986,7 +1635,19 @@
 "-"
 ]
 ],
-"src": true
+"src": true,
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added to the Audio Lab in version 1.1"
+}
+]
 },
 {
 "id": "ai2s-codec-tour",
@@ -1012,7 +1673,19 @@
 "-"
 ]
 ],
-"src": true
+"src": true,
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added to the Audio Lab in version 1.1"
+}
+]
 },
 {
 "id": "e8a-webradio",
@@ -1024,7 +1697,19 @@
 "link": "https://github.com/earlephilhower/ESP8266Audio/tree/master/examples/WebRadio",
 "size": 1157936,
 "use": "Joins WiFi, then open the IP address shown here in a browser to enter a stream URL and set the volume.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added to the Audio Lab in version 1.1"
+}
+]
 },
 {
 "id": "e8a-talking-clock",
@@ -1036,7 +1721,19 @@
 "link": "https://github.com/earlephilhower/ESP8266Audio/tree/master/examples/TalkingClockI2S",
 "size": 929472,
 "use": "Starts playing right after reset.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added to the Audio Lab in version 1.1"
+}
+]
 },
 {
 "id": "e8a-midi",
@@ -1048,7 +1745,19 @@
 "link": "https://github.com/earlephilhower/ESP8266Audio/tree/master/examples/PlayMIDIFromROM",
 "size": 2101904,
 "use": "Starts playing right after reset.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added to the Audio Lab in version 1.1"
+}
+]
 },
 {
 "id": "e8a-aac",
@@ -1060,7 +1769,19 @@
 "link": "https://github.com/earlephilhower/ESP8266Audio/tree/master/examples/PlayAACFromPROGMEM",
 "size": 453520,
 "use": "Starts playing right after reset.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added to the Audio Lab in version 1.1"
+}
+]
 },
 {
 "id": "e8a-mixer",
@@ -1072,7 +1793,19 @@
 "link": "https://github.com/earlephilhower/ESP8266Audio/tree/master/examples/MixerSample",
 "size": 1504016,
 "use": "Starts playing right after reset.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added to the Audio Lab in version 1.1"
+}
+]
 },
 {
 "id": "mz-sinewave",
@@ -1084,7 +1817,19 @@
 "link": "https://github.com/sensorium/Mozzi/tree/master/examples/01.Basics/Sinewave",
 "size": 320352,
 "use": "Starts playing a synth demo right after reset.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added to the Audio Lab in version 1.1"
+}
+]
 },
 {
 "id": "mz-vibrato",
@@ -1096,7 +1841,19 @@
 "link": "https://github.com/sensorium/Mozzi/tree/master/examples/01.Basics/Vibrato",
 "size": 320400,
 "use": "Starts playing a synth demo right after reset.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added to the Audio Lab in version 1.1"
+}
+]
 },
 {
 "id": "mz-fmsynth",
@@ -1108,7 +1865,19 @@
 "link": "https://github.com/sensorium/Mozzi/tree/master/examples/06.Synthesis/FMsynth",
 "size": 321408,
 "use": "Starts playing a synth demo right after reset.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added to the Audio Lab in version 1.1"
+}
+]
 },
 {
 "id": "mz-detuned-wash",
@@ -1120,7 +1889,19 @@
 "link": "https://github.com/sensorium/Mozzi/tree/master/examples/06.Synthesis/Detuned_Beats_Wash",
 "size": 327280,
 "use": "Starts playing a synth demo right after reset.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added to the Audio Lab in version 1.1"
+}
+]
 },
 {
 "id": "mz-pwm-phasing",
@@ -1132,7 +1913,19 @@
 "link": "https://github.com/sensorium/Mozzi/tree/master/examples/06.Synthesis/PWM_Phasing",
 "size": 318352,
 "use": "Starts playing a synth demo right after reset.",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added to the Audio Lab in version 1.1"
+}
+]
 },
 {
 "id": "sr-voice-commands",
@@ -1146,7 +1939,19 @@
 "boot": "sr16",
 "use": "Say \"Hi ESP\" and wait for 'Wake word!' in the monitor, then say e.g. \"turn on the light\", \"red light\", \"blue light\", \"turn off the light\". The RGB LED follows.",
 "keys": [],
-"src": true
+"src": true,
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Second build for the COM/UART port, so the serial monitor works on both USB ports"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added to the Audio Lab in version 1.1"
+}
+]
 },
 {
 "id": "airplay2",
@@ -1159,6 +1964,18 @@
 "size": 8388608,
 "full": true,
 "use": "1) Flash (8 MB image, about a minute; needs a 16 MB board like the N16R8). 2) On your phone join WiFi 'ESP32-AirPlay-Setup', name the speaker, enter your home WiFi. 3) iPhone: Control Center, AirPlay icon, pick the speaker. Settings later at the speaker's IP. Only change from the original: I2S pins BCLK 6, LRC 7, DIN 8 (recipe: airplay-build branch of hobby-hub).",
-"keys": []
+"keys": [],
+"hist": [
+{
+"v": "1.1",
+"d": "2026-11-28",
+"t": "Built for the Audio Lab pins 6/7/8 and flashed right here (airplay-esp32 v0.3.0)"
+},
+{
+"v": "1.0",
+"d": "2026-11-28",
+"t": "Added as a link to the original installer"
+}
+]
 }
 ]
