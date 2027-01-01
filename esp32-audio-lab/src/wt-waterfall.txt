@@ -29,6 +29,7 @@
 #define WT_RADAR_TX 17
 #define WT_PIR 4
 #define WT_MIST 10
+#define LAMP_VERSION "1.3"              // keep in step with VH in page.h
 using namespace wtn;
 
 static Nature nat;
@@ -262,7 +263,7 @@ void runAuto() {
 
 void info() {
   static const char* sp[3] = {"mini", "medium", "big"};
-  Serial.printf("\nScene: %s | volume %d | %s | speaker %s | night %s | living mix %s\n", sceneName(), (int)lroundf(nat.volume * 100), nat.playing ? "playing" : "paused",
+  Serial.printf("\nv" LAMP_VERSION " | Scene: %s | volume %d | %s | speaker %s | night %s | living mix %s\n", sceneName(), (int)lroundf(nat.volume * 100), nat.playing ? "playing" : "paused",
                 sp[nat.speaker], nat.nightMode ? "on" : "off", nat.living ? "on" : "off");
   float us = renderUs / 16.0f;
   Serial.printf("DSP load %.0f %% of one core | free heap %u | ", us / (BLOCK * 1e6f / RATE) * 100, (unsigned)ESP.getFreeHeap());
@@ -458,7 +459,7 @@ void setup() {
   if (!i2s.begin(I2S_MODE_STD, (uint32_t)RATE, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO)) Serial.println("I2S failed!");
   xTaskCreatePinnedToCore(audioTask, "audio", 6144, nullptr, 10, nullptr, 1);
   xTaskCreatePinnedToCore(lightTask, "lights", 5120, nullptr, 3, nullptr, 0);
-  Serial.println("\n== WolfTronix Waterfall Lamp ==");
+  Serial.println("\n== WolfTronix Waterfall Lamp v" LAMP_VERSION " ==");
   Serial.println("n/p or 1-9 scene | +/- volume | space pause | z sleep timer | m night | v living mix | k speaker | l find WLED | i info | BOOT = next scene, hold = pause");
   startWifi();
   info();
@@ -1202,7 +1203,7 @@ inline int haConfig(char* o, size_t n, int i, const char* id, const char* url) {
   else { int p = snprintf(ex, sizeof(ex), ",\"ic\":\"mdi:palm-tree\",\"ops\":["); for (int k = 0; k < wtn::NUM_SCENES; k++) p += snprintf(ex + p, sizeof(ex) - p, "\"%s\",", wtn::SCENES[k].name); snprintf(ex + p, sizeof(ex) - p, "\"My mix\"]"); }
   char cmd[80] = ""; if (strcmp(e.comp, "binary_sensor")) snprintf(cmd, sizeof(cmd), ",\"cmd_t\":\"waterfall/%s/set/%s\"", id, e.key);
   return snprintf(o, n, "{\"name\":\"%s\",\"uniq_id\":\"%s_%s\",\"stat_t\":\"waterfall/%s/state\",\"val_tpl\":\"{{ value_json.%s }}\"%s%s,\"avty_t\":\"waterfall/%s/online\","
-    "\"dev\":{\"ids\":[\"%s\"],\"name\":\"Waterfall Lamp\",\"mf\":\"WolfTronix\",\"mdl\":\"ESP32-S3 Audio Lab\",\"cu\":\"%s\"}}", e.name, id, e.key, id, e.key, cmd, ex, id, id, url);
+    "\"dev\":{\"ids\":[\"%s\"],\"name\":\"Waterfall Lamp\",\"mf\":\"WolfTronix\",\"mdl\":\"ESP32-S3 Audio Lab\",\"sw\":\"1.3\",\"cu\":\"%s\"}}", e.name, id, e.key, id, e.key, cmd, ex, id, id, url);
 }
 
 }  // namespace wta
@@ -1228,15 +1229,15 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;heigh
 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--aqua)}
 .m{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:3px 0}.m i{display:block;height:100%;background:linear-gradient(90deg,var(--deep),var(--aqua) 70%,#ffd166 92%);transform-origin:left;transform:scaleX(0);transition:transform .3s}
 .t{display:flex;gap:8px;flex-wrap:wrap}.t button{flex:1 1 auto}input[type=text],input[type=password]{width:100%;font:16px -apple-system,system-ui,sans-serif;padding:11px;border-radius:10px;border:1px solid var(--line);background:#081a28;color:var(--ink);margin:0 0 8px}
-.d{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0}.d button{padding:0}input[type=time]{flex:1 1 120px;min-height:48px;font:600 20px -apple-system,system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:#081a28;color:var(--ink);padding:0 12px}[hidden]{display:none!important}details{margin-top:24px}summary{color:var(--mute);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}p{font-size:14px;color:var(--mute)}
-</style></head><body><header><div><h1>Waterfall Lamp</h1><div id="st" role="status">Connecting...</div></div><button id="play">Play</button></header>
+.d{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:8px 0}.d button{padding:0}input[type=time]{flex:1 1 120px;min-height:48px;font:600 20px -apple-system,system-ui,sans-serif;border-radius:10px;border:1px solid var(--line);background:#081a28;color:var(--ink);padding:0 12px}[hidden]{display:none!important}#vb{min-height:28px;padding:0 9px;font-size:13px;border-radius:14px;vertical-align:4px;color:var(--mute)}#vb:empty{display:none}#vl{padding-left:18px;margin:0 0 8px;font-size:14px;color:var(--mute)}#vl li{margin:0 0 8px}#vl b{color:var(--ink)}#up a{color:var(--aqua)}details{margin-top:24px}summary{color:var(--mute);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}p{font-size:14px;color:var(--mute)}
+</style></head><body><header><div><h1>Waterfall Lamp <button id="vb" aria-label="Version history"></button></h1><div id="st" role="status">Connecting...</div></div><button id="play">Play</button></header>
 <div class="m"><i id="ml"></i></div><div class="m"><i id="mr"></i></div><div id="vol"></div>
 <h2>Scenes</h2><div class="g" id="sc"></div><h2>Sleep timer</h2><div class="t" id="tm"></div><h2>Lights (WLED)</h2><p id="wm" role="status" style="margin:0 0 8px"></p><div class="t"><button id="wf1">Find WLED</button><button id="wf2">Set up WLED</button></div><div id="wls" class="t" style="margin-top:8px"></div>
 <form id="wi" style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px"><input type="text" name="ip" inputmode="decimal" placeholder="Or type its IP address" aria-label="WLED IP address" style="margin:0"><button>Use</button></form><div id="lr"></div><div class="t" id="lt"></div><h2>Sunrise alarm</h2><p id="wkm" role="status" style="margin:0 0 8px"></p><div class="t" id="snz" hidden style="margin-bottom:8px"><button id="sn1">Snooze 9 min</button><button id="sn2">Alarm off</button></div>
 <div class="t"><input type="time" id="wkt" aria-label="Wake-up time"><button id="b_wakeon">Alarm</button></div><div class="d" id="wkd"></div><div id="wkr"></div>
 <h2>Automatic</h2><div class="t" id="at"></div><p>Follow the day: birds at sunrise, calm falls at sunset, owls and frogs at night.</p><div class="t" id="mo"></div><p id="mom" role="status"></p><div id="mor"></div><h2>Mixer</h2><div id="mx"></div>
 <h2>Sound</h2><div id="fx"></div><h2>Speaker size</h2><div class="t" id="sp"></div><h2>Extras</h2><div class="t" id="tg"></div>
-<details><summary>Home Assistant</summary><p id="ham"></p><form id="hf"><input type="text" name="host" placeholder="MQTT broker address, e.g. 192.168.68.20" aria-label="MQTT broker address" autocapitalize="off"><input type="text" name="user" placeholder="MQTT user" aria-label="MQTT user" autocapitalize="off"><input type="password" name="pass" placeholder="MQTT password" aria-label="MQTT password"><button>Connect</button></form></details><details style="margin-top:0"><summary>Home WiFi</summary><p>Saves your WiFi and restarts the lamp. 2.4 GHz only.</p><form id="wf"><input type="text" name="ssid" placeholder="WiFi name" aria-label="WiFi name" autocapitalize="off" required><input type="password" name="pass" placeholder="Password" aria-label="WiFi password"><button>Save and restart</button></form></details>
+<details id="vh"><summary>Version history</summary><p id="up" hidden></p><ul id="vl"></ul></details><details style="margin-top:0"><summary>Home Assistant</summary><p id="ham"></p><form id="hf"><input type="text" name="host" placeholder="MQTT broker address, e.g. 192.168.68.20" aria-label="MQTT broker address" autocapitalize="off"><input type="text" name="user" placeholder="MQTT user" aria-label="MQTT user" autocapitalize="off"><input type="password" name="pass" placeholder="MQTT password" aria-label="MQTT password"><button>Connect</button></form></details><details style="margin-top:0"><summary>Home WiFi</summary><p>Saves your WiFi and restarts the lamp. 2.4 GHz only.</p><form id="wf"><input type="text" name="ssid" placeholder="WiFi name" aria-label="WiFi name" autocapitalize="off" required><input type="password" name="pass" placeholder="Password" aria-label="WiFi password"><button>Save and restart</button></form></details>
 <script>
 const $=i=>document.getElementById(i);let S=null,hold=0,q={},busy=false;
 const pump=async()=>{if(busy)return;const k=Object.keys(q)[0];if(!k)return;const v=q[k];delete q[k];busy=true;try{await fetch('/set?k='+k+'&v='+v,{method:'POST'})}catch(e){$('st').textContent='No answer from the lamp'}busy=false;pump()};
@@ -1262,6 +1263,9 @@ $('st').textContent=(s.play?(s.scene<0?'My mix':s.scenes[s.scene]):'Paused')+(s.
 $('play').textContent=s.play?'Pause':'Play';for(const[k,v]of Object.entries(s.v))show(k,v,$(k).dataset.u);mark('sc',s.scene);mark('tm',s.timer);mark('sp',s.speaker);Object.assign(s,{lsync:s.wl.lsync,lmatch:s.wl.lmatch,lrev:s.wl.lrev,follow:A.follow,quiet:A.quiet});days();mark('mo',A.motion);if(document.activeElement!=$('wkt'))$('wkt').value=String(A.waket/60|0).padStart(2,0)+':'+String(A.waket%60).padStart(2,0);$('b_wakeon').textContent=A.wakeon?'Alarm on':'Alarm off';$('b_wakeon').classList.toggle('on',A.wakeon);$('b_wakeon').setAttribute('aria-pressed',A.wakeon);for(const k of['living','night','lsync','lmatch','lrev','follow','quiet']){$('b_'+k).classList.toggle('on',s[k]);$('b_'+k).setAttribute('aria-pressed',s[k])}}catch(e){$('st').textContent='No answer from the lamp'}}
 $('hf').onsubmit=async e=>{e.preventDefault();try{const r=await fetch('/ha',{method:'POST',body:new URLSearchParams(new FormData(e.target))});$('ham').textContent=r.ok?'Connecting...':'That address is not valid'}catch(x){}};
 $('wf').onsubmit=async e=>{e.preventDefault();try{await fetch('/wifi',{method:'POST',body:new URLSearchParams(new FormData(e.target))})}catch(x){}$('st').textContent='Saved. Restarting...'};
+const VH=[['1.3','2027-01-01','Version and history on this page, note when a newer version is out'],['1.2','2027-01-01','Sunrise alarm with snooze, day rhythm, motion start, mist maker, Home Assistant'],['1.1','2027-01-01','WLED sound sync, light looks for every scene, one-tap WLED setup'],['1.0','2027-01-01','First release: 9 scenes, phone mixer, sleep timer']];
+VH.forEach(([v,d,t])=>{const l=document.createElement('li'),b=document.createElement('b');b.textContent='v'+v;l.append(b,' '+d,document.createElement('br'),t);$('vl').append(l)});$('vb').textContent='v'+VH[0][0];$('vb').onclick=()=>{$('vh').open=true;$('vh').scrollIntoView({behavior:'smooth'})};
+const LAB='https://wolftronixsd.github.io/hobby-hub/esp32-audio-lab/';fetch(LAB+'fw/manifest.json',{cache:'no-cache'}).then(r=>r.json()).then(m=>{const h=m.find(x=>x.id=='wt-waterfall').hist[0],n=v=>v.split('.').reduce((a,x)=>a*1000+ +x,0);if(n(h.v)<=n(VH[0][0]))return;$('vb').textContent+=' · update';$('up').hidden=false;const a=document.createElement('a');a.href=LAB+'?fw=wt-waterfall';a.textContent='Open the Audio Lab on your PC to flash it.';$('up').append('Version '+h.v+' is out: '+h.t+'. ',a)}).catch(()=>{});
 let LS='';const wled=async(a,ip)=>{try{const r=await fetch('/wled',{method:'POST',body:new URLSearchParams({a,ip:ip||''})});if(!r.ok)$('wm').textContent='That is not an IP address'}catch(e){}};$('wf1').onclick=()=>wled('find');$('wf2').onclick=()=>wled('setup');$('wi').onsubmit=e=>{e.preventDefault();wled('ip',e.target.ip.value.trim())};
 poll();setInterval(poll,700);document.onvisibilitychange=poll;
 </script></body></html>)HTML";

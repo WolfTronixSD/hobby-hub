@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.104.0 (2027-01-01): Waterfall lamp 1.3
+
+- `wt-waterfall` 1.3: version pill and history on the lamp page; compares itself with `hist[0].v` of the live manifest. For each new build raise `LAMP_VERSION`, `VH` in `page.h`, `sw` in `wt_auto.h` and the manifest together.
+
 ## 2.103.0 (2027-01-01): Waterfall lamp 1.2, firmware versions
 
 - `wt-waterfall` 1.2: `wt_auto.h` (sun times, day scenes, alarm state machine, LD2450 parser, presence, mist duty and 60 min limit, MQTT discovery). Radar GPIO 18/17, PIR GPIO 4, mist GPIO 10. WLED's Sunrise effect (104) during the ramp.

@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.103.0";
+const APP_VERSION = "2.104.0";
 const CHANGELOG = [
+  {
+    version: "2.104.0",
+    date: "2027-01-01",
+    at: "2027-01-01T22:53:00Z",
+    title: "Waterfall lamp: version and history",
+    changes: [
+      "🏷️ The waterfall lamp's phone page shows its version and history, and tells you when a newer version is out"
+    ]
+  },
   {
     version: "2.103.0",
     date: "2027-01-01",
