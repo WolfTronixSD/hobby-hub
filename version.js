@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.101.0";
+const APP_VERSION = "2.102.0";
 const CHANGELOG = [
+  {
+    version: "2.102.0",
+    date: "2027-01-01",
+    at: "2027-01-01T21:33:00Z",
+    title: "Waterfall lamp: WLED, Sonos, sharing",
+    changes: [
+      "💡 The waterfall lamp drives WLED lights: they flow with the water and react to birds and thunder, no microphone needed",
+      "📺 Waterfall sounds page: play on the phone, Sonos, Apple TV or a TV, with sleep timer and an 8x32 LED matrix guide",
+      "🔗 Audio Lab: Share button on every firmware"
+    ]
+  },
   {
     version: "2.101.0",
     date: "2027-01-01",

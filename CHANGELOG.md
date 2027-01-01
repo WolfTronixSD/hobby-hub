@@ -3,6 +3,13 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.102.0 (2027-01-01): Waterfall lamp WLED sync, play page, sharing
+
+- `wt-waterfall`: `wt_light.h` sends AudioReactive Sound Sync V2 (44 bytes, UDP 11988, unicast to the chosen WLED or multicast 239.0.0.1, 40/s). Bands are whitened against their slow average; note, splash and thunder events set `samplePeak`. `/json/state` looks per scene, `/json/cfg` one-tap setup, mDNS `_wled._tcp` discovery.
+- `esp32-audio-lab/waterfall/`: player with six 8-minute loops, AirPlay picker, sleep timer, matrix guide.
+- Audio Lab 2.1: Share button and `?fw=<id>` links; manifest `page`/`pageName`.
+- Tested: simulated Waterfall/Matripix effects, mock lamp API, emulator without radio. Not yet tested with a real WLED.
+
 ## 2.101.0 (2027-01-01): Audio Lab waterfall lamp
 
 - `esp32-audio-lab/` 2.0: new firmware `wt-waterfall` (USB + UART builds, Arduino-ESP32 3.3.13). `wt_nature.h` is a portable C++ engine (noise bands, bubble model, bird/frog voices, crickets, thunder, wind, pad, FDN reverb, mastering chain); `page.h` is the phone mixer; WiFi optional with own hotspot fallback.

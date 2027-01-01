@@ -303,15 +303,15 @@
 },
 {
 "id": "wt-waterfall",
-"title": "Waterfall lamp: jungle & birds",
-"desc": "Calming waterfall with jungle birds, synthesized live so it never loops. 9 scenes, a 9-channel mixer page for your phone, EQ, canyon echo, bass enhancer for small speakers, night mode and a sleep timer with soft fade.",
+"title": "Waterfall lamp: jungle, birds & WLED",
+"desc": "Calming waterfall with jungle birds, synthesized live so it never loops. 9 scenes, phone mixer, EQ, echo, bass enhancer, night mode and sleep timer. Drives WLED: lights flow with the water and react to every bird, no microphone needed.",
 "cat": "relax",
 "needs": "out wifi wifiopt",
 "by": "WolfTronix",
 "link": "",
-"size": 1027232,
+"size": 1164976,
 "preview": "preview/wt-waterfall.mp3",
-"use": "Starts playing by itself after power-up. Phone mixer: http://waterfall.local. WiFi is optional: leave it empty and join the lamp's own network \"Waterfall-Lamp\" (password: waterfall), then open http://192.168.4.1. BOOT = next scene, hold 1 s = pause. Everything you set is remembered.",
+"use": "Starts playing by itself after power-up. Phone mixer: http://waterfall.local. WiFi is optional: leave it empty and join the lamp's own network \"Waterfall-Lamp\" (password: waterfall), then open http://192.168.4.1. BOOT = next scene, hold 1 s = pause. Everything you set is remembered. WLED lights: on the phone page tap Find WLED, then Set up WLED (needs home WiFi and a second ESP32 with WLED).",
 "keys": [
 [
 "Next scene",
@@ -350,10 +350,16 @@
 "-"
 ],
 [
+"Find WLED",
+"l"
+],
+[
 "Info",
 "i"
 ]
-]
+],
+"page": "waterfall/",
+"pageName": "Play on phone, Sonos or Apple TV"
 },
 {
 "id": "wt-morse-keyer",

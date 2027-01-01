@@ -1,5 +1,5 @@
 // WolfTronix ESP32-S3 Audio Lab - source. Put these files in one sketch folder named wt-waterfall/ (split at the ===== lines).
-// Libraries: none beyond Arduino-ESP32 3.3.x (ESP_I2S, WebServer, ESPmDNS are included).
+// Libraries: none beyond Arduino-ESP32 3.3.x.
 
 // ===================== wt-waterfall.ino =====================
 // WolfTronix Waterfall Lamp - calming waterfall with jungle birds (ESP32-S3 + MAX98357A)
@@ -7,13 +7,17 @@
 // Plays immediately after power-up, WiFi is optional:
 //   with WiFi     -> http://waterfall.local (or the IP printed here)
 //   without WiFi  -> join the lamp's own network "Waterfall-Lamp", password "waterfall", open http://192.168.4.1
+// WLED: sends its sound to WLED by WiFi (Sound Sync) and can switch effects to match the scene. Set up on the phone page.
 // BOOT button: short = next scene, hold 1 s = pause / play
-// Serial: n/p scene, 1-9 scene, +/- volume, space pause, z sleep timer, m night mode, v living mix, k speaker size, i info
+// Serial: n/p scene, 1-9 scene, +/- volume, space pause, z sleep timer, m night mode, v living mix, k speaker size, l find WLED, i info
 #include <ESP_I2S.h>
 #include <WebServer.h>
 #include <ESPmDNS.h>
+#include <HTTPClient.h>
+#include <WiFiUdp.h>
 #include "wt_common.h"
 #include "wt_nature.h"
+#include "wt_light.h"
 #include "page.h"
 using namespace wtn;
 
@@ -47,9 +51,98 @@ void audioTask(void*) {
   }
 }
 
+// ---------- lights: sound data to WLED, 40 packets per second, on the other core ----------
+struct LightCfg { uint32_t magic; uint32_t ip; float react; uint8_t sync, match, rev, pad; };
+const uint32_t LIGHT_MAGIC = 0x57464C01;
+volatile uint32_t wledIp = 0;            // 0 = multicast to every WLED in the WiFi
+volatile float react = 0.5f;
+volatile bool lightSync = true;
+bool lightMatch = true, lightRev = false;
+String wledMsg = "Tap Find WLED", wledList = "[]";
+uint32_t lookAt = 0;                     // when to send the light look (debounced)
+int lightJob = 0;                        // 1 = find, 2 = set up
+volatile bool staUp = false;
+
+void lightTask(void*) {
+  static LightEngine eng; static SyncPacket pkt; WiFiUDP udp; TickType_t last = xTaskGetTickCount();
+  while (true) {
+    vTaskDelayUntil(&last, pdMS_TO_TICKS(LightEngine::TICK_MS));
+    if (!lightSync || !staUp) { eng.primed = false; continue; }
+    eng.tick(nat, react, pkt);
+    static int idle = 0; idle = nat.playing ? 0 : idle + 1; if (idle > 80) continue;     // silence: stop after 2 s, WLED then goes quiet by itself
+    IPAddress to = wledIp ? IPAddress(wledIp) : IPAddress(239, 0, 0, 1);
+    if (udp.beginPacket(to, 11988)) { udp.write((const uint8_t*)&pkt, sizeof(pkt)); udp.endPacket(); }
+  }
+}
+void saveLights() { LightCfg c = {LIGHT_MAGIC, wledIp, react, lightSync, lightMatch, lightRev, 0}; prefs.putBytes("lights", &c, sizeof(c)); }
+void loadLights() {
+  LightCfg c; if (prefs.getBytesLength("lights") != sizeof(c) || prefs.getBytes("lights", &c, sizeof(c)) != sizeof(c) || c.magic != LIGHT_MAGIC) return;
+  wledIp = c.ip; react = clampf(c.react, 0, 1); lightSync = c.sync; lightMatch = c.match; lightRev = c.rev;
+  if (wledIp) wledMsg = "WLED at " + IPAddress(wledIp).toString();
+}
+int wledPost(const char* path, const char* body) {
+  HTTPClient h; h.setConnectTimeout(1200); h.setTimeout(2000);
+  if (!h.begin("http://" + IPAddress(wledIp).toString() + path)) return -1;
+  h.addHeader("Content-Type", "application/json"); int code = h.POST((uint8_t*)body, strlen(body)); h.end(); return code;
+}
+bool wledCheck() {                       // reads version and LED count, tells if it really is a WLED
+  HTTPClient h; h.setConnectTimeout(1200); h.setTimeout(2000);
+  String ip = IPAddress(wledIp).toString();
+  if (!h.begin("http://" + ip + "/json/info")) return false;
+  int code = h.GET(); String b = code == 200 ? h.getString() : String(); h.end();
+  int v = b.indexOf("\"ver\":\""), c = b.indexOf("\"count\":");
+  if (v < 0 || c < 0) { wledMsg = "No WLED answers at " + ip; return false; }
+  String ver; for (int i = v + 7; i < (int)b.length() && b[i] != '"' && ver.length() < 20; i++) if (isalnum(b[i]) || strchr(".-_", b[i])) ver += b[i];
+  wledMsg = "WLED " + ver + " at " + ip + ", " + String(b.substring(c + 8).toInt()) + " LEDs";
+  if (b.indexOf("AudioReactive") < 0 && b.indexOf("Audio Source") < 0 && ver.startsWith("0.1") && ver.toFloat() < 0.14f) wledMsg += ". Please update WLED";
+  return true;
+}
+void queueLook(uint32_t wait = 700) { if (wledIp && lightMatch) lookAt = (millis() + wait) | 1; }
+void sendLook() {
+  if (!staUp || !wledIp) return;
+  char j[260];
+  if (!nat.playing) snprintf(j, sizeof(j), "{\"on\":false,\"tt\":30}");
+  else if (sceneReq < 0 && sceneNr >= 0) lookJson(j, sizeof(j), sceneNr, lightRev);
+  else snprintf(j, sizeof(j), "{\"on\":true,\"tt\":15,\"seg\":{\"rev\":%s}}", lightRev ? "true" : "false");
+  int code = wledPost("/json/state", j);
+  if (code != 200) { wledMsg = "WLED does not answer (" + String(code) + ")"; Serial.println(wledMsg); }
+}
+void findWled() {
+  Serial.println("Looking for WLED..."); int n = MDNS.queryService("wled", "tcp"); wledList = "["; int good = 0; IPAddress first;
+  for (int i = 0; i < n && good < 12; i++) {
+    IPAddress a = MDNS.address(i); if (a == IPAddress()) continue;
+    String nm; for (char ch : MDNS.hostname(i)) if (isalnum(ch) || ch == '-' || ch == '_') nm += ch;
+    if (good++) wledList += ','; else first = a;
+    wledList += "{\"ip\":\"" + a.toString() + "\",\"n\":\"" + nm + "\"}"; Serial.printf("  %s  %s\n", a.toString().c_str(), nm.c_str());
+  }
+  wledList += ']';
+  if (!good) wledMsg = "No WLED found. Type its IP address";
+  else if (good == 1) { wledIp = (uint32_t)first; if (wledCheck()) { saveLights(); queueLook(50); } }
+  else wledMsg = String(good) + " WLEDs found, pick one";
+  Serial.println(wledMsg);
+}
+void setupWled() {
+  if (!wledIp) { wledMsg = "Find your WLED first"; return; }
+  if (!wledCheck()) return;
+  int code = wledPost("/json/cfg", WLED_SETUP);
+  if (code == 200) { lightSync = true; wledMsg += ". Sound sync is on"; saveLights(); queueLook(300); }
+  else if (code == 401) wledMsg = "WLED is locked with a PIN. Unlock it in WLED, then try again";
+  else wledMsg = "WLED refused the setup (" + String(code) + ")";
+  Serial.println(wledMsg);
+}
+void runLights() {
+  staUp = WiFi.status() == WL_CONNECTED;
+  static bool was = true; if (nat.playing != was) { was = nat.playing; queueLook(100); }
+  static uint32_t upAt = 0; if (staUp && !upAt) { upAt = millis() | 1; queueLook(1500); } else if (!staUp) upAt = 0;
+  if (lookAt && (int32_t)(millis() - lookAt) > 0) { lookAt = 0; sendLook(); }
+  if (lightJob && staUp) { int j = lightJob; lightJob = 0; if (j == 1) findWled(); else if (j == 2) setupWled(); else if (wledCheck()) { saveLights(); queueLook(50); } }
+  else if (lightJob) { lightJob = 0; wledMsg = "The lamp is not in your home WiFi yet"; }
+}
+
 // ---------- settings ----------
 struct Saved { uint32_t magic; float level[LAYERS]; float volume, reverb, width, enh, bass, mid, treble; int32_t speaker, scene; uint8_t living, night, nightBirds, pad; };
 const uint32_t MAGIC = 0x57460001;
+bool saveL = false;
 void touch() { dirtyAt = millis() | 1; }
 void saveNow() {
   Saved s; memset(&s, 0, sizeof(s)); s.magic = MAGIC;
@@ -57,6 +150,7 @@ void saveNow() {
   s.volume = nat.volume; s.reverb = nat.reverbMix; s.width = nat.width; s.enh = nat.bassBoost; s.bass = nat.eqBass; s.mid = nat.eqMid; s.treble = nat.eqTreble;
   s.speaker = nat.speaker; s.scene = sceneNr; s.living = nat.living; s.night = nat.nightMode; s.nightBirds = nat.nightBirds;
   prefs.putBytes("mix", &s, sizeof(s));
+  if (saveL) { saveL = false; saveLights(); }
 }
 void loadSaved() {
   Saved s;
@@ -72,7 +166,7 @@ void loadSaved() {
 const char* sceneName() { return sceneNr < 0 ? "My mix" : SCENES[sceneNr].name; }
 void setTimer(int min) { timerMin = constrain(min, 0, 600); sleepT0 = millis(); nat.fade = 1; Serial.printf("sleep timer: %d min%s\n", timerMin, timerMin ? "" : " (off)"); }
 void setPlay(bool on) { nat.playing = on; if (on) { nat.fade = 1; if (timerMin) sleepT0 = millis(); } Serial.println(on ? "play" : "pause"); }
-void setScene(int i) { sceneNr = (i + NUM_SCENES) % NUM_SCENES; sceneReq = sceneNr; if (!nat.playing) setPlay(true); Serial.printf("scene %d: %s\n", sceneNr + 1, sceneName()); touch(); }
+void setScene(int i) { sceneNr = (i + NUM_SCENES) % NUM_SCENES; sceneReq = sceneNr; queueLook(); if (!nat.playing) setPlay(true); Serial.printf("scene %d: %s\n", sceneNr + 1, sceneName()); touch(); }
 void setVol(float v) { nat.volume = clampf(v, 0, 1); Serial.printf("volume %d\n", (int)lroundf(nat.volume * 100)); touch(); }
 
 int secondsLeft() {
@@ -96,6 +190,7 @@ void info() {
   if (staOk) Serial.printf("open http://waterfall.local or http://%s\n", WiFi.localIP().toString().c_str());
   else if (apOn) Serial.println("join WiFi \"Waterfall-Lamp\" (password: waterfall), open http://192.168.4.1");
   else Serial.println("WiFi connecting...");
+  Serial.printf("Lights: %s%s\n", lightSync ? "" : "(sync off) ", wledMsg.c_str());
 }
 
 bool applySet(const String& k, float v) {
@@ -112,6 +207,10 @@ bool applySet(const String& k, float v) {
   else if (k == "speaker") { nat.speaker = constrain((int)v, 0, 2); nat.eqDirty = true; }
   else if (k == "living") nat.living = v > 0;
   else if (k == "night") nat.nightMode = v > 0;
+  else if (k == "react") { react = clampf(v * 0.01f, 0, 1); saveL = true; }
+  else if (k == "lsync") { lightSync = v > 0; saveL = true; }
+  else if (k == "lmatch") { lightMatch = v > 0; queueLook(50); saveL = true; }
+  else if (k == "lrev") { lightRev = v > 0; queueLook(50); saveL = true; }
   else if (k == "timer") { setTimer((int)clampf(v, 0, 600)); return true; }
   else if (k == "play") { setPlay(v > 0); return true; }
   else return false;
@@ -120,17 +219,18 @@ bool applySet(const String& k, float v) {
 
 // ---------- web ----------
 void webState() {
-  String j; j.reserve(1300);
+  String j; j.reserve(1900);
   auto num = [&](const char* k, float v, bool last = false) { j += '"'; j += k; j += "\":"; j += String((int)lroundf(v)); if (!last) j += ','; };
   j = "{\"play\":"; j += nat.playing ? "true" : "false"; j += ",\"scene\":"; j += sceneNr; j += ",\"timer\":"; j += timerMin; j += ",\"left\":"; j += secondsLeft();
   j += ",\"speaker\":"; j += nat.speaker; j += ",\"living\":"; j += nat.living ? "true" : "false"; j += ",\"night\":"; j += nat.nightMode ? "true" : "false";
   j += ",\"l\":"; j += String(nat.meterL, 2); j += ",\"r\":"; j += String(nat.meterR, 2); j += ",\"v\":{";
   for (int i = 0; i < LAYERS; i++) num(LAYER_KEYS[i], nat.level[i] * 100);
   num("volume", nat.volume * 100); num("bass", nat.eqBass); num("mid", nat.eqMid); num("treble", nat.eqTreble);
-  num("reverb", nat.reverbMix * 100); num("width", nat.width * 100); num("enhance", nat.bassBoost * 100, true);
+  num("reverb", nat.reverbMix * 100); num("width", nat.width * 100); num("react", react * 100); num("enhance", nat.bassBoost * 100, true);
   j += "},\"scenes\":["; for (int i = 0; i < NUM_SCENES; i++) { if (i) j += ','; j += '"'; j += SCENES[i].name; j += '"'; }
   j += "],\"layers\":["; for (int i = 0; i < LAYERS; i++) { if (i) j += ','; j += "{\"k\":\""; j += LAYER_KEYS[i]; j += "\",\"n\":\""; j += LAYER_NAMES[i]; j += "\"}"; }
-  j += "]}";
+  j += "],\"wl\":{\"ip\":\""; if (wledIp) j += IPAddress(wledIp).toString(); j += "\",\"msg\":\"" + wledMsg + "\",\"list\":" + wledList;
+  j += ",\"lsync\":"; j += lightSync ? "true" : "false"; j += ",\"lmatch\":"; j += lightMatch ? "true" : "false"; j += ",\"lrev\":"; j += lightRev ? "true" : "false"; j += "}}";
   web.sendHeader("Cache-Control", "no-store"); web.send(200, "application/json", j);
 }
 void startWeb() {
@@ -139,6 +239,16 @@ void startWeb() {
   web.on("/", HTTP_GET, [] { web.send_P(200, "text/html", PAGE); });
   web.on("/state", HTTP_GET, webState);
   web.on("/set", HTTP_POST, [] { bool ok = applySet(web.arg("k"), web.arg("v").toFloat()); web.send(ok ? 200 : 400, "text/plain", ok ? "ok" : "unknown"); });
+  web.on("/wled", HTTP_POST, [] {
+    String a = web.arg("a");
+    if (a == "find") { lightJob = 1; wledMsg = "Searching..."; }
+    else if (a == "setup") { lightJob = 2; wledMsg = "Setting up..."; }
+    else if (a == "ip") {
+      IPAddress ip; if (!ip.fromString(web.arg("ip")) || ip.type() != IPv4) { web.send(400, "text/plain", "bad address"); return; }
+      wledIp = (uint32_t)ip; lightJob = 3; wledMsg = "Checking...";
+    } else { web.send(400, "text/plain", "unknown"); return; }
+    web.send(200, "text/plain", "ok");
+  });
   web.on("/wifi", HTTP_POST, [] {
     String s = web.arg("ssid"), p = web.arg("pass");
     if (!s.length() || s.length() > 32 || p.length() > 63) { web.send(400, "text/plain", "bad name or password"); return; }
@@ -179,12 +289,13 @@ void setup() {
   prefs.begin("wflamp", false);
   nat.begin(esp_random());
   nat.volume = 0.6f;
-  loadSaved();
+  loadSaved(); loadLights();
   i2s.setPins(WT_BCK, WT_WS, WT_DOUT);
   if (!i2s.begin(I2S_MODE_STD, (uint32_t)RATE, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO)) Serial.println("I2S failed!");
   xTaskCreatePinnedToCore(audioTask, "audio", 6144, nullptr, 10, nullptr, 1);
+  xTaskCreatePinnedToCore(lightTask, "lights", 5120, nullptr, 3, nullptr, 0);
   Serial.println("\n== WolfTronix Waterfall Lamp ==");
-  Serial.println("n/p or 1-9 scene | +/- volume | space pause | z sleep timer | m night | v living mix | k speaker | i info | BOOT = next scene, hold = pause");
+  Serial.println("n/p or 1-9 scene | +/- volume | space pause | z sleep timer | m night | v living mix | k speaker | l find WLED | i info | BOOT = next scene, hold = pause");
   startWifi();
   info();
 }
@@ -201,6 +312,7 @@ void handleKey(char c) {
     case 'm': nat.nightMode = !nat.nightMode; touch(); info(); break;
     case 'v': nat.living = !nat.living; touch(); info(); break;
     case 'k': nat.speaker = (nat.speaker + 1) % 3; nat.eqDirty = true; touch(); info(); break;
+    case 'l': lightJob = 1; break;
     case 'i': info(); break;
   }
 }
@@ -212,7 +324,7 @@ void loop() {
   if (b && !down) { down = millis() | 1; held = false; }
   if (b && !held && millis() - down > 1000) { held = true; setPlay(!nat.playing); }
   if (!b && down) { if (!held && millis() - down > 30) { if (nat.playing) setScene(sceneNr + 1); else setPlay(true); } down = 0; }
-  runTimer(); runWifi();
+  runTimer(); runWifi(); runLights();
   if (webOn) web.handleClient();
   if (dirtyAt && millis() - dirtyAt > 3000) { dirtyAt = 0; saveNow(); }
   static uint32_t ledT = 0;
@@ -404,19 +516,19 @@ struct Animal {
     len = (int)(s.dur * RATE); pos = 0; sounding = true; ph = vph = aph = 0;
   }
   // density: 0..1, called once per block. restless = how chatty the species is
-  void control(Rng& r, float density) {
-    if (sounding) return;
+  bool control(Rng& r, float density) {   // true = a new note starts
+    if (sounding) return false;
     wait -= 1.0f / CR * (0.35f + 1.3f * density);
-    if (wait > 0) return;
+    if (wait > 0) return false;
     if (singing) {
-      if (++syl < nSyl) { nextSyl(); return; }
+      if (++syl < nSyl) { nextSyl(); return true; }
       singing = false;
       if (--songsLeft > 0) { wait = r.range(1.8f, 5.0f); if (r.uni() < 0.25f) songSeed = r.u() | 1; }
       else { wait = r.range(9.0f, 32.0f); }
-      return;
+      return false;
     }
     if (songsLeft <= 0) { songsLeft = 1 + r.pick(4); if (r.uni() < 0.3f) place(r, sp); }   // sometimes flies to another tree
-    beginSong();
+    beginSong(); return true;
   }
   void render(float* L, float* R, float* S, int n, float gain) {
     if (!sounding) return;
@@ -527,6 +639,9 @@ struct Nature {
   volatile int speaker = 1;              // 0 mini (<5 cm), 1 medium, 2 big/full range: low cut protects the cone
   volatile bool living = true, nightMode = false, nightBirds = false, playing = true, eqDirty = true;
   volatile float fade = 1.0f;            // sleep timer fade
+  // ---- for the lights: clean signal before volume, water surge, events ----
+  static const int TAPN = 2048; float tap[TAPN]; volatile uint32_t tapPos = 0, evCount = 0; volatile float evStrength = 0, surge = 0.5f;
+  inline void hit(float s) { evStrength = clampf(s, 0, 1); evCount = evCount + 1; }
   // ---- meters ----
   volatile float meterL = 0, meterR = 0, gainReduction = 0;
 
@@ -540,7 +655,7 @@ struct Nature {
 
   void begin(uint32_t seed) {
     initTables(); r.s = seed ? seed : 1; for (int i = 0; i < 8; i++) r.u();
-    memset(cur, 0, sizeof(cur)); memset(lo, 0, sizeof(lo));
+    memset(cur, 0, sizeof(cur)); memset(tap, 0, sizeof(tap)); memset(lo, 0, sizeof(lo));
     for (float* p : {bodyA, bodyB, spray, sprayLp, rainHp, rainLp, wLp, wHp, lfHp, lfLp, thLp1, thLp2, dcut}) p[0] = p[1] = 0;
     rev.begin(); cast(false);
     static const int fs[5] = {SP_COQUI, SP_COQUI, SP_PEEPER, SP_PEEPER, SP_LOWFROG};
@@ -591,6 +706,7 @@ struct Nature {
 
     // ---- waterfall: three noise bands that surge independently ----
     float A = dr[0].step(r, 2.2f), B = dr[1].step(r, 0.9f), C = dr[2].step(r, 0.45f), D = dr[3].step(r, 3.0f);
+    { float sg = clampf(0.5f + 1.5f * ((A * 0.35f + B * 0.4f + D * 0.25f) - 0.5f), 0, 1); surge = surge + (sg - surge) * 0.02f; }
     float gust = dr[4].step(r, 4.0f), gust2 = dr[5].step(r, 1.1f); gust *= 0.6f + 0.8f * gust2;
     float wG = g[WATER], rG = g[RAIN], nG = g[WIND];
     if (wG > 0 || rG > 0 || nG > 0) {
@@ -625,7 +741,7 @@ struct Nature {
     if (sp > 0) {
       float flow = 0.45f + 1.1f * dr[6].step(r, 0.7f);
       float want = 85 * flow / CR; while (want > 0 && r.uni() < want) { pool.spawn(r, 0.0013f, 0.0062f, 0.30f, 0.9f, 1.0f); want -= 1; }
-      if (r.uni() < 7.0f * flow / CR) pool.spawn(r, 0.0052f, 0.0105f, 0.55f, 0.6f, 0.9f);   // deeper "glug"
+      if (r.uni() < 7.0f * flow / CR) { pool.spawn(r, 0.0052f, 0.0105f, 0.55f, 0.6f, 0.9f); if (level[BIRDS] < 0.05f && level[THUNDER] < 0.05f && r.uni() < 0.12f) hit(0.30f); }   // deeper "glug"
     }
     memset(bl, 0, sizeof(bl)); memset(br, 0, sizeof(br)); pool.render(bl, br, n);
     for (int i = 0; i < n; i++) { L[i] += bl[i] * sp; R[i] += br[i] * sp; send[i] += (bl[i] + br[i]) * sp * 0.14f; }
@@ -634,15 +750,15 @@ struct Nature {
     for (int i = 0; i < n; i++) { L[i] += bl[i] * rG; R[i] += br[i] * rG; send[i] += (bl[i] + br[i]) * rG * 0.1f; }
 
     // ---- animals ----
-    if (g[BIRDS] > 0) for (Animal& b : bird) { b.control(r, level[BIRDS]); b.render(L, R, send, n, g[BIRDS] * 0.60f); }
-    if (g[FROGS] > 0) for (Animal& b : frog) { b.control(r, 0.5f + 0.5f * level[FROGS]); b.render(L, R, send, n, g[FROGS] * 0.6f); }
+    if (g[BIRDS] > 0) for (Animal& b : bird) { if (b.control(r, level[BIRDS])) hit((0.35f + 0.65f * b.s.amp) * (1.1f - 0.6f * b.dist)); b.render(L, R, send, n, g[BIRDS] * 0.60f); }
+    if (g[FROGS] > 0) for (Animal& b : frog) { if (b.control(r, 0.5f + 0.5f * level[FROGS])) hit(0.4f * (1.1f - 0.6f * b.dist)); b.render(L, R, send, n, g[FROGS] * 0.6f); }
     if (g[CRICKETS] > 0) for (int i = 0; i < 3; i++) cr[i].render(L, R, n, g[CRICKETS] * 0.16f, 0.35f + 0.9f * dr[7 + i].step(r, 6));
 
     // ---- thunder: always far away, never a crack ----
     if (g[THUNDER] > 0) {
       thWait -= 1 / CR;
       if (thWait <= 0) { thWait = r.range(22, 60); thHits = 2 + r.pick(4); thNext = 0; thA = r.range(0.45f, 1.0f); }
-      if (thHits > 0) { thNext -= 1 / CR; if (thNext <= 0) { thHits--; thEnv = fmaxf(thEnv, thA * r.range(0.5f, 1.0f)); thNext = r.range(0.35f, 1.3f); } }
+      if (thHits > 0) { thNext -= 1 / CR; if (thNext <= 0) { thHits--; hit(0.6f + 0.4f * thA); thEnv = fmaxf(thEnv, thA * r.range(0.5f, 1.0f)); thNext = r.range(0.35f, 1.3f); } }
       thTail += (thEnv - thTail) * 0.012f; thEnv *= 1 - 0.75f / CR;
       float mod = 0.45f + 1.1f * dr[10].step(r, 0.12f), k1 = lpCoef(110 + 190 * thTail), gT = g[THUNDER] * thTail * mod * 9.0f;
       if (thTail > 0.002f) for (int c = 0; c < 2; c++) { float* o = c ? R : L;
@@ -650,6 +766,8 @@ struct Nature {
     }
     if (g[PAD] > 0) for (int i = 0; i < 4; i++) { if (pad[i].t >= pad[i].len) pad[i].renew(r, i); pad[i].render(L, R, send, n, g[PAD]); }
 
+    uint32_t tp = tapPos; for (int i = 0; i < n; i++) tap[(tp + i) & (TAPN - 1)] = (L[i] + R[i]) * 0.5f;
+    tapPos = tp + n;
     master(L, R, n);
   }
 
@@ -683,6 +801,107 @@ struct Nature {
 }  // namespace wtn
 
 
+// ===================== wt_light.h =====================
+// Turns the nature sound into light data for WLED (AudioReactive "Sound Sync V2", UDP 11988, WLED 0.14 and newer).
+// A waterfall is steady noise, so a microphone sees almost nothing move. Here every frequency band is compared with its own
+// slow average, and the engine reports real events (bird note, deep splash, thunder). Independent of the listening volume.
+#pragma once
+#include <stdio.h>
+#include "wt_nature.h"
+
+namespace wtn {
+
+struct __attribute__((packed)) SyncPacket {   // 44 bytes, same layout as audioSyncPacket in WLED
+  char header[6]; uint8_t pad1[2]; float sampleRaw, sampleSmth; uint8_t samplePeak, pad2; uint8_t fft[16]; uint16_t pad3; float magnitude, majorPeak;
+};
+static_assert(sizeof(SyncPacket) == 44, "WLED packet size");
+
+struct LightEngine {
+  static const int N = 1024; static const int TICK_MS = 25;      // 40 packets per second
+  float re[N], im[N], avg[16], val[16]; float event = 0, vol = 0, peakHz = 300; uint32_t seen = 0; int hold = 0; bool primed = false;
+
+  void fft() {                                                    // in-place radix 2
+    for (int i = 1, j = 0; i < N; i++) { int b = N >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { float t = re[i]; re[i] = re[j]; re[j] = t; } }
+    for (int len = 2; len <= N; len <<= 1) {
+      int h = len >> 1, st = SINN / len;
+      for (int k = 0; k < h; k++) {
+        float wi = -SINT[k * st], wr = SINT[(k * st + SINN / 4) & (SINN - 1)];
+        for (int a = k; a < N; a += len) {
+          int b = a + h; float tr = re[b] * wr - im[b] * wi, ti = re[b] * wi + im[b] * wr;
+          re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+        }
+      }
+    }
+  }
+
+  // react 0..1 = how strongly the lights move
+  void tick(Nature& nat, float react, SyncPacket& p) {
+    static const uint16_t edge[17] = {2, 4, 6, 9, 13, 18, 26, 36, 46, 61, 77, 97, 119, 144, 180, 228, 297};   // 62 Hz .. 9.3 kHz in 31 Hz bins
+    uint32_t pos = nat.tapPos;
+    for (int i = 0; i < N; i++) { re[i] = nat.tap[(pos + Nature::TAPN - N + i) & (Nature::TAPN - 1)] * (0.5f - 0.5f * SINT[(i + SINN / 4) & (SINN - 1)]); im[i] = 0; }
+    fft();
+    float best = 0, sum = 0; int bestBand = -1;
+    for (int b = 0; b < 16; b++) {
+      float e = 0; for (int i = edge[b]; i < edge[b + 1]; i++) e += re[i] * re[i] + im[i] * im[i];
+      float d = 10 * log10f(e / (edge[b + 1] - edge[b]) + 1e-5f);
+      if (!primed) avg[b] = d;
+      float dev = d - avg[b]; avg[b] += dev * (dev > 0 ? 0.004f : 0.012f);          // slow average: 10 s up, 2 s down
+      float floorLight = d > -30 ? 58.0f : 0.0f;
+      float v = clampf(floorLight + dev * 16.0f * react, 0, 254);
+      val[b] += (v - val[b]) * (v > val[b] ? 0.55f : 0.16f); p.fft[b] = (uint8_t)val[b]; sum += val[b];
+      if (b >= 3 && dev > best) { best = dev; bestBand = b; }
+    }
+    primed = true;
+
+    // real events from the sound engine
+    uint32_t ev = nat.evCount; float hit = 0;
+    if (ev != seen) { hit = nat.evStrength; seen = ev; }
+    if (hold > 0) hold--;
+    bool peak = false; if (hit > 0 && hold == 0) { peak = true; hold = 7; }
+    event = fmaxf(event * 0.90f, hit);
+
+    float on = nat.playing ? nat.fade : 0.0f;
+    float target = 70 + (nat.surge - 0.5f) * 190 * react + event * 200 * react + (sum / 16 - 58) * 0.5f;
+    target = clampf(target, 18, 250) * on;
+    vol += (target - vol) * (target > vol ? 0.5f : 0.12f);
+
+    // dominant pitch: follows the singing bird, otherwise drifts slowly with the water
+    float hz = 260 + 900 * nat.surge, k = 0.06f;
+    if (best > 5.0f) { int m = edge[bestBand]; float mv = 0; for (int i = edge[bestBand]; i < edge[bestBand + 1]; i++) { float e = re[i] * re[i] + im[i] * im[i]; if (e > mv) { mv = e; m = i; } } hz = m * RATE / N; k = 0.5f; }
+    peakHz += (hz - peakHz) * k;
+
+    memcpy(p.header, "00002", 6); p.pad1[0] = p.pad1[1] = p.pad2 = 0; p.pad3 = 0;
+    if (on <= 0.001f) for (uint8_t& f : p.fft) f = 0;
+    p.sampleRaw = vol; p.sampleSmth = vol; p.samplePeak = peak && on > 0.05f; p.magnitude = vol * 8; p.majorPeak = peakHz;
+  }
+};
+
+// Light looks for the scenes: effect and palette numbers of WLED 16.1, all of them work on a strip and on a matrix
+struct Look { uint8_t fx, sx, ix, pal; uint8_t bg[3]; };
+static const Look LOOKS[NUM_SCENES] = {
+  {140, 190, 0,  15, {0, 14, 60}},    // Jungle waterfall: Waterfall + Breeze, bird notes change the colour
+  {131, 170, 64, 9,  {0, 10, 50}},    // Calm falls: Matripix + Ocean
+  {140, 170, 0,  22, {20, 20, 30}},   // Morning chorus: Waterfall + Beach
+  {131, 185, 64, 15, {0, 12, 40}},    // Rainforest shower: Matripix + Breeze
+  {131, 120, 48, 50, {0, 4, 24}},     // Jungle night: Matripix + Aurora
+  {140, 150, 0,  9,  {4, 4, 30}},     // Distant thunderstorm: Waterfall + Ocean
+  {140, 215, 0,  15, {0, 24, 50}},    // Mountain brook: fast Waterfall + Breeze
+  {131, 60,  52, 50, {10, 0, 30}},    // Zen falls: very slow Matripix + Aurora
+  {131, 40,  20, 9,  {0, 2, 14}},     // Deep sleep: slow and dim
+};
+
+// JSON for WLED's /json/state
+inline int lookJson(char* out, size_t n, int scene, bool reverse) {
+  const Look& k = LOOKS[scene];
+  return snprintf(out, n, "{\"on\":true,\"tt\":15,\"seg\":{\"fx\":%d,\"sx\":%d,\"ix\":%d,\"pal\":%d,\"c2\":0,\"m12\":1,\"rev\":%s,\"col\":[[80,180,255],[%d,%d,%d],[0,0,0]]}}",
+                  k.fx, k.sx, k.ix, k.pal, reverse ? "true" : "false", k.bg[0], k.bg[1], k.bg[2]);
+}
+// JSON for WLED's /json/cfg: AudioReactive on, sound sync = receive. Nothing else in WLED is touched.
+static const char WLED_SETUP[] = "{\"um\":{\"AudioReactive\":{\"enabled\":true,\"sync\":{\"port\":11988,\"mode\":2}}},\"sv\":true}";
+
+}  // namespace wtn
+
+
 // ===================== page.h =====================
 // Phone mixer page, served by the lamp itself
 #pragma once
@@ -706,7 +925,8 @@ input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(
 details{margin-top:24px}summary{color:var(--mute);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}p{font-size:14px;color:var(--mute)}
 </style></head><body><header><div><h1>Waterfall Lamp</h1><div id="st" role="status">Connecting...</div></div><button id="play">Play</button></header>
 <div class="m"><i id="ml"></i></div><div class="m"><i id="mr"></i></div><div id="vol"></div>
-<h2>Scenes</h2><div class="g" id="sc"></div><h2>Sleep timer</h2><div class="t" id="tm"></div><h2>Mixer</h2><div id="mx"></div>
+<h2>Scenes</h2><div class="g" id="sc"></div><h2>Sleep timer</h2><div class="t" id="tm"></div><h2>Lights (WLED)</h2><p id="wm" role="status" style="margin:0 0 8px"></p><div class="t"><button id="wf1">Find WLED</button><button id="wf2">Set up WLED</button></div><div id="wls" class="t" style="margin-top:8px"></div>
+<form id="wi" style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px"><input type="text" name="ip" inputmode="decimal" placeholder="Or type its IP address" aria-label="WLED IP address" style="margin:0"><button>Use</button></form><div id="lr"></div><div class="t" id="lt"></div><h2>Mixer</h2><div id="mx"></div>
 <h2>Sound</h2><div id="fx"></div><h2>Speaker size</h2><div class="t" id="sp"></div><h2>Extras</h2><div class="t" id="tg"></div>
 <details><summary>Home WiFi</summary><p>Saves your WiFi and restarts the lamp. 2.4 GHz only.</p><form id="wf"><input type="text" name="ssid" placeholder="WiFi name" aria-label="WiFi name" autocapitalize="off" required><input type="password" name="pass" placeholder="Password" aria-label="WiFi password"><button>Save and restart</button></form></details>
 <script>
@@ -720,13 +940,14 @@ const mark=(box,key)=>{for(const b of $(box).children){const on=b.dataset.key==k
 function build(s){row('vol','volume','Volume',0,100,'');s.scenes.forEach((n,i)=>btn('sc',n,()=>{mark('sc',i);set('scene',i);setTimeout(()=>{hold=0;poll()},400)},i));
 [[0,'Off'],[15,'15 min'],[30,'30'],[60,'60'],[120,'2 h']].forEach(([m,n])=>btn('tm',n,()=>{mark('tm',m);set('timer',m)},m));
 s.layers.forEach(l=>row('mx',l.k,l.n,0,100,''));row('fx','bass','Bass',-12,12,' dB');row('fx','mid','Mid',-12,12,' dB');row('fx','treble','Treble',-12,12,' dB');row('fx','reverb','Canyon echo',0,100,'');row('fx','width','Stereo width',0,150,'');row('fx','enhance','Bass enhancer',0,100,'');
-['Mini','Medium','Big'].forEach((n,i)=>btn('sp',n,()=>{mark('sp',i);set('speaker',i)},i));
-[['living','Living mix'],['night','Night mode']].forEach(([k,n])=>{const b=btn('tg',n,()=>{const v=b.classList.toggle('on')?1:0;b.setAttribute('aria-pressed',!!v);set(k,v)},k);b.id='b_'+k});
+row('lr','react','Light reaction',0,100,'');['Mini','Medium','Big'].forEach((n,i)=>btn('sp',n,()=>{mark('sp',i);set('speaker',i)},i));
+[['tg','living','Living mix'],['tg','night','Night mode'],['lt','lsync','Sound sync'],['lt','lmatch','Match scene'],['lt','lrev','Reverse flow']].forEach(([x,k,n])=>{const b=btn(x,n,()=>{const v=b.classList.toggle('on')?1:0;b.setAttribute('aria-pressed',!!v);set(k,v)},k);b.id='b_'+k});
 $('play').onclick=()=>{S.play=!S.play;$('play').textContent=S.play?'Pause':'Play';set('play',S.play?1:0)}}
 async function poll(){if(document.hidden)return;try{const s=await(await fetch('/state')).json();if(!S)build(s);S=s;$('ml').style.transform=`scaleX(${Math.min(1,s.l)})`;$('mr').style.transform=`scaleX(${Math.min(1,s.r)})`;
-$('st').textContent=(s.play?(s.scene<0?'My mix':s.scenes[s.scene]):'Paused')+(s.left>0?` · off in ${Math.ceil(s.left/60)} min`:'');if(Date.now()<hold)return;
-$('play').textContent=s.play?'Pause':'Play';for(const[k,v]of Object.entries(s.v))show(k,v,$(k).dataset.u);mark('sc',s.scene);mark('tm',s.timer);mark('sp',s.speaker);for(const k of['living','night']){$('b_'+k).classList.toggle('on',s[k]);$('b_'+k).setAttribute('aria-pressed',s[k])}}catch(e){$('st').textContent='No answer from the lamp'}}
+$('st').textContent=(s.play?(s.scene<0?'My mix':s.scenes[s.scene]):'Paused')+(s.left>0?` · off in ${Math.ceil(s.left/60)} min`:'');$('wm').textContent=s.wl.msg;const ls=JSON.stringify(s.wl.list);if(ls!=LS){LS=ls;$('wls').textContent='';if(s.wl.list.length>1)s.wl.list.forEach(w=>btn('wls',w.n||w.ip,()=>wled('ip',w.ip),w.ip))}mark('wls',s.wl.ip);if(Date.now()<hold)return;
+$('play').textContent=s.play?'Pause':'Play';for(const[k,v]of Object.entries(s.v))show(k,v,$(k).dataset.u);mark('sc',s.scene);mark('tm',s.timer);mark('sp',s.speaker);Object.assign(s,{lsync:s.wl.lsync,lmatch:s.wl.lmatch,lrev:s.wl.lrev});for(const k of['living','night','lsync','lmatch','lrev']){$('b_'+k).classList.toggle('on',s[k]);$('b_'+k).setAttribute('aria-pressed',s[k])}}catch(e){$('st').textContent='No answer from the lamp'}}
 $('wf').onsubmit=async e=>{e.preventDefault();try{await fetch('/wifi',{method:'POST',body:new URLSearchParams(new FormData(e.target))})}catch(x){}$('st').textContent='Saved. Restarting...'};
+let LS='';const wled=async(a,ip)=>{try{const r=await fetch('/wled',{method:'POST',body:new URLSearchParams({a,ip:ip||''})});if(!r.ok)$('wm').textContent='That is not an IP address'}catch(e){}};$('wf1').onclick=()=>wled('find');$('wf2').onclick=()=>wled('setup');$('wi').onsubmit=e=>{e.preventDefault();wled('ip',e.target.ip.value.trim())};
 poll();setInterval(poll,700);document.onvisibilitychange=poll;
 </script></body></html>)HTML";
 

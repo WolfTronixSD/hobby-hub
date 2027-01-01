@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Waterfall sounds</title><meta name="description" content="Calming waterfall and jungle sounds for phone, Sonos, Apple TV and TV.">
+<meta property="og:title" content="Waterfall sounds"><meta property="og:description" content="Calming waterfall and jungle sounds. Play them here or send them to Sonos or Apple TV.">
+<meta name="apple-mobile-web-app-title" content="Waterfall"><meta name="theme-color" content="#0b2c48">
+<style>
+:root{color-scheme:dark;--card:#0d2233;--line:#1c3d55;--ink:#e8f5fb;--mute:#9dbccd;--aqua:#4fd6f0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#0b2c48,#061420 460px) no-repeat #061420;color:var(--ink);font:16px/1.5 -apple-system,system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:max(20px,env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom))}
+h1{font-size:28px;line-height:1.15;margin:0 0 4px}h2{font-size:19px;margin:32px 0 8px}p,li{color:var(--mute);margin:6px 0}b{color:var(--ink)}ul,ol{padding-left:20px}
+button,a.b{font:600 16px -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:48px;padding:10px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:focus-visible,a:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}button[aria-pressed=true]{background:var(--aqua);border-color:var(--aqua);color:#04222b}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 12px}.g button{min-height:64px}.t{display:flex;gap:8px;flex-wrap:wrap}.t button{flex:1 1 auto}audio{width:100%;margin:4px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top;color:var(--mute)}td:first-child{color:var(--ink);font-weight:600;width:44%;padding-right:10px}a{color:var(--aqua)}[hidden]{display:none!important}
+</style></head><body><main>
+<h1>Waterfall sounds</h1><p id="now" role="status">Pick a sound. It repeats until you stop it.</p>
+<div class="g" id="g"></div><audio id="a" controls loop preload="none" x-webkit-airplay="allow"></audio>
+<div class="t"><button id="air" hidden>AirPlay</button><button id="share">Share</button></div>
+<h2>Sleep timer</h2><div class="t" id="tm"></div>
+<h2>Play on Sonos, Apple TV or TV</h2><ol><li>Start a sound here on the iPhone.</li><li>Tap <b>AirPlay</b>, or open Control Center and tap the AirPlay icon.</li><li>Pick the Sonos speaker, the Apple TV or an AirPlay TV. You can tick several.</li></ol>
+<p>The phone must stay on your WiFi, but you can lock the screen. Older Sonos speakers without AirPlay play along when you group them with one that has it. Any smart TV with a web browser can also open this page directly.</p>
+<h2>Light it with an 8×32 LED matrix</h2><p>Stand the matrix upright, so it is 8 wide and 32 high. It needs a second ESP32 running WLED.</p>
+<table><tr><td>Data</td><td>WLED board data pin to <b>DIN</b>, short wire, 330 Ω in series. If it flickers, add a 74AHCT125 level shifter.</td></tr><tr><td>Power</td><td>5 V supply, 4 A or more, straight to the matrix. Join all grounds. Don't feed the matrix through the ESP32.</td></tr><tr><td>LED settings</td><td>WS281x, 256 LEDs, colour order GRB, brightness limiter on at 3000 mA</td></tr><tr><td>2D settings</td><td>1 panel, width <b>8</b>, height <b>32</b>, horizontal, serpentine on. Set the first LED to the corner where DIN sits.</td></tr></table>
+<p>Then open the lamp's phone page, tap <b>Find WLED</b> and <b>Set up WLED</b>. If the water climbs instead of falling, tap <b>Reverse flow</b>.</p>
+<p><a href="../?fw=wt-waterfall">Back to the Audio Lab</a></p></main>
+<script>
+const $=i=>document.getElementById(i),a=$('a'),T=[['jungle-waterfall','Jungle waterfall'],['morning-chorus','Morning chorus'],['rainforest-shower','Rainforest shower'],['jungle-night','Jungle night'],['distant-thunderstorm','Distant thunderstorm'],['deep-sleep','Deep sleep']];
+let cur=-1,end=0;
+const press=(box,i)=>[...$(box).children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+const say=()=>{const left=end?Math.max(1,Math.ceil((end-Date.now())/60000)):0;$('now').textContent=cur<0?'Pick a sound. It repeats until you stop it.':(a.paused?'Paused: ':'Playing: ')+T[cur][1]+(left?', stops in '+left+' min':'')};
+function pick(i){if(i===cur&&!a.paused){a.pause();return}if(i!==cur){cur=i;a.src=T[i][0]+'.mp3'}a.play().catch(()=>{$('now').textContent='Could not start. Tap the play button.'});press('g',i);
+if('mediaSession'in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:T[i][1],artist:'Waterfall sounds',artwork:[{src:'../../apple-touch-icon.png',sizes:'180x180',type:'image/png'}]})}
+T.forEach(([,n],i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',false);b.onclick=()=>pick(i);$('g').append(b)});
+[[0,'Off'],[15,'15 min'],[30,'30 min'],[60,'1 h'],[120,'2 h']].forEach(([m,n],i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{end=m?Date.now()+m*60000:0;press('tm',i);say()};$('tm').append(b)});press('tm',0);
+const check=()=>{if(end&&Date.now()>end){end=0;a.pause();press('tm',0)}say()};a.ontimeupdate=check;a.onplay=a.onpause=say;setInterval(check,5000);
+if(window.WebKitPlaybackTargetAvailabilityEvent)a.addEventListener('webkitplaybacktargetavailabilitychanged',e=>{$('air').hidden=e.availability!=='available'});$('air').onclick=()=>a.webkitShowPlaybackTargetPicker();
+$('share').onclick=async()=>{const d={title:'Waterfall sounds',url:location.href.split(/[?#]/)[0]};if(navigator.share){try{await navigator.share(d)}catch(e){}return}try{await navigator.clipboard.writeText(d.url);$('share').textContent='Link copied'}catch(e){prompt('Copy this link',d.url)}setTimeout(()=>$('share').textContent='Share',2000)};
+</script></body></html>
