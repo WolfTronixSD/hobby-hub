@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.98.2";
+const APP_VERSION = "2.99.0";
 const CHANGELOG = [
+  {
+    version: "2.99.0",
+    date: "2027-01-01",
+    at: "2027-01-01T05:27:00Z",
+    title: "66: play with a friend",
+    changes: [
+      "👥 66 am Strand: play against a friend over the internet – ☰ → 'Mit Freund spielen', open a table, send the link; each of you sees yourself at the bottom",
+      "Trump-9 swap, closing, marriages and the score work exactly as in solo; after a reload both phones reconnect by themselves and keep the score",
+      "Your solo score against Melli stays untouched and comes back when you leave the table"
+    ]
+  },
   {
     version: "2.98.2",
     date: "2026-12-31",

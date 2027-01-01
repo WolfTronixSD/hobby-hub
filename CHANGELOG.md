@@ -3,6 +3,11 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.99.0 (2027-01-01): 66 multiplayer
+
+- `karten/` 1.7.0: lockstep multiplayer for 66 over the same public MQTT brokers as Skat. Host sends the seed and dealer per hand (`deal`), guest mirrors the dealer so both get the same cards mirrored; only moves travel (`mv` with trump-9 swap / close acts). `need` requests, 900 ms resend, epoch per host session, score handed over in `welcome`, auto-rejoin via `kst_mp` after reload. Solo score kept in `P.s66solo`.
+- Tested with two browser windows (BroadcastChannel transport `?mpbc`): 54 auto hands mirrored exactly, 48 tapped hands, 25 % message loss, guest and host reloads.
+
 ## 2.98.2 (2026-12-31): card games crash guard
 
 - `karten/` 1.6.2: `recIn` stores only objects, all readers of `S.inputs`/`REPLAY.inputs` guard against empty entries; `resolvePend` always resolves even if bookkeeping throws; `onCrash()` shows message + line and restarts the hand (restores `P` from `S.pSnap`, max 3 in 20 s).
