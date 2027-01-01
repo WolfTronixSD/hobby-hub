@@ -1,0 +1,857 @@
+// WolfTronix ESP32-S3 Audio Lab - source. Put these files in one sketch folder named wt-waterfall/ (split at the ===== lines).
+// Libraries: none beyond Arduino-ESP32 3.3.x (ESP_I2S, WebServer, ESPmDNS are included).
+
+// ===================== wt-waterfall.ino =====================
+// WolfTronix Waterfall Lamp - calming waterfall with jungle birds (ESP32-S3 + MAX98357A)
+// 9 live-synthesized layers, 9 scenes, mastering chain, sleep timer and a mixer page for the phone.
+// Plays immediately after power-up, WiFi is optional:
+//   with WiFi     -> http://waterfall.local (or the IP printed here)
+//   without WiFi  -> join the lamp's own network "Waterfall-Lamp", password "waterfall", open http://192.168.4.1
+// BOOT button: short = next scene, hold 1 s = pause / play
+// Serial: n/p scene, 1-9 scene, +/- volume, space pause, z sleep timer, m night mode, v living mix, k speaker size, i info
+#include <ESP_I2S.h>
+#include <WebServer.h>
+#include <ESPmDNS.h>
+#include "wt_common.h"
+#include "wt_nature.h"
+#include "page.h"
+using namespace wtn;
+
+static Nature nat;
+I2SClass i2s;
+WebServer web(80);
+Preferences prefs;
+int sceneNr = 0, timerMin = 0;           // sceneNr -1 = own mix
+uint32_t sleepT0 = 0, dirtyAt = 0, lastTry = 0;
+bool apOn = false, webOn = false, staOk = false;
+volatile uint32_t renderUs = 0, blocks = 0;
+volatile int sceneReq = -1;
+
+// ---------- audio runs in its own task, so WiFi and web page never make it stutter ----------
+void audioTask(void*) {
+  static float L[BLOCK], R[BLOCK];
+  static int16_t out[BLOCK * 2];
+  Rng dither; dither.s = esp_random() | 1;
+  while (true) {
+    uint32_t t = micros();
+    int q = sceneReq; if (q >= 0) { sceneReq = -1; nat.scene(q); }
+    nat.render(L, R);
+    for (int i = 0; i < BLOCK; i++) {    // TPDF dither: quiet fades stay smooth in 16 bit
+      float d = nat.playing ? (dither.uni() - dither.uni()) : 0;
+      out[i * 2] = (int16_t)lrintf(clampf(L[i] * 32000.0f + d, -32767, 32767));
+      out[i * 2 + 1] = (int16_t)lrintf(clampf(R[i] * 32000.0f + d, -32767, 32767));
+    }
+    renderUs += ((int32_t)(micros() - t) * 16 - (int32_t)renderUs) / 64;   // x16, smoothed
+    blocks = blocks + 1;
+    if (i2s.write((uint8_t*)out, sizeof(out)) == 0) vTaskDelay(1);   // never starve the other tasks if I2S fails
+  }
+}
+
+// ---------- settings ----------
+struct Saved { uint32_t magic; float level[LAYERS]; float volume, reverb, width, enh, bass, mid, treble; int32_t speaker, scene; uint8_t living, night, nightBirds, pad; };
+const uint32_t MAGIC = 0x57460001;
+void touch() { dirtyAt = millis() | 1; }
+void saveNow() {
+  Saved s; memset(&s, 0, sizeof(s)); s.magic = MAGIC;
+  for (int i = 0; i < LAYERS; i++) s.level[i] = nat.level[i];
+  s.volume = nat.volume; s.reverb = nat.reverbMix; s.width = nat.width; s.enh = nat.bassBoost; s.bass = nat.eqBass; s.mid = nat.eqMid; s.treble = nat.eqTreble;
+  s.speaker = nat.speaker; s.scene = sceneNr; s.living = nat.living; s.night = nat.nightMode; s.nightBirds = nat.nightBirds;
+  prefs.putBytes("mix", &s, sizeof(s));
+}
+void loadSaved() {
+  Saved s;
+  if (prefs.getBytesLength("mix") != sizeof(s) || prefs.getBytes("mix", &s, sizeof(s)) != sizeof(s) || s.magic != MAGIC) return;
+  for (int i = 0; i < LAYERS; i++) nat.level[i] = clampf(s.level[i], 0, 1);
+  nat.volume = clampf(s.volume, 0, 1); nat.reverbMix = clampf(s.reverb, 0, 1); nat.width = clampf(s.width, 0, 1.5f); nat.bassBoost = clampf(s.enh, 0, 1);
+  nat.eqBass = clampf(s.bass, -12, 12); nat.eqMid = clampf(s.mid, -12, 12); nat.eqTreble = clampf(s.treble, -12, 12);
+  nat.speaker = constrain((int)s.speaker, 0, 2); sceneNr = constrain((int)s.scene, -1, NUM_SCENES - 1);
+  nat.living = s.living; nat.nightMode = s.night; nat.nightBirds = s.nightBirds; nat.eqDirty = true;
+}
+
+// ---------- actions shared by button, serial and web ----------
+const char* sceneName() { return sceneNr < 0 ? "My mix" : SCENES[sceneNr].name; }
+void setTimer(int min) { timerMin = constrain(min, 0, 600); sleepT0 = millis(); nat.fade = 1; Serial.printf("sleep timer: %d min%s\n", timerMin, timerMin ? "" : " (off)"); }
+void setPlay(bool on) { nat.playing = on; if (on) { nat.fade = 1; if (timerMin) sleepT0 = millis(); } Serial.println(on ? "play" : "pause"); }
+void setScene(int i) { sceneNr = (i + NUM_SCENES) % NUM_SCENES; sceneReq = sceneNr; if (!nat.playing) setPlay(true); Serial.printf("scene %d: %s\n", sceneNr + 1, sceneName()); touch(); }
+void setVol(float v) { nat.volume = clampf(v, 0, 1); Serial.printf("volume %d\n", (int)lroundf(nat.volume * 100)); touch(); }
+
+int secondsLeft() {
+  if (!timerMin || !nat.playing) return 0;
+  int32_t left = (int32_t)timerMin * 60 - (int32_t)((millis() - sleepT0) / 1000);
+  return left > 0 ? left : 0;
+}
+void runTimer() {
+  if (!timerMin || !nat.playing) return;
+  float left = timerMin * 60.0f - (millis() - sleepT0) / 1000.0f, len = fminf(300.0f, timerMin * 20.0f);   // long soft fade
+  if (left <= 0) { timerMin = 0; nat.playing = false; Serial.println("sleep timer done. Gute Nacht!"); return; }
+  nat.fade = left < len ? left / len : 1.0f;
+}
+
+void info() {
+  static const char* sp[3] = {"mini", "medium", "big"};
+  Serial.printf("\nScene: %s | volume %d | %s | speaker %s | night %s | living mix %s\n", sceneName(), (int)lroundf(nat.volume * 100), nat.playing ? "playing" : "paused",
+                sp[nat.speaker], nat.nightMode ? "on" : "off", nat.living ? "on" : "off");
+  float us = renderUs / 16.0f;
+  Serial.printf("DSP load %.0f %% of one core | free heap %u | ", us / (BLOCK * 1e6f / RATE) * 100, (unsigned)ESP.getFreeHeap());
+  if (staOk) Serial.printf("open http://waterfall.local or http://%s\n", WiFi.localIP().toString().c_str());
+  else if (apOn) Serial.println("join WiFi \"Waterfall-Lamp\" (password: waterfall), open http://192.168.4.1");
+  else Serial.println("WiFi connecting...");
+}
+
+bool applySet(const String& k, float v) {
+  if (!isfinite(v)) return false;
+  for (int i = 0; i < LAYERS; i++) if (k == LAYER_KEYS[i]) { nat.level[i] = clampf(v * 0.01f, 0, 1); sceneNr = -1; touch(); return true; }
+  if (k == "scene") { if (v < 0 || v >= NUM_SCENES) return false; setScene((int)v); }
+  else if (k == "volume") nat.volume = clampf(v * 0.01f, 0, 1);
+  else if (k == "bass") { nat.eqBass = clampf(v, -12, 12); nat.eqDirty = true; }
+  else if (k == "mid") { nat.eqMid = clampf(v, -12, 12); nat.eqDirty = true; }
+  else if (k == "treble") { nat.eqTreble = clampf(v, -12, 12); nat.eqDirty = true; }
+  else if (k == "reverb") nat.reverbMix = clampf(v * 0.01f, 0, 1);
+  else if (k == "width") nat.width = clampf(v * 0.01f, 0, 1.5f);
+  else if (k == "enhance") nat.bassBoost = clampf(v * 0.01f, 0, 1);
+  else if (k == "speaker") { nat.speaker = constrain((int)v, 0, 2); nat.eqDirty = true; }
+  else if (k == "living") nat.living = v > 0;
+  else if (k == "night") nat.nightMode = v > 0;
+  else if (k == "timer") { setTimer((int)clampf(v, 0, 600)); return true; }
+  else if (k == "play") { setPlay(v > 0); return true; }
+  else return false;
+  touch(); return true;
+}
+
+// ---------- web ----------
+void webState() {
+  String j; j.reserve(1300);
+  auto num = [&](const char* k, float v, bool last = false) { j += '"'; j += k; j += "\":"; j += String((int)lroundf(v)); if (!last) j += ','; };
+  j = "{\"play\":"; j += nat.playing ? "true" : "false"; j += ",\"scene\":"; j += sceneNr; j += ",\"timer\":"; j += timerMin; j += ",\"left\":"; j += secondsLeft();
+  j += ",\"speaker\":"; j += nat.speaker; j += ",\"living\":"; j += nat.living ? "true" : "false"; j += ",\"night\":"; j += nat.nightMode ? "true" : "false";
+  j += ",\"l\":"; j += String(nat.meterL, 2); j += ",\"r\":"; j += String(nat.meterR, 2); j += ",\"v\":{";
+  for (int i = 0; i < LAYERS; i++) num(LAYER_KEYS[i], nat.level[i] * 100);
+  num("volume", nat.volume * 100); num("bass", nat.eqBass); num("mid", nat.eqMid); num("treble", nat.eqTreble);
+  num("reverb", nat.reverbMix * 100); num("width", nat.width * 100); num("enhance", nat.bassBoost * 100, true);
+  j += "},\"scenes\":["; for (int i = 0; i < NUM_SCENES; i++) { if (i) j += ','; j += '"'; j += SCENES[i].name; j += '"'; }
+  j += "],\"layers\":["; for (int i = 0; i < LAYERS; i++) { if (i) j += ','; j += "{\"k\":\""; j += LAYER_KEYS[i]; j += "\",\"n\":\""; j += LAYER_NAMES[i]; j += "\"}"; }
+  j += "]}";
+  web.sendHeader("Cache-Control", "no-store"); web.send(200, "application/json", j);
+}
+void startWeb() {
+  if (webOn) return;
+  webOn = true;
+  web.on("/", HTTP_GET, [] { web.send_P(200, "text/html", PAGE); });
+  web.on("/state", HTTP_GET, webState);
+  web.on("/set", HTTP_POST, [] { bool ok = applySet(web.arg("k"), web.arg("v").toFloat()); web.send(ok ? 200 : 400, "text/plain", ok ? "ok" : "unknown"); });
+  web.on("/wifi", HTTP_POST, [] {
+    String s = web.arg("ssid"), p = web.arg("pass");
+    if (!s.length() || s.length() > 32 || p.length() > 63) { web.send(400, "text/plain", "bad name or password"); return; }
+    prefs.putString("ssid", s); prefs.putString("pass", p); saveNow();
+    web.send(200, "text/plain", "saved"); delay(400); ESP.restart();
+  });
+  web.onNotFound([] { web.sendHeader("Location", "/"); web.send(302, "text/plain", ""); });
+  web.begin();
+}
+
+// WiFi never blocks the sound. Order: saved on the lamp page, then the name from the flasher, else own hotspot.
+String ssid, pass;
+void startAp() { if (apOn) return; apOn = true; WiFi.mode(ssid.length() ? WIFI_AP_STA : WIFI_AP); WiFi.softAP("Waterfall-Lamp", "waterfall"); startWeb(); info(); }
+void startWifi() {
+  ssid = prefs.getString("ssid", ""); pass = prefs.getString("pass", "");
+  if (!ssid.length() && wtPatched(WT_SSID)) { ssid = WT_SSID; pass = wtPatched(WT_PASS) ? WT_PASS : ""; }
+  if (!ssid.length()) { startAp(); return; }
+  WiFi.mode(WIFI_STA); WiFi.setHostname("waterfall"); WiFi.setSleep(false); WiFi.begin(ssid.c_str(), pass.c_str());
+  lastTry = millis();
+}
+void runWifi() {
+  if (!ssid.length()) return;
+  bool up = WiFi.status() == WL_CONNECTED;
+  if (up && !staOk) {
+    staOk = true; startWeb(); MDNS.end(); if (MDNS.begin("waterfall")) MDNS.addService("http", "tcp", 80);
+    if (apOn) { apOn = false; WiFi.softAPdisconnect(true); WiFi.mode(WIFI_STA); }
+    info();
+  }
+  if (!up && staOk) { staOk = false; lastTry = millis(); Serial.println("WiFi lost, sound keeps playing"); }
+  if (!up && !apOn && millis() - lastTry > 25000) { Serial.println("No home WiFi, starting the lamp's own network"); WiFi.disconnect(); startAp(); lastTry = millis(); }
+  if (!up && apOn && millis() - lastTry > 180000 && WiFi.softAPgetStationNum() == 0) { lastTry = millis(); WiFi.begin(ssid.c_str(), pass.c_str()); }   // try home WiFi again every 3 min
+}
+
+void setup() {
+  Serial.begin(115200);
+  delay(300);
+  pinMode(WT_BTN, INPUT_PULLUP);
+  prefs.begin("wflamp", false);
+  nat.begin(esp_random());
+  nat.volume = 0.6f;
+  loadSaved();
+  i2s.setPins(WT_BCK, WT_WS, WT_DOUT);
+  if (!i2s.begin(I2S_MODE_STD, (uint32_t)RATE, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO)) Serial.println("I2S failed!");
+  xTaskCreatePinnedToCore(audioTask, "audio", 6144, nullptr, 10, nullptr, 1);
+  Serial.println("\n== WolfTronix Waterfall Lamp ==");
+  Serial.println("n/p or 1-9 scene | +/- volume | space pause | z sleep timer | m night | v living mix | k speaker | i info | BOOT = next scene, hold = pause");
+  startWifi();
+  info();
+}
+
+void handleKey(char c) {
+  if (c >= '1' && c <= '9') setScene(c - '1');
+  else switch (c) {
+    case 'n': setScene(sceneNr + 1); break;
+    case 'p': setScene(sceneNr < 0 ? NUM_SCENES - 1 : sceneNr - 1); break;
+    case '+': setVol(nat.volume + 0.05f); break;
+    case '-': setVol(nat.volume - 0.05f); break;
+    case ' ': setPlay(!nat.playing); break;
+    case 'z': setTimer(timerMin == 0 ? 15 : timerMin < 30 ? 30 : timerMin < 60 ? 60 : timerMin < 120 ? 120 : 0); break;
+    case 'm': nat.nightMode = !nat.nightMode; touch(); info(); break;
+    case 'v': nat.living = !nat.living; touch(); info(); break;
+    case 'k': nat.speaker = (nat.speaker + 1) % 3; nat.eqDirty = true; touch(); info(); break;
+    case 'i': info(); break;
+  }
+}
+
+void loop() {
+  while (Serial.available()) handleKey(Serial.read());
+  static uint32_t down = 0; static bool held = false;
+  bool b = digitalRead(WT_BTN) == LOW;
+  if (b && !down) { down = millis() | 1; held = false; }
+  if (b && !held && millis() - down > 1000) { held = true; setPlay(!nat.playing); }
+  if (!b && down) { if (!held && millis() - down > 30) { if (nat.playing) setScene(sceneNr + 1); else setPlay(true); } down = 0; }
+  runTimer(); runWifi();
+  if (webOn) web.handleClient();
+  if (dirtyAt && millis() - dirtyAt > 3000) { dirtyAt = 0; saveNow(); }
+  static uint32_t ledT = 0;
+  if (millis() - ledT > 40) {            // onboard RGB LED shimmers like the water
+    ledT = millis(); float a = nat.playing ? fminf(1, (nat.meterL + nat.meterR)) : 0;
+    wtLed(0, (uint8_t)(a * 14), (uint8_t)(nat.playing ? 6 + a * 24 : 1));
+  }
+  delay(2);
+}
+
+
+// ===================== wt_nature.h =====================
+// WolfTronix nature sound engine: waterfall, jungle birds, rain, crickets, frogs, thunder, wind and a soft pad.
+// Everything is synthesized live (no samples, no loop), stereo, 32 kHz float. No Arduino dependency: also runs on a PC.
+// Usage: static Nature nat; nat.begin(seed); nat.scene(0); then nat.render(L, R, BLOCK) for every block.
+#pragma once
+#ifdef ESP_PLATFORM
+#pragma GCC optimize("O2")                // the Arduino default is -Os, DSP likes speed
+#endif
+#include <math.h>
+#include <stdint.h>
+#include <string.h>
+#include <initializer_list>
+
+namespace wtn {
+
+const float RATE = 32000.0f;
+const int BLOCK = 64;                    // samples per block = control rate 500 Hz
+const float CR = RATE / BLOCK;
+const float TAU = 6.28318531f;
+
+// ---------- small building blocks ----------
+struct Rng {
+  uint32_t s = 2463534242u;
+  inline uint32_t u() { s ^= s << 13; s ^= s >> 17; s ^= s << 5; return s; }
+  inline float bi() { return (int32_t)u() * 4.6566129e-10f; }        // -1..1
+  inline float uni() { return (u() >> 8) * 5.9604645e-8f; }          //  0..1
+  inline float range(float a, float b) { return a + (b - a) * uni(); }
+  inline int pick(int n) { return (int)(uni() * n) % n; }
+};
+
+const int SINN = 1024;
+static float SINT[SINN + 1];
+inline void initTables() { for (int i = 0; i <= SINN; i++) SINT[i] = sinf(TAU * i / SINN); }
+inline float sn(float p) {               // p = phase in turns, 0..1
+  float x = p * SINN; int i = (int)x; float f = x - i; i &= SINN - 1;
+  return SINT[i] + (SINT[i + 1] - SINT[i]) * f;
+}
+inline float clampf(float x, float a, float b) { return x < a ? a : (x > b ? b : x); }
+inline float smooth01(float x) { x = clampf(x, 0, 1); return x * x * (3 - 2 * x); }
+inline float lpCoef(float hz) { return 1.0f - expf(-TAU * hz / RATE); }
+inline float db(float d) { return powf(10.0f, d / 20.0f); }
+
+struct Pink {                            // Paul Kellet's economy pink filter
+  float a = 0, b = 0, c = 0;
+  inline float next(float w) {
+    a = 0.99765f * a + w * 0.0990460f; b = 0.96300f * b + w * 0.2965164f; c = 0.57000f * c + w * 1.0526913f;
+    return (a + b + c + w * 0.1848f) * 0.22f;
+  }
+};
+
+struct Drift {                           // slow random wandering 0..1, runs at control rate
+  float v = 0.5f, v2 = 0.5f, target = 0.5f; int left = 0;
+  float step(Rng& r, float secs) {
+    if (--left <= 0) { target = r.uni(); left = (int)(CR * secs * r.range(0.5f, 1.5f)) + 1; }
+    float k = 3.0f / (CR * secs); if (k > 1) k = 1;
+    v += (target - v) * k; v2 += (v - v2) * k; return v2;
+  }
+};
+
+struct Biquad {
+  float b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, z1 = 0, z2 = 0;
+  inline float run(float x) { float y = b0 * x + z1; z1 = b1 * x - a1 * y + z2; z2 = b2 * x - a2 * y; return y; }
+  void set(float B0, float B1, float B2, float A0, float A1, float A2) { b0 = B0 / A0; b1 = B1 / A0; b2 = B2 / A0; a1 = A1 / A0; a2 = A2 / A0; }
+  void hp(float f, float q) { float w = TAU * f / RATE, c = cosf(w), al = sinf(w) / (2 * q); set((1 + c) / 2, -(1 + c), (1 + c) / 2, 1 + al, -2 * c, 1 - al); }
+  void lp(float f, float q) { float w = TAU * f / RATE, c = cosf(w), al = sinf(w) / (2 * q); set((1 - c) / 2, 1 - c, (1 - c) / 2, 1 + al, -2 * c, 1 - al); }
+  void bp(float f, float q) { float w = TAU * f / RATE, c = cosf(w), al = sinf(w) / (2 * q); set(al, 0, -al, 1 + al, -2 * c, 1 - al); }
+  void peak(float f, float q, float g) { float A = powf(10, g / 40), w = TAU * f / RATE, c = cosf(w), al = sinf(w) / (2 * q); set(1 + al * A, -2 * c, 1 - al * A, 1 + al / A, -2 * c, 1 - al / A); }
+  void shelf(float f, float g, bool high) {
+    float A = powf(10, g / 40), w = TAU * f / RATE, c = cosf(w) * (high ? -1 : 1), al = sinf(w) * 0.7071f, r = 2 * sqrtf(A) * al, h = high ? -1 : 1;
+    set(A * ((A + 1) - (A - 1) * c + r), h * 2 * A * ((A - 1) - (A + 1) * c), A * ((A + 1) - (A - 1) * c - r),
+        (A + 1) + (A - 1) * c + r, h * -2 * ((A - 1) + (A + 1) * c), (A + 1) + (A - 1) * c - r);
+  }
+};
+
+// ---------- water drops and bubbles (ringing air bubble model: pitch 3/r, slightly rising) ----------
+template <int N> struct Bubbles {
+  struct V { float ph, inc, rise, amp, dec, atk, gl, gr; bool on; } v[N];
+  Bubbles() { memset(v, 0, sizeof(v)); }
+  void spawn(Rng& r, float rMin, float rMax, float amp, float spread, float extraDecay) {
+    for (V& b : v) if (!b.on) {
+      float rad = rMin * powf(rMax / rMin, r.uni());                   // metres
+      float f = 3.0f / rad, d = (0.13f / rad + 0.0072f / (rad * sqrtf(rad))) * extraDecay;
+      float a = r.uni(); a = amp * (0.15f + 0.85f * a * a * a);
+      b.ph = 0; b.inc = f / RATE; b.rise = b.inc * d * r.range(0.0f, 0.22f) / RATE; b.amp = a; b.dec = 1.0f - d / RATE; b.atk = 0;
+      float p = 0.5f + 0.5f * spread * r.bi(); b.gl = sqrtf(1 - p); b.gr = sqrtf(p); b.on = true; return;
+    }
+  }
+  void render(float* L, float* R, int n) {
+    for (V& b : v) if (b.on) {
+      for (int i = 0; i < n; i++) {
+        b.atk += (1 - b.atk) * 0.05f;
+        float s = sn(b.ph) * b.amp * b.atk;
+        b.ph += b.inc; if (b.ph >= 1) b.ph -= 1;
+        b.inc += b.rise; b.amp *= b.dec;
+        L[i] += s * b.gl; R[i] += s * b.gr;
+      }
+      if (b.amp < 0.0004f) b.on = false;
+    }
+  }
+};
+
+// ---------- birds and frogs: every animal keeps its place, its pitch and its own song ----------
+enum Species { SP_THRUSH, SP_WARBLER, SP_DOVE, SP_WHISTLER, SP_BELLBIRD, SP_TSIP, SP_TOUCAN, SP_OWL, SP_COQUI, SP_PEEPER, SP_LOWFROG, SP_COUNT };
+
+struct Syl { float f0, f1, f2, dur, gap, amp, vibHz, vibDepth, harm, am; };
+
+struct Animal {
+  int sp = 0; float pan = 0.5f, dist = 0.5f, pitch = 1; uint32_t songSeed = 1;
+  float wait = 1; int songsLeft = 0, syl = 0, nSyl = 0; bool singing = false, sounding = false;
+  Rng song; Syl s; int pos = 0, len = 1; float ph = 0, lp = 0, lpk = 0.5f, gl = 0.5f, gr = 0.5f, send = 0.3f, vph = 0, aph = 0;
+  float motif[6];
+
+  void place(Rng& r, int species) {
+    sp = species; pan = r.range(0.08f, 0.92f); dist = r.range(0.1f, 1.0f); pitch = r.range(0.92f, 1.08f); songSeed = r.u() | 1;
+    float g = 1.0f / (1.0f + 2.2f * dist); gl = g * sqrtf(1 - pan); gr = g * sqrtf(pan);
+    lpk = lpCoef(11000.0f - 7500.0f * dist); send = 0.16f + 0.34f * dist;
+  }
+  void beginSong() {
+    song.s = songSeed; for (int i = 0; i < 4; i++) song.u();
+    for (float& m : motif) m = song.uni();
+    syl = 0; singing = true;
+    switch (sp) {
+      case SP_THRUSH: nSyl = 3 + song.pick(4); break;
+      case SP_WARBLER: nSyl = 9 + song.pick(10); break;
+      case SP_DOVE: nSyl = 3; break;
+      case SP_WHISTLER: nSyl = 2 + song.pick(2); break;
+      case SP_BELLBIRD: nSyl = 1; break;
+      case SP_TSIP: nSyl = 2 + song.pick(4); break;
+      case SP_TOUCAN: nSyl = 4 + song.pick(4); break;
+      case SP_OWL: nSyl = 4; break;
+      case SP_COQUI: nSyl = 2; break;
+      case SP_PEEPER: nSyl = 1 + song.pick(3); break;
+      default: nSyl = 2 + song.pick(3); break;
+    }
+    nextSyl();
+  }
+  void nextSyl() {
+    float u = nSyl > 1 ? (float)syl / (nSyl - 1) : 0; float a = song.uni(), b = song.uni(), c = song.uni();
+    switch (sp) {
+      case SP_THRUSH: {                                   // flute-like phrases on a pentatonic ladder
+        static const float lad[6] = {1.0f, 1.125f, 1.25f, 1.5f, 1.667f, 2.0f};
+        float f = 1750 * lad[(int)(a * 5.99f)]; float to = 1750 * lad[(int)(b * 5.99f)];
+        s = {f, f * (0.97f + 0.08f * c), c > 0.55f ? to : f * 1.02f, 0.13f + 0.24f * b, 0.05f + 0.10f * c, 0.85f, 22, c > 0.8f ? 0.035f : 0.004f, 0.10f, 0}; break;
+      }
+      case SP_WARBLER: {                                  // accelerating trill, falls at the end
+        float f = 4300 + 1100 * motif[0] - 900 * u * motif[1];
+        s = {f * 1.16f, f, f * 0.86f, 0.050f - 0.012f * u, 0.048f - 0.022f * u, 0.44f + 0.34f * sinf(3.1f * (0.1f + 0.85f * u)), 0, 0, 0.05f, 0}; break;
+      }
+      case SP_DOVE: {
+        float f = 470 + 40 * motif[0];
+        if (syl == 0) s = {f * 0.95f, f * 1.05f, f, 0.20f, 0.13f, 0.6f, 0, 0, 0.22f, 0};
+        else if (syl == 1) s = {f, f * 1.16f, f * 1.02f, 0.55f, 0.20f, 1.0f, 0, 0, 0.22f, 0};
+        else s = {f * 1.02f, f * 0.98f, f * 0.92f, 0.42f, 0.3f, 0.75f, 0, 0, 0.22f, 0};
+        break;
+      }
+      case SP_WHISTLER: {                                 // long lazy slide up, then a drop
+        float f = 1500 + 500 * motif[0];
+        if (syl == nSyl - 1) s = {f * 1.35f, f * 1.9f, f * 1.05f, 0.42f, 0.2f, 0.85f, 0, 0, 0.07f, 0};
+        else s = {f, f * 1.03f, f * 1.28f, 0.48f + 0.2f * motif[1], 0.10f, 0.6f, 6, 0.006f, 0.07f, 0};
+        break;
+      }
+      case SP_BELLBIRD: { float f = 2500 + 500 * motif[0]; s = {f * 1.03f, f, f, 0.75f, 0.1f, 0.75f, 0, 0, 0.16f, -1}; break; }
+      case SP_TSIP: { float f = 5600 + 900 * motif[0]; s = {f * 1.08f, f, f * 0.9f, 0.055f, 0.10f + 0.10f * motif[1], 0.42f, 0, 0, 0, 0}; break; }
+      case SP_TOUCAN: { float f = 880 + 160 * motif[0]; s = {f * 0.9f, f * 1.22f, f * 0.95f, 0.17f, 0.24f, 0.55f, 0, 0, 0.42f, 0}; break; }
+      case SP_OWL: {
+        static const float d[4] = {0.22f, 0.16f, 0.16f, 0.55f}, g[4] = {0.45f, 0.12f, 0.22f, 0.3f};
+        float f = 395 + 40 * motif[0]; s = {f * 0.96f, f * 1.04f, f * 0.96f, d[syl & 3], g[syl & 3], syl == 3 ? 1.0f : 0.75f, 5, 0.006f, 0.2f, 0}; break;
+      }
+      case SP_COQUI: {                                    // "ko-KEE"
+        if (syl == 0) s = {1180, 1190, 1170, 0.10f, 0.055f, 0.5f, 0, 0, 0.1f, 0};
+        else s = {1850, 2050, 2380, 0.17f, 0.1f, 0.7f, 0, 0, 0.08f, 0};
+        break;
+      }
+      case SP_PEEPER: s = {2750, 2900, 3000, 0.10f, 0.35f + 0.3f * motif[0], 0.35f, 0, 0, 0.04f, 0}; break;
+      default: s = {430, 520, 460, 0.26f, 0.17f, 0.8f, 0, 0, 0.5f, 42}; break;   // low croak: 42 Hz pulses
+    }
+    s.f0 *= pitch; s.f1 *= pitch; s.f2 *= pitch;
+    len = (int)(s.dur * RATE); pos = 0; sounding = true; ph = vph = aph = 0;
+  }
+  // density: 0..1, called once per block. restless = how chatty the species is
+  void control(Rng& r, float density) {
+    if (sounding) return;
+    wait -= 1.0f / CR * (0.35f + 1.3f * density);
+    if (wait > 0) return;
+    if (singing) {
+      if (++syl < nSyl) { nextSyl(); return; }
+      singing = false;
+      if (--songsLeft > 0) { wait = r.range(1.8f, 5.0f); if (r.uni() < 0.25f) songSeed = r.u() | 1; }
+      else { wait = r.range(9.0f, 32.0f); }
+      return;
+    }
+    if (songsLeft <= 0) { songsLeft = 1 + r.pick(4); if (r.uni() < 0.3f) place(r, sp); }   // sometimes flies to another tree
+    beginSong();
+  }
+  void render(float* L, float* R, float* S, int n, float gain) {
+    if (!sounding) return;
+    float il = 1.0f / len; float atk = s.am < 0 ? 0.008f : 0.22f;
+    float aStep = s.am > 0 ? s.am / RATE : 0, vStep = s.vibHz / RATE, bellDec = s.am < 0 ? 5.5f : 0;
+    for (int i = 0; i < n; i++) {
+      if (pos >= len) { sounding = false; wait = s.gap; break; }
+      float u = pos++ * il, w = 1 - u;
+      float f = w * w * s.f0 + 2 * u * w * s.f1 + u * u * s.f2;
+      if (s.vibDepth > 0) { f *= 1 + s.vibDepth * sn(vph); vph += vStep; if (vph >= 1) vph -= 1; }
+      float e = smooth01(u / atk) * smooth01(w / (bellDec > 0 ? 0.3f : 0.45f));
+      if (bellDec > 0) { float q = 1 - 0.72f * u; e *= q * q * q; }
+      if (aStep > 0) { float q = 0.5f - 0.5f * sn(aph); e *= q * q; aph += aStep; if (aph >= 1) aph -= 1; }
+      float p2 = ph + ph; if (p2 >= 1) p2 -= 1;
+      float x = (sn(ph) + s.harm * sn(p2)) * e * s.amp * gain;
+      ph += f * (1.0f / RATE); if (ph >= 1) ph -= 1;
+      lp += (x - lp) * lpk;
+      L[i] += lp * gl; R[i] += lp * gr; S[i] += lp * send;
+    }
+  }
+};
+
+// ---------- crickets ----------
+struct Cricket {
+  float f = 4400, rate = 2.1f, pulse = 31, gl = 0.5f, gr = 0.5f, ph = 0, cp = 0, duty = 0.45f, env = 0;
+  void render(float* L, float* R, int n, float g, float breathe) {
+    float ci = rate / RATE, pi = f / RATE;
+    for (int i = 0; i < n; i++) {
+      cp += ci; if (cp >= 1) cp -= 1;
+      float tgt = 0;
+      if (cp < duty) { float q = cp / rate * pulse; q -= (int)q; tgt = q < 0.55f ? 1.0f : 0.0f; }
+      env += (tgt - env) * 0.006f;
+      float x = sn(ph) * env * g * breathe; ph += pi; if (ph >= 1) ph -= 1;
+      L[i] += x * gl; R[i] += x * gr;
+    }
+  }
+};
+
+// ---------- generative pad: four slow voices drifting over a pentatonic scale ----------
+struct PadVoice {
+  float t = 0, len = 12, f = 220, a = 0, b = 0.3f, c = 0.6f, gl = 0.6f, gr = 0.6f;
+  void renew(Rng& r, int i) {
+    static const float notes[10] = {146.83f, 164.81f, 185.0f, 220.0f, 246.94f, 293.66f, 329.63f, 369.99f, 440.0f, 493.88f};
+    f = notes[(i * 2 + r.pick(4)) % 10]; len = r.range(9, 19); t = 0;
+    float p = r.range(0.2f, 0.8f); gl = sqrtf(1 - p); gr = sqrtf(p);
+  }
+  void render(float* L, float* R, float* S, int n, float g) {
+    float e = sinf(3.14159f * clampf(t / len, 0, 1)); e *= e * g * 0.16f;
+    float i1 = f * 1.0015f / RATE, i2 = f * 0.9985f / RATE, i3 = f * 2.0f / RATE;
+    for (int i = 0; i < n; i++) {
+      float x = (sn(a) + sn(b) + 0.22f * sn(c)) * e;
+      a += i1; if (a >= 1) a -= 1;
+      b += i2; if (b >= 1) b -= 1;
+      c += i3; if (c >= 1) c -= 1;
+      L[i] += x * gl; R[i] += x * gr; S[i] += x * 0.5f;
+    }
+    t += BLOCK / RATE;
+  }
+};
+
+// ---------- canyon reverb: 4-line feedback delay network with damping ----------
+struct Reverb {
+  static const int N0 = 1423, N1 = 1789, N2 = 2203, N3 = 2671, A0 = 229, A1 = 367;
+  float d0[N0], d1[N1], d2[N2], d3[N3], p0[A0], p1[A1];
+  int i0, i1, i2, i3, j0, j1; float s0, s1, s2, s3, g0, g1, g2, g3, damp;
+  void begin() { memset(this, 0, sizeof(*this)); size(2.4f); }
+  void size(float rt) { float k = -6.9078f / (rt * RATE); g0 = expf(k * N0); g1 = expf(k * N1); g2 = expf(k * N2); g3 = expf(k * N3); damp = lpCoef(4200); }
+  inline float ap(float x, float* d, int& i, int n) { float y = d[i]; float v = x - 0.6f * y; d[i] = v; if (++i >= n) i = 0; return y + 0.6f * v; }
+  inline void run(float in, float& l, float& r) {
+    float x = ap(ap(in, p0, j0, A0), p1, j1, A1);
+    s0 += (d0[i0] - s0) * damp; s1 += (d1[i1] - s1) * damp; s2 += (d2[i2] - s2) * damp; s3 += (d3[i3] - s3) * damp;
+    float a = s0 * g0, b = s1 * g1, c = s2 * g2, d = s3 * g3;
+    d0[i0] = x + 0.5f * (a + b + c + d); d1[i1] = x + 0.5f * (a - b + c - d);
+    d2[i2] = 0.5f * (a + b - c - d) - x; d3[i3] = 0.5f * (a - b - c + d) + x;
+    if (++i0 >= N0) i0 = 0;
+    if (++i1 >= N1) i1 = 0;
+    if (++i2 >= N2) i2 = 0;
+    if (++i3 >= N3) i3 = 0;
+    l = a + c; r = b + d;
+  }
+};
+
+// ---------- layers, scenes, mixer ----------
+enum Layer { WATER, BROOK, BIRDS, RAIN, CRICKETS, FROGS, THUNDER, WIND, PAD, LAYERS };
+static const char* const LAYER_NAMES[LAYERS] = {"Waterfall", "Brook & splashes", "Jungle birds", "Rain", "Crickets", "Frogs", "Distant thunder", "Wind in leaves", "Dream pad"};
+static const char* const LAYER_KEYS[LAYERS] = {"water", "brook", "birds", "rain", "crickets", "frogs", "thunder", "wind", "pad"};
+
+struct Scene { const char* name; uint8_t lvl[LAYERS]; int8_t bass, mid, treble; uint8_t reverb; bool night; };
+static const Scene SCENES[] = {
+  //                        water brook birds rain crick frogs thund wind pad   EQ dB     reverb night
+  {"Jungle waterfall",     {62,   55,   75,   0,   12,   10,   0,    20,  0},   0, 0, 0,   45, false},
+  {"Calm falls",           {75,   40,   0,    0,   0,    0,    0,    18,  0},   1, 0, -2,  20, false},
+  {"Morning chorus",       {30,   40,   82,   0,   8,    0,    0,    22,  0},   0, 0, 0,   55, false},
+  {"Rainforest shower",    {32,   35,   45,   75,  0,    22,   0,    22,  0},   0, 0, -1,  40, false},
+  {"Jungle night",         {40,   35,   45,   0,   55,   60,   0,    15,  0},   0, 0, -1,  50, true},
+  {"Distant thunderstorm", {35,   20,   0,    72,  0,    0,    85,   35,  0},   2, 0, -2,  40, true},
+  {"Mountain brook",       {14,   95,   50,   0,   10,   0,    0,    18,  0},   0, 0, 0,   30, false},
+  {"Zen falls",            {45,   35,   30,   0,   0,    0,    0,    10,  70},  0, 0, -1,  60, false},
+  {"Deep sleep",           {80,   0,    0,    0,   0,    0,    0,    25,  0},   4, -2, -9, 10, true},
+};
+const int NUM_SCENES = sizeof(SCENES) / sizeof(SCENES[0]);
+
+struct Nature {
+  // ---- controls (may be written from another task) ----
+  volatile float level[LAYERS];          // 0..1
+  volatile float volume = 0.6f, reverbMix = 0.45f, width = 1.0f, bassBoost = 0.35f;
+  volatile float eqBass = 0, eqMid = 0, eqTreble = 0;   // dB
+  volatile int speaker = 1;              // 0 mini (<5 cm), 1 medium, 2 big/full range: low cut protects the cone
+  volatile bool living = true, nightMode = false, nightBirds = false, playing = true, eqDirty = true;
+  volatile float fade = 1.0f;            // sleep timer fade
+  // ---- meters ----
+  volatile float meterL = 0, meterR = 0, gainReduction = 0;
+
+  Rng r; Pink pk[4]; Drift dr[14], live[LAYERS]; float cur[LAYERS], curVol = 0;
+  float lo[2][2], bodyA[2], bodyB[2], spray[2], sprayLp[2], rainHp[2], rainLp[2], wLp[2], wHp[2], lfHp[2], lfLp[2];
+  Bubbles<22> pool; Bubbles<14> drops; Animal bird[8], frog[5]; Cricket cr[3]; PadVoice pad[4]; Reverb rev;
+  Biquad hpf[2], eqb[2], eqm[2], eqt[2], enhLp, enhHp; float thA = 0, thEnv = 0, thTail = 0, thWait = 14, thLp1[2], thLp2[2]; int thHits = 0; float thNext = 0;
+  float limG = 1, cmpG = 1, cmpE = 0, dcut[2]; Biquad nightLp[2]; float gustP = 0.3f;
+  float send[BLOCK], bl[BLOCK], br[BLOCK];
+  bool wasNight = false;
+
+  void begin(uint32_t seed) {
+    initTables(); r.s = seed ? seed : 1; for (int i = 0; i < 8; i++) r.u();
+    memset(cur, 0, sizeof(cur)); memset(lo, 0, sizeof(lo));
+    for (float* p : {bodyA, bodyB, spray, sprayLp, rainHp, rainLp, wLp, wHp, lfHp, lfLp, thLp1, thLp2, dcut}) p[0] = p[1] = 0;
+    rev.begin(); cast(false);
+    static const int fs[5] = {SP_COQUI, SP_COQUI, SP_PEEPER, SP_PEEPER, SP_LOWFROG};
+    for (int i = 0; i < 5; i++) { frog[i].place(r, fs[i]); frog[i].wait = r.range(0.5f, 9); }
+    for (int i = 0; i < 3; i++) {
+      static const float f[3] = {4150, 4480, 4830}, rt[3] = {1.9f, 2.35f, 0.62f}, du[3] = {0.28f, 0.3f, 0.8f}, p[3] = {0.18f, 0.8f, 0.55f};
+      cr[i].f = f[i]; cr[i].rate = rt[i]; cr[i].duty = du[i]; cr[i].gl = sqrtf(1 - p[i]) * (i == 2 ? 0.45f : 0.8f); cr[i].gr = sqrtf(p[i]) * (i == 2 ? 0.45f : 0.8f);
+    }
+    for (int i = 0; i < 4; i++) { pad[i].renew(r, i); pad[i].t = pad[i].len * i / 4; }
+    for (int i = 0; i < LAYERS; i++) level[i] = 0;
+    scene(0);
+  }
+  void cast(bool night) {                // who lives here
+    static const int day[8] = {SP_THRUSH, SP_WARBLER, SP_DOVE, SP_WHISTLER, SP_BELLBIRD, SP_TSIP, SP_TOUCAN, SP_THRUSH};
+    static const int nite[8] = {SP_OWL, SP_OWL, SP_WHISTLER, SP_OWL, SP_OWL, SP_BELLBIRD, SP_OWL, SP_OWL};
+    for (int i = 0; i < 8; i++) { bird[i].place(r, night ? nite[i] : day[i]); bird[i].singing = bird[i].sounding = false; bird[i].songsLeft = 0; bird[i].wait = 0.6f + i * 1.7f + r.range(0, night ? 20 : 2); }
+  }
+  void scene(int i) {
+    if (i < 0 || i >= NUM_SCENES) return;
+    const Scene& s = SCENES[i];
+    for (int k = 0; k < LAYERS; k++) level[k] = s.lvl[k] * 0.01f;
+    eqBass = s.bass; eqMid = s.mid; eqTreble = s.treble; reverbMix = s.reverb * 0.01f; nightBirds = s.night; eqDirty = true;
+    if (thWait > 12) thWait = 9;
+  }
+  void updateEq() {
+    eqDirty = false;
+    static const float cut[3] = {170, 95, 40};
+    for (int c = 0; c < 2; c++) {
+      hpf[c].hp(cut[speaker], 0.707f); eqb[c].shelf(220, eqBass, false); eqm[c].peak(1100, 0.7f, eqMid); eqt[c].shelf(4200, eqTreble, true);
+      nightLp[c].lp(5200, 0.6f);
+    }
+    enhLp.lp(cut[speaker] * 1.25f, 0.707f); enhHp.hp(cut[speaker] * 1.1f, 0.707f);
+  }
+
+  void render(float* L, float* R, int n = BLOCK) {
+    if (eqDirty) updateEq();
+    if (nightBirds != wasNight) { wasNight = nightBirds; cast(wasNight); }
+    memset(L, 0, n * sizeof(float)); memset(R, 0, n * sizeof(float)); memset(send, 0, sizeof(send));
+
+    // levels glide (about 1.2 s), "living mix" lets every layer breathe slowly
+    float g[LAYERS];
+    for (int k = 0; k < LAYERS; k++) {
+      float t = level[k]; t *= t * 1.4f;                         // fader taper
+      cur[k] += (t - cur[k]) * 0.0022f;
+      float b = live[k].step(r, 25); g[k] = cur[k] * (living ? 0.62f + 0.76f * b : 1.0f);
+      if (g[k] < 0.0004f) g[k] = 0;
+    }
+
+    // ---- waterfall: three noise bands that surge independently ----
+    float A = dr[0].step(r, 2.2f), B = dr[1].step(r, 0.9f), C = dr[2].step(r, 0.45f), D = dr[3].step(r, 3.0f);
+    float gust = dr[4].step(r, 4.0f), gust2 = dr[5].step(r, 1.1f); gust *= 0.6f + 0.8f * gust2;
+    float wG = g[WATER], rG = g[RAIN], nG = g[WIND];
+    if (wG > 0 || rG > 0 || nG > 0) {
+      const float kLo = lpCoef(190); float kBa = lpCoef(950 + 500 * B); const float kBb = lpCoef(260), kSp = lpCoef(2300), kSl = lpCoef(6500);
+      float gLo = wG * 1.15f * (0.75f + 0.5f * A), gBo = wG * 0.66f * (0.7f + 0.6f * B);
+      float gS0 = wG * 0.34f * (0.55f + 0.9f * C), gS1 = wG * 0.34f * (0.55f + 0.9f * D);
+      const float kRh = lpCoef(1700), kRl = lpCoef(8500); float gR = rG * 0.55f * (0.8f + 0.4f * A);
+      float kWl = lpCoef(260 + 620 * gust); const float kWh = lpCoef(140), kLh = lpCoef(3000), kLl = lpCoef(7000);
+      float gW = nG * (0.3f + 2.4f * gust), gLf = nG * 1.0f * gust * gust;
+      for (int c = 0; c < 2; c++) {
+        float* o = c ? R : L; float gs = c ? gS1 : gS0;
+        for (int i = 0; i < n; i++) {
+          float p = pk[c].next(r.bi());
+          lo[c][0] += (p - lo[c][0]) * kLo; lo[c][1] += (lo[c][0] - lo[c][1]) * kLo;
+          bodyA[c] += (p - bodyA[c]) * kBa; bodyB[c] += (bodyA[c] - bodyB[c]) * kBb;
+          spray[c] += (p - spray[c]) * kSp; float h = p - spray[c]; sprayLp[c] += (h - sprayLp[c]) * kSl;
+          o[i] += lo[c][1] * gLo + (bodyA[c] - bodyB[c]) * gBo + sprayLp[c] * gs;
+        }
+        if (rG > 0 || nG > 0) for (int i = 0; i < n; i++) {
+          float p = pk[2 + c].next(r.bi());
+          rainHp[c] += (p - rainHp[c]) * kRh; rainLp[c] += ((p - rainHp[c]) - rainLp[c]) * kRl;
+          wLp[c] += (p - wLp[c]) * kWl; wHp[c] += (wLp[c] - wHp[c]) * kWh;
+          lfHp[c] += (p - lfHp[c]) * kLh; lfLp[c] += ((p - lfHp[c]) - lfLp[c]) * kLl;
+          o[i] += rainLp[c] * gR + (wLp[c] - wHp[c]) * gW + lfLp[c] * gLf;
+        }
+      }
+      for (int i = 0; i < n; i++) send[i] += (L[i] + R[i]) * 0.05f;
+    }
+
+    // ---- splashes, bubbles, rain drops ----
+    float sp = g[BROOK];
+    if (sp > 0) {
+      float flow = 0.45f + 1.1f * dr[6].step(r, 0.7f);
+      float want = 85 * flow / CR; while (want > 0 && r.uni() < want) { pool.spawn(r, 0.0013f, 0.0062f, 0.30f, 0.9f, 1.0f); want -= 1; }
+      if (r.uni() < 7.0f * flow / CR) pool.spawn(r, 0.0052f, 0.0105f, 0.55f, 0.6f, 0.9f);   // deeper "glug"
+    }
+    memset(bl, 0, sizeof(bl)); memset(br, 0, sizeof(br)); pool.render(bl, br, n);
+    for (int i = 0; i < n; i++) { L[i] += bl[i] * sp; R[i] += br[i] * sp; send[i] += (bl[i] + br[i]) * sp * 0.14f; }
+    if (rG > 0) { float want = 70.0f / CR; if (r.uni() < want) drops.spawn(r, 0.0006f, 0.0021f, 0.34f, 1.0f, 0.8f); }
+    memset(bl, 0, sizeof(bl)); memset(br, 0, sizeof(br)); drops.render(bl, br, n);
+    for (int i = 0; i < n; i++) { L[i] += bl[i] * rG; R[i] += br[i] * rG; send[i] += (bl[i] + br[i]) * rG * 0.1f; }
+
+    // ---- animals ----
+    if (g[BIRDS] > 0) for (Animal& b : bird) { b.control(r, level[BIRDS]); b.render(L, R, send, n, g[BIRDS] * 0.60f); }
+    if (g[FROGS] > 0) for (Animal& b : frog) { b.control(r, 0.5f + 0.5f * level[FROGS]); b.render(L, R, send, n, g[FROGS] * 0.6f); }
+    if (g[CRICKETS] > 0) for (int i = 0; i < 3; i++) cr[i].render(L, R, n, g[CRICKETS] * 0.16f, 0.35f + 0.9f * dr[7 + i].step(r, 6));
+
+    // ---- thunder: always far away, never a crack ----
+    if (g[THUNDER] > 0) {
+      thWait -= 1 / CR;
+      if (thWait <= 0) { thWait = r.range(22, 60); thHits = 2 + r.pick(4); thNext = 0; thA = r.range(0.45f, 1.0f); }
+      if (thHits > 0) { thNext -= 1 / CR; if (thNext <= 0) { thHits--; thEnv = fmaxf(thEnv, thA * r.range(0.5f, 1.0f)); thNext = r.range(0.35f, 1.3f); } }
+      thTail += (thEnv - thTail) * 0.012f; thEnv *= 1 - 0.75f / CR;
+      float mod = 0.45f + 1.1f * dr[10].step(r, 0.12f), k1 = lpCoef(110 + 190 * thTail), gT = g[THUNDER] * thTail * mod * 9.0f;
+      if (thTail > 0.002f) for (int c = 0; c < 2; c++) { float* o = c ? R : L;
+        for (int i = 0; i < n; i++) { float w = r.bi(); thLp1[c] += (w - thLp1[c]) * k1; thLp2[c] += (thLp1[c] - thLp2[c]) * k1; float x = thLp2[c] * gT; x = x / (1 + fabsf(x) * 0.6f); o[i] += x; send[i] += x * 0.12f; } }
+    }
+    if (g[PAD] > 0) for (int i = 0; i < 4; i++) { if (pad[i].t >= pad[i].len) pad[i].renew(r, i); pad[i].render(L, R, send, n, g[PAD]); }
+
+    master(L, R, n);
+  }
+
+  // ---- mastering chain: reverb > width > low cut + bass enhancer > EQ > night compressor > volume > limiter ----
+  void master(float* L, float* R, int n) {
+    float wet = reverbMix * 0.95f, wd = width, en = bassBoost * 1.6f; bool nm = nightMode;
+    float tv = playing ? volume * volume * fade * 2.5f : 0, pL = 0, pR = 0;
+    for (int i = 0; i < n; i++) {
+      float l, q; rev.run(send[i], l, q);
+      l = L[i] + l * wet; q = R[i] + q * wet;
+      float m = (l + q) * 0.5f, s = (l - q) * 0.5f * wd;
+      float low = enhLp.run(m) * 3.0f; low = enhHp.run(low / (1 + fabsf(low)) + 0.25f * low * low / (1 + low * low)) * en * 0.5f;   // harmonics let a tiny cone "hear" the bass
+      l = hpf[0].run(m + s) + low; q = hpf[1].run(m - s) + low;
+      l = eqt[0].run(eqm[0].run(eqb[0].run(l))); q = eqt[1].run(eqm[1].run(eqb[1].run(q)));
+      if (nm) {                          // evens out loud and quiet, softer highs
+        float a = fmaxf(fabsf(l), fabsf(q)); cmpE += (a - cmpE) * (a > cmpE ? 0.01f : 0.00008f);
+        float t = cmpE > 0.10f ? 0.10f / cmpE : 1.0f; cmpG += (t - cmpG) * 0.002f;
+        l = nightLp[0].run(l * cmpG); q = nightLp[1].run(q * cmpG);
+      }
+      curVol += (tv - curVol) * 0.00025f; l *= curVol; q *= curVol;
+      float a = fmaxf(fabsf(l), fabsf(q)), t = a > 0.80f ? 0.80f / a : 1.0f;     // peak limiter + soft knee
+      limG += (t - limG) * (t < limG ? 0.25f : 0.00012f);
+      l *= limG; q *= limG;
+      l = clampf(l, -1.2f, 1.2f); q = clampf(q, -1.2f, 1.2f); l -= 0.16f * l * l * l; q -= 0.16f * q * q * q;
+      L[i] = l; R[i] = q; pL = fmaxf(pL, fabsf(l)); pR = fmaxf(pR, fabsf(q));
+    }
+    meterL = fmaxf(pL, meterL * 0.985f); meterR = fmaxf(pR, meterR * 0.985f); gainReduction = 1 - limG;
+  }
+};
+
+}  // namespace wtn
+
+
+// ===================== page.h =====================
+// Phone mixer page, served by the lamp itself
+#pragma once
+static const char PAGE[] PROGMEM = R"HTML(<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Waterfall"><title>Waterfall Lamp</title><style>
+:root{color-scheme:dark;--bg:#061420;--card:#0d2233;--line:#1c3d55;--ink:#e8f5fb;--mute:#8fb3c6;--aqua:#4fd6f0;--deep:#2b6dff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#0b2c48,#061420 420px) no-repeat var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));max-width:560px;margin:auto}
+h1{font-size:24px;margin:0}h2{font-size:15px;color:var(--mute);margin:24px 0 8px;font-weight:600}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}header div{flex:1}#st{font-size:13px;color:var(--mute)}
+button{font:600 15px -apple-system,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer}
+button.on{background:var(--aqua);border-color:var(--aqua);color:#04222b}button:focus-visible,input:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+#play{min-width:92px;min-height:52px;font-size:17px}.g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.g button{min-height:54px;line-height:1.2}
+.r{display:grid;grid-template-columns:128px 1fr 44px;align-items:center;gap:10px;min-height:44px}.r output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;font-size:14px}.r label{font-size:15px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:none;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--deep),var(--aqua)) 0/var(--p,50%) 100% no-repeat var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;margin-top:-10px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--aqua)}
+.m{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:3px 0}.m i{display:block;height:100%;background:linear-gradient(90deg,var(--deep),var(--aqua) 70%,#ffd166 92%);transform-origin:left;transform:scaleX(0);transition:transform .3s}
+.t{display:flex;gap:8px;flex-wrap:wrap}.t button{flex:1 1 auto}input[type=text],input[type=password]{width:100%;font:16px -apple-system,system-ui,sans-serif;padding:11px;border-radius:10px;border:1px solid var(--line);background:#081a28;color:var(--ink);margin:0 0 8px}
+details{margin-top:24px}summary{color:var(--mute);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}p{font-size:14px;color:var(--mute)}
+</style></head><body><header><div><h1>Waterfall Lamp</h1><div id="st" role="status">Connecting...</div></div><button id="play">Play</button></header>
+<div class="m"><i id="ml"></i></div><div class="m"><i id="mr"></i></div><div id="vol"></div>
+<h2>Scenes</h2><div class="g" id="sc"></div><h2>Sleep timer</h2><div class="t" id="tm"></div><h2>Mixer</h2><div id="mx"></div>
+<h2>Sound</h2><div id="fx"></div><h2>Speaker size</h2><div class="t" id="sp"></div><h2>Extras</h2><div class="t" id="tg"></div>
+<details><summary>Home WiFi</summary><p>Saves your WiFi and restarts the lamp. 2.4 GHz only.</p><form id="wf"><input type="text" name="ssid" placeholder="WiFi name" aria-label="WiFi name" autocapitalize="off" required><input type="password" name="pass" placeholder="Password" aria-label="WiFi password"><button>Save and restart</button></form></details>
+<script>
+const $=i=>document.getElementById(i);let S=null,hold=0,q={},busy=false;
+const pump=async()=>{if(busy)return;const k=Object.keys(q)[0];if(!k)return;const v=q[k];delete q[k];busy=true;try{await fetch('/set?k='+k+'&v='+v,{method:'POST'})}catch(e){$('st').textContent='No answer from the lamp'}busy=false;pump()};
+const set=(k,v)=>{hold=Date.now()+1500;q[k]=v;pump()};
+const row=(box,k,name,lo,hi,unit)=>{const d=document.createElement('div');d.className='r';d.innerHTML=`<label for="${k}">${name}</label><input type="range" id="${k}" min="${lo}" max="${hi}"><output id="${k}o"></output>`;$(box).append(d);const i=d.querySelector('input');i.oninput=()=>{show(k,+i.value,unit);set(k,i.value)};i.dataset.u=unit};
+const show=(k,v,u)=>{const i=$(k);i.value=v;i.style.setProperty('--p',(v-i.min)/(i.max-i.min)*100+'%');$(k+'o').textContent=(u==' dB'&&v>0?'+':'')+v+(u||'')};
+const btn=(box,name,f,key)=>{const b=document.createElement('button');b.textContent=name;b.onclick=f;b.dataset.key=key;$(box).append(b);return b};
+const mark=(box,key)=>{for(const b of $(box).children){const on=b.dataset.key==key;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}};
+function build(s){row('vol','volume','Volume',0,100,'');s.scenes.forEach((n,i)=>btn('sc',n,()=>{mark('sc',i);set('scene',i);setTimeout(()=>{hold=0;poll()},400)},i));
+[[0,'Off'],[15,'15 min'],[30,'30'],[60,'60'],[120,'2 h']].forEach(([m,n])=>btn('tm',n,()=>{mark('tm',m);set('timer',m)},m));
+s.layers.forEach(l=>row('mx',l.k,l.n,0,100,''));row('fx','bass','Bass',-12,12,' dB');row('fx','mid','Mid',-12,12,' dB');row('fx','treble','Treble',-12,12,' dB');row('fx','reverb','Canyon echo',0,100,'');row('fx','width','Stereo width',0,150,'');row('fx','enhance','Bass enhancer',0,100,'');
+['Mini','Medium','Big'].forEach((n,i)=>btn('sp',n,()=>{mark('sp',i);set('speaker',i)},i));
+[['living','Living mix'],['night','Night mode']].forEach(([k,n])=>{const b=btn('tg',n,()=>{const v=b.classList.toggle('on')?1:0;b.setAttribute('aria-pressed',!!v);set(k,v)},k);b.id='b_'+k});
+$('play').onclick=()=>{S.play=!S.play;$('play').textContent=S.play?'Pause':'Play';set('play',S.play?1:0)}}
+async function poll(){if(document.hidden)return;try{const s=await(await fetch('/state')).json();if(!S)build(s);S=s;$('ml').style.transform=`scaleX(${Math.min(1,s.l)})`;$('mr').style.transform=`scaleX(${Math.min(1,s.r)})`;
+$('st').textContent=(s.play?(s.scene<0?'My mix':s.scenes[s.scene]):'Paused')+(s.left>0?` · off in ${Math.ceil(s.left/60)} min`:'');if(Date.now()<hold)return;
+$('play').textContent=s.play?'Pause':'Play';for(const[k,v]of Object.entries(s.v))show(k,v,$(k).dataset.u);mark('sc',s.scene);mark('tm',s.timer);mark('sp',s.speaker);for(const k of['living','night']){$('b_'+k).classList.toggle('on',s[k]);$('b_'+k).setAttribute('aria-pressed',s[k])}}catch(e){$('st').textContent='No answer from the lamp'}}
+$('wf').onsubmit=async e=>{e.preventDefault();try{await fetch('/wifi',{method:'POST',body:new URLSearchParams(new FormData(e.target))})}catch(x){}$('st').textContent='Saved. Restarting...'};
+poll();setInterval(poll,700);document.onvisibilitychange=poll;
+</script></body></html>)HTML";
+
+
+// ===================== wt_common.h =====================
+// =====================================================================
+//  WolfTronix ESP32-S3 Audio Lab - shared helpers
+//  Wiring (same for every sketch on the flasher site):
+//    MAX98357A  BCLK -> GPIO 6   LRC -> GPIO 7   DIN -> GPIO 8
+//               VIN  -> 5V       GND -> GND      (SD/GAIN unconnected)
+//    INMP441    SCK  -> GPIO 6   WS  -> GPIO 7   SD  -> GPIO 9
+//               VDD  -> 3V3      GND -> GND      L/R -> GND
+//    BOOT button (GPIO 0) = user button, GPIO 4 = alarm trigger input
+// =====================================================================
+#pragma once
+#include <Arduino.h>
+#include <WiFi.h>
+#include <Preferences.h>
+
+#define WT_BCK 6
+#define WT_WS 7
+#define WT_DOUT 8
+#define WT_DIN 9
+#define WT_BTN 0
+#define WT_TRIGGER 4
+
+// ---- Patched in the .bin by the web flasher. Keep the array sizes! ----
+char WT_SSID[48] __attribute__((used)) = "@@WT_SSID@@";
+char WT_PASS[80] __attribute__((used)) = "@@WT_PASS@@";
+
+inline bool wtPatched(const char* s) { return s[0] != 0 && strncmp(s, "@@WT_", 5) != 0; }
+
+inline void wtLed(uint8_t r, uint8_t g, uint8_t b) {
+#ifdef RGB_BUILTIN
+  rgbLedWrite(RGB_BUILTIN, r, g, b);
+#endif
+}
+
+inline String wtReadLine() {
+  String s;
+  while (true) {
+    while (!Serial.available()) delay(10);
+    char c = Serial.read();
+    if (c == '\r') continue;
+    if (c == '\n') break;
+    s += c;
+  }
+  s.trim();
+  return s;
+}
+
+inline void wtAskWifi(String& ssid, String& pass) {
+  Serial.println("\n[WiFi] Enter WiFi SSID and press Enter:");
+  ssid = wtReadLine();
+  Serial.println("[WiFi] Enter WiFi password and press Enter:");
+  pass = wtReadLine();
+  Preferences p;
+  p.begin("wt", false);
+  p.putString("ssid", ssid);
+  p.putString("pass", pass);
+  p.end();
+}
+
+inline void wtGetWifi(String& ssid, String& pass) {
+  if (wtPatched(WT_SSID)) {  // value written by the flasher wins
+    ssid = WT_SSID;
+    pass = wtPatched(WT_PASS) ? String(WT_PASS) : String("");
+    return;
+  }
+  Preferences p;
+  p.begin("wt", true);
+  ssid = p.getString("ssid", "");
+  pass = p.getString("pass", "");
+  p.end();
+  if (ssid.length() == 0) wtAskWifi(ssid, pass);
+}
+
+/// Connects to WiFi. Type 'w' in the serial monitor while it retries to enter new credentials.
+inline void wtConnectWifi(const char* hostname = nullptr) {
+  String ssid, pass;
+  wtGetWifi(ssid, pass);
+  WiFi.mode(WIFI_STA);
+  if (hostname) WiFi.setHostname(hostname);
+  while (true) {
+    Serial.printf("[WiFi] Connecting to '%s' ", ssid.c_str());
+    WiFi.begin(ssid.c_str(), pass.c_str());
+    uint32_t t0 = millis();
+    while (WiFi.status() != WL_CONNECTED && millis() - t0 < 20000) {
+      delay(250);
+      Serial.print('.');
+      wtLed(0, 0, (millis() / 250) % 2 ? 20 : 0);
+      if (Serial.available() && Serial.read() == 'w') { t0 = 0; break; }
+    }
+    if (WiFi.status() == WL_CONNECTED) break;
+    Serial.println("\n[WiFi] Not connected. Type 'w' within 5 s to enter new credentials...");
+    uint32_t t1 = millis();
+    bool ask = (t0 == 0);
+    while (!ask && millis() - t1 < 5000) {
+      if (Serial.available() && Serial.read() == 'w') ask = true;
+      delay(10);
+    }
+    if (ask) wtAskWifi(ssid, pass);
+    WiFi.disconnect();
+  }
+  WiFi.setSleep(false);  // better streaming performance
+  wtLed(0, 10, 0);
+  Serial.printf("\n[WiFi] Connected, IP %s\n", WiFi.localIP().toString().c_str());
+}
+
+/// true once per button press (BOOT, active low, with debounce)
+inline bool wtButtonPressed() {
+  static bool last = true;
+  static uint32_t t = 0;
+  bool now = digitalRead(WT_BTN);
+  bool fired = false;
+  if (last && !now && millis() - t > 250) { fired = true; t = millis(); }
+  last = now;
+  return fired;
+}
+
+/// Reads the INMP441 (32 bit, left slot) and converts to int16 with gain (shift 8..16; lower = louder)
+inline int16_t wtMicSample(int32_t raw, int shift) {
+  int32_t v = raw >> shift;
+  if (v > 32767) v = 32767;
+  if (v < -32768) v = -32768;
+  return (int16_t)v;
+}
+

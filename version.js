@@ -1,6 +1,17 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.100.0";
+const APP_VERSION = "2.101.0";
 const CHANGELOG = [
+  {
+    version: "2.101.0",
+    date: "2027-01-01",
+    at: "2027-01-01T20:37:00Z",
+    title: "Audio Lab: waterfall lamp",
+    changes: [
+      "🌊 New Audio Lab firmware for the waterfall lamp: waterfall with jungle birds, 9 scenes, synthesized live so it never loops",
+      "Mixer page for the phone at http://waterfall.local, or over the lamp's own WiFi: 9 sound sliders, EQ, echo, bass enhancer, night mode, sleep timer",
+      "Listen to a preview on the firmware card before flashing"
+    ]
+  },
   {
     version: "2.100.0",
     date: "2027-01-01",

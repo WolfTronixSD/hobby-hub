@@ -48,7 +48,7 @@ const APPS = [
     url: "stepper-lab/" },
   { id: "planepointer", name: "Plane Pointer", sub: "ADS-B tracker build", color: "#39c5cf", emoji: "✈️",
     url: "plane-pointer/" },
-  { id: "audiolab", name: "Audio Lab", sub: "64 ESP32 firmwares", color: "#e8251a", emoji: "🔊",
+  { id: "audiolab", name: "Audio Lab", sub: "66 ESP32 firmwares", color: "#e8251a", emoji: "🔊",
     url: "esp32-audio-lab/" },
   { id: "obd", name: "WolfTronix OBD", sub: "Car display flasher", color: "#0b6678", emoji: "🚗",
     url: "obd/" },

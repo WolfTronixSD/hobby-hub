@@ -3,6 +3,12 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.101.0 (2027-01-01): Audio Lab waterfall lamp
+
+- `esp32-audio-lab/` 2.0: new firmware `wt-waterfall` (USB + UART builds, Arduino-ESP32 3.3.13). `wt_nature.h` is a portable C++ engine (noise bands, bubble model, bird/frog voices, crickets, thunder, wind, pad, FDN reverb, mastering chain); `page.h` is the phone mixer; WiFi optional with own hotspot fallback.
+- Manifest: new category `relax`, `wifiopt` in `needs` (empty WiFi name allowed), `preview` (audio player on the card).
+- Tested: PC render of all scenes with address/UB sanitizer, engine speed in the ESP32-S3 emulator, mixer page against a mock API. Not yet tested on a real board.
+
 ## 2.100.0 (2027-01-01): Mau-Mau and 20 ab multiplayer
 
 - `karten/` 1.8.0: generic `inputFor(p, local, ai, delay)` for every decision (cards, choices, swaps, Mau flag); logical seats from the host, each device rotates (`MP.rot`); lobby with up to 3 guests (`hello`/`lobby`/`welcome` with seat, names, humans, rotated score); host relays guest moves to all; seat kept via sid (sessionStorage / `kst_mp`); `bye` or 60 s silence → host plays that seat (`MP.proxy`) until the next deal makes it a computer seat. Mau-Mau now deals starting left of the dealer (same cards for everyone).

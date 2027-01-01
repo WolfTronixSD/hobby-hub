@@ -113,8 +113,8 @@ dialog ol{padding-left:20px}dialog li{margin:4px 0}
 <body>
 <header class="bar">
   <h1>ESP32-S3 Audio Lab</h1>
-  <button class="ver" id="btnVer" type="button" title="Version history">v1.3</button>
-  <span class="tag">Flash 64 ready-made audio firmwares to your ESP32-S3 straight from the browser, then watch them run.</span>
+  <button class="ver" id="btnVer" type="button" title="Version history">v2.0</button>
+  <span class="tag">Flash 66 ready-made audio firmwares to your ESP32-S3 straight from the browser, then watch them run.</span>
   <button id="btnAbout" type="button">What is this?</button>
   <span class="status"><span id="dot" class="dot"></span><span id="chip">No board</span></span>
   <button id="btnConnect" class="connect" type="button">Connect board</button>
@@ -124,7 +124,7 @@ dialog ol{padding-left:20px}dialog li{margin:4px 0}
 <div class="app">
   <aside class="side" aria-label="Firmware list">
     <div class="find">
-      <input type="search" id="q" placeholder="Search 65 firmwares..." aria-label="Search firmware">
+      <input type="search" id="q" placeholder="Search 66 firmwares..." aria-label="Search firmware">
     </div>
     <nav id="list"></nav>
   </aside>
@@ -262,13 +262,13 @@ dialog ol{padding-left:20px}dialog li{margin:4px 0}
 
 <dialog id="about">
   <h2>What is the Audio Lab?</h2>
-  <p>A one-page workbench for audio projects on an <b>ESP32-S3</b> with a <b>MAX98357A</b> amplifier + speaker (and optionally an <b>INMP441</b> mic). It holds 64 firmwares that are already compiled: no Arduino IDE needed.</p>
+  <p>A one-page workbench for audio projects on an <b>ESP32-S3</b> with a <b>MAX98357A</b> amplifier + speaker (and optionally an <b>INMP441</b> mic). It holds 66 firmwares that are already compiled: no Arduino IDE needed.</p>
   <ol>
     <li><b>Pick</b> a firmware on the left. The card tells you what it does and how to use it.</li>
     <li><b>Flash</b>: the page talks to the board over USB (Web Serial, Chrome/Edge on a PC). WiFi name/password and station lists are written into the firmware in your browser; nothing is uploaded.</li>
     <li><b>Watch</b>: the serial monitor opens automatically. The red quick-key buttons send that firmware's commands.</li>
   </ol>
-  <p>Included: pschatzmann's arduino-audio-tools examples, top examples from ESP32-audioI2S, ESP8266Audio, Mozzi and Espressif ESP_SR, plus WolfTronix projects: ATC/web radio, baby monitor, walkie-talkie, alarm box and Wecker with German sounds, spectrum visualizer, Morse keyer.</p>
+  <p>Included: pschatzmann's arduino-audio-tools examples, top examples from ESP32-audioI2S, ESP8266Audio, Mozzi and Espressif ESP_SR, plus WolfTronix projects: ATC/web radio, baby monitor, walkie-talkie, alarm box and Wecker with German sounds, waterfall lamp, spectrum visualizer, Morse keyer.</p>
   <p style="font-size:13px;color:var(--mute)">Either USB port works: the page detects native USB vs. COM/UART and flashes the matching build.</p>
   <form method="dialog"><button>Got it</button></form>
 </dialog>
@@ -284,6 +284,6 @@ dialog ol{padding-left:20px}dialog li{margin:4px 0}
   <p style="font-size:13px;color:var(--mute)">Still nothing? Try the other USB port or another cable (some cables are charge-only). To silence a board for good: do step 2, then Own .bin / erase, then Erase flash.</p>
   <form method="dialog" style="display:flex;gap:8px"><button id="btnHelpRetry" type="button" class="go" style="min-height:40px;font-size:15px">Try again</button><button>Close</button></form>
 </dialog>
-<script src="app.js?v=1.9"></script>
+<script src="app.js?v=2.0"></script>
 </body>
 </html>
