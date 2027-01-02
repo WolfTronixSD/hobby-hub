@@ -3,6 +3,10 @@
 The site shows this history on its "What's new" page (source: `version.js`).
 
 
+## 2.106.2 (2027-01-01): Headlines on their own branch
+
+- `Update news` force-pushes one commit with `news.json` to the branch `news`, because `main` will be protected and GitHub Actions cannot bypass rulesets in a personal repo. Hub, CookingMaster 1.17.2 and Superlearning 1.13.1 read it from raw.githubusercontent.com, `news.json` on `main` is the backup.
+
 ## 2.106.1 (2027-01-01): Waterfall lamp wiring
 
 - `esp32-audio-lab/` 2.6: SVG wiring for stereo (two MAX98357A, right SD via 470 kΩ) and optional parts in `waterfall/#wiring`, linked from the card and the Wiring tab.

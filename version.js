@@ -1,6 +1,15 @@
 // Bump APP_VERSION and the ?v= numbers in index.html, and add an entry at the top of CHANGELOG for every release.
-const APP_VERSION = "2.106.1";
+const APP_VERSION = "2.106.2";
 const CHANGELOG = [
+  {
+    version: "2.106.2",
+    date: "2027-01-01",
+    at: "2027-01-02T01:01:00Z",
+    title: "Headlines get their own place",
+    changes: [
+      "📰 Headlines are stored separately, so friends can work on the site without getting in the way of the news robot"
+    ]
+  },
   {
     version: "2.106.1",
     date: "2027-01-01",

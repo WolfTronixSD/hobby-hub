@@ -1058,9 +1058,10 @@
   let newsLoadedAt = 0;
   function loadNews() {
     newsLoadedAt = Date.now();
-    return fetch("news.json", { cache: "no-cache" })
-      .then((r) => (r.ok ? r.json() : null))
-      .catch(() => null)
+    // the robot keeps the headlines on the branch "news"; the file next to the site is only a backup
+    const get = (u) => fetch(u, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    return get("https://raw.githubusercontent.com/WolfTronixSD/hobby-hub/news/news.json")
+      .then((d) => d || get("news.json"))
       .then((data) => {
         if (!data && news) return; // keep what we have when offline
         const changed = !news || !data || data.updated !== news.updated;

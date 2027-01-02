@@ -1,7 +1,7 @@
 // Wolfie's Hobby Hub service worker: keeps the site usable with a weak signal.
 // Pages and news.json: network first, fall back to the saved copy.
 // Versioned files (?v=) and icons: saved copy first.
-const CACHE = "hobby-hub-2.106.1";
+const CACHE = "hobby-hub-2.106.2";
 const PRECACHE = ["./", "manifest.webmanifest", "logo.svg", "icons/icon-192.png"];
 
 self.addEventListener("install", (e) => {
@@ -41,6 +41,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  if (url.href.split("?")[0] === "https://raw.githubusercontent.com/WolfTronixSD/hobby-hub/news/news.json") { e.respondWith(networkFirst(req)); return; }   // headlines, kept for offline
   if (url.origin !== location.origin) return;
   // Super Checkup, Skat, Doppelkopf, Apex Hold'em Lab, Superlearning, Stepper Lab and Plane Pointer are their own pages; leave them to the network so it never replaces the hub's saved copy
   if (["/checkup/", "/skat/", "/doko/", "/karten/", "/holdem/", "/21/", "/stepper-lab/", "/plane-pointer/", "/esp32-audio-lab/", "/superlearn/", "/cookmaster/", "/claude3d/", "/obd/"].some((p) => url.pathname.includes(p))) return;

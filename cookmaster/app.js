@@ -911,7 +911,7 @@ routes.season = (w) => { const sz = w === "sinzheim", now = new Date().getMonth(
 routes.after_season = () => $$("[data-sm]").forEach((b) => (b.onclick = () => { seasonM = +b.dataset.sm; SND.pop(); render(); }));
 routes.news = () => `<div class="hero" style="background:linear-gradient(135deg,#e9d5ff,#bfdbfe)"><div class="content"><h1>📰 Food-News</h1><p>Frisch aus dem Hobby Hub: deutsche Küche & Food-Welt, stündlich aktualisiert.</p></div>${WULF("wulf-big")}</div><section class="box news" id="nw"><p class="mute">Lade News… 🐾</p></section>`;
 routes.after_news = async () => {
-  try { const d = await (await fetch("../news.json", { cache: "no-cache" })).json(); const items = [...(d.topics["cookmaster"] || []).map((x) => ({ ...x, de: 1 })), ...(d.topics.food || [])].slice(0, 40);
+  try { const NEWS = "https://raw.githubusercontent.com/WolfTronixSD/hobby-hub/news/news.json"; const d = await fetch(NEWS, { cache: "no-cache" }).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch(async () => (await fetch("../news.json", { cache: "no-cache" })).json()); const items = [...(d.topics["cookmaster"] || []).map((x) => ({ ...x, de: 1 })), ...(d.topics.food || [])].slice(0, 40);
     $("#nw").innerHTML = items.length ? items.map((x) => `<a href="${esc(x.link)}" target="_blank" rel="noopener"><b>${x.de ? "🇩🇪 " : ""}${esc(x.title)}</b><br><small>${esc(x.source || "")} · ${x.date ? fmtDate(x.date.slice(0, 10)) : ""}</small>${x.summary ? `<div class="mute">${esc(x.summary)}</div>` : ""}</a>`).join("") : "<p class='mute'>Gerade keine News.</p>";
   } catch (e) { $("#nw").innerHTML = "<p class='mute'>News nicht erreichbar (offline?).</p>"; }
 };

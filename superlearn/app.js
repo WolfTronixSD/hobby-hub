@@ -413,7 +413,7 @@ const STREAMS = [
 const Reader = {
   items: [], i: -1, on: false, lang: "en-US", topic: "wn-world",
   async fetchNews(topic) {
-    const urls = ["../news.json", "https://wolftronixsd.github.io/hobby-hub/news.json"];
+    const urls = ["https://raw.githubusercontent.com/WolfTronixSD/hobby-hub/news/news.json", "../news.json", "https://wolftronixsd.github.io/hobby-hub/news.json"];
     for (const u of urls) { try { const r = await fetch(u, { cache: "no-cache" }); if (r.ok) { const d = await r.json(); return (d.topics && d.topics[topic]) || []; } } catch {} }
     throw new Error("offline");
   },
